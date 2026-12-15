@@ -1,0 +1,837 @@
+import { CARD_MAP, STAGE1_CARDS } from '../data/cards';
+import { OwnedCard, PackTier, PokerSynergy, Rarity, Suit } from '../types';
+import { formatNumber } from '../utils/format';
+
+export function getOrthogonalNeighbors(index: number): number[] {
+  const row = Math.floor(index / 3);
+  const col = index % 3;
+  const res: number[] = [];
+  if (row > 0) res.push((row - 1) * 3 + col);
+  if (row < 2) res.push((row + 1) * 3 + col);
+  if (col > 0) res.push(row * 3 + (col - 1));
+  if (col < 2) res.push(row * 3 + (col + 1));
+  return res;
+}
+
+export function getDiagonalNeighbors(index: number): number[] {
+  const row = Math.floor(index / 3);
+  const col = index % 3;
+  const res: number[] = [];
+  for (const dr of [-1, 1]) {
+    for (const dc of [-1, 1]) {
+      const nr = row + dr;
+      const nc = col + dc;
+      if (nr >= 0 && nr <= 2 && nc >= 0 && nc <= 2) {
+        res.push(nr * 3 + nc);
+      }
+    }
+  }
+  return res;
+}
+
+export function getLeftRightNeighbors(index: number): number[] {
+  const col = index % 3;
+  const res: number[] = [];
+  if (col > 0) res.push(index - 1);
+  if (col < 2) res.push(index + 1);
+  return res;
+}
+
+export function getUpDownNeighbors(index: number): number[] {
+  const row = Math.floor(index / 3);
+  const res: number[] = [];
+  if (row > 0) res.push(index - 3);
+  if (row < 2) res.push(index + 3);
+  return res;
+}
+
+export function getSameRowColIndices(index: number): number[] {
+  const row = Math.floor(index / 3);
+  const col = index % 3;
+  const res: number[] = [];
+  for (let i = 0; i < 9; i++) {
+    if (i === index) continue;
+    if (Math.floor(i / 3) === row || i % 3 === col) res.push(i);
+  }
+  return res;
+}
+
+export function evaluatePokerSynergy(board: (string | null)[]): PokerSynergy {
+  const suits: Record<Suit, number> = { spade: 0, heart: 0, diamond: 0, club: 0, joker: 0 };
+  let total = 0;
+  for (const cid of board) {
+    if (!cid) continue;
+    const def = CARD_MAP[cid];
+    if (!def) continue;
+    suits[def.suit]++;
+    total++;
+  }
+  const coreSuits: Suit[] = ['spade', 'heart', 'diamond', 'club'];
+  const counts = coreSuits.map((s) => suits[s]).sort((a, b) => b - a);
+  const distinctCore = coreSuits.filter((s) => suits[s] > 0).length;
+
+  if (counts[0] >= 5) {
+    return { name: '同花大顺', desc: '场上 ≥5 张同花色，出拳倍率 ×6.5', multiplier: 6.5 };
+  }
+  if (distinctCore === 4) {
+    return { name: '四海一家', desc: '集齐 ♠♥♦♣ 四种花色，出拳倍率 ×4.5', multiplier: 4.5 };
+  }
+  if (counts[0] >= 3) {
+    return { name: '同花三条', desc: '场上 ≥3 张同花色，出拳倍率 ×3.0', multiplier: 3.0 };
+  }
+  if (counts[0] >= 2 && counts[1] >= 2) {
+    return { name: '霓虹两对', desc: '两种花色各 ≥2 张，出拳倍率 ×2.2', multiplier: 2.2 };
+  }
+  if (counts[0] >= 2) {
+    return { name: '街头对子', desc: '场上 ≥2 张同花色，出拳倍率 ×1.4', multiplier: 1.4 };
+  }
+  if (total === 0) {
+    return { name: '空牌桌', desc: '请从右侧卡库放牌到九宫格中', multiplier: 1.0 };
+  }
+  return { name: '散牌高牌', desc: '凑齐同花色或四种花色可激活牌型乘区', multiplier: 1.0 };
+}
+
+export function getCardLevelMult(level: number): number {
+  return 1 + (level - 1) * 0.35 + Math.pow(Math.max(0, level - 1), 1.35) * 0.12;
+}
+
+export function copiesNeededForNextLevel(level: number): number {
+  return Math.max(2, Math.floor(1 + level * 1.4));
+}
+
+export interface CascadeStep {
+  slotIndex: number | null;
+  linkedSlots?: number[];
+  kind: 'base' | 'mult' | 'engine' | 'mythic' | 'synergy';
+  badge: string;
+  logText: string;
+  baseAfter: number;
+  multAfter: number;
+  critChanceAfter: number;
+  critMultAfter: number;
+}
+
+export interface PunchPlan {
+  steps: CascadeStep[];
+  finalBase: number;
+  finalMult: number;
+  isCrit: boolean;
+  finalCritMult: number;
+  finalDamage: number;
+}
+
+const CORNERS = new Set([0, 2, 6, 8]);
+
+/**
+ * Precomputes the exact slot-by-slot Balatro-style cascade for all 38 cards!
+ */
+export function buildOnePunchPlan(
+  board: (string | null)[],
+  owned: Record<string, OwnedCard>,
+  talents: Record<string, number>,
+  unlockedSlotCount = 3
+): PunchPlan {
+  const steps: CascadeStep[] = [];
+  let base = 0;
+  let mult = 1;
+  let critChance = 0.1 + (talents.crit_mastery ?? 0) * 0.1; // intentionally uncapped for Overcrit Nova!
+  let critMult = 2.0 + (talents.crit_mastery ?? 0) * 0.6;
+  let hasOvercritNova = false;
+
+  const triggerCounts = Array(9).fill(0);
+  const occupiedIndices = board.map((c, i) => (c ? i : -1)).filter((i) => i !== -1);
+  // Only count UNLOCKED empty slots (locked slots don't count as free empty multipliers!)
+  const emptyCount = Math.max(0, unlockedSlotCount - occupiedIndices.length);
+
+  const distinctSuits = new Set<Suit>();
+  let damageCardCount = 0;
+  let heartCount = 0;
+  let clubCount = 0;
+  let redBlackCount = 0;
+  let allRedBlack = occupiedIndices.length > 0;
+
+  for (const cid of board) {
+    if (!cid) continue;
+    const def = CARD_MAP[cid];
+    if (!def) continue;
+    distinctSuits.add(def.suit);
+    if (def.role === 'damage') damageCardCount++;
+    if (def.suit === 'heart') heartCount++;
+    if (def.suit === 'club') clubCount++;
+    if (def.suit === 'heart' || def.suit === 'spade') {
+      redBlackCount++;
+    } else {
+      allRedBlack = false;
+    }
+  }
+
+  const MAX_STEPS = 48;
+
+  const resolveSlot = (idx: number, depth = 0, isEcho = false, overrideCardId?: string) => {
+    if (steps.length >= MAX_STEPS || depth > 2) return;
+    const cid = overrideCardId ?? board[idx];
+    if (!cid) return;
+    const def = CARD_MAP[cid];
+    if (!def) return;
+
+    const lv = owned[cid]?.level ?? 1;
+    const lvScale = getCardLevelMult(lv);
+    const multLvScale = 1 + (lv - 1) * 0.18;
+    triggerCounts[idx] += 1;
+
+    const prefix = isEcho ? '回响 ' : overrideCardId ? '镜像 ' : depth > 0 ? '连携 ' : '';
+
+    const pushStep = (
+      kind: CascadeStep['kind'],
+      badge: string,
+      logText: string,
+      linkedSlots?: number[]
+    ) => {
+      steps.push({
+        slotIndex: idx,
+        linkedSlots,
+        kind,
+        badge,
+        logText,
+        baseAfter: base,
+        multAfter: mult,
+        critChanceAfter: critChance,
+        critMultAfter: critMult,
+      });
+    };
+
+    switch (def.id) {
+      // ---------- COMMON (6) ----------
+      case 'spade_2': {
+        const isFront = idx <= 2;
+        const add = (150 + (isFront ? 80 : 0)) * lvScale;
+        base += add;
+        pushStep(
+          'base',
+          `+${formatNumber(add)}${isFront ? ' 前排' : ''}`,
+          `${prefix}${def.name} 蓄力 +${formatNumber(add)}${isFront ? '（前排加成！）' : ''}`
+        );
+        return;
+      }
+      case 'heart_3': {
+        const add = 110 * lvScale;
+        base += add;
+        critChance += 0.14;
+        pushStep('base', `+${formatNumber(add)} 暴+14%`, `${prefix}${def.name} +${formatNumber(add)}，暴击率 +14%`);
+        return;
+      }
+      case 'club_4': {
+        const neighbors = getOrthogonalNeighbors(idx).filter((n) => board[n] !== null);
+        const factor = 1 + neighbors.length * 0.22 * (1 + (lv - 1) * 0.12);
+        mult *= factor;
+        pushStep(
+          'mult',
+          neighbors.length > 0 ? `×${factor.toFixed(2)}` : '无相邻',
+          `${prefix}${def.name} 增幅 ${neighbors.length} 张相邻卡 → 倍率 ×${factor.toFixed(2)}`,
+          neighbors
+        );
+        return;
+      }
+      case 'diamond_2': {
+        const add = 95 * lvScale;
+        base += add;
+        critMult += 0.45;
+        pushStep('base', `+${formatNumber(add)} 爆伤+0.45×`, `${prefix}${def.name} +${formatNumber(add)}，暴击倍率 +0.45×`);
+        return;
+      }
+      case 'spade_4': {
+        const add = (110 + emptyCount * 65) * lvScale;
+        base += add;
+        pushStep(
+          'base',
+          `+${formatNumber(add)} (${emptyCount}空)`,
+          `${prefix}${def.name} 借 ${emptyCount} 个已解锁空位蓄力 +${formatNumber(add)}`
+        );
+        return;
+      }
+      case 'club_3': {
+        const factor = 1.45 * (1 + (lv - 1) * 0.1);
+        mult *= factor;
+        pushStep('mult', `×${factor.toFixed(2)}`, `${prefix}${def.name} 稳定乘区 → 总倍率 ×${factor.toFixed(2)}`);
+        return;
+      }
+
+      // ---------- UNCOMMON (6) ----------
+      case 'diamond_5': {
+        const isCorner = CORNERS.has(idx);
+        const add = (250 + (isCorner ? 150 : 0)) * lvScale;
+        base += add;
+        pushStep(
+          'base',
+          `+${formatNumber(add)}${isCorner ? ' 四角!' : ''}`,
+          `${prefix}${def.name} +${formatNumber(add)}${isCorner ? '（四角重拳！）' : ''}`
+        );
+        return;
+      }
+      case 'spade_7': {
+        const add = 240 * lvScale;
+        base += add;
+        critChance += 0.18;
+        critMult += 0.4;
+        pushStep('base', `+${formatNumber(add)} 暴+18%`, `${prefix}${def.name} +${formatNumber(add)}，暴击 +18%、爆伤 +0.4×`);
+        return;
+      }
+      case 'heart_8': {
+        const neighbors = getOrthogonalNeighbors(idx).filter((n) => board[n] !== null);
+        const factor = 1 + neighbors.length * 0.35 * multLvScale;
+        mult *= factor;
+        pushStep(
+          'mult',
+          neighbors.length > 0 ? `×${factor.toFixed(2)}` : '无相邻',
+          `${prefix}${def.name} 增幅 ${neighbors.length} 张相邻卡 → 倍率 ×${factor.toFixed(2)}`,
+          neighbors
+        );
+        return;
+      }
+      case 'club_6': {
+        const factor = 1 + damageCardCount * 0.28 * (1 + (lv - 1) * 0.14);
+        mult *= factor;
+        pushStep(
+          'mult',
+          `×${factor.toFixed(2)}`,
+          `${prefix}${def.name} 场上 ${damageCardCount} 张蓄力卡 → 倍率 ×${factor.toFixed(2)}`
+        );
+        return;
+      }
+      case 'heart_5': {
+        const add = 185 * lvScale;
+        const bonusCrit = heartCount * 0.11;
+        base += add;
+        critChance += bonusCrit;
+        pushStep(
+          'base',
+          `+${formatNumber(add)} 暴+${Math.round(bonusCrit * 100)}%`,
+          `${prefix}${def.name} +${formatNumber(add)}，${heartCount} 张红桃 → 暴击 +${Math.round(bonusCrit * 100)}%`
+        );
+        return;
+      }
+      case 'diamond_6': {
+        const col = idx % 3;
+        const leftIdx = col > 0 ? idx - 1 : -1;
+        const hasTarget = leftIdx !== -1 && board[leftIdx] !== null && CARD_MAP[board[leftIdx]!]?.role !== 'engine';
+        pushStep(
+          'engine',
+          hasTarget ? '左卡再亮!' : '左侧空',
+          hasTarget ? `${prefix}${def.name} 令左侧卡牌再次点亮！` : `${prefix}${def.name} 左侧无可连携卡`,
+          hasTarget ? [leftIdx] : undefined
+        );
+        if (hasTarget) resolveSlot(leftIdx, depth + 1);
+        return;
+      }
+
+      // ---------- RARE (8) ----------
+      case 'club_9': {
+        const add = 480 * lvScale * (1 + clubCount * 0.65);
+        base += add;
+        pushStep(
+          'base',
+          `+${formatNumber(add)}`,
+          `${prefix}${def.name}（${clubCount} 张梅花）蓄力 +${formatNumber(add)}`
+        );
+        return;
+      }
+      case 'heart_q': {
+        const neighbors = getOrthogonalNeighbors(idx).filter((n) => board[n] !== null);
+        const factor = 1 + neighbors.length * 0.55 * multLvScale;
+        mult *= factor;
+        if (neighbors.length > 0) critChance += 0.1 * neighbors.length;
+        pushStep(
+          'mult',
+          neighbors.length > 0 ? `×${formatNumber(factor)}` : '无相邻',
+          `${prefix}${def.name} 增幅 ${neighbors.length} 张相邻卡 → 倍率 ×${factor.toFixed(2)}`,
+          neighbors
+        );
+        return;
+      }
+      case 'diamond_j': {
+        const targets = getOrthogonalNeighbors(idx).filter(
+          (n) => board[n] !== null && CARD_MAP[board[n]!]?.role !== 'engine'
+        );
+        pushStep(
+          'engine',
+          `相邻再亮!`,
+          `${prefix}${def.name} 令 ${targets.length} 张相邻卡再次点亮！`,
+          targets
+        );
+        for (const t of targets) resolveSlot(t, depth + 1);
+        return;
+      }
+      case 'spade_k': {
+        const add = 950 * lvScale;
+        base += add;
+        critMult += 1.0;
+        pushStep('base', `+${formatNumber(add)} 爆伤+1×`, `${prefix}${def.name} +${formatNumber(add)}，暴击倍率 +1.0×`);
+        return;
+      }
+      case 'diamond_8': {
+        const diag = getDiagonalNeighbors(idx).filter((n) => board[n] !== null);
+        const factor = 1 + diag.length * 0.65 * multLvScale;
+        mult *= factor;
+        pushStep(
+          'mult',
+          diag.length > 0 ? `斜角×${formatNumber(factor)}` : '无斜角',
+          `${prefix}${def.name} 斜角连携 ${diag.length} 张卡 → 倍率 ×${factor.toFixed(2)}`,
+          diag
+        );
+        return;
+      }
+      case 'spade_9': {
+        const isBack = idx >= 6;
+        const add = (isBack ? 1350 : 450) * lvScale;
+        base += add;
+        pushStep(
+          'base',
+          `+${formatNumber(add)}${isBack ? ' 后排!' : ''}`,
+          `${prefix}${def.name} +${formatNumber(add)}${isBack ? '（后排重炮！）' : ''}`
+        );
+        return;
+      }
+      case 'heart_10': {
+        const factor = 1 + Math.max(1, distinctSuits.size) * 0.45 * (1 + (lv - 1) * 0.14);
+        mult *= factor;
+        pushStep(
+          'mult',
+          `${distinctSuits.size}花色×${factor.toFixed(1)}`,
+          `${prefix}${def.name} ${distinctSuits.size} 种花色 → 总倍率 ×${factor.toFixed(2)}`
+        );
+        return;
+      }
+      case 'club_q': {
+        const add = 350 * lvScale;
+        const baseScale = 1.45 + (lv - 1) * 0.08;
+        base = (base + add) * baseScale;
+        pushStep(
+          'base',
+          `基数×${baseScale.toFixed(2)}!`,
+          `${prefix}${def.name} +${formatNumber(add)} 并将当前基础蓄力整体 ×${baseScale.toFixed(2)}！`
+        );
+        return;
+      }
+
+      // ---------- EPIC (7) ----------
+      case 'diamond_10': {
+        const targets = getLeftRightNeighbors(idx).filter(
+          (n) => board[n] !== null && CARD_MAP[board[n]!]?.role !== 'engine'
+        );
+        pushStep(
+          'engine',
+          `左右再亮!`,
+          `${prefix}${def.name} 令左右相邻卡各额外再点亮 1 次！`,
+          targets
+        );
+        for (const t of targets) resolveSlot(t, depth + 1);
+        return;
+      }
+      case 'diamond_q': {
+        const targets = getUpDownNeighbors(idx).filter(
+          (n) => board[n] !== null && CARD_MAP[board[n]!]?.role !== 'engine'
+        );
+        pushStep(
+          'engine',
+          `上下再亮!`,
+          `${prefix}${def.name} 令上下相邻卡各额外再点亮 1 次！`,
+          targets
+        );
+        for (const t of targets) resolveSlot(t, depth + 1);
+        return;
+      }
+      case 'heart_k': {
+        const rc = getSameRowColIndices(idx).filter((n) => board[n] !== null);
+        const factor = 1 + rc.length * 0.7 * multLvScale;
+        mult *= factor;
+        pushStep(
+          'mult',
+          rc.length > 0 ? `十字×${formatNumber(factor)}` : '无连携',
+          `${prefix}${def.name} 十字覆盖 ${rc.length} 张卡 → 倍率 ×${factor.toFixed(2)}`,
+          rc
+        );
+        return;
+      }
+      case 'spade_a': {
+        const add = 1550 * lvScale;
+        const m = 2.1 * (1 + (lv - 1) * 0.12);
+        base += add;
+        mult *= m;
+        pushStep(
+          'base',
+          `+${formatNumber(add)} ×${m.toFixed(1)}`,
+          `${prefix}${def.name} 注入 +${formatNumber(add)} 且总倍率 ×${m.toFixed(1)}！`
+        );
+        return;
+      }
+      case 'club_j': {
+        const add = 500 * lvScale;
+        base += add;
+        critChance += 0.45;
+        critMult += 2.2;
+        pushStep(
+          'engine',
+          `暴+45% 爆伤+2.2×`,
+          `${prefix}${def.name} +${formatNumber(add)}，暴击率 +45%、爆伤 +2.2×！`
+        );
+        return;
+      }
+      case 'spade_10': {
+        const factor = 1 + emptyCount * 0.85 * (1 + (lv - 1) * 0.14);
+        mult *= factor;
+        pushStep(
+          'mult',
+          `${emptyCount}空位×${factor.toFixed(2)}`,
+          `${prefix}${def.name} ${emptyCount} 个已解锁空位 → 总倍率 ×${factor.toFixed(2)}！`
+        );
+        return;
+      }
+      case 'club_k': {
+        const add = 450 * lvScale + Math.sqrt(Math.max(1, mult)) * 280 * (1 + (lv - 1) * 0.15);
+        base += add;
+        pushStep(
+          'base',
+          `倍率反哺 +${formatNumber(add)}`,
+          `${prefix}${def.name} 将当前倍率开方反哺为 +${formatNumber(add)} 基础伤！`
+        );
+        return;
+      }
+
+      // ---------- LEGENDARY (6) ----------
+      case 'royal_flush': {
+        const factor = 4.2 * multLvScale;
+        mult *= factor;
+        critMult *= 1.8;
+        pushStep(
+          'mult',
+          `全场×${factor.toFixed(1)} 爆×1.8`,
+          `${prefix}👑 ${def.name} 降临 → 总倍率 ×${factor.toFixed(1)}，暴击倍率 ×1.8！`
+        );
+        return;
+      }
+      case 'golden_ace': {
+        let add = 4500 * lvScale;
+        if (triggerCounts[idx] > 1) {
+          add *= Math.pow(2, Math.min(5, triggerCounts[idx] - 1));
+        }
+        base += add;
+        pushStep(
+          'base',
+          `+${formatNumber(add)}`,
+          `${prefix}✨ ${def.name} 第 ${triggerCounts[idx]} 次蓄力 → +${formatNumber(add)} 基础伤！`
+        );
+        return;
+      }
+      case 'center_emperor': {
+        const isCenter = idx === 4;
+        const factor = (isCenter ? 6.5 : 2.2) * multLvScale;
+        mult *= factor;
+        pushStep(
+          'mult',
+          isCenter ? `C位×${factor.toFixed(1)}!` : `×${factor.toFixed(1)}`,
+          `${prefix}🏛️ ${def.name}${isCenter ? ' 坐镇正中！' : '（未在正中）'} → 总倍率 ×${factor.toFixed(1)}！`
+        );
+        return;
+      }
+      case 'blood_baron': {
+        let factor = 1 + redBlackCount * 0.9 * (1 + (lv - 1) * 0.14);
+        if (allRedBlack) factor *= 1.8;
+        mult *= factor;
+        pushStep(
+          'mult',
+          `红黑×${factor.toFixed(2)}`,
+          `${prefix}🩸 ${def.name}（${redBlackCount}张红/黑桃${allRedBlack ? '·纯色达成!' : ''}）→ 倍率 ×${factor.toFixed(2)}`
+        );
+        return;
+      }
+      case 'revolver_six': {
+        const candidates = occupiedIndices.filter(
+          (i) => i !== idx && board[i] && CARD_MAP[board[i]!]?.role !== 'engine' && CARD_MAP[board[i]!]?.id !== 'quantum_mirror'
+        );
+        pushStep(
+          'engine',
+          `🔫 4连射!`,
+          `${prefix}🔫 ${def.name} 扣动扳机 → 随机连射点亮 4 次！`,
+          candidates
+        );
+        if (candidates.length > 0) {
+          for (let s = 0; s < 4; s++) {
+            const pick = candidates[Math.floor(Math.random() * candidates.length)];
+            resolveSlot(pick, depth + 1);
+          }
+        }
+        return;
+      }
+      case 'midas_chip': {
+        const add = 1200 * lvScale;
+        const factor = 2.8 + (lv - 1) * 0.25;
+        base = (base + add) * factor;
+        pushStep(
+          'base',
+          `基数×${factor.toFixed(1)}!`,
+          `${prefix}🪙 ${def.name} 点石成金 → 基础蓄力一口气 ×${factor.toFixed(1)}！`
+        );
+        return;
+      }
+
+      // ---------- MYTHIC (5) ----------
+      case 'crazy_joker': {
+        const perSuit = 1.6 + (lv - 1) * 0.06;
+        const factor = Math.pow(perSuit, Math.max(1, distinctSuits.size));
+        mult *= factor;
+        const canCarnival = triggerCounts[idx] === 1;
+        pushStep(
+          'mythic',
+          canCarnival ? `🌈 ×${formatNumber(factor)} 输出再亮!` : `🌈 ×${formatNumber(factor)}`,
+          canCarnival
+            ? `${prefix}🃏 疯狂小丑：${distinctSuits.size} 种花色 → 总倍率 ×${formatNumber(factor)}，并令全场输出卡再亮一轮！`
+            : `${prefix}🃏 疯狂小丑回响 → 总倍率 ×${formatNumber(factor)}！`
+        );
+        if (canCarnival) {
+          for (let k = 0; k < 9; k++) {
+            if (k !== idx && board[k] && CARD_MAP[board[k]!]?.role === 'damage') {
+              resolveSlot(k, depth + 1);
+            }
+          }
+        }
+        return;
+      }
+      case 'pack_god_hand': {
+        const add = 15000 * lvScale;
+        base += add;
+        if (triggerCounts[idx] === 1) {
+          const exp = 1.18 + Math.min(0.12, (lv - 1) * 0.02);
+          mult = Math.max(mult * 3.5, Math.pow(Math.max(2, mult), exp));
+          critChance += 0.35;
+          pushStep(
+            'mythic',
+            `🌈 倍率^${exp.toFixed(2)}!`,
+            `${prefix}🌈 神之发牌手：+${formatNumber(add)} 基数，总倍率拉升至 ${exp.toFixed(2)} 次方！`
+          );
+        } else {
+          mult *= 3.5;
+          pushStep(
+            'mythic',
+            `🌈 +${formatNumber(add)} ×3.5`,
+            `${prefix}🌈 神之发牌手连携：+${formatNumber(add)} 基数，总倍率 ×3.5！`
+          );
+        }
+        return;
+      }
+      case 'quantum_mirror': {
+        const col = idx % 3;
+        const leftIdx = col > 0 ? idx - 1 : -1;
+        const leftId = leftIdx !== -1 ? board[leftIdx] : null;
+        if (col === 0) {
+          pushStep('mythic', '🪞 最左列', `${prefix}🪞 量子魔镜位于最左列（#1/#4/#7），左侧无格子`);
+          return;
+        }
+        if (!leftId) {
+          pushStep('mythic', '🪞 左侧空', `${prefix}🪞 量子魔镜左侧为空位`);
+          return;
+        }
+        if (leftId === 'quantum_mirror') {
+          pushStep('mythic', '🪞 不可套娃', `${prefix}🪞 量子魔镜无法复制另一张量子魔镜`);
+          return;
+        }
+        pushStep(
+          'mythic',
+          `🪞 复制×2!`,
+          `${prefix}🪞 量子魔镜：完整复制【${CARD_MAP[leftId].name}】并连续触发 2 次！`,
+          [leftIdx]
+        );
+        resolveSlot(idx, depth + 1, false, leftId);
+        resolveSlot(idx, depth + 1, false, leftId);
+        return;
+      }
+      case 'overcrit_nova': {
+        const add = 6000 * lvScale;
+        base += add;
+        critChance += 0.8 + (lv - 1) * 0.1;
+        hasOvercritNova = true;
+        pushStep(
+          'mythic',
+          `⚡ 溢暴觉醒!`,
+          `${prefix}⚡ 超暴新星：+${formatNumber(add)} 基数，暴击率 +${Math.round((0.8 + (lv - 1) * 0.1) * 100)}%，开启溢暴转化！`
+        );
+        return;
+      }
+      case 'void_dealer': {
+        const add = 8000 * lvScale;
+        base += add;
+        if (emptyCount > 0) {
+          const factor = 1 + emptyCount * 2.2 * (1 + (lv - 1) * 0.16);
+          mult *= factor;
+          pushStep(
+            'mythic',
+            `🌌 ${emptyCount}空×${factor.toFixed(1)}`,
+            `${prefix}🌌 虚空荷官：${emptyCount} 个已解锁空位 → 总倍率 ×${factor.toFixed(1)}！`
+          );
+        } else {
+          const factor = 7 * (1 + (lv - 1) * 0.14);
+          mult *= factor;
+          base *= 1.8;
+          pushStep(
+            'mythic',
+            `🌌 满编×${factor.toFixed(1)} 基×1.8`,
+            `${prefix}🌌 虚空荷官满编共鸣 → 总倍率 ×${factor.toFixed(1)}、基础蓄力 ×1.8！`
+          );
+        }
+        return;
+      }
+    }
+  };
+
+  // Pass 1: Scan 3x3 board from slot 0 -> 8
+  for (let i = 0; i < 9; i++) {
+    if (board[i]) resolveSlot(i, 0);
+  }
+
+  // Pass 2: Talent "连环重拳回响"
+  const echoLv = talents.punch_echo ?? 0;
+  if (echoLv > 0 && occupiedIndices.length > 0) {
+    for (let e = 0; e < echoLv; e++) {
+      const randIdx = occupiedIndices[Math.floor(Math.random() * occupiedIndices.length)];
+      resolveSlot(randIdx, 1, true);
+    }
+  }
+
+  if (base <= 0 && occupiedIndices.length > 0) base = 50;
+
+  // Pass 3: Overcrit Nova conversion if critChance > 100%
+  if (hasOvercritNova && critChance > 1.0) {
+    const excessSteps = Math.floor((critChance - 1.0) * 10);
+    if (excessSteps > 0) {
+      const overFactor = Math.pow(1.35, excessSteps);
+      critMult *= overFactor;
+      steps.push({
+        slotIndex: null,
+        kind: 'mythic',
+        badge: `⚡ 溢暴×${formatNumber(overFactor)}`,
+        logText: `⚡ 超暴新星转化 ${Math.round((critChance - 1) * 100)}% 溢出暴击 → 爆伤额外 ×${formatNumber(overFactor)}！`,
+        baseAfter: base,
+        multAfter: mult,
+        critChanceAfter: critChance,
+        critMultAfter: critMult,
+      });
+    }
+  }
+
+  // Pass 4: Poker Synergy Stage Multiplier
+  const synergy = evaluatePokerSynergy(board);
+  if (synergy.multiplier > 1) {
+    mult *= synergy.multiplier;
+    steps.push({
+      slotIndex: null,
+      kind: 'synergy',
+      badge: `♠ ${synergy.name} ×${synergy.multiplier}`,
+      logText: `主题牌型【${synergy.name}】触发 → 总倍率 ×${synergy.multiplier}！`,
+      baseAfter: base,
+      multAfter: mult,
+      critChanceAfter: critChance,
+      critMultAfter: critMult,
+    });
+  }
+
+  // Pass 5: Talent Global ATK Multiplier
+  const atkLv = talents.global_atk ?? 0;
+  if (atkLv > 0) {
+    const tMult = Math.pow(1.55, atkLv);
+    mult *= tMult;
+    steps.push({
+      slotIndex: null,
+      kind: 'mult',
+      badge: `🔥 天赋增幅 ×${tMult.toFixed(1)}`,
+      logText: `全局天赋「重拳增幅 Lv.${atkLv}」→ 总倍率 ×${tMult.toFixed(1)}`,
+      baseAfter: base,
+      multAfter: mult,
+      critChanceAfter: critChance,
+      critMultAfter: critMult,
+    });
+  }
+
+  const isCrit = Math.random() < Math.min(1, critChance);
+  const finalCritMult = isCrit ? critMult : 1;
+  const finalDamage = Math.floor(base * mult * finalCritMult);
+
+  return {
+    steps,
+    finalBase: base,
+    finalMult: mult,
+    isCrit,
+    finalCritMult,
+    finalDamage,
+  };
+}
+
+export function rollCardFromPack(tier: PackTier, luckyLevel: number): string {
+  const luckBoost = 1 + luckyLevel * 0.8;
+  const weights: Record<Rarity, number> =
+    tier === 'basic'
+      ? {
+          common: 56,
+          uncommon: 27,
+          rare: 11.5 * Math.pow(luckBoost, 0.5),
+          epic: 4.4 * Math.pow(luckBoost, 0.75),
+          legendary: 0.95 * luckBoost,
+          mythic: 0.15 * Math.pow(luckBoost, 1.25),
+        }
+      : tier === 'gold'
+        ? {
+            common: 14,
+            uncommon: 26,
+            rare: 32,
+            epic: 19 * Math.pow(luckBoost, 0.5),
+            legendary: 7.2 * Math.pow(luckBoost, 0.85),
+            mythic: 1.8 * Math.pow(luckBoost, 1.15),
+          }
+        : {
+            common: 0,
+            uncommon: 6,
+            rare: 22,
+            epic: 36,
+            legendary: 24 * Math.pow(luckBoost, 0.5),
+            mythic: 12 * Math.pow(luckBoost, 0.8),
+          };
+
+  const entries = Object.entries(weights) as [Rarity, number][];
+  const total = entries.reduce((sum, [, w]) => sum + w, 0);
+  let r = Math.random() * total;
+  let pickedRarity: Rarity = 'common';
+  for (const [rar, w] of entries) {
+    r -= w;
+    if (r <= 0) {
+      pickedRarity = rar;
+      break;
+    }
+  }
+  const pool = STAGE1_CARDS.filter((c) => c.rarity === pickedRarity);
+  const chosen = pool[Math.floor(Math.random() * pool.length)] ?? STAGE1_CARDS[0];
+  return chosen.id;
+}
+
+export function computePacksFromDamage(
+  totalDamage: number,
+  packTalentLv: number,
+  bossStageIdx = 0
+): { basic: number; gold: number; mythic: number } {
+  const mult = 1 + packTalentLv * 0.3;
+  if (totalDamage <= 0) return { basic: 1, gold: 0, mythic: 0 };
+
+  const basic = Math.max(1, Math.floor((1 + Math.pow(totalDamage / 1_200, 0.32)) * mult));
+  const gold =
+    totalDamage >= 25_000
+      ? Math.max(1, Math.floor(Math.pow(totalDamage / 25_000, 0.28) * mult))
+      : 0;
+  // Mythic God Packs only unlock from Boss Stage 6 (index >= 5) onwards!
+  const mythic =
+    bossStageIdx >= 5 && totalDamage >= 15_000_000
+      ? Math.max(1, Math.floor(Math.pow(totalDamage / 15_000_000, 0.24) * mult))
+      : 0;
+
+  return {
+    basic: Math.min(basic, 40),
+    gold: Math.min(gold, 25),
+    mythic: Math.min(mythic, 12),
+  };
+}

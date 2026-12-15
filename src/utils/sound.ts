@@ -1,0 +1,515 @@
+import { Rarity } from '../types';
+
+class SoundFX {
+  private ctx: AudioContext | null = null;
+  private master: DynamicsCompressorNode | null = null;
+  private distCurveCache: Record<number, Float32Array<ArrayBuffer>> = {};
+  private sharedNoiseBuf: AudioBuffer | null = null;
+  public muted = false;
+
+  /** Pre-warm AudioContext on first pointer interaction so the very first punch never hitches */
+  warmUp() {
+    this.getAudio();
+  }
+
+  private getAudio(): { ctx: AudioContext; out: AudioNode } | null {
+    if (this.muted || typeof window === 'undefined') return null;
+    if (!this.ctx) {
+      const AudioCtx =
+        window.AudioContext ||
+        (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+      if (!AudioCtx) return null;
+      this.ctx = new AudioCtx();
+
+      const comp = this.ctx.createDynamicsCompressor();
+      comp.threshold.setValueAtTime(-14, this.ctx.currentTime);
+      comp.knee.setValueAtTime(12, this.ctx.currentTime);
+      comp.ratio.setValueAtTime(6, this.ctx.currentTime);
+      comp.attack.setValueAtTime(0.002, this.ctx.currentTime);
+      comp.release.setValueAtTime(0.15, this.ctx.currentTime);
+      comp.connect(this.ctx.destination);
+      this.master = comp;
+
+      // Pre-allocate a single reusable 0.6s noise buffer (zero GC/allocation on hits!)
+      const len = Math.floor(this.ctx.sampleRate * 0.6);
+      const buf = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
+      const data = buf.getChannelData(0);
+      for (let i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
+      this.sharedNoiseBuf = buf;
+    }
+    if (this.ctx.state === 'suspended') {
+      this.ctx.resume().catch(() => {});
+    }
+    return { ctx: this.ctx, out: this.master ?? this.ctx.destination };
+  }
+
+  private getDistortionCurve(amount = 28): Float32Array<ArrayBuffer> {
+    if (this.distCurveCache[amount]) return this.distCurveCache[amount];
+    const samples = 1024;
+    const curve = new Float32Array(new ArrayBuffer(samples * 4));
+    const deg = Math.PI / 180;
+    for (let i = 0; i < samples; i++) {
+      const x = (i * 2) / samples - 1;
+      curve[i] = ((3 + amount) * x * 20 * deg) / (Math.PI + amount * Math.abs(x));
+    }
+    this.distCurveCache[amount] = curve;
+    return curve;
+  }
+
+  private makeNoiseBuffer(ctx: AudioContext, _durationSec: number): AudioBuffer {
+    if (this.sharedNoiseBuf) return this.sharedNoiseBuf;
+    const len = Math.max(1, Math.floor(ctx.sampleRate * 0.5));
+    const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+    const data = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
+    this.sharedNoiseBuf = buf;
+    return buf;
+  }
+
+  /**
+   * Punchy "DONG!" that climbs unmistakably from low to high across the cascade,
+   * building unstoppable hype toward the final climax punch!
+   */
+  playStep(
+    stepIdx: number,
+    totalSteps: number,
+    kind: 'base' | 'mult' | 'engine' | 'mythic' | 'synergy'
+  ) {
+    const audio = this.getAudio();
+    if (!audio) return;
+    const { ctx, out } = audio;
+    const now = ctx.currentTime;
+
+    // Progress 0..1 across the cascade, climbing ~18 semitones (1.5 octaves) cleanly!
+    const progress = totalSteps <= 1 ? 0.5 : Math.min(1, stepIdx / Math.max(1, totalSteps - 1));
+    const semitones = Math.round(progress * 15); // climbs steadily from low A2 -> high C4/D4
+    const pitchRatio = Math.pow(2, semitones / 12);
+
+    // 1. Thick punchy "DONG!" drum body (stays weighty while pitch climbs)
+    const osc = ctx.createOscillator();
+    const shaper = ctx.createWaveShaper();
+    shaper.curve = this.getDistortionCurve(kind === 'mythic' ? 40 : 24);
+    const gain = ctx.createGain();
+
+    osc.type = 'sine';
+    const baseStart = 110 * pitchRatio;
+    const baseEnd = Math.max(42, 46 * Math.pow(pitchRatio, 0.72));
+    const dur = kind === 'mythic' || kind === 'synergy' ? 0.22 : 0.14;
+
+    osc.frequency.setValueAtTime(baseStart * 1.45, now);
+    osc.frequency.exponentialRampToValueAtTime(baseEnd, now + dur * 0.75);
+
+    gain.gain.setValueAtTime(kind === 'mythic' ? 0.48 : 0.36, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+
+    osc.connect(shaper);
+    shaper.connect(gain);
+    gain.connect(out);
+    osc.start(now);
+    osc.stop(now + dur + 0.02);
+
+    // 2. Rising brassy power-tone (makes the low -> high progression super clear & hype!)
+    const toneRoot = 130.81 * pitchRatio; // C3 climbing up to ~E4
+    const harmonics = kind === 'mythic' || kind === 'synergy' ? [1, 1.5, 2] : kind === 'mult' ? [1, 1.5] : [1];
+    harmonics.forEach((h, hi) => {
+      const hOsc = ctx.createOscillator();
+      const lp = ctx.createBiquadFilter();
+      const hg = ctx.createGain();
+      hOsc.type = hi === 0 ? 'sawtooth' : 'triangle';
+      hOsc.frequency.setValueAtTime(toneRoot * h, now);
+
+      lp.type = 'lowpass';
+      lp.frequency.setValueAtTime(600 + progress * 2200, now);
+      lp.frequency.exponentialRampToValueAtTime(240 + progress * 600, now + 0.18);
+
+      hg.gain.setValueAtTime((kind === 'mythic' ? 0.14 : 0.1) / (hi + 1), now);
+      hg.gain.exponentialRampToValueAtTime(0.001, now + 0.19);
+
+      hOsc.connect(lp);
+      lp.connect(hg);
+      hg.connect(out);
+      hOsc.start(now);
+      hOsc.stop(now + 0.21);
+    });
+
+    // 3. Crisp card-snap transient
+    const snap = ctx.createBufferSource();
+    snap.buffer = this.makeNoiseBuffer(ctx, 0.04);
+    const bp = ctx.createBiquadFilter();
+    bp.type = 'bandpass';
+    bp.frequency.setValueAtTime(1200 + progress * 2200, now);
+    bp.Q.setValueAtTime(1.4, now);
+    const snapGain = ctx.createGain();
+    snapGain.gain.setValueAtTime(kind === 'engine' ? 0.24 : 0.15, now);
+    snapGain.gain.exponentialRampToValueAtTime(0.001, now + 0.038);
+    snap.connect(bp);
+    bp.connect(snapGain);
+    snapGain.connect(out);
+    snap.start(now);
+    snap.stop(now + 0.045);
+  }
+
+  /**
+   * CLIMAX ONE-PUNCH:
+   * Highest blazing power chord + crash explosion + massive 808 "DONG-BOOM!!" sub slam!
+   */
+  playPunch(isMega: boolean) {
+    const audio = this.getAudio();
+    if (!audio) return;
+    const { ctx, out } = audio;
+    const now = ctx.currentTime;
+
+    // 1. MASSIVE 808 Sub-bass slam ("DONG——!!")
+    const sub = ctx.createOscillator();
+    const subShaper = ctx.createWaveShaper();
+    subShaper.curve = this.getDistortionCurve(isMega ? 55 : 38);
+    const subGain = ctx.createGain();
+
+    sub.type = 'sine';
+    sub.frequency.setValueAtTime(isMega ? 220 : 185, now);
+    sub.frequency.exponentialRampToValueAtTime(28, now + (isMega ? 0.52 : 0.36));
+
+    subGain.gain.setValueAtTime(isMega ? 0.85 : 0.68, now);
+    subGain.gain.exponentialRampToValueAtTime(0.001, now + (isMega ? 0.58 : 0.4));
+
+    sub.connect(subShaper);
+    subShaper.connect(subGain);
+    subGain.connect(out);
+    sub.start(now);
+    sub.stop(now + (isMega ? 0.6 : 0.42));
+
+    // 2. HIGHEST-PITCH CLIMAX EXPLOSION CHORD (C5 + G5 + C6 + E6 blazing brass/synth burst!)
+    const peakNotes = isMega
+      ? [523.25, 783.99, 1046.5, 1318.51, 1567.98]
+      : [523.25, 783.99, 1046.5];
+    peakNotes.forEach((freq, idx) => {
+      const o = ctx.createOscillator();
+      const lp = ctx.createBiquadFilter();
+      const g = ctx.createGain();
+      o.type = idx % 2 === 0 ? 'sawtooth' : 'triangle';
+      o.frequency.setValueAtTime(freq, now);
+      // Slight triumphant pitch flare at attack
+      o.frequency.exponentialRampToValueAtTime(freq * 1.015, now + 0.06);
+      o.frequency.exponentialRampToValueAtTime(freq, now + 0.25);
+
+      lp.type = 'lowpass';
+      lp.frequency.setValueAtTime(6500, now);
+      lp.frequency.exponentialRampToValueAtTime(1200, now + (isMega ? 0.52 : 0.35));
+
+      g.gain.setValueAtTime(isMega ? 0.14 : 0.11, now);
+      g.gain.exponentialRampToValueAtTime(0.001, now + (isMega ? 0.55 : 0.38));
+
+      o.connect(lp);
+      lp.connect(g);
+      g.connect(out);
+      o.start(now);
+      o.stop(now + (isMega ? 0.58 : 0.4));
+    });
+
+    // 3. Explosive bright crash + crunch transient
+    const crash = ctx.createBufferSource();
+    crash.buffer = this.makeNoiseBuffer(ctx, isMega ? 0.42 : 0.24);
+    const hp = ctx.createBiquadFilter();
+    hp.type = 'bandpass';
+    hp.frequency.setValueAtTime(isMega ? 4200 : 2800, now);
+    hp.Q.setValueAtTime(0.7, now);
+
+    const crashGain = ctx.createGain();
+    crashGain.gain.setValueAtTime(isMega ? 0.42 : 0.28, now);
+    crashGain.gain.exponentialRampToValueAtTime(0.001, now + (isMega ? 0.4 : 0.22));
+
+    crash.connect(hp);
+    hp.connect(crashGain);
+    crashGain.connect(out);
+    crash.start(now);
+    crash.stop(now + (isMega ? 0.44 : 0.25));
+  }
+
+  /** Foil pack rip "TSHHH—" only (for sequential card-by-card reveal) */
+  playPackTear() {
+    const audio = this.getAudio();
+    if (!audio) return;
+    const { ctx, out } = audio;
+    const now = ctx.currentTime;
+
+    const tear = ctx.createBufferSource();
+    tear.buffer = this.makeNoiseBuffer(ctx, 0.22);
+    const bp = ctx.createBiquadFilter();
+    bp.type = 'bandpass';
+    bp.frequency.setValueAtTime(1400, now);
+    bp.frequency.exponentialRampToValueAtTime(5600, now + 0.19);
+    bp.Q.setValueAtTime(1.1, now);
+
+    const tearGain = ctx.createGain();
+    tearGain.gain.setValueAtTime(0.3, now);
+    tearGain.gain.exponentialRampToValueAtTime(0.001, now + 0.21);
+
+    tear.connect(bp);
+    bp.connect(tearGain);
+    tearGain.connect(out);
+    tear.start(now);
+    tear.stop(now + 0.22);
+  }
+
+  /**
+   * Escalating rarity-upgrade hit while a face-down card levels up:
+   * tierIdx: 1=绿, 2=蓝, 3=紫, 4=金, 5=彩
+   */
+  playRarityUpgrade(tierIdx: number) {
+    const audio = this.getAudio();
+    if (!audio) return;
+    const { ctx, out } = audio;
+    const now = ctx.currentTime;
+
+    // Semitone climb: 1->+2, 2->+5, 3->+8, 4->+12, 5->+16 (dramatic hype!)
+    const semitoneSteps = [0, 2, 5, 8, 12, 16];
+    const semi = semitoneSteps[Math.min(tierIdx, 5)] ?? 0;
+    const ratio = Math.pow(2, semi / 12);
+
+    // 1. Punchy rising "DONG!" body
+    const osc = ctx.createOscillator();
+    const shaper = ctx.createWaveShaper();
+    shaper.curve = this.getDistortionCurve(tierIdx >= 4 ? 48 : 26);
+    const g = ctx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(135 * ratio, now);
+    osc.frequency.exponentialRampToValueAtTime(52 * Math.pow(ratio, 0.7), now + 0.17);
+    g.gain.setValueAtTime(tierIdx >= 4 ? 0.52 : 0.38, now);
+    g.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
+    osc.connect(shaper);
+    shaper.connect(g);
+    g.connect(out);
+    osc.start(now);
+    osc.stop(now + 0.22);
+
+    // 2. Energy charge power-tone (gets richer for purple/gold/mythic)
+    const root = 164.81 * ratio;
+    const mults = tierIdx >= 5 ? [1, 1.5, 2, 2.5] : tierIdx >= 4 ? [1, 1.5, 2] : tierIdx >= 3 ? [1, 1.5] : [1];
+    mults.forEach((m, i) => {
+      const o = ctx.createOscillator();
+      const lp = ctx.createBiquadFilter();
+      const og = ctx.createGain();
+      o.type = i === 0 ? 'sawtooth' : 'triangle';
+      o.frequency.setValueAtTime(root * m, now);
+      lp.type = 'lowpass';
+      lp.frequency.setValueAtTime(900 + tierIdx * 750, now);
+      lp.frequency.exponentialRampToValueAtTime(300 + tierIdx * 220, now + 0.22);
+      og.gain.setValueAtTime((0.11 + tierIdx * 0.012) / (i + 1), now);
+      og.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
+      o.connect(lp);
+      lp.connect(og);
+      og.connect(out);
+      o.start(now);
+      o.stop(now + 0.26);
+    });
+  }
+
+  /** Crisp 3D card flip snap + final reveal accent */
+  playCardFlip(rarity: Rarity) {
+    const audio = this.getAudio();
+    if (!audio) return;
+    const { ctx, out } = audio;
+    const now = ctx.currentTime;
+
+    // 1. Crisp card flip "whoosh-snap"
+    const snap = ctx.createBufferSource();
+    snap.buffer = this.makeNoiseBuffer(ctx, 0.08);
+    const bp = ctx.createBiquadFilter();
+    bp.type = 'bandpass';
+    bp.frequency.setValueAtTime(2200, now);
+    bp.frequency.exponentialRampToValueAtTime(900, now + 0.07);
+    bp.Q.setValueAtTime(1.4, now);
+    const sg = ctx.createGain();
+    sg.gain.setValueAtTime(0.24, now);
+    sg.gain.exponentialRampToValueAtTime(0.001, now + 0.075);
+    snap.connect(bp);
+    bp.connect(sg);
+    sg.connect(out);
+    snap.start(now);
+    snap.stop(now + 0.085);
+
+    // 2. Final reveal boom for Gold / Mythic
+    if (rarity === 'legendary' || rarity === 'mythic') {
+      const isMythic = rarity === 'mythic';
+      const notes = isMythic ? [523.25, 783.99, 1046.5, 1318.51, 1567.98] : [392, 587.33, 783.99, 987.77];
+      notes.forEach((f, idx) => {
+        const o = ctx.createOscillator();
+        const lp = ctx.createBiquadFilter();
+        const g = ctx.createGain();
+        o.type = idx % 2 === 0 ? 'sawtooth' : 'triangle';
+        o.frequency.setValueAtTime(f, now);
+        lp.type = 'lowpass';
+        lp.frequency.setValueAtTime(5200, now);
+        lp.frequency.exponentialRampToValueAtTime(900, now + 0.45);
+        g.gain.setValueAtTime(isMythic ? 0.13 : 0.1, now);
+        g.gain.exponentialRampToValueAtTime(0.001, now + 0.48);
+        o.connect(lp);
+        lp.connect(g);
+        g.connect(out);
+        o.start(now);
+        o.stop(now + 0.5);
+      });
+
+      const sub = ctx.createOscillator();
+      const subG = ctx.createGain();
+      sub.type = 'sine';
+      sub.frequency.setValueAtTime(175, now);
+      sub.frequency.exponentialRampToValueAtTime(32, now + 0.36);
+      subG.gain.setValueAtTime(isMythic ? 0.65 : 0.45, now);
+      subG.gain.exponentialRampToValueAtTime(0.001, now + 0.4);
+      sub.connect(subG);
+      subG.connect(out);
+      sub.start(now);
+      sub.stop(now + 0.42);
+    }
+  }
+
+  /** Foil pack rip "TSHHH—" followed by a solid bass drop "DONG!" */
+  playPackRip(bestRarity: Rarity) {
+    const audio = this.getAudio();
+    if (!audio) return;
+    const { ctx, out } = audio;
+    const now = ctx.currentTime;
+
+    const tear = ctx.createBufferSource();
+    tear.buffer = this.makeNoiseBuffer(ctx, 0.16);
+    const hp = ctx.createBiquadFilter();
+    hp.type = 'bandpass';
+    hp.frequency.setValueAtTime(1800, now);
+    hp.frequency.exponentialRampToValueAtTime(5200, now + 0.14);
+    hp.Q.setValueAtTime(1.2, now);
+
+    const tearGain = ctx.createGain();
+    tearGain.gain.setValueAtTime(0.24, now);
+    tearGain.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
+
+    tear.connect(hp);
+    hp.connect(tearGain);
+    tearGain.connect(out);
+    tear.start(now);
+    tear.stop(now + 0.16);
+
+    const isHigh = bestRarity === 'epic' || bestRarity === 'legendary' || bestRarity === 'mythic';
+    const dropTime = now + 0.09;
+    const sub = ctx.createOscillator();
+    const g = ctx.createGain();
+    sub.type = 'sine';
+    sub.frequency.setValueAtTime(isHigh ? 160 : 120, dropTime);
+    sub.frequency.exponentialRampToValueAtTime(36, dropTime + (isHigh ? 0.3 : 0.16));
+    g.gain.setValueAtTime(isHigh ? 0.55 : 0.35, dropTime);
+    g.gain.exponentialRampToValueAtTime(0.001, dropTime + (isHigh ? 0.34 : 0.18));
+    sub.connect(g);
+    g.connect(out);
+    sub.start(dropTime);
+    sub.stop(dropTime + 0.36);
+
+    if (isHigh) {
+      const chord =
+        bestRarity === 'mythic'
+          ? [261.63, 392, 523.25, 659.25, 783.99]
+          : bestRarity === 'legendary'
+            ? [261.63, 392, 523.25, 659.25]
+            : [261.63, 392, 523.25];
+      chord.forEach((f) => {
+        const o = ctx.createOscillator();
+        const lp = ctx.createBiquadFilter();
+        const og = ctx.createGain();
+        o.type = 'sawtooth';
+        o.frequency.setValueAtTime(f, dropTime);
+        lp.type = 'lowpass';
+        lp.frequency.setValueAtTime(2800, dropTime);
+        lp.frequency.exponentialRampToValueAtTime(450, dropTime + 0.42);
+        og.gain.setValueAtTime(0.11, dropTime);
+        og.gain.exponentialRampToValueAtTime(0.001, dropTime + 0.45);
+        o.connect(lp);
+        lp.connect(og);
+        og.connect(out);
+        o.start(dropTime);
+        o.stop(dropTime + 0.46);
+      });
+    }
+  }
+
+  playUpgrade() {
+    const audio = this.getAudio();
+    if (!audio) return;
+    const { ctx, out } = audio;
+    const now = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    const g = ctx.createGain();
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(180, now);
+    osc.frequency.exponentialRampToValueAtTime(360, now + 0.08);
+    g.gain.setValueAtTime(0.28, now);
+    g.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+    osc.connect(g);
+    g.connect(out);
+    osc.start(now);
+    osc.stop(now + 0.15);
+  }
+
+  /** Crisp cascading "clatter/pop" shower when packs burst out of the Boss! */
+  playPackBurst(count: number, hasHighTier: boolean) {
+    const audio = this.getAudio();
+    if (!audio) return;
+    const { ctx, out } = audio;
+    const now = ctx.currentTime;
+    const pops = Math.min(8, Math.max(2, count));
+    for (let i = 0; i < pops; i++) {
+      const t = now + i * 0.055;
+      const osc = ctx.createOscillator();
+      const g = ctx.createGain();
+      osc.type = 'triangle';
+      const base = hasHighTier ? 520 : 380;
+      osc.frequency.setValueAtTime(base + i * 55, t);
+      osc.frequency.exponentialRampToValueAtTime((base + i * 55) * 1.35, t + 0.06);
+      g.gain.setValueAtTime(0.14, t);
+      g.gain.exponentialRampToValueAtTime(0.001, t + 0.09);
+      osc.connect(g);
+      g.connect(out);
+      osc.start(t);
+      osc.stop(t + 0.1);
+    }
+  }
+
+  playBossBreak() {
+    const audio = this.getAudio();
+    if (!audio) return;
+    const { ctx, out } = audio;
+    const now = ctx.currentTime;
+    const shatter = ctx.createBufferSource();
+    shatter.buffer = this.makeNoiseBuffer(ctx, 0.35);
+    const hp = ctx.createBiquadFilter();
+    hp.type = 'highpass';
+    hp.frequency.setValueAtTime(1600, now);
+    const sg = ctx.createGain();
+    sg.gain.setValueAtTime(0.32, now);
+    sg.gain.exponentialRampToValueAtTime(0.001, now + 0.34);
+    shatter.connect(hp);
+    hp.connect(sg);
+    sg.connect(out);
+    shatter.start(now);
+    shatter.stop(now + 0.36);
+
+    [261.63, 392, 523.25, 783.99, 1046.5].forEach((freq, i) => {
+      const osc = ctx.createOscillator();
+      const lp = ctx.createBiquadFilter();
+      const g = ctx.createGain();
+      const t = now + i * 0.04;
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(freq, t);
+      lp.type = 'lowpass';
+      lp.frequency.setValueAtTime(3600, t);
+      lp.frequency.exponentialRampToValueAtTime(600, t + 0.55);
+      g.gain.setValueAtTime(0.13, t);
+      g.gain.exponentialRampToValueAtTime(0.001, t + 0.6);
+      osc.connect(lp);
+      lp.connect(g);
+      g.connect(out);
+      osc.start(t);
+      osc.stop(t + 0.62);
+    });
+  }
+}
+
+export const soundFX = new SoundFX();

@@ -1,0 +1,1897 @@
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { Volume2, VolumeX, RotateCcw, Sparkles, Flame, Layers, Zap, Gift, Lock } from 'lucide-react';
+import { BOSS_STAGES, CARD_MAP, STAGE1_CARDS } from './data/cards';
+import { getTalentCost, getUnlockedSlotIndices, TALENTS } from './data/talents';
+import {
+  buildOnePunchPlan,
+  computePacksFromDamage,
+  copiesNeededForNextLevel,
+  evaluatePokerSynergy,
+  getCardLevelMult,
+  rollCardFromPack,
+} from './engine/gameLogic';
+import { FloatingText, OwnedCard, PackTier, PulledResult, Rarity } from './types';
+import { formatNumber, RARITY_META, SUIT_META } from './utils/format';
+import { soundFX } from './utils/sound';
+
+const SAVE_KEY = 'beat_the_dealer_onepunch_v2';
+
+interface SaveState {
+  owned: Record<string, OwnedCard>;
+  board: (string | null)[];
+  packs: { basic: number; gold: number; mythic: number };
+  dust: number;
+  talents: Record<string, number>;
+  bossStageIdx: number;
+  bestDamage: number;
+  totalRuns: number;
+  autoDustLow: boolean;
+  autoDustTier?: 'off' | 'uncommon' | 'rare';
+}
+
+const INITIAL_SAVE: SaveState = {
+  owned: {
+    spade_2: { cardId: 'spade_2', level: 1, copies: 0, totalPulled: 1 },
+    heart_3: { cardId: 'heart_3', level: 1, copies: 0, totalPulled: 1 },
+    club_4: { cardId: 'club_4', level: 1, copies: 0, totalPulled: 1 },
+  },
+  board: [null, null, null, 'spade_2', 'club_4', 'heart_3', null, null, null],
+  packs: { basic: 2, gold: 0, mythic: 0 },
+  dust: 10,
+  talents: {},
+  bossStageIdx: 0,
+  bestDamage: 0,
+  totalRuns: 0,
+  autoDustLow: false,
+  autoDustTier: 'off',
+};
+
+function loadSave(): SaveState {
+  try {
+    const raw = localStorage.getItem(SAVE_KEY);
+    if (!raw) return INITIAL_SAVE;
+    const parsed = JSON.parse(raw) as Partial<SaveState>;
+    return {
+      ...INITIAL_SAVE,
+      ...parsed,
+      packs: { ...INITIAL_SAVE.packs, ...(parsed.packs ?? {}) },
+      owned: parsed.owned && Object.keys(parsed.owned).length > 0 ? parsed.owned : INITIAL_SAVE.owned,
+      board: Array.isArray(parsed.board) && parsed.board.length === 9 ? parsed.board : INITIAL_SAVE.board,
+    };
+  } catch {
+    return INITIAL_SAVE;
+  }
+}
+
+const RARITY_LIST: Rarity[] = ['common', 'uncommon', 'rare', 'epic', 'legendary', 'mythic'];
+
+const RARITY_ORDER: Record<Rarity, number> = {
+  mythic: 6,
+  legendary: 5,
+  epic: 4,
+  rare: 3,
+  uncommon: 2,
+  common: 1,
+};
+
+interface RevealCardState {
+  result: PulledResult;
+  phase: 'facedown' | 'upgrading' | 'flipped';
+  currentTierIdx: number; // 0..5 (common -> mythic)
+  upgradeTick: number;
+}
+
+interface PackParticle {
+  x: number;
+  y: number;
+  vx: number;
+  vy: number;
+  rot: number;
+  vrot: number;
+  tier: PackTier;
+  life: number;
+  maxLife: number;
+  w: number;
+  h: number;
+}
+
+interface StageUpEvent {
+  clearedName: string;
+  nextName: string;
+  nextAvatar: string;
+  nextGoal: number;
+  bonusText: string;
+  isAllClear: boolean;
+}
+
+const ROLE_LABEL = {
+  damage: '蓄力',
+  buff: '乘区',
+  engine: '引擎',
+  mythic: '彩卡',
+} as const;
+
+function getAdaptiveDescFontSize(text: string, maxPx = 11.5, minPx = 9.5): number {
+  const len = text.length;
+  if (len <= 20) return maxPx;
+  if (len <= 32) return Math.max(minPx, maxPx - 0.8);
+  if (len <= 44) return Math.max(minPx, maxPx - 1.5);
+  return minPx;
+}
+
+export default function App() {
+  const [save, setSave] = useState<SaveState>(loadSave);
+  const [activeTab, setActiveTab] = useState<'packs' | 'collection' | 'talents'>('packs');
+  const [selectedCardId, setSelectedCardId] = useState<string | null>(null);
+  const [muted, setMuted] = useState(false);
+  const [speedMult, setSpeedMult] = useState<1 | 2>(1);
+  const [hoveredCard, setHoveredCard] = useState<{
+    cardId: string;
+    slotIdx: number;
+    x: number;
+    y: number;
+  } | null>(null);
+
+  // One-Punch Cascade State
+  const [isPunching, setIsPunching] = useState(false);
+  const [activeSlot, setActiveSlot] = useState<number | null>(null);
+  const [linkedSlots, setLinkedSlots] = useState<number[]>([]);
+  const [activeBadge, setActiveBadge] = useState<{ slot: number; text: string } | null>(null);
+  const [synergyLit, setSynergyLit] = useState(false);
+  const [cascadeLog, setCascadeLog] = useState<string>('摆好九宫格位置，点击下方「👊 蓄力出拳」逐格点亮轰爆发牌员！');
+
+  // Formula Display State
+  const [dispBase, setDispBase] = useState(0);
+  const [dispMult, setDispMult] = useState(1);
+  const [dispCritChance, setDispCritChance] = useState(0.1);
+  const [dispCritMult, setDispCritMult] = useState(2.0);
+  const [formulaBump, setFormulaBump] = useState<'base' | 'mult' | 'crit' | null>(null);
+  const [lastPunchDamage, setLastPunchDamage] = useState(0);
+
+  // Impact Visual State
+  const [showFist, setShowFist] = useState(false);
+  const [arenaShake, setArenaShake] = useState(false);
+  const [bossBrokenThisRun, setBossBrokenThisRun] = useState(false);
+  const [floatingTexts, setFloatingTexts] = useState<FloatingText[]>([]);
+  const [lastBattleBanner, setLastBattleBanner] = useState<string | null>(null);
+  const [lootPillText, setLootPillText] = useState<string | null>(null);
+  const [packTabPulse, setPackTabPulse] = useState(0);
+  const [stageUpEvent, setStageUpEvent] = useState<StageUpEvent | null>(null);
+  const [bossEnterTick, setBossEnterTick] = useState(0);
+
+  const packCanvasRef = useRef<HTMLCanvasElement | null>(null);
+  const packParticlesRef = useRef<PackParticle[]>([]);
+  const packRafRef = useRef<number | null>(null);
+
+  // Pack reveal state
+  const [lastPulls, setLastPulls] = useState<PulledResult[]>([]);
+  const [pullSummary, setPullSummary] = useState<string | null>(null);
+  const [pendingSummary, setPendingSummary] = useState<string | null>(null);
+  const [revealCards, setRevealCards] = useState<RevealCardState[] | null>(null);
+  const [isRevealing, setIsRevealing] = useState(false);
+  const [bulkShowcase, setBulkShowcase] = useState<{
+    cards: RevealCardState[];
+    totalHighCount: number;
+    done: boolean;
+  } | null>(null);
+
+  const floatIdRef = useRef(1);
+  const timersRef = useRef<number[]>([]);
+  const packTimersRef = useRef<number[]>([]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(SAVE_KEY, JSON.stringify(save));
+    } catch {
+      // ignore
+    }
+  }, [save]);
+
+  useEffect(() => {
+    const warm = () => soundFX.warmUp();
+    window.addEventListener('pointerdown', warm, { once: true });
+    return () => {
+      window.removeEventListener('pointerdown', warm);
+      timersRef.current.forEach((id) => window.clearTimeout(id));
+      packTimersRef.current.forEach((id) => window.clearTimeout(id));
+      if (packRafRef.current !== null) cancelAnimationFrame(packRafRef.current);
+    };
+  }, []);
+
+  /** Silky 60fps Canvas Pack Fountain (zero DOM/Emoji repaint lag!) */
+  const launchPackFountain = (basicCnt: number, goldCnt: number, mythicCnt: number) => {
+    const canvas = packCanvasRef.current;
+    if (!canvas) return;
+    const rect = canvas.getBoundingClientRect();
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.max(1, Math.floor(rect.width * dpr));
+    canvas.height = Math.max(1, Math.floor(rect.height * dpr));
+
+    const addBatch = (tier: PackTier, count: number, cap: number) => {
+      const n = Math.min(cap, count);
+      for (let i = 0; i < n; i++) {
+        const speedX = 140 + Math.random() * 290;
+        const speedY = -(240 + Math.random() * 220);
+        packParticlesRef.current.push({
+          x: 56 + (Math.random() - 0.5) * 18,
+          y: 66 + (Math.random() - 0.5) * 14,
+          vx: speedX,
+          vy: speedY,
+          rot: (Math.random() - 0.5) * 0.6,
+          vrot: (Math.random() - 0.5) * 11,
+          tier,
+          life: 0,
+          maxLife: 0.95 + Math.random() * 0.35,
+          w: tier === 'mythic' ? 28 : tier === 'gold' ? 25 : 22,
+          h: tier === 'mythic' ? 38 : tier === 'gold' ? 34 : 30,
+        });
+      }
+    };
+
+    addBatch('basic', basicCnt, 10);
+    addBatch('gold', goldCnt, 6);
+    addBatch('mythic', mythicCnt, 5);
+
+    if (packRafRef.current !== null) return; // loop already running
+
+    let lastTs = performance.now();
+    const tick = (now: number) => {
+      const dt = Math.min(0.05, (now - lastTs) / 1000);
+      lastTs = now;
+      const cvs = packCanvasRef.current;
+      const ctx = cvs?.getContext('2d');
+      if (!cvs || !ctx) {
+        packRafRef.current = null;
+        return;
+      }
+
+      const dprCur = Math.min(window.devicePixelRatio || 1, 2);
+      ctx.setTransform(dprCur, 0, 0, dprCur, 0, 0);
+      ctx.clearRect(0, 0, rect.width, rect.height);
+
+      const alive: PackParticle[] = [];
+      for (const p of packParticlesRef.current) {
+        p.life += dt;
+        if (p.life >= p.maxLife) continue;
+        p.vy += 860 * dt; // crisp gravity
+        p.x += p.vx * dt;
+        p.y += p.vy * dt;
+        p.rot += p.vrot * dt;
+
+        const t = p.life / p.maxLife;
+        const alpha = t < 0.72 ? 1 : Math.max(0, 1 - (t - 0.72) / 0.28);
+
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.rot);
+
+        // Draw crisp glowing foil card-pack silhouette
+        const hw = p.w / 2;
+        const hh = p.h / 2;
+        if (p.tier === 'mythic') {
+          const grad = ctx.createLinearGradient(-hw, -hh, hw, hh);
+          grad.addColorStop(0, '#f472b6');
+          grad.addColorStop(0.5, '#38bdf8');
+          grad.addColorStop(1, '#fbbf24');
+          ctx.fillStyle = grad;
+          ctx.strokeStyle = '#ffffff';
+        } else if (p.tier === 'gold') {
+          const grad = ctx.createLinearGradient(-hw, -hh, hw, hh);
+          grad.addColorStop(0, '#fde047');
+          grad.addColorStop(1, '#ea580c');
+          ctx.fillStyle = grad;
+          ctx.strokeStyle = '#fef08a';
+        } else {
+          ctx.fillStyle = '#334155';
+          ctx.strokeStyle = '#94a3b8';
+        }
+
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.roundRect(-hw, -hh, p.w, p.h, 4);
+        ctx.fill();
+        ctx.stroke();
+
+        // Foil crimp strip across top & center shine bar
+        ctx.fillStyle = 'rgba(255,255,255,0.45)';
+        ctx.fillRect(-hw + 2, -hh + 3, p.w - 4, 3);
+        ctx.fillStyle = 'rgba(255,255,255,0.22)';
+        ctx.fillRect(-hw + 4, -3, p.w - 8, 6);
+
+        ctx.restore();
+        alive.push(p);
+      }
+
+      packParticlesRef.current = alive;
+      if (alive.length > 0) {
+        packRafRef.current = requestAnimationFrame(tick);
+      } else {
+        ctx.clearRect(0, 0, rect.width, rect.height);
+        packRafRef.current = null;
+      }
+    };
+
+    packRafRef.current = requestAnimationFrame(tick);
+  };
+
+  const unlockedSlots = useMemo(
+    () => new Set(getUnlockedSlotIndices(save.talents.unlock_slots ?? 0)),
+    [save.talents.unlock_slots]
+  );
+
+  const synergy = useMemo(() => evaluatePokerSynergy(save.board), [save.board]);
+
+  const currentBoss = BOSS_STAGES[Math.min(save.bossStageIdx, BOSS_STAGES.length - 1)];
+  const isEndless = save.bossStageIdx >= BOSS_STAGES.length;
+  const bossGoal = isEndless
+    ? Math.floor(
+        BOSS_STAGES[BOSS_STAGES.length - 1].hpGoal *
+          Math.pow(5, save.bossStageIdx - BOSS_STAGES.length + 1)
+      )
+    : currentBoss.hpGoal;
+
+  const toggleMute = () => {
+    soundFX.muted = !muted;
+    setMuted(!muted);
+  };
+
+  const spawnFloat = (text: string, isCrit: boolean, isMythic?: boolean) => {
+    const id = floatIdRef.current++;
+    setFloatingTexts((prev) => [...prev.slice(-8), { id, text, isCrit, isMythic, x: 50, y: 42 }]);
+    const tid = window.setTimeout(() => {
+      setFloatingTexts((prev) => prev.filter((f) => f.id !== id));
+    }, 950);
+    timersRef.current.push(tid);
+  };
+
+  const triggerOnePunch = () => {
+    if (isPunching) return;
+    const hasCard = save.board.some((c) => c !== null);
+    if (!hasCard) {
+      setLastBattleBanner('请先从右侧「我的卡库」放至少 1 张牌到九宫格里！');
+      setActiveTab('collection');
+      return;
+    }
+
+    timersRef.current.forEach((id) => window.clearTimeout(id));
+    timersRef.current = [];
+
+    const plan = buildOnePunchPlan(save.board, save.owned, save.talents, unlockedSlots.size);
+    const stepDelay = speedMult === 2 ? 135 : 290;
+
+    setIsPunching(true);
+    setBossBrokenThisRun(false);
+    setLastBattleBanner(null);
+    setLastPunchDamage(0);
+    setDispBase(0);
+    setDispMult(1);
+    setDispCritChance(0.1 + (save.talents.crit_mastery ?? 0) * 0.1);
+    setDispCritMult(2.0 + (save.talents.crit_mastery ?? 0) * 0.6);
+    setActiveSlot(null);
+    setLinkedSlots([]);
+    setActiveBadge(null);
+    setSynergyLit(false);
+
+    // Schedule each card light-up step!
+    plan.steps.forEach((step, i) => {
+      const tid = window.setTimeout(() => {
+        soundFX.playStep(i, plan.steps.length, step.kind);
+        setActiveSlot(step.slotIndex);
+        setLinkedSlots(step.linkedSlots ?? []);
+        setSynergyLit(step.kind === 'synergy');
+        if (step.slotIndex !== null) {
+          setActiveBadge({ slot: step.slotIndex, text: step.badge });
+        } else {
+          setActiveBadge(null);
+        }
+        setDispBase(step.baseAfter);
+        setDispMult(step.multAfter);
+        setDispCritChance(step.critChanceAfter);
+        setDispCritMult(step.critMultAfter);
+        setCascadeLog(step.logText);
+
+        setFormulaBump(step.kind === 'base' ? 'base' : 'mult');
+        const bTid = window.setTimeout(() => setFormulaBump(null), 140);
+        timersRef.current.push(bTid);
+      }, i * stepDelay);
+      timersRef.current.push(tid);
+    });
+
+    // Brief dramatic pause before THE PUNCH!
+    const punchTime = plan.steps.length * stepDelay + (speedMult === 2 ? 120 : 240);
+    const punchTid = window.setTimeout(() => {
+      setActiveSlot(null);
+      setLinkedSlots([]);
+      setActiveBadge(null);
+      setSynergyLit(false);
+
+      // IMPACT!!
+      setShowFist(true);
+      setArenaShake(true);
+      setLastPunchDamage(plan.finalDamage);
+      if (plan.isCrit) setFormulaBump('crit');
+
+      const brokeSeal = plan.finalDamage >= bossGoal;
+      soundFX.playPunch(brokeSeal || plan.isCrit || plan.finalDamage >= 50_000);
+      if (brokeSeal) {
+        setBossBrokenThisRun(true);
+        const brkTid = window.setTimeout(() => soundFX.playBossBreak(), 160);
+        timersRef.current.push(brkTid);
+      }
+
+      spawnFloat(
+        (plan.isCrit ? '💥 暴击! ' : '👊 ') + formatNumber(plan.finalDamage),
+        plan.isCrit,
+        plan.finalDamage >= 100_000
+      );
+
+      setCascadeLog(
+        plan.isCrit
+          ? `💥 会心核爆一拳！${formatNumber(plan.finalBase)} × ${formatNumber(plan.finalMult)} × 暴击${plan.finalCritMult.toFixed(1)} = ${formatNumber(plan.finalDamage)}！！`
+          : `👊 重拳命中！${formatNumber(plan.finalBase)} × ${formatNumber(plan.finalMult)} = ${formatNumber(plan.finalDamage)}！`
+      );
+
+      const rewardPacks = computePacksFromDamage(
+        plan.finalDamage,
+        save.talents.pack_multiplier ?? 0,
+        save.bossStageIdx
+      );
+      const bonusBasic = brokeSeal && save.bossStageIdx < 2 ? 1 : 0;
+      const bonusGold = brokeSeal && save.bossStageIdx >= 2 ? 1 : 0;
+      const bonusMythic = brokeSeal && save.bossStageIdx >= 5 ? 1 : 0;
+
+      setSave((prev) => ({
+        ...prev,
+        packs: {
+          basic: prev.packs.basic + rewardPacks.basic + bonusBasic,
+          gold: prev.packs.gold + rewardPacks.gold + bonusGold,
+          mythic: prev.packs.mythic + rewardPacks.mythic + bonusMythic,
+        },
+        bestDamage: Math.max(prev.bestDamage, plan.finalDamage),
+        totalRuns: prev.totalRuns + 1,
+      }));
+
+      const parts = [`纸包 ×${rewardPacks.basic + bonusBasic}`];
+      if (rewardPacks.gold + bonusGold > 0) parts.push(`金包 ×${rewardPacks.gold + bonusGold}`);
+      if (rewardPacks.mythic + bonusMythic > 0) parts.push(`彩光神包 ×${rewardPacks.mythic + bonusMythic}`);
+
+      // Trigger 60fps Canvas Pack Fountain Explosion from Boss!
+      const totalBasicDrop = rewardPacks.basic + bonusBasic;
+      const totalGoldDrop = rewardPacks.gold + bonusGold;
+      const totalMythicDrop = rewardPacks.mythic + bonusMythic;
+
+      const lootIcons: string[] = [];
+      if (totalBasicDrop > 0) lootIcons.push(`+${totalBasicDrop} 📦`);
+      if (totalGoldDrop > 0) lootIcons.push(`+${totalGoldDrop} ✨`);
+      if (totalMythicDrop > 0) lootIcons.push(`+${totalMythicDrop} 🌈`);
+
+      const burstTid = window.setTimeout(() => {
+        soundFX.playPackBurst(
+          Math.min(10, totalBasicDrop + totalGoldDrop + totalMythicDrop),
+          totalGoldDrop > 0 || totalMythicDrop > 0
+        );
+        launchPackFountain(totalBasicDrop, totalGoldDrop, totalMythicDrop);
+        setLootPillText(`爆出 ${lootIcons.join('  ')}`);
+        setPackTabPulse((p) => p + 1);
+      }, 100);
+      timersRef.current.push(burstTid);
+
+      const clearBurstTid = window.setTimeout(() => {
+        setLootPillText(null);
+      }, 1500);
+      timersRef.current.push(clearBurstTid);
+
+      // Trigger Stage Clear / Next Boss Promotion Overlay (stays until user clicks!)
+      if (brokeSeal) {
+        const nextIdx = save.bossStageIdx + 1;
+        const nextIsEndless = nextIdx >= BOSS_STAGES.length;
+        const nextBoss = BOSS_STAGES[Math.min(nextIdx, BOSS_STAGES.length - 1)];
+        const nextGoalVal = nextIsEndless
+          ? Math.floor(
+              BOSS_STAGES[BOSS_STAGES.length - 1].hpGoal *
+                Math.pow(5, nextIdx - BOSS_STAGES.length + 1)
+            )
+          : nextBoss.hpGoal;
+
+        const bonusParts: string[] = [];
+        if (bonusBasic > 0) bonusParts.push(`+${bonusBasic} 纸包`);
+        if (bonusGold > 0) bonusParts.push(`+${bonusGold} ✨镀金包`);
+        if (bonusMythic > 0) bonusParts.push(`+${bonusMythic} 🌈彩光神包`);
+
+        const stageTid = window.setTimeout(() => {
+          setStageUpEvent({
+            clearedName: isEndless
+              ? `无尽·卡包之神 Lv.${save.bossStageIdx - BOSS_STAGES.length + 1}`
+              : currentBoss.name,
+            nextName: nextIsEndless
+              ? `无尽·卡包之神 Lv.${nextIdx - BOSS_STAGES.length + 1}`
+              : nextBoss.name,
+            nextAvatar: nextBoss.avatar,
+            nextGoal: nextGoalVal,
+            bonusText: bonusParts.join(' · '),
+            isAllClear: nextIdx === BOSS_STAGES.length,
+          });
+          setIsPunching(false);
+        }, 1350);
+        timersRef.current.push(stageTid);
+      }
+
+      setLastBattleBanner(
+        (brokeSeal ? `🎉 一拳击碎封印！晋级下一位发牌员！` : `👊 重拳结算！`) +
+          ` 伤害 ${formatNumber(plan.finalDamage)}，爆出：${parts.join('、')}`
+      );
+
+      const cleanupTid = window.setTimeout(() => {
+        setShowFist(false);
+        setArenaShake(false);
+        setFormulaBump(null);
+        if (!brokeSeal) setIsPunching(false);
+      }, 520);
+      timersRef.current.push(cleanupTid);
+    }, punchTime);
+    timersRef.current.push(punchTid);
+  };
+
+  // Board management
+  const placeCardOnSlot = (slotIdx: number, cardId: string) => {
+    if (isPunching || !unlockedSlots.has(slotIdx)) return;
+    setSave((prev) => {
+      const nextBoard = [...prev.board];
+      const existingIdx = nextBoard.indexOf(cardId);
+      if (existingIdx !== -1) {
+        const targetCard = nextBoard[slotIdx];
+        nextBoard[slotIdx] = cardId;
+        nextBoard[existingIdx] = targetCard;
+      } else {
+        nextBoard[slotIdx] = cardId;
+      }
+      return { ...prev, board: nextBoard };
+    });
+    setSelectedCardId(null);
+  };
+
+  const handleSlotClick = (slotIdx: number) => {
+    if (isPunching || !unlockedSlots.has(slotIdx)) return;
+    if (selectedCardId) {
+      placeCardOnSlot(slotIdx, selectedCardId);
+      return;
+    }
+    const existing = save.board[slotIdx];
+    if (existing) {
+      setSave((prev) => {
+        const nextBoard = [...prev.board];
+        nextBoard[slotIdx] = null;
+        return { ...prev, board: nextBoard };
+      });
+    }
+  };
+
+  const revealSingleCard = (cardIdx: number) => {
+    if (!revealCards) return;
+    const target = revealCards[cardIdx];
+    if (!target || target.phase !== 'facedown') return;
+
+    const res = target.result;
+    const targetTier = RARITY_LIST.indexOf(res.rarity);
+
+    // Mark as upgrading immediately so double-clicks don't re-trigger
+    setRevealCards((prev) =>
+      prev ? prev.map((c, idx) => (idx === cardIdx ? { ...c, phase: 'upgrading' } : c)) : null
+    );
+
+    let cursorMs = 80;
+    for (let t = 1; t <= targetTier; t++) {
+      const stepTime = cursorMs;
+      const tierVal = t;
+      const tid = window.setTimeout(() => {
+        soundFX.playRarityUpgrade(tierVal);
+        setRevealCards((prev) =>
+          prev
+            ? prev.map((c, idx) =>
+                idx === cardIdx
+                  ? {
+                      ...c,
+                      phase: 'upgrading',
+                      currentTierIdx: tierVal,
+                      upgradeTick: c.upgradeTick + 1,
+                    }
+                  : c
+              )
+            : null
+        );
+      }, stepTime);
+      packTimersRef.current.push(tid);
+      cursorMs += tierVal >= 5 ? 1150 : tierVal === 4 ? 950 : tierVal === 3 ? 740 : tierVal === 2 ? 580 : 520;
+    }
+
+    const flipTime = cursorMs + (targetTier > 0 ? 340 : 40);
+    const flipTid = window.setTimeout(() => {
+      soundFX.playCardFlip(res.rarity);
+      setRevealCards((prev) => {
+        if (!prev) return null;
+        const next = prev.map((c, idx) => (idx === cardIdx ? { ...c, phase: 'flipped' as const } : c));
+        if (next.every((c) => c.phase === 'flipped')) {
+          setIsRevealing(false);
+          setPullSummary((cur) => cur ?? pendingSummary);
+        }
+        return next;
+      });
+    }, flipTime);
+    packTimersRef.current.push(flipTid);
+  };
+
+  const skipRevealAnimation = () => {
+    packTimersRef.current.forEach((id) => window.clearTimeout(id));
+    packTimersRef.current = [];
+    if (revealCards) {
+      let best: Rarity = 'common';
+      revealCards.forEach((c) => {
+        if (c.phase !== 'flipped' && RARITY_ORDER[c.result.rarity] > RARITY_ORDER[best]) {
+          best = c.result.rarity;
+        }
+      });
+      soundFX.playCardFlip(best);
+    }
+    setRevealCards((prev) =>
+      prev
+        ? prev.map((c) => ({
+            ...c,
+            phase: 'flipped',
+            currentTierIdx: RARITY_LIST.indexOf(c.result.rarity),
+          }))
+        : null
+    );
+    setIsRevealing(false);
+    setPullSummary(pendingSummary);
+  };
+
+  // Pack ripping
+  const openPacks = (tier: PackTier, count: number, isBulk = false) => {
+    const available = save.packs[tier];
+    const toOpen = Math.min(available, count);
+    if (toOpen <= 0) return;
+
+    // Clear any in-flight pack reveal timers
+    packTimersRef.current.forEach((id) => window.clearTimeout(id));
+    packTimersRef.current = [];
+
+    const cardsPerPack = 3;
+    const totalCards = toOpen * cardsPerPack;
+    const luckyLv = save.talents.lucky_pull ?? 0;
+
+    const nextOwned: Record<string, OwnedCard> = {};
+    for (const [k, v] of Object.entries(save.owned)) {
+      nextOwned[k] = { ...v };
+    }
+
+    let dustEarned = 0;
+    const results: PulledResult[] = [];
+    let bestRarity: Rarity = 'common';
+
+    for (let i = 0; i < totalCards; i++) {
+      const cid = rollCardFromPack(tier, luckyLv);
+      const def = CARD_MAP[cid];
+      if (RARITY_ORDER[def.rarity] > RARITY_ORDER[bestRarity]) {
+        bestRarity = def.rarity;
+      }
+
+      const existing = nextOwned[cid];
+      if (!existing) {
+        nextOwned[cid] = { cardId: cid, level: 1, copies: 0, totalPulled: 1 };
+        results.push({
+          cardId: cid,
+          rarity: def.rarity,
+          isNew: true,
+          leveledUp: false,
+          autoDusted: false,
+          dustGained: 0,
+        });
+      } else {
+        existing.totalPulled += 1;
+        const dustMode = save.autoDustTier ?? (save.autoDustLow ? 'uncommon' : 'off');
+        const shouldAutoDust =
+          (dustMode === 'uncommon' && (def.rarity === 'common' || def.rarity === 'uncommon')) ||
+          (dustMode === 'rare' &&
+            (def.rarity === 'common' || def.rarity === 'uncommon' || def.rarity === 'rare'));
+        if (shouldAutoDust) {
+          const d = RARITY_META[def.rarity].dust;
+          dustEarned += d;
+          results.push({
+            cardId: cid,
+            rarity: def.rarity,
+            isNew: false,
+            leveledUp: false,
+            autoDusted: true,
+            dustGained: d,
+          });
+        } else {
+          existing.copies += 1;
+          const bonusDust = Math.floor(RARITY_META[def.rarity].dust * 0.1);
+          dustEarned += bonusDust;
+          let leveledUp = false;
+          while (existing.copies >= copiesNeededForNextLevel(existing.level)) {
+            existing.copies -= copiesNeededForNextLevel(existing.level);
+            existing.level += 1;
+            leveledUp = true;
+          }
+          results.push({
+            cardId: cid,
+            rarity: def.rarity,
+            isNew: false,
+            leveledUp,
+            autoDusted: false,
+            dustGained: bonusDust,
+          });
+        }
+      }
+    }
+
+    setSave((prev) => ({
+      ...prev,
+      owned: nextOwned,
+      dust: prev.dust + dustEarned,
+      packs: {
+        ...prev.packs,
+        [tier]: prev.packs[tier] - toOpen,
+      },
+    }));
+
+    const mythicCount = results.filter((r) => r.rarity === 'mythic').length;
+    const legCount = results.filter((r) => r.rarity === 'legendary').length;
+    const summaryText =
+      `撕开 ${toOpen} 包（共 ${totalCards} 张）！获得卡尘 +${formatNumber(dustEarned)}` +
+      (mythicCount > 0 ? ` · 🌈 炸出 ${mythicCount} 张彩卡！` : '') +
+      (legCount > 0 ? ` · ✨ ${legCount} 张金卡` : '');
+
+    // Single pack button -> deal 3 face-down mystery cards for manual click-to-reveal!
+    if (!isBulk) {
+      soundFX.playPackTear();
+      setLastPulls([]);
+      setPullSummary(null);
+      setPendingSummary(summaryText);
+      setIsRevealing(true);
+      setRevealCards(
+        results.map((r) => ({
+          result: r,
+          phase: 'facedown',
+          currentTierIdx: 0,
+          upgradeTick: 0,
+        }))
+      );
+      return;
+    }
+
+    // Bulk open -> summary grid + floating high-rarity showcase if any Epic/Gold/Mythic pulled!
+    setRevealCards(null);
+    setIsRevealing(false);
+    results.sort((a, b) => {
+      const diff = RARITY_ORDER[b.rarity] - RARITY_ORDER[a.rarity];
+      if (diff !== 0) return diff;
+      return (b.isNew ? 1 : 0) - (a.isNew ? 1 : 0);
+    });
+    setLastPulls(results.slice(0, 18));
+    setPullSummary(summaryText);
+
+    const highPulls = results.filter((r) => RARITY_ORDER[r.rarity] >= RARITY_ORDER.epic);
+    if (highPulls.length > 0) {
+      const featured = highPulls.slice(0, 3);
+      soundFX.playPackTear();
+      setBulkShowcase({
+        cards: featured.map((r) => ({
+          result: r,
+          phase: 'facedown',
+          currentTierIdx: 0,
+          upgradeTick: 0,
+        })),
+        totalHighCount: highPulls.length,
+        done: false,
+      });
+
+      let cursorMs = 450;
+      featured.forEach((res, cardIdx) => {
+        const targetTier = RARITY_LIST.indexOf(res.rarity);
+        for (let t = 1; t <= targetTier; t++) {
+          const stepTime = cursorMs;
+          const tierVal = t;
+          const tid = window.setTimeout(() => {
+            soundFX.playRarityUpgrade(tierVal);
+            setBulkShowcase((prev) =>
+              prev
+                ? {
+                    ...prev,
+                    cards: prev.cards.map((c, idx) =>
+                      idx === cardIdx
+                        ? {
+                            ...c,
+                            phase: 'upgrading',
+                            currentTierIdx: tierVal,
+                            upgradeTick: c.upgradeTick + 1,
+                          }
+                        : c
+                    ),
+                  }
+                : null
+            );
+          }, stepTime);
+          packTimersRef.current.push(tid);
+          cursorMs += tierVal >= 5 ? 1150 : tierVal === 4 ? 950 : tierVal === 3 ? 740 : tierVal === 2 ? 580 : 520;
+        }
+
+        const flipTime = cursorMs + 380;
+        const flipTid = window.setTimeout(() => {
+          soundFX.playCardFlip(res.rarity);
+          setBulkShowcase((prev) =>
+            prev
+              ? {
+                  ...prev,
+                  cards: prev.cards.map((c, idx) =>
+                    idx === cardIdx ? { ...c, phase: 'flipped' } : c
+                  ),
+                }
+              : null
+          );
+        }, flipTime);
+        packTimersRef.current.push(flipTid);
+        cursorMs = flipTime + (targetTier >= 4 ? 820 : 560);
+      });
+
+      const doneTid = window.setTimeout(() => {
+        setBulkShowcase((prev) => (prev ? { ...prev, done: true } : null));
+      }, cursorMs);
+      packTimersRef.current.push(doneTid);
+    } else {
+      soundFX.playPackRip(bestRarity);
+    }
+  };
+
+  const skipBulkShowcase = () => {
+    packTimersRef.current.forEach((id) => window.clearTimeout(id));
+    packTimersRef.current = [];
+    if (bulkShowcase) {
+      let best: Rarity = 'epic';
+      bulkShowcase.cards.forEach((c) => {
+        if (RARITY_ORDER[c.result.rarity] > RARITY_ORDER[best]) best = c.result.rarity;
+      });
+      soundFX.playCardFlip(best);
+    }
+    setBulkShowcase((prev) =>
+      prev
+        ? {
+            ...prev,
+            done: true,
+            cards: prev.cards.map((c) => ({
+              ...c,
+              phase: 'flipped',
+              currentTierIdx: RARITY_LIST.indexOf(c.result.rarity),
+            })),
+          }
+        : null
+    );
+  };
+
+  const getCardSellValue = (cardId: string, own: OwnedCard): number => {
+    const def = CARD_MAP[cardId];
+    if (!def) return 0;
+    const baseDust = RARITY_META[def.rarity].dust;
+    // Value accounts for card itself + invested level copies + leftover copies
+    const approxCopies = 1 + (own.level - 1) * 2 + own.copies;
+    return Math.max(baseDust, Math.floor(baseDust * approxCopies * 0.75));
+  };
+
+  const totalSpareCopiesDust = useMemo(() => {
+    let sum = 0;
+    for (const [cid, own] of Object.entries(save.owned)) {
+      const def = CARD_MAP[cid];
+      if (!def || own.copies <= 0) continue;
+      sum += own.copies * RARITY_META[def.rarity].dust;
+    }
+    return sum;
+  }, [save.owned]);
+
+  const dustAllSpareCopies = () => {
+    if (totalSpareCopiesDust <= 0) return;
+    soundFX.playUpgrade();
+    setSave((prev) => {
+      const nextOwned: Record<string, OwnedCard> = {};
+      let gained = 0;
+      for (const [cid, own] of Object.entries(prev.owned)) {
+        const def = CARD_MAP[cid];
+        if (def && own.copies > 0) {
+          gained += own.copies * RARITY_META[def.rarity].dust;
+          nextOwned[cid] = { ...own, copies: 0 };
+        } else {
+          nextOwned[cid] = own;
+        }
+      }
+      return { ...prev, owned: nextOwned, dust: prev.dust + gained };
+    });
+  };
+
+  const dustSingleCardCopies = (cardId: string) => {
+    const own = save.owned[cardId];
+    const def = CARD_MAP[cardId];
+    if (!own || !def || own.copies <= 0) return;
+    const gained = own.copies * RARITY_META[def.rarity].dust;
+    soundFX.playUpgrade();
+    setSave((prev) => ({
+      ...prev,
+      dust: prev.dust + gained,
+      owned: {
+        ...prev.owned,
+        [cardId]: { ...prev.owned[cardId], copies: 0 },
+      },
+    }));
+  };
+
+  const sellWholeCard = (cardId: string) => {
+    const own = save.owned[cardId];
+    const def = CARD_MAP[cardId];
+    if (!own || !def) return;
+    if (save.board.includes(cardId)) return;
+    if (Object.keys(save.owned).length <= 1) return;
+
+    const val = getCardSellValue(cardId, own);
+    if (
+      (def.rarity === 'legendary' || def.rarity === 'mythic') &&
+      !window.confirm(`确定出售【${def.name}】(Lv.${own.level}) 换取 +${formatNumber(val)} 卡尘吗？`)
+    ) {
+      return;
+    }
+
+    soundFX.playUpgrade();
+    if (selectedCardId === cardId) setSelectedCardId(null);
+    setSave((prev) => {
+      const nextOwned = { ...prev.owned };
+      delete nextOwned[cardId];
+      return {
+        ...prev,
+        owned: nextOwned,
+        dust: prev.dust + val,
+      };
+    });
+  };
+
+  const buyTalent = (talentId: string) => {
+    const def = TALENTS.find((t) => t.id === talentId);
+    if (!def) return;
+    const curLv = save.talents[talentId] ?? 0;
+    if (curLv >= def.maxLevel) return;
+    const cost = getTalentCost(def, curLv);
+    if (save.dust < cost) return;
+
+    soundFX.playUpgrade();
+    setSave((prev) => ({
+      ...prev,
+      dust: prev.dust - cost,
+      talents: {
+        ...prev.talents,
+        [talentId]: curLv + 1,
+      },
+    }));
+  };
+
+  const resetProgress = () => {
+    if (!window.confirm('确定重置存档从头开始体验吗？')) return;
+    timersRef.current.forEach((id) => window.clearTimeout(id));
+    timersRef.current = [];
+    packTimersRef.current.forEach((id) => window.clearTimeout(id));
+    packTimersRef.current = [];
+    localStorage.removeItem(SAVE_KEY);
+    setSave(INITIAL_SAVE);
+    setIsPunching(false);
+    setShowFist(false);
+    setArenaShake(false);
+    setStageUpEvent(null);
+    setRevealCards(null);
+    setBulkShowcase(null);
+    setLastPulls([]);
+    setPullSummary(null);
+    setLastBattleBanner(null);
+    setLastPunchDamage(0);
+    setDispBase(0);
+    setDispMult(1);
+    soundFX.warmUp();
+  };
+
+  const sortedCollection = useMemo(() => {
+    return [...STAGE1_CARDS].sort((a, b) => {
+      const aOwned = save.owned[a.id] ? 1 : 0;
+      const bOwned = save.owned[b.id] ? 1 : 0;
+      if (aOwned !== bOwned) return bOwned - aOwned;
+      return RARITY_ORDER[b.rarity] - RARITY_ORDER[a.rarity];
+    });
+  }, [save.owned]);
+
+  const totalPacks = save.packs.basic + save.packs.gold + save.packs.mythic;
+  const hpPct = Math.min(100, (lastPunchDamage / bossGoal) * 100);
+
+  return (
+    <div className="app-shell">
+      {/* Top Bar */}
+      <header className="topbar">
+        <div className="brand">
+          <span style={{ fontSize: 22 }}>👊</span>
+          <span className="brand-title">暴打发牌员 · 一拳核爆版</span>
+          <span className="stage-pill">第 1 关：街头扑克局</span>
+        </div>
+
+        <div className="top-stats">
+          <div className="stat-chip" style={{ color: '#c084fc' }}>
+            <Sparkles size={15} /> 卡尘: {formatNumber(save.dust)}
+          </div>
+          <div className="stat-chip" style={{ color: '#fde68a' }}>
+            <Layers size={15} /> 图鉴: {Object.keys(save.owned).length}/{STAGE1_CARDS.length}
+          </div>
+          <div className="stat-chip" style={{ color: '#fb7185' }}>
+            <Flame size={15} /> 最高一拳: {formatNumber(save.bestDamage)}
+          </div>
+          <button className="icon-btn" onClick={toggleMute}>
+            {muted ? <VolumeX size={14} /> : <Volume2 size={14} />}
+            {muted ? '静音' : '音效'}
+          </button>
+          <button className="icon-btn" onClick={resetProgress}>
+            <RotateCcw size={14} /> 重置
+          </button>
+        </div>
+      </header>
+
+      <div className="main-grid">
+        {/* Left Column: Boss Arena + Formula + 3x3 Grid */}
+        <div>
+          <section className={`boss-arena ${arenaShake ? 'arena-shake' : ''}`}>
+            {/* 8-Stage Seal Stepper */}
+            <div className="stage-stepper" title={`当前进度：第 ${Math.min(save.bossStageIdx + 1, BOSS_STAGES.length)} / ${BOSS_STAGES.length} 道封印`}>
+              {BOSS_STAGES.map((b, i) => (
+                <div
+                  key={b.stage}
+                  className={`stage-pip ${
+                    i < save.bossStageIdx ? 'cleared' : i === save.bossStageIdx ? 'current' : ''
+                  }`}
+                />
+              ))}
+            </div>
+
+            {showFist && (
+              <>
+                <div className="punch-flash" />
+                <div className="punch-fist-overlay">
+                  <span className="punch-fist-icon">👊</span>
+                </div>
+              </>
+            )}
+
+            {/* 60fps Canvas Pack Fountain */}
+            <canvas ref={packCanvasRef} className="pack-burst-canvas" />
+
+            {lootPillText && <div className="pack-loot-pill">{lootPillText}</div>}
+
+            {/* Stage Clear / Next Boss Promotion Overlay (Manual Dismiss!) */}
+            {stageUpEvent && (
+              <div className="stage-up-overlay">
+                <div className="stage-up-title">
+                  {stageUpEvent.isAllClear ? '👑 第 1 关彻底通关！' : '💥 封印击碎 · STAGE CLEAR!'}
+                </div>
+                <div style={{ fontSize: 13, color: '#cbd5e1', marginTop: 4 }}>
+                  已轰飞【{stageUpEvent.clearedName}】
+                  {stageUpEvent.bonusText ? ` · 破盾加赠：${stageUpEvent.bonusText}` : ''}
+                </div>
+                <div className="stage-up-next">
+                  <span style={{ fontSize: 28 }}>{stageUpEvent.nextAvatar}</span>
+                  <div style={{ textAlign: 'left' }}>
+                    <div style={{ fontSize: 11, color: '#fbbf24', fontWeight: 700 }}>
+                      {stageUpEvent.isAllClear ? '已开启无尽刷分挑战' : '⚠️ 下一位发牌员登场'}
+                    </div>
+                    <div style={{ fontSize: 15, fontWeight: 800 }}>
+                      {stageUpEvent.nextName} · 破盾目标 {formatNumber(stageUpEvent.nextGoal)}
+                    </div>
+                  </div>
+                </div>
+                <button
+                  className="pack-btn primary"
+                  style={{ marginTop: 12, padding: '8px 22px', fontSize: 13 }}
+                  onClick={() => {
+                    setStageUpEvent(null);
+                    setSave((prev) => ({ ...prev, bossStageIdx: prev.bossStageIdx + 1 }));
+                    setBossBrokenThisRun(false);
+                    setLastPunchDamage(0);
+                    setBossEnterTick((t) => t + 1);
+                  }}
+                >
+                  🔥 迎接下一位发牌员
+                </button>
+              </div>
+            )}
+
+            <div className="floating-layer">
+              {floatingTexts.map((f) => (
+                <div
+                  key={f.id}
+                  className={`floating-dmg ${f.isCrit ? 'crit' : ''} ${f.isMythic ? 'mythic' : ''}`}
+                  style={{ left: `${f.x}%`, top: `${f.y}%` }}
+                >
+                  {f.text}
+                </div>
+              ))}
+            </div>
+
+            <div className="boss-header">
+              <div
+                key={bossEnterTick}
+                className={`boss-avatar ${arenaShake ? 'hit' : ''} ${bossEnterTick > 0 ? 'boss-enter' : ''}`}
+              >
+                {currentBoss.avatar}
+              </div>
+              <div className="boss-info">
+                <div className="boss-name-row">
+                  <span className="boss-name">
+                    {isEndless
+                      ? `无尽·卡包之神 Lv.${save.bossStageIdx - BOSS_STAGES.length + 1}`
+                      : currentBoss.name}
+                  </span>
+                  <span className="boss-title">
+                    {isEndless ? '无尽刷分模式' : currentBoss.title}
+                  </span>
+                </div>
+                <div className="boss-taunt">
+                  {bossBrokenThisRun
+                    ? currentBoss.tauntBroken
+                    : isPunching
+                      ? currentBoss.tauntHit
+                      : currentBoss.tauntIdle}
+                </div>
+              </div>
+            </div>
+
+            {/* Balatro-style Live Formula Scoreboard */}
+            <div className="formula-board">
+              <div className={`formula-box base ${formulaBump === 'base' ? 'bump' : ''}`}>
+                <div className="formula-label">基础蓄力</div>
+                <div className="formula-val" style={{ color: '#38bdf8' }}>
+                  {formatNumber(dispBase)}
+                </div>
+              </div>
+              <span className="formula-op">×</span>
+              <div className={`formula-box mult ${formulaBump === 'mult' ? 'bump' : ''}`}>
+                <div className="formula-label">总倍率</div>
+                <div className="formula-val" style={{ color: '#fb7185' }}>
+                  ×{formatNumber(dispMult)}
+                </div>
+              </div>
+              <span className="formula-op">×</span>
+              <div className={`formula-box crit ${formulaBump === 'crit' ? 'bump' : ''}`}>
+                <div className="formula-label">暴击 ({Math.round(dispCritChance * 100)}%)</div>
+                <div className="formula-val" style={{ color: '#fbbf24' }}>
+                  ×{dispCritMult.toFixed(1)}
+                </div>
+              </div>
+            </div>
+
+            <div className="cascade-log">{cascadeLog}</div>
+
+            <div className="hp-bar-wrap">
+              <div className="hp-bar-labels">
+                <span>上拳伤害：{formatNumber(lastPunchDamage)}</span>
+                <span>
+                  破盾目标：{formatNumber(bossGoal)} ({hpPct.toFixed(1)}%)
+                </span>
+              </div>
+              <div className="hp-bar-track">
+                <div className="hp-bar-fill" style={{ width: `${hpPct}%` }} />
+              </div>
+            </div>
+
+            <div className="fight-controls">
+              <button className="fight-btn" style={{ marginTop: 0 }} onClick={triggerOnePunch} disabled={isPunching}>
+                {isPunching ? '⚡ 正在逐格蓄力计算...' : '👊 蓄力出拳！（逐格点亮 → 一拳爆包）'}
+              </button>
+              <button
+                className="speed-btn"
+                onClick={() => setSpeedMult((s) => (s === 1 ? 2 : 1))}
+                title="切换逐格结算速度"
+              >
+                {speedMult}× 速
+              </button>
+            </div>
+
+            {lastBattleBanner && <div className="toast-banner">{lastBattleBanner}</div>}
+          </section>
+
+          <section className="panel">
+            <div className={`synergy-bar ${synergyLit ? 'synergy-lit' : ''}`}>
+              <div>
+                <span className="synergy-badge">
+                  ♠ 主题牌型：{synergy.name} (×{synergy.multiplier})
+                </span>
+                <div style={{ fontSize: 12, color: '#94a3b8', marginTop: 2 }}>{synergy.desc}</div>
+              </div>
+              {selectedCardId && (
+                <span style={{ fontSize: 12, color: '#fbbf24', fontWeight: 700 }}>
+                  👉 点击格子放入【{CARD_MAP[selectedCardId]?.name}】
+                </span>
+              )}
+            </div>
+
+            <div className="board-header">
+              <strong style={{ fontSize: 14 }}>
+                3×3 蓄力棋盘 ({unlockedSlots.size}/9 格已解锁 · 按 1→9 顺序点亮)
+              </strong>
+              <span style={{ fontSize: 12, color: '#94a3b8' }}>拖拽换位 / 点击下阵</span>
+            </div>
+
+            <div className="board-grid">
+              {save.board.map((cid, idx) => {
+                const isUnlocked = unlockedSlots.has(idx);
+                if (!isUnlocked) {
+                  return (
+                    <div key={idx} className="board-slot locked">
+                      <Lock size={18} />
+                      <span style={{ fontSize: 11, marginTop: 4 }}>天赋树解锁</span>
+                    </div>
+                  );
+                }
+
+                const def = cid ? CARD_MAP[cid] : null;
+                const own = cid ? save.owned[cid] : null;
+                const rar = def ? RARITY_META[def.rarity] : null;
+                const isActive = activeSlot === idx;
+                const isLinked = linkedSlots.includes(idx);
+
+                return (
+                  <div
+                    key={idx}
+                    className={`board-slot unlocked ${def ? 'filled' : ''} ${
+                      def?.rarity === 'mythic' ? 'mythic-glow' : ''
+                    } ${isActive ? 'active-step' : ''} ${isLinked ? 'linked-step' : ''}`}
+                    style={
+                      def && rar
+                        ? {
+                            borderColor: rar.color,
+                            background: def.rarity === 'mythic' ? undefined : rar.bg,
+                          }
+                        : undefined
+                    }
+                    draggable={Boolean(cid) && !isPunching}
+                    onDragStart={(e) => {
+                      if (cid) e.dataTransfer.setData('text/plain', cid);
+                    }}
+                    onDragOver={(e) => e.preventDefault()}
+                    onDrop={(e) => {
+                      e.preventDefault();
+                      const droppedId = e.dataTransfer.getData('text/plain');
+                      if (droppedId && CARD_MAP[droppedId]) placeCardOnSlot(idx, droppedId);
+                    }}
+                    onClick={() => handleSlotClick(idx)}
+                    onMouseEnter={(e) => {
+                      if (cid) {
+                        setHoveredCard({ cardId: cid, slotIdx: idx, x: e.clientX, y: e.clientY });
+                      }
+                    }}
+                    onMouseMove={(e) => {
+                      if (cid) {
+                        setHoveredCard({ cardId: cid, slotIdx: idx, x: e.clientX, y: e.clientY });
+                      }
+                    }}
+                    onMouseLeave={() => setHoveredCard(null)}
+                  >
+                    {activeBadge && activeBadge.slot === idx && (
+                      <div className="step-pop-badge">{activeBadge.text}</div>
+                    )}
+
+                    {def && own && rar ? (
+                      <>
+                        <div className="slot-top">
+                          <span style={{ color: rar.color }}>
+                            #{idx + 1} [{rar.label}] Lv.{own.level}
+                          </span>
+                          <span className="role-tag">{ROLE_LABEL[def.role]}</span>
+                        </div>
+                        <div className="slot-symbol" style={{ color: SUIT_META[def.suit].color }}>
+                          {def.symbol}
+                        </div>
+                        <div className="slot-name">{def.name}</div>
+                        <div className="slot-sub">
+                          {def.id === 'midas_chip'
+                            ? '基数×2.8'
+                            : def.id === 'club_q'
+                              ? '基数×1.45'
+                              : def.id === 'club_k'
+                                ? '倍率转基数'
+                                : def.id === 'center_emperor'
+                                  ? '正中×9.5'
+                                  : def.id === 'revolver_six'
+                                    ? '随机5连射'
+                                    : def.id === 'quantum_mirror'
+                                      ? '复制左卡×2'
+                                      : def.id === 'overcrit_nova'
+                                        ? '溢暴转化'
+                                        : def.id === 'void_dealer'
+                                          ? '空位×2.6'
+                                          : def.id === 'spade_10'
+                                            ? '空位×1.85'
+                                            : def.id === 'diamond_8'
+                                              ? '斜角×1.85'
+                                              : def.id === 'blood_baron'
+                                                ? '红黑纯色'
+                                                : def.baseDamage > 0
+                                                  ? `+${formatNumber(def.baseDamage * getCardLevelMult(own.level))}`
+                                                  : def.adjDamageMult
+                                                    ? `相邻×${def.adjDamageMult}`
+                                                    : def.rowColDamageMult
+                                                      ? `十字×${def.rowColDamageMult}`
+                                                      : def.globalDamageMult
+                                                        ? `全场×${def.globalDamageMult}`
+                                                        : def.engineType
+                                                          ? '连锁再亮'
+                                                          : '乘区增幅'}
+                        </div>
+                      </>
+                    ) : (
+                      <span style={{ fontSize: 12, color: '#64748b' }}>#{idx + 1} + 放入卡牌</span>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          </section>
+        </div>
+
+        {/* Right Column: Packs / Collection / Talents */}
+        <section className="panel">
+          <div className="tabs">
+            <button
+              key={`packs-tab-${packTabPulse}`}
+              className={`tab-btn ${activeTab === 'packs' ? 'active' : ''} ${packTabPulse > 0 ? 'pack-pulse' : ''}`}
+              onClick={() => setActiveTab('packs')}
+            >
+              <Gift size={14} style={{ verticalAlign: -2, marginRight: 4 }} />
+              狂撕卡包 ({totalPacks})
+            </button>
+            <button
+              className={`tab-btn ${activeTab === 'collection' ? 'active' : ''}`}
+              onClick={() => setActiveTab('collection')}
+            >
+              <Layers size={14} style={{ verticalAlign: -2, marginRight: 4 }} />
+              我的卡库
+            </button>
+            <button
+              className={`tab-btn ${activeTab === 'talents' ? 'active' : ''}`}
+              onClick={() => setActiveTab('talents')}
+            >
+              <Zap size={14} style={{ verticalAlign: -2, marginRight: 4 }} />
+              全局天赋树
+            </button>
+          </div>
+
+          {activeTab === 'packs' && (
+            <div>
+              <div className="pack-grid">
+                <div className="pack-card">
+                  <div style={{ fontSize: 28 }}>📦</div>
+                  <strong style={{ fontSize: 13 }}>街头纸包</strong>
+                  <div style={{ fontSize: 12, color: '#94a3b8' }}>拥有：{save.packs.basic}</div>
+                  <button
+                    className="pack-btn primary"
+                    disabled={save.packs.basic <= 0}
+                    onClick={() => openPacks('basic', 1)}
+                  >
+                    单撕 (3张)
+                  </button>
+                  <button
+                    className="pack-btn"
+                    disabled={save.packs.basic <= 0}
+                    onClick={() => openPacks('basic', save.packs.basic, true)}
+                  >
+                    全撕 ({save.packs.basic})
+                  </button>
+                </div>
+
+                <div className="pack-card gold">
+                  <div style={{ fontSize: 28 }}>✨</div>
+                  <strong style={{ fontSize: 13, color: '#fde68a' }}>镀金卡包</strong>
+                  <div style={{ fontSize: 12, color: '#cbd5e1' }}>拥有：{save.packs.gold}</div>
+                  <button
+                    className="pack-btn primary"
+                    disabled={save.packs.gold <= 0}
+                    onClick={() => openPacks('gold', 1)}
+                  >
+                    单撕 (高金率)
+                  </button>
+                  <button
+                    className="pack-btn"
+                    disabled={save.packs.gold <= 0}
+                    onClick={() => openPacks('gold', save.packs.gold, true)}
+                  >
+                    全撕 ({save.packs.gold})
+                  </button>
+                </div>
+
+                <div className="pack-card mythic">
+                  <div style={{ fontSize: 28 }}>🌈</div>
+                  <strong style={{ fontSize: 13, color: '#f9a8d4' }}>彩光神包</strong>
+                  <div style={{ fontSize: 12, color: '#e2e8f0' }}>拥有：{save.packs.mythic}</div>
+                  <button
+                    className="pack-btn primary"
+                    disabled={save.packs.mythic <= 0}
+                    onClick={() => openPacks('mythic', 1)}
+                  >
+                    单撕 (超高彩率)
+                  </button>
+                  <button
+                    className="pack-btn"
+                    disabled={save.packs.mythic <= 0}
+                    onClick={() => openPacks('mythic', save.packs.mythic, true)}
+                  >
+                    全撕 ({save.packs.mythic})
+                  </button>
+                </div>
+              </div>
+
+              <div className="auto-dust-row">
+                <span>抽到重复低阶卡时自动分解为全额卡尘：</span>
+                <div className="auto-dust-pills">
+                  {(
+                    [
+                      ['off', '关闭'],
+                      ['uncommon', '白/绿'],
+                      ['rare', '白/绿/蓝'],
+                    ] as const
+                  ).map(([mode, label]) => {
+                    const curMode = save.autoDustTier ?? (save.autoDustLow ? 'uncommon' : 'off');
+                    return (
+                      <button
+                        key={mode}
+                        className={`dust-pill-btn ${curMode === mode ? 'active' : ''}`}
+                        onClick={() =>
+                          setSave((p) => ({
+                            ...p,
+                            autoDustTier: mode,
+                            autoDustLow: mode !== 'off',
+                          }))
+                        }
+                      >
+                        {label}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {revealCards ? (
+                <div className="reveal-stage">
+                  <div className="reveal-stage-header">
+                    <span>
+                      {isRevealing ? '👆 点击任意卡背逐张翻开！（微颤卡背暗藏极品）' : '🎉 开包完成！'}
+                    </span>
+                    {isRevealing && (
+                      <button className="icon-btn" onClick={skipRevealAnimation}>
+                        ⏭ 立刻全翻
+                      </button>
+                    )}
+                  </div>
+
+                  <div className="reveal-cards-row">
+                    {revealCards.map((rc, idx) => {
+                      const def = CARD_MAP[rc.result.cardId];
+                      const curRarKey = RARITY_LIST[rc.currentTierIdx];
+                      const curRar = RARITY_META[curRarKey];
+                      const finalRar = RARITY_META[rc.result.rarity];
+                      const isFlipped = rc.phase === 'flipped';
+                      const isFacedown = rc.phase === 'facedown';
+                      const hiddenTier = RARITY_LIST.indexOf(rc.result.rarity);
+                      const teaseClass = isFacedown && hiddenTier >= 3 ? 'mystery-tease' : '';
+
+                      return (
+                        <div
+                          key={idx}
+                          className={`flip-card ${isFlipped ? 'flipped' : ''} ${isFacedown ? 'clickable' : ''}`}
+                          onClick={() => isFacedown && revealSingleCard(idx)}
+                        >
+                          <div className="flip-card-inner">
+                            {/* Back of card (glows & upgrades tier by tier!) */}
+                            <div
+                              key={rc.upgradeTick}
+                              className={`flip-face flip-back ${rc.phase === 'upgrading' ? 'upgrading' : ''} ${rc.currentTierIdx >= 4 ? 'high-tier' : ''} ${rc.currentTierIdx >= 5 ? 'mythic-back' : ''} ${teaseClass}`}
+                              style={{
+                                borderColor: rc.currentTierIdx > 0 && rc.currentTierIdx < 5 ? curRar.color : undefined,
+                                color: curRar.color,
+                                boxShadow:
+                                  rc.currentTierIdx > 0 && rc.currentTierIdx < 5
+                                    ? `0 0 ${14 + rc.currentTierIdx * 6}px ${curRar.color}`
+                                    : undefined,
+                                background:
+                                  rc.currentTierIdx > 0 && rc.currentTierIdx < 5
+                                    ? `radial-gradient(circle, ${curRar.bg}, #0e1424 85%)`
+                                    : undefined,
+                              }}
+                            >
+                              {rc.phase === 'upgrading' && <div className="upgrade-ring" />}
+                              {!isFlipped && rc.currentTierIdx > 0 && (
+                                <div className="upgrade-banner" style={{ color: curRar.color }}>
+                                  {rc.currentTierIdx >= 5
+                                    ? '🌈 神话彩卡!'
+                                    : rc.currentTierIdx === 4
+                                      ? '✨ 进阶·金!'
+                                      : `⬆ 进阶·${curRar.label}!`}
+                                </div>
+                              )}
+                              <div style={{ fontSize: 34, fontWeight: 900 }}>
+                                {rc.currentTierIdx >= 5 ? '🌈' : rc.currentTierIdx === 4 ? '✨' : '🃏'}
+                              </div>
+                              <div style={{ fontSize: 11, marginTop: 6, fontWeight: 800 }}>
+                                {isFacedown ? '点击翻开' : curRar.name}
+                              </div>
+                            </div>
+
+                            {/* Front of card (revealed after 3D flip!) */}
+                            <div
+                              className={`flip-face flip-front ${
+                                rc.result.rarity === 'mythic' ? 'mythic-front' : ''
+                              }`}
+                              style={{
+                                borderColor: finalRar.color,
+                                background: finalRar.bg,
+                              }}
+                            >
+                              <div style={{ fontSize: 11, color: finalRar.color, fontWeight: 800 }}>
+                                {rc.result.isNew
+                                  ? '🆕 NEW! '
+                                  : rc.result.leveledUp
+                                    ? '⬆️ 升星! '
+                                    : rc.result.autoDusted
+                                      ? '♻️ 分解 '
+                                      : ''}
+                                [{finalRar.label}]
+                              </div>
+                              <div
+                                style={{
+                                  fontSize: 28,
+                                  fontWeight: 900,
+                                  color: SUIT_META[def.suit].color,
+                                }}
+                              >
+                                {def.symbol}
+                              </div>
+                              <div style={{ fontSize: 13, fontWeight: 800 }}>{def.name}</div>
+                              <div style={{ fontSize: 10, color: '#cbd5e1' }}>
+                                {ROLE_LABEL[def.role]}
+                                {rc.result.dustGained > 0 ? ` · +${rc.result.dustGained}尘` : ''}
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+
+                  {pullSummary && (
+                    <div className="toast-banner" style={{ marginTop: 12 }}>
+                      {pullSummary}
+                    </div>
+                  )}
+                </div>
+              ) : (
+                <>
+                  {pullSummary && (
+                    <div className="toast-banner" style={{ marginTop: 10 }}>
+                      {pullSummary}
+                    </div>
+                  )}
+
+                  {lastPulls.length > 0 ? (
+                    <div className="pull-results">
+                      {lastPulls.map((p, i) => {
+                        const def = CARD_MAP[p.cardId];
+                        const rar = RARITY_META[p.rarity];
+                        return (
+                          <div
+                            key={i}
+                            className={`pull-item ${p.rarity === 'mythic' ? 'mythic-card' : ''}`}
+                            style={{
+                              borderColor: rar.color,
+                              background: p.rarity === 'mythic' ? undefined : rar.bg,
+                            }}
+                          >
+                            <div style={{ fontSize: 11, color: rar.color, fontWeight: 800 }}>
+                              {p.isNew ? '🆕 NEW! ' : p.leveledUp ? '⬆️ 升星! ' : p.autoDusted ? '♻️ 分解 ' : ''}
+                              [{rar.label}]
+                            </div>
+                            <div style={{ fontSize: 20, margin: '3px 0' }}>{def.symbol}</div>
+                            <div style={{ fontSize: 12, fontWeight: 700 }}>{def.name}</div>
+                            {p.dustGained > 0 && (
+                              <div style={{ fontSize: 10, color: '#d8b4fe', marginTop: 2 }}>
+                                +{p.dustGained} 卡尘
+                              </div>
+                            )}
+                          </div>
+                        );
+                      })}
+                    </div>
+                  ) : (
+                    <div style={{ textAlign: 'center', padding: '42px 12px', color: '#64748b', fontSize: 13 }}>
+                      点击上方「单撕 (3张)」体验逐张变色进阶 + 3D 翻牌！<br />
+                      重复卡自动升星并附赠卡尘，一拳轰爆发牌员可掉落大量镀金包与彩光神包。
+                    </div>
+                  )}
+                </>
+              )}
+            </div>
+          )}
+
+          {activeTab === 'collection' && (
+            <div>
+              <div className="coll-toolbar">
+                <span style={{ fontSize: 12, color: '#94a3b8' }}>
+                  点击选中后放入九宫格（#1→#9 顺序结算）
+                </span>
+                <button
+                  className={`pack-btn ${totalSpareCopiesDust > 0 ? 'primary' : ''}`}
+                  disabled={totalSpareCopiesDust <= 0}
+                  onClick={dustAllSpareCopies}
+                  style={{ fontSize: 11, padding: '6px 10px' }}
+                >
+                  ♻️ 一键分解闲置碎片 (+{formatNumber(totalSpareCopiesDust)} 尘)
+                </button>
+              </div>
+              <div className="collection-grid">
+                {sortedCollection.map((def) => {
+                  const own = save.owned[def.id];
+                  const rar = RARITY_META[def.rarity];
+                  const onBoard = save.board.includes(def.id);
+                  const isSelected = selectedCardId === def.id;
+                  const copiesDust = own ? own.copies * rar.dust : 0;
+                  const sellVal = own ? getCardSellValue(def.id, own) : 0;
+
+                  return (
+                    <div
+                      key={def.id}
+                      className={`coll-card ${!own ? 'unowned' : ''} ${isSelected ? 'selected' : ''} ${own && def.rarity === 'mythic' ? 'mythic-card' : ''}`}
+                      style={own ? { borderColor: rar.color, background: def.rarity === 'mythic' ? undefined : rar.bg } : undefined}
+                      draggable={Boolean(own) && !isPunching}
+                      onDragStart={(e) => {
+                        if (own) e.dataTransfer.setData('text/plain', def.id);
+                      }}
+                      onClick={() => {
+                        if (!own || isPunching) return;
+                        setSelectedCardId(isSelected ? null : def.id);
+                      }}
+                    >
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                        <span style={{ fontSize: 12, fontWeight: 800, color: rar.color }}>
+                          {def.symbol} {def.name}
+                        </span>
+                        <span className="role-tag">
+                          {own ? (onBoard ? '已上阵' : `Lv.${own.level}`) : '未解锁'}
+                        </span>
+                      </div>
+                      <div style={{ fontSize: 11, color: '#cbd5e1', lineHeight: 1.4 }}>
+                        {own ? def.description : `???（从卡包中抽取解锁 · ${rar.name}）`}
+                      </div>
+                      {own && (
+                        <>
+                          <div style={{ fontSize: 10, color: '#94a3b8', marginTop: 2 }}>
+                            升星进度：{own.copies}/{copiesNeededForNextLevel(own.level)} · {ROLE_LABEL[def.role]}
+                          </div>
+                          {(copiesDust > 0 || (!onBoard && Object.keys(save.owned).length > 1)) && (
+                            <div className="coll-actions" onClick={(e) => e.stopPropagation()}>
+                              {copiesDust > 0 && (
+                                <button
+                                  className="mini-sell-btn"
+                                  onClick={() => dustSingleCardCopies(def.id)}
+                                >
+                                  ♻️ 碎 +{formatNumber(copiesDust)}尘
+                                </button>
+                              )}
+                              {!onBoard && Object.keys(save.owned).length > 1 && (
+                                <button
+                                  className="mini-sell-btn danger"
+                                  onClick={() => sellWholeCard(def.id)}
+                                >
+                                  出售 +{formatNumber(sellVal)}尘
+                                </button>
+                              )}
+                            </div>
+                          )}
+                        </>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+
+          {activeTab === 'talents' && (
+            <div className="talent-list">
+              {TALENTS.map((t) => {
+                const lv = save.talents[t.id] ?? 0;
+                const isMax = lv >= t.maxLevel;
+                const cost = getTalentCost(t, lv);
+                const canAfford = !isMax && save.dust >= cost;
+                return (
+                  <div key={t.id} className="talent-item">
+                    <div style={{ flex: 1 }}>
+                      <div style={{ fontWeight: 800, fontSize: 14 }}>
+                        {t.icon} {t.name}{' '}
+                        <span style={{ color: '#fbbf24', fontSize: 12 }}>
+                          Lv.{lv}/{t.maxLevel}
+                        </span>
+                      </div>
+                      <div style={{ fontSize: 12, color: '#94a3b8', marginTop: 3 }}>{t.desc}</div>
+                    </div>
+                    <button
+                      className={`pack-btn ${canAfford ? 'primary' : ''}`}
+                      disabled={!canAfford}
+                      onClick={() => buyTalent(t.id)}
+                      style={{ minWidth: 86 }}
+                    >
+                      {isMax ? '已满级' : `${formatNumber(cost)} 卡尘`}
+                    </button>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </section>
+      </div>
+
+      {/* Bulk-Open Floating High-Rarity Showcase */}
+      {bulkShowcase && (
+        <div
+          className="bulk-showcase-backdrop"
+          onClick={() => bulkShowcase.done && setBulkShowcase(null)}
+        >
+          <div className="bulk-showcase-title">✨ 极品出货！HIGH RARITY PULL!</div>
+          <div className="bulk-showcase-sub">
+            本次全撕共炸出 <strong>{bulkShowcase.totalHighCount}</strong> 张紫/金/彩极品卡
+            {bulkShowcase.totalHighCount > 3 ? '（展示最高品阶 3 张）' : ''}
+          </div>
+
+          <div className="bulk-showcase-row" onClick={(e) => e.stopPropagation()}>
+            {bulkShowcase.cards.map((rc, idx) => {
+              const def = CARD_MAP[rc.result.cardId];
+              const curRarKey = RARITY_LIST[rc.currentTierIdx];
+              const curRar = RARITY_META[curRarKey];
+              const finalRar = RARITY_META[rc.result.rarity];
+              const isFlipped = rc.phase === 'flipped';
+
+              return (
+                <div key={idx} className="floating-card-wrap">
+                  <div className={`flip-card ${isFlipped ? 'flipped' : ''}`}>
+                    <div className="flip-card-inner">
+                      <div
+                        key={rc.upgradeTick}
+                        className={`flip-face flip-back ${rc.phase === 'upgrading' ? 'upgrading' : ''} ${rc.currentTierIdx >= 4 ? 'high-tier' : ''} ${rc.currentTierIdx >= 5 ? 'mythic-back' : ''}`}
+                        style={{
+                          borderColor: rc.currentTierIdx < 5 ? curRar.color : undefined,
+                          color: curRar.color,
+                          boxShadow:
+                            rc.currentTierIdx > 0 && rc.currentTierIdx < 5
+                              ? `0 0 ${18 + rc.currentTierIdx * 8}px ${curRar.color}`
+                              : rc.currentTierIdx === 0
+                                ? '0 0 18px rgba(255,255,255,0.2)'
+                                : undefined,
+                          background:
+                            rc.currentTierIdx > 0 && rc.currentTierIdx < 5
+                              ? `radial-gradient(circle, ${curRar.bg}, #0e1424 82%)`
+                              : undefined,
+                        }}
+                      >
+                        {rc.phase === 'upgrading' && <div className="upgrade-ring" />}
+                        {!isFlipped && rc.currentTierIdx > 0 && (
+                          <div className="upgrade-banner" style={{ color: curRar.color }}>
+                            {rc.currentTierIdx >= 5
+                              ? '🌈 神话彩卡!'
+                              : rc.currentTierIdx === 4
+                                ? '✨ 进阶·金!'
+                                : `⬆ 进阶·${curRar.label}!`}
+                          </div>
+                        )}
+                        <div style={{ fontSize: 42, fontWeight: 900 }}>
+                          {rc.currentTierIdx >= 5 ? '🌈' : rc.currentTierIdx === 4 ? '✨' : '🃏'}
+                        </div>
+                        <div style={{ fontSize: 13, marginTop: 8, fontWeight: 800 }}>
+                          {curRar.name}
+                        </div>
+                      </div>
+
+                      <div
+                        className={`flip-face flip-front ${
+                          rc.result.rarity === 'mythic' ? 'mythic-front' : ''
+                        }`}
+                        style={{
+                          borderColor: finalRar.color,
+                          background: finalRar.bg,
+                          boxShadow: `0 0 28px ${finalRar.color}`,
+                        }}
+                      >
+                        <div style={{ fontSize: 12, color: finalRar.color, fontWeight: 900 }}>
+                          {rc.result.isNew ? '🆕 NEW! ' : rc.result.leveledUp ? '⬆️ 升星! ' : ''}
+                          [{finalRar.name}]
+                        </div>
+                        <div
+                          style={{
+                            fontSize: 38,
+                            fontWeight: 900,
+                            color: SUIT_META[def.suit].color,
+                          }}
+                        >
+                          {def.symbol}
+                        </div>
+                        <div style={{ fontSize: 15, fontWeight: 900 }}>{def.name}</div>
+                        <div
+                          style={{
+                            fontSize: getAdaptiveDescFontSize(def.description, 11.5, 9.5),
+                            color: '#e2e8f0',
+                            lineHeight: 1.35,
+                            wordBreak: 'break-word',
+                          }}
+                        >
+                          {def.description}
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+
+          <div className="bulk-showcase-actions" onClick={(e) => e.stopPropagation()}>
+            {!bulkShowcase.done ? (
+              <button className="icon-btn" style={{ padding: '9px 18px', fontSize: 13 }} onClick={skipBulkShowcase}>
+                ⏭ 立刻全翻
+              </button>
+            ) : (
+              <button
+                className="pack-btn primary"
+                style={{ padding: '10px 24px', fontSize: 14 }}
+                onClick={() => setBulkShowcase(null)}
+              >
+                ✨ 收下极品，查看完整汇总
+              </button>
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* Instant Floating Card Tooltip */}
+      {hoveredCard && CARD_MAP[hoveredCard.cardId] && (() => {
+        const def = CARD_MAP[hoveredCard.cardId];
+        const own = save.owned[hoveredCard.cardId];
+        const rar = RARITY_META[def.rarity];
+        const tipLeft = Math.min(window.innerWidth - 268, hoveredCard.x + 16);
+        const tipTop = Math.max(12, Math.min(window.innerHeight - 190, hoveredCard.y - 14));
+        return (
+          <div
+            className="card-tooltip"
+            style={{
+              left: tipLeft,
+              top: tipTop,
+              borderColor: rar.color,
+            }}
+          >
+            <div className="tooltip-header">
+              <span className="tooltip-title" style={{ color: rar.color }}>
+                {def.symbol} {def.name}
+              </span>
+              <span className="role-tag">
+                {rar.name} · {ROLE_LABEL[def.role]}
+              </span>
+            </div>
+            <div className="tooltip-desc">{def.description}</div>
+            {own && (
+              <div className="tooltip-meta">
+                <span>
+                  等级 Lv.{own.level}（成长 ×{getCardLevelMult(own.level).toFixed(2)}）
+                </span>
+                <span>槽位 #{hoveredCard.slotIdx + 1}</span>
+              </div>
+            )}
+            <div className="tooltip-flavor">“{def.flavor}”</div>
+          </div>
+        );
+      })()}
+    </div>
+  );
+}
