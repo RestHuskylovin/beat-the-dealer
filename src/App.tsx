@@ -889,6 +889,47 @@ export default function App() {
     return sum;
   }, [save.owned]);
 
+  const bulkLowRarityInfo = useMemo(() => {
+    const ownedKeys = Object.keys(save.owned);
+    const onBoardSet = new Set(save.board.filter((c): c is string => c !== null));
+    const sellable: string[] = [];
+    let dust = 0;
+    for (const cid of ownedKeys) {
+      if (onBoardSet.has(cid)) continue;
+      const def = CARD_MAP[cid];
+      if (!def) continue;
+      if (def.rarity === 'common' || def.rarity === 'uncommon' || def.rarity === 'rare') {
+        sellable.push(cid);
+      }
+    }
+    // Never leave the player with 0 cards total
+    if (ownedKeys.length - sellable.length < 1 && sellable.length > 0) {
+      sellable.pop();
+    }
+    for (const cid of sellable) {
+      dust += getCardSellValue(cid, save.owned[cid]);
+    }
+    return { ids: sellable, dust };
+  }, [save.owned, save.board]);
+
+  const sellAllLowRarityCards = () => {
+    if (bulkLowRarityInfo.ids.length === 0) return;
+    soundFX.playUpgrade();
+    const toRemove = new Set(bulkLowRarityInfo.ids);
+    if (selectedCardId && toRemove.has(selectedCardId)) setSelectedCardId(null);
+    setSave((prev) => {
+      const nextOwned = { ...prev.owned };
+      let gained = 0;
+      for (const cid of toRemove) {
+        if (nextOwned[cid]) {
+          gained += getCardSellValue(cid, nextOwned[cid]);
+          delete nextOwned[cid];
+        }
+      }
+      return { ...prev, owned: nextOwned, dust: prev.dust + gained };
+    });
+  };
+
   const dustAllSpareCopies = () => {
     if (totalSpareCopiesDust <= 0) return;
     soundFX.playUpgrade();
@@ -1622,16 +1663,27 @@ export default function App() {
             <div>
               <div className="coll-toolbar">
                 <span style={{ fontSize: 12, color: '#94a3b8' }}>
-                  点击选中后放入九宫格（#1→#9 顺序结算）
+                  点击选中放入九宫格（#1→#9 顺序）
                 </span>
-                <button
-                  className={`pack-btn ${totalSpareCopiesDust > 0 ? 'primary' : ''}`}
-                  disabled={totalSpareCopiesDust <= 0}
-                  onClick={dustAllSpareCopies}
-                  style={{ fontSize: 11, padding: '6px 10px' }}
-                >
-                  ♻️ 一键分解闲置碎片 (+{formatNumber(totalSpareCopiesDust)} 尘)
-                </button>
+                <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+                  <button
+                    className={`pack-btn ${totalSpareCopiesDust > 0 ? 'primary' : ''}`}
+                    disabled={totalSpareCopiesDust <= 0}
+                    onClick={dustAllSpareCopies}
+                    style={{ fontSize: 11, padding: '6px 9px' }}
+                  >
+                    ♻️ 碎碎片 (+{formatNumber(totalSpareCopiesDust)}尘)
+                  </button>
+                  <button
+                    className={`pack-btn ${bulkLowRarityInfo.ids.length > 0 ? 'primary' : ''}`}
+                    disabled={bulkLowRarityInfo.ids.length === 0}
+                    onClick={sellAllLowRarityCards}
+                    style={{ fontSize: 11, padding: '6px 9px' }}
+                    title="一键分解所有未上阵的白/绿/蓝卡换取卡尘（已上阵卡牌受保护）"
+                  >
+                    🔥 一键分解白/绿/蓝 (+{formatNumber(bulkLowRarityInfo.dust)}尘)
+                  </button>
+                </div>
               </div>
               <div className="collection-grid">
                 {sortedCollection.map((def) => {
