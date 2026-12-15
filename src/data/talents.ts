@@ -2,6 +2,15 @@ import { TalentDef } from '../types';
 
 export const TALENTS: TalentDef[] = [
   {
+    id: 'extra_punches',
+    name: '耐力加拳',
+    desc: '每位发牌员的限定出拳次数每级 +1（基础 3 拳 → 最高 6 拳）',
+    maxLevel: 3,
+    baseCost: 45,
+    costScale: 3.4,
+    icon: '🥊',
+  },
+  {
     id: 'unlock_slots',
     name: '扩展九宫格卡槽',
     desc: '初始 3 格 → 依次解锁至 5 格 → 7 格 → 完整 9 格棋盘',

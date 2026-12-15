@@ -472,6 +472,33 @@ class SoundFX {
     }
   }
 
+  /** Heavy descending "womp-womp / slam" defeat sound when kicked out of the table */
+  playDefeat() {
+    const audio = this.getAudio();
+    if (!audio) return;
+    const { ctx, out } = audio;
+    const now = ctx.currentTime;
+    [220, 196, 164.81, 110].forEach((freq, i) => {
+      const osc = ctx.createOscillator();
+      const lp = ctx.createBiquadFilter();
+      const g = ctx.createGain();
+      const t = now + i * 0.14;
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(freq, t);
+      osc.frequency.exponentialRampToValueAtTime(freq * 0.88, t + 0.22);
+      lp.type = 'lowpass';
+      lp.frequency.setValueAtTime(900, t);
+      lp.frequency.exponentialRampToValueAtTime(180, t + 0.24);
+      g.gain.setValueAtTime(0.18, t);
+      g.gain.exponentialRampToValueAtTime(0.001, t + 0.26);
+      osc.connect(lp);
+      lp.connect(g);
+      g.connect(out);
+      osc.start(t);
+      osc.stop(t + 0.28);
+    });
+  }
+
   playBossBreak() {
     const audio = this.getAudio();
     if (!audio) return;

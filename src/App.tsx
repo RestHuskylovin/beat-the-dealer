@@ -17,30 +17,52 @@ const SAVE_KEY = 'beat_the_dealer_onepunch_v2';
 
 interface SaveState {
   owned: Record<string, OwnedCard>;
+  unlockedDex: string[];
   board: (string | null)[];
   packs: { basic: number; gold: number; mythic: number };
   dust: number;
   talents: Record<string, number>;
   bossStageIdx: number;
+  punchesLeft: number;
   bestDamage: number;
+  runBestDamage: number;
   totalRuns: number;
+  runFailed: boolean;
   autoDustLow: boolean;
   autoDustTier?: 'off' | 'uncommon' | 'rare';
 }
 
+const STARTER_OWNED: Record<string, OwnedCard> = {
+  spade_2: { cardId: 'spade_2', level: 1, copies: 0, totalPulled: 1 },
+  heart_3: { cardId: 'heart_3', level: 1, copies: 0, totalPulled: 1 },
+  club_4: { cardId: 'club_4', level: 1, copies: 0, totalPulled: 1 },
+};
+
+const STARTER_BOARD: (string | null)[] = [
+  null,
+  null,
+  null,
+  'spade_2',
+  'club_4',
+  'heart_3',
+  null,
+  null,
+  null,
+];
+
 const INITIAL_SAVE: SaveState = {
-  owned: {
-    spade_2: { cardId: 'spade_2', level: 1, copies: 0, totalPulled: 1 },
-    heart_3: { cardId: 'heart_3', level: 1, copies: 0, totalPulled: 1 },
-    club_4: { cardId: 'club_4', level: 1, copies: 0, totalPulled: 1 },
-  },
-  board: [null, null, null, 'spade_2', 'club_4', 'heart_3', null, null, null],
+  owned: { ...STARTER_OWNED },
+  unlockedDex: ['spade_2', 'heart_3', 'club_4'],
+  board: [...STARTER_BOARD],
   packs: { basic: 2, gold: 0, mythic: 0 },
   dust: 10,
   talents: {},
   bossStageIdx: 0,
+  punchesLeft: 3,
   bestDamage: 0,
+  runBestDamage: 0,
   totalRuns: 0,
+  runFailed: false,
   autoDustLow: false,
   autoDustTier: 'off',
 };
@@ -50,11 +72,21 @@ function loadSave(): SaveState {
     const raw = localStorage.getItem(SAVE_KEY);
     if (!raw) return INITIAL_SAVE;
     const parsed = JSON.parse(raw) as Partial<SaveState>;
+    const owned =
+      parsed.owned && Object.keys(parsed.owned).length > 0 ? parsed.owned : INITIAL_SAVE.owned;
+    const dexSet = new Set<string>([
+      ...(parsed.unlockedDex ?? []),
+      ...Object.keys(owned),
+    ]);
+    const maxP = 3 + (parsed.talents?.extra_punches ?? 0);
     return {
       ...INITIAL_SAVE,
       ...parsed,
       packs: { ...INITIAL_SAVE.packs, ...(parsed.packs ?? {}) },
-      owned: parsed.owned && Object.keys(parsed.owned).length > 0 ? parsed.owned : INITIAL_SAVE.owned,
+      owned,
+      unlockedDex: Array.from(dexSet),
+      punchesLeft:
+        typeof parsed.punchesLeft === 'number' ? Math.min(maxP, Math.max(0, parsed.punchesLeft)) : maxP,
       board: Array.isArray(parsed.board) && parsed.board.length === 9 ? parsed.board : INITIAL_SAVE.board,
     };
   } catch {
@@ -101,6 +133,13 @@ interface StageUpEvent {
   nextGoal: number;
   bonusText: string;
   isAllClear: boolean;
+}
+
+interface DefeatEvent {
+  bossName: string;
+  stageNum: number;
+  runBest: number;
+  convertedDust: number;
 }
 
 const ROLE_LABEL = {
@@ -165,6 +204,7 @@ export default function App() {
   const [lootPillText, setLootPillText] = useState<string | null>(null);
   const [packTabPulse, setPackTabPulse] = useState(0);
   const [stageUpEvent, setStageUpEvent] = useState<StageUpEvent | null>(null);
+  const [defeatEvent, setDefeatEvent] = useState<DefeatEvent | null>(null);
   const [bossEnterTick, setBossEnterTick] = useState(0);
 
   const packCanvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -328,6 +368,8 @@ export default function App() {
     [save.talents.unlock_slots]
   );
 
+  const maxPunches = 3 + (save.talents.extra_punches ?? 0);
+
   const synergy = useMemo(() => evaluatePokerSynergy(save.board), [save.board]);
 
   const currentBoss = BOSS_STAGES[Math.min(save.bossStageIdx, BOSS_STAGES.length - 1)];
@@ -353,8 +395,39 @@ export default function App() {
     timersRef.current.push(tid);
   };
 
+  const startNewRoguelikeRun = () => {
+    timersRef.current.forEach((id) => window.clearTimeout(id));
+    timersRef.current = [];
+    packTimersRef.current.forEach((id) => window.clearTimeout(id));
+    packTimersRef.current = [];
+    setDefeatEvent(null);
+    setStageUpEvent(null);
+    setIsPunching(false);
+    setBossBrokenThisRun(false);
+    setLastPunchDamage(0);
+    setDispBase(0);
+    setDispMult(1);
+    setRevealCards(null);
+    setBulkShowcase(null);
+    setLastPulls([]);
+    setPullSummary(null);
+    setLastBattleBanner('🔄 全新一轮肉鸽挑战开始！所有卡尘与全局天赋已完整继承！');
+    setSave((prev) => ({
+      ...prev,
+      owned: { ...STARTER_OWNED },
+      board: [...STARTER_BOARD],
+      packs: { basic: 2, gold: 0, mythic: 0 },
+      bossStageIdx: 0,
+      punchesLeft: 3 + (prev.talents.extra_punches ?? 0),
+      runBestDamage: 0,
+      runFailed: false,
+    }));
+    setBossEnterTick((t) => t + 1);
+    soundFX.playUpgrade();
+  };
+
   const triggerOnePunch = () => {
-    if (isPunching) return;
+    if (isPunching || save.runFailed || save.punchesLeft <= 0) return;
     const hasCard = save.board.some((c) => c !== null);
     if (!hasCard) {
       setLastBattleBanner('请先从右侧「我的卡库」放至少 1 张牌到九宫格里！');
@@ -445,30 +518,71 @@ export default function App() {
         save.talents.pack_multiplier ?? 0,
         save.bossStageIdx
       );
-      const bonusBasic = brokeSeal && save.bossStageIdx < 2 ? 1 : 0;
+      const remainingAfter = Math.max(0, save.punchesLeft - 1);
+      const speedBonusPacks = brokeSeal ? remainingAfter : 0;
+      const speedBonusDust = brokeSeal ? remainingAfter * 15 : 0;
+      const bonusBasic = (brokeSeal && save.bossStageIdx < 2 ? 1 : 0) + speedBonusPacks;
       const bonusGold = brokeSeal && save.bossStageIdx >= 2 ? 1 : 0;
       const bonusMythic = brokeSeal && save.bossStageIdx >= 5 ? 1 : 0;
+      const isDefeat = !brokeSeal && remainingAfter === 0;
 
-      setSave((prev) => ({
-        ...prev,
-        packs: {
-          basic: prev.packs.basic + rewardPacks.basic + bonusBasic,
-          gold: prev.packs.gold + rewardPacks.gold + bonusGold,
-          mythic: prev.packs.mythic + rewardPacks.mythic + bonusMythic,
-        },
-        bestDamage: Math.max(prev.bestDamage, plan.finalDamage),
-        totalRuns: prev.totalRuns + 1,
-      }));
-
-      const parts = [`纸包 ×${rewardPacks.basic + bonusBasic}`];
-      if (rewardPacks.gold + bonusGold > 0) parts.push(`金包 ×${rewardPacks.gold + bonusGold}`);
-      if (rewardPacks.mythic + bonusMythic > 0) parts.push(`彩光神包 ×${rewardPacks.mythic + bonusMythic}`);
-
-      // Trigger 60fps Canvas Pack Fountain Explosion from Boss!
       const totalBasicDrop = rewardPacks.basic + bonusBasic;
       const totalGoldDrop = rewardPacks.gold + bonusGold;
       const totalMythicDrop = rewardPacks.mythic + bonusMythic;
 
+      if (isDefeat) {
+        // Convert all leftover packs + this punch's drops into permanent dust!
+        const finalBasic = save.packs.basic + totalBasicDrop;
+        const finalGold = save.packs.gold + totalGoldDrop;
+        const finalMythic = save.packs.mythic + totalMythicDrop;
+        const convertedDust = finalBasic * 5 + finalGold * 25 + finalMythic * 90;
+        const nextRunBest = Math.max(save.runBestDamage, plan.finalDamage);
+
+        setSave((prev) => ({
+          ...prev,
+          packs: { basic: 0, gold: 0, mythic: 0 },
+          dust: prev.dust + convertedDust,
+          punchesLeft: 0,
+          bestDamage: Math.max(prev.bestDamage, plan.finalDamage),
+          runBestDamage: nextRunBest,
+          totalRuns: prev.totalRuns + 1,
+          runFailed: true,
+        }));
+
+        const defeatTid = window.setTimeout(() => {
+          soundFX.playDefeat();
+          setDefeatEvent({
+            bossName: isEndless
+              ? `无尽·卡包之神 Lv.${save.bossStageIdx - BOSS_STAGES.length + 1}`
+              : currentBoss.name,
+            stageNum: save.bossStageIdx + 1,
+            runBest: nextRunBest,
+            convertedDust,
+          });
+          setIsPunching(false);
+        }, 1150);
+        timersRef.current.push(defeatTid);
+      } else {
+        setSave((prev) => ({
+          ...prev,
+          packs: {
+            basic: prev.packs.basic + totalBasicDrop,
+            gold: prev.packs.gold + totalGoldDrop,
+            mythic: prev.packs.mythic + totalMythicDrop,
+          },
+          dust: prev.dust + speedBonusDust,
+          punchesLeft: remainingAfter,
+          bestDamage: Math.max(prev.bestDamage, plan.finalDamage),
+          runBestDamage: Math.max(prev.runBestDamage, plan.finalDamage),
+          totalRuns: prev.totalRuns + 1,
+        }));
+      }
+
+      const parts = [`纸包 ×${totalBasicDrop}`];
+      if (totalGoldDrop > 0) parts.push(`金包 ×${totalGoldDrop}`);
+      if (totalMythicDrop > 0) parts.push(`彩光神包 ×${totalMythicDrop}`);
+
+      // Trigger 60fps Canvas Pack Fountain Explosion from Boss!
       const lootIcons: string[] = [];
       if (totalBasicDrop > 0) lootIcons.push(`+${totalBasicDrop} 📦`);
       if (totalGoldDrop > 0) lootIcons.push(`+${totalGoldDrop} ✨`);
@@ -503,7 +617,8 @@ export default function App() {
           : nextBoss.hpGoal;
 
         const bonusParts: string[] = [];
-        if (bonusBasic > 0) bonusParts.push(`+${bonusBasic} 纸包`);
+        if (speedBonusPacks > 0) bonusParts.push(`速通赏金 +${speedBonusPacks}纸包 +${speedBonusDust}尘`);
+        if (bonusBasic - speedBonusPacks > 0) bonusParts.push(`+${bonusBasic - speedBonusPacks} 纸包`);
         if (bonusGold > 0) bonusParts.push(`+${bonusGold} ✨镀金包`);
         if (bonusMythic > 0) bonusParts.push(`+${bonusMythic} 🌈彩光神包`);
 
@@ -526,15 +641,17 @@ export default function App() {
       }
 
       setLastBattleBanner(
-        (brokeSeal ? `🎉 一拳击碎封印！晋级下一位发牌员！` : `👊 重拳结算！`) +
-          ` 伤害 ${formatNumber(plan.finalDamage)}，爆出：${parts.join('、')}`
+        isDefeat
+          ? `💀 最后一拳未能破盾（${formatNumber(plan.finalDamage)} / ${formatNumber(bossGoal)}），本轮挑战失败！`
+          : (brokeSeal ? `🎉 一拳击碎封印！晋级下一位发牌员！` : `👊 重拳结算（剩余 ${remainingAfter} 拳）！`) +
+              ` 伤害 ${formatNumber(plan.finalDamage)}，爆出：${parts.join('、')}`
       );
 
       const cleanupTid = window.setTimeout(() => {
         setShowFist(false);
         setArenaShake(false);
         setFormulaBump(null);
-        if (!brokeSeal) setIsPunching(false);
+        if (!brokeSeal && !isDefeat) setIsPunching(false);
       }, 520);
       timersRef.current.push(cleanupTid);
     }, punchTime);
@@ -711,15 +828,20 @@ export default function App() {
       }
     }
 
-    setSave((prev) => ({
-      ...prev,
-      owned: nextOwned,
-      dust: prev.dust + dustEarned,
-      packs: {
-        ...prev.packs,
-        [tier]: prev.packs[tier] - toOpen,
-      },
-    }));
+    setSave((prev) => {
+      const dexSet = new Set(prev.unlockedDex);
+      Object.keys(nextOwned).forEach((id) => dexSet.add(id));
+      return {
+        ...prev,
+        owned: nextOwned,
+        unlockedDex: Array.from(dexSet),
+        dust: prev.dust + dustEarned,
+        packs: {
+          ...prev.packs,
+          [tier]: prev.packs[tier] - toOpen,
+        },
+      };
+    });
 
     const mythicCount = results.filter((r) => r.rarity === 'mythic').length;
     const legCount = results.filter((r) => r.rarity === 'legendary').length;
@@ -940,6 +1062,7 @@ export default function App() {
     setSave((prev) => ({
       ...prev,
       dust: prev.dust - cost,
+      punchesLeft: talentId === 'extra_punches' ? prev.punchesLeft + 1 : prev.punchesLeft,
       talents: {
         ...prev.talents,
         [talentId]: curLv + 1,
@@ -996,8 +1119,8 @@ export default function App() {
           <div className="stat-chip" style={{ color: '#c084fc' }}>
             <Sparkles size={15} /> 卡尘: {formatNumber(save.dust)}
           </div>
-          <div className="stat-chip" style={{ color: '#fde68a' }}>
-            <Layers size={15} /> 图鉴: {Object.keys(save.owned).length}/{STAGE1_CARDS.length}
+          <div className="stat-chip" style={{ color: '#fde68a' }} title="永久解锁图鉴进度（重开保留）">
+            <Layers size={15} /> 图鉴: {save.unlockedDex.length}/{STAGE1_CARDS.length}
           </div>
           <div className="stat-chip" style={{ color: '#fb7185' }}>
             <Flame size={15} /> 最高一拳: {formatNumber(save.bestDamage)}
@@ -1069,14 +1192,58 @@ export default function App() {
                   style={{ marginTop: 12, padding: '8px 22px', fontSize: 13 }}
                   onClick={() => {
                     setStageUpEvent(null);
-                    setSave((prev) => ({ ...prev, bossStageIdx: prev.bossStageIdx + 1 }));
+                    setSave((prev) => ({
+                      ...prev,
+                      bossStageIdx: prev.bossStageIdx + 1,
+                      punchesLeft: 3 + (prev.talents.extra_punches ?? 0),
+                    }));
                     setBossBrokenThisRun(false);
                     setLastPunchDamage(0);
                     setBossEnterTick((t) => t + 1);
                   }}
                 >
-                  🔥 迎接下一位发牌员
+                  🔥 迎接下一位发牌员（出拳回满）
                 </button>
+              </div>
+            )}
+
+            {/* Roguelike Defeat Overlay */}
+            {defeatEvent && (
+              <div className="defeat-overlay">
+                <div className="defeat-title">💀 拳数耗尽 · 被发牌员踢出牌桌！</div>
+                <div className="defeat-stats">
+                  <div>
+                    止步于：<strong>第 {defeatEvent.stageNum} 道封印 · {defeatEvent.bossName}</strong>
+                  </div>
+                  <div>
+                    本轮最高一拳：<strong>{formatNumber(defeatEvent.runBest)}</strong>
+                  </div>
+                  <div style={{ color: '#d8b4fe' }}>
+                    未拆卡包已折算为永久卡尘：<strong>+{formatNumber(defeatEvent.convertedDust)} 尘</strong>
+                  </div>
+                  <div style={{ fontSize: 11.5, color: '#94a3b8', marginTop: 4 }}>
+                    所有卡尘、全局天赋树与图鉴进度均永久保留！
+                  </div>
+                </div>
+                <div style={{ display: 'flex', gap: 10, marginTop: 14 }}>
+                  <button
+                    className="icon-btn"
+                    style={{ padding: '9px 16px', fontSize: 13 }}
+                    onClick={() => {
+                      setDefeatEvent(null);
+                      setActiveTab('talents');
+                    }}
+                  >
+                    ⚡ 先去点天赋树
+                  </button>
+                  <button
+                    className="pack-btn primary"
+                    style={{ padding: '9px 18px', fontSize: 13 }}
+                    onClick={startNewRoguelikeRun}
+                  >
+                    🔄 立刻开启新一轮挑战
+                  </button>
+                </div>
               </div>
             )}
 
@@ -1158,10 +1325,45 @@ export default function App() {
               </div>
             </div>
 
+            {/* Roguelike Punch Counter */}
+            <div className={`punch-counter-bar ${save.punchesLeft <= 1 ? 'danger' : ''}`}>
+              <span>
+                {save.runFailed
+                  ? '💀 本轮已失败（点天赋后开启新一轮）'
+                  : save.punchesLeft === 1
+                    ? '⚠️ 最后一拳！破不了盾就会被踢出牌桌！'
+                    : `🥊 本关限定出拳：剩余 ${save.punchesLeft} / ${maxPunches} 拳（提前破盾奖速通赏金）`}
+              </span>
+              <div className="punch-pips">
+                {Array.from({ length: maxPunches }).map((_, i) => (
+                  <span key={i} className={`punch-pip ${i >= save.punchesLeft ? 'used' : ''}`}>
+                    👊
+                  </span>
+                ))}
+              </div>
+            </div>
+
             <div className="fight-controls">
-              <button className="fight-btn" style={{ marginTop: 0 }} onClick={triggerOnePunch} disabled={isPunching}>
-                {isPunching ? '⚡ 正在逐格蓄力计算...' : '👊 蓄力出拳！（逐格点亮 → 一拳爆包）'}
-              </button>
+              {save.runFailed ? (
+                <button
+                  className="fight-btn"
+                  style={{ marginTop: 0, background: 'linear-gradient(135deg, #7c3aed, #db2777)' }}
+                  onClick={startNewRoguelikeRun}
+                >
+                  🔄 带着强化后的天赋 · 开启新一轮肉鸽挑战！
+                </button>
+              ) : (
+                <button
+                  className="fight-btn"
+                  style={{ marginTop: 0 }}
+                  onClick={triggerOnePunch}
+                  disabled={isPunching || save.punchesLeft <= 0}
+                >
+                  {isPunching
+                    ? '⚡ 正在逐格蓄力计算...'
+                    : `👊 蓄力出拳！（剩余 ${save.punchesLeft} 拳）`}
+                </button>
+              )}
               <button
                 className="speed-btn"
                 onClick={() => setSpeedMult((s) => (s === 1 ? 2 : 1))}
