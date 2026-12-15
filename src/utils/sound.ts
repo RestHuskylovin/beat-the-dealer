@@ -2,7 +2,7 @@ import { Rarity } from '../types';
 
 class SoundFX {
   private ctx: AudioContext | null = null;
-  private master: DynamicsCompressorNode | null = null;
+  private master: GainNode | null = null;
   private distCurveCache: Record<number, Float32Array<ArrayBuffer>> = {};
   private sharedNoiseBuf: AudioBuffer | null = null;
   public muted = false;
@@ -17,7 +17,6 @@ class SoundFX {
       ctx.resume().catch(() => {});
     }
     try {
-      // Gold-standard Safari WebAudio unlock: 1-sample buffer at native sampleRate + muted osc tick
       const silent = ctx.createBuffer(1, 1, ctx.sampleRate);
       const src = ctx.createBufferSource();
       src.buffer = silent;
@@ -42,18 +41,11 @@ class SoundFX {
       if (!AudioCtx) return null;
       this.ctx = new AudioCtx();
 
-      try {
-        const comp = this.ctx.createDynamicsCompressor();
-        comp.threshold.setValueAtTime(-14, this.ctx.currentTime);
-        comp.knee.setValueAtTime(12, this.ctx.currentTime);
-        comp.ratio.setValueAtTime(6, this.ctx.currentTime);
-        comp.attack.setValueAtTime(0.002, this.ctx.currentTime);
-        comp.release.setValueAtTime(0.15, this.ctx.currentTime);
-        comp.connect(this.ctx.destination);
-        this.master = comp;
-      } catch {
-        this.master = null;
-      }
+      // Use a clean GainNode master (avoids Safari DynamicsCompressorNode silence bug!)
+      const masterGain = this.ctx.createGain();
+      masterGain.gain.value = 0.85;
+      masterGain.connect(this.ctx.destination);
+      this.master = masterGain;
 
       const len = Math.max(1, Math.floor(this.ctx.sampleRate * 0.6));
       const buf = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
