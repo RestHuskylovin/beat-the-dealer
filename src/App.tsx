@@ -2102,6 +2102,13 @@ export default function App() {
 
           {activeTab === 'talents' && (
             <div className="talent-list">
+              <div className="talent-dust-banner">
+                <span>
+                  <Sparkles size={15} style={{ verticalAlign: -2, marginRight: 5 }} />
+                  当前可用卡尘
+                </span>
+                <strong>{formatNumber(save.dust)} 尘</strong>
+              </div>
               {TALENTS.map((t) => {
                 const lv = save.talents[t.id] ?? 0;
                 const isMax = lv >= t.maxLevel;

@@ -2955,37 +2955,111 @@ body {
   bottom: 56%;
 }
 
-/* Compact hologram height ONLY inside Right Drawer (Lineup & Collection Binder) so top never clips! */
+/* Compact hologram height inside Right Drawer (Lineup, Binder, Bulk Pulls) & Pack Flip Reveals so top never clips! */
 .mini-slot .pf-mythic-layout .holo-float-unit,
-.binder-card .pf-mythic-layout .holo-float-unit {
+.binder-card .pf-mythic-layout .holo-float-unit,
+.pull-item .pf-mythic-layout .holo-float-unit {
   bottom: 36%;
   width: 40px;
   height: 42px;
 }
 
 .mini-slot .pf-mythic-layout .holo-light-cone,
-.binder-card .pf-mythic-layout .holo-light-cone {
+.binder-card .pf-mythic-layout .holo-light-cone,
+.pull-item .pf-mythic-layout .holo-light-cone {
   bottom: 36%;
   width: 44px;
   height: 32px;
 }
 
 .mini-slot .pf-mythic-layout .holo-emitter-ring,
-.binder-card .pf-mythic-layout .holo-emitter-ring {
+.binder-card .pf-mythic-layout .holo-emitter-ring,
+.pull-item .pf-mythic-layout .holo-emitter-ring {
   top: 60%;
   width: 36px;
   height: 14px;
 }
 
 .mini-slot .pf-mythic-suit,
-.binder-card .pf-mythic-suit {
+.binder-card .pf-mythic-suit,
+.pull-item .pf-mythic-suit {
   bottom: 9px;
 }
 
 .mini-slot .pf-suit-mythic,
-.binder-card .pf-suit-mythic {
+.binder-card .pf-suit-mythic,
+.pull-item .pf-suit-mythic {
   width: 16px;
   height: 16px;
+}
+
+/* Single-pack 3D flip (96x120) & Bulk Showcase (120x150) — same clean in-card hologram layout as Binder! */
+.reveal-cards-row .pf-mythic-layout .holo-float-unit {
+  bottom: 36%;
+  width: 52px;
+  height: 54px;
+}
+.reveal-cards-row .pf-mythic-layout .holo-light-cone {
+  bottom: 36%;
+  width: 56px;
+  height: 42px;
+}
+.reveal-cards-row .pf-mythic-layout .holo-emitter-ring {
+  top: 60%;
+  width: 46px;
+  height: 18px;
+}
+.reveal-cards-row .pf-mythic-suit {
+  bottom: 12px;
+}
+.reveal-cards-row .pf-suit-mythic {
+  width: 21px;
+  height: 21px;
+}
+
+.floating-card-wrap .pf-mythic-layout .holo-float-unit {
+  bottom: 36%;
+  width: 64px;
+  height: 66px;
+}
+.floating-card-wrap .pf-mythic-layout .holo-light-cone {
+  bottom: 36%;
+  width: 68px;
+  height: 50px;
+}
+.floating-card-wrap .pf-mythic-layout .holo-emitter-ring {
+  top: 60%;
+  width: 56px;
+  height: 20px;
+}
+.floating-card-wrap .pf-mythic-suit {
+  bottom: 15px;
+}
+.floating-card-wrap .pf-suit-mythic {
+  width: 25px;
+  height: 25px;
+}
+
+/* Talent Drawer Current Dust Banner */
+.talent-dust-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 9px 13px;
+  margin-bottom: 4px;
+  border-radius: 10px;
+  background: linear-gradient(90deg, rgba(168, 85, 247, 0.2), rgba(56, 189, 248, 0.14));
+  border: 1.5px solid rgba(192, 132, 252, 0.45);
+  color: #e9d5ff;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.talent-dust-banner strong {
+  font-size: 16px;
+  font-weight: 900;
+  color: #fde047;
+  text-shadow: 0 0 10px rgba(251, 191, 36, 0.45);
 }
 
 /* ==================== v0.8.0 5-TIER ESCALATING PIXEL IMPACT FX ==================== */
