@@ -2987,3 +2987,244 @@ body {
   width: 16px;
   height: 16px;
 }
+
+/* ==================== v0.8.0 5-TIER ESCALATING PIXEL IMPACT FX ==================== */
+.impact-fx-root {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 35;
+  overflow: visible;
+}
+
+.impact-origin {
+  position: absolute;
+  left: 50%;
+  top: 122px;
+  width: 0;
+  height: 0;
+}
+
+.impact-screen-flash {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 34;
+  animation: impactFlashOut 0.42s ease-out forwards;
+}
+
+@keyframes impactFlashOut {
+  0% { opacity: 0.95; }
+  100% { opacity: 0; }
+}
+
+/* T5 Black-and-White Manga Impact Frame (130ms dramatic freeze flash!) */
+.impact-comic-bw-frame {
+  position: fixed;
+  inset: 0;
+  z-index: 95;
+  background: radial-gradient(circle at 50% 30%, #ffffff 0%, #ffffff 28%, #000000 70%);
+  mix-blend-mode: difference;
+  animation: comicBwFlash 0.16s steps(2, end) forwards;
+}
+
+@keyframes comicBwFlash {
+  0% { opacity: 1; }
+  75% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+/* T4 & T5 RGB Chromatic Split Flash */
+.impact-rgb-flash {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 36;
+  opacity: 0;
+}
+
+.impact-rgb-flash.rgb-red {
+  background: radial-gradient(circle at 48% 28%, rgba(244, 63, 94, 0.35), transparent 62%);
+  animation: rgbTearL 0.34s ease-out forwards;
+}
+
+.impact-rgb-flash.rgb-cyan {
+  background: radial-gradient(circle at 52% 28%, rgba(34, 211, 238, 0.35), transparent 62%);
+  animation: rgbTearR 0.34s ease-out forwards;
+}
+
+@keyframes rgbTearL {
+  0% { opacity: 0.9; transform: translateX(-14px); }
+  100% { opacity: 0; transform: translateX(0); }
+}
+
+@keyframes rgbTearR {
+  0% { opacity: 0.9; transform: translateX(14px); }
+  100% { opacity: 0; transform: translateX(0); }
+}
+
+/* T3+ Radial Manga Speed-Lines */
+.impact-speedlines {
+  position: fixed;
+  inset: -10%;
+  background: repeating-conic-gradient(
+    from 0deg at 50% 30%,
+    rgba(255, 255, 255, 0.16) 0deg 2deg,
+    transparent 2deg 14deg
+  );
+  mask-image: radial-gradient(circle at 50% 30%, transparent 18%, black 60%);
+  -webkit-mask-image: radial-gradient(circle at 50% 30%, transparent 18%, black 60%);
+  animation: speedLinesBurst 0.45s ease-out forwards;
+}
+
+.impact-speedlines.rainbow {
+  background: repeating-conic-gradient(
+    from 0deg at 50% 30%,
+    rgba(244, 114, 182, 0.28) 0deg 2deg,
+    transparent 2deg 10deg,
+    rgba(56, 189, 248, 0.28) 10deg 12deg,
+    transparent 12deg 20deg,
+    rgba(253, 224, 71, 0.28) 20deg 22deg,
+    transparent 22deg 30deg
+  );
+}
+
+@keyframes speedLinesBurst {
+  0% { opacity: 0.95; transform: scale(0.82); }
+  100% { opacity: 0; transform: scale(1.18); }
+}
+
+/* Expanding Shockwave Rings */
+.impact-ring {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 4px solid #fff;
+  transform: translate(-50%, -50%) scale(0.4);
+  animation: impactRingPop 0.42s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.impact-ring.ring-2 {
+  border-width: 3px;
+  animation-delay: 0.06s;
+  animation-duration: 0.52s;
+}
+
+.impact-tier-4 .impact-ring,
+.impact-tier-5 .impact-ring {
+  width: 34px;
+  height: 34px;
+  border-width: 5px;
+}
+
+@keyframes impactRingPop {
+  0% { transform: translate(-50%, -50%) scale(0.35); opacity: 1; }
+  100% { transform: translate(-50%, -50%) scale(8.2); opacity: 0; }
+}
+
+/* Crisp Pixel Strike Graphic */
+.impact-strike-svg {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 84px;
+  height: 84px;
+  image-rendering: pixelated;
+  transform: translate(-50%, -50%);
+  animation: strikeSlam 0.38s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.impact-strike-svg.tier-2 { width: 108px; height: 108px; }
+.impact-strike-svg.tier-3 { width: 138px; height: 138px; }
+.impact-strike-svg.tier-4 { width: 168px; height: 168px; }
+.impact-strike-svg.tier-5 { width: 210px; height: 210px; animation-duration: 0.54s; }
+
+@keyframes strikeSlam {
+  0% { transform: translate(-50%, -50%) scale(2.2) rotate(-14deg); opacity: 0.2; }
+  22% { transform: translate(-50%, -50%) scale(1.0) rotate(0deg); opacity: 1; }
+  55% { transform: translate(-50%, -50%) scale(1.15) rotate(4deg); opacity: 1; }
+  100% { transform: translate(-50%, -50%) scale(1.45) rotate(8deg); opacity: 0; }
+}
+
+/* Flying Pixel Sparks */
+.impact-pixel-spark {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform: translate(-50%, -50%);
+  box-shadow: 0 0 8px currentColor;
+  animation: sparkBurst 0.48s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes sparkBurst {
+  0% { transform: translate(-50%, -50%) scale(1.2); opacity: 1; }
+  100% { transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(0.2); opacity: 0; }
+}
+
+/* Shield-Shatter Pixel Glass Shards */
+.impact-shield-shard {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 9px;
+  height: 13px;
+  background: linear-gradient(135deg, #e0f2fe, #38bdf8 55%, #fbbf24);
+  clip-path: polygon(50% 0%, 100% 60%, 35% 100%, 0% 40%);
+  transform: translate(-50%, -50%);
+  animation: shardFly 0.65s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes shardFly {
+  0% { transform: translate(-50%, -50%) rotate(0deg) scale(1.1); opacity: 1; }
+  100% { transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy) + 50px)) rotate(var(--rot)) scale(0.4); opacity: 0; }
+}
+
+/* 5-Tier Escalating Camera Shake */
+.first-person-room.shake-t1 { animation: shakeT1 0.22s ease-out; }
+.first-person-room.shake-t2 { animation: shakeT2 0.32s ease-out; }
+.first-person-room.shake-t3 { animation: shakeT3 0.42s ease-out; }
+.first-person-room.shake-t4 { animation: shakeT4 0.52s ease-out; }
+.first-person-room.shake-t5 { animation: shakeT5 0.66s ease-out; }
+
+@keyframes shakeT1 {
+  0%, 100% { transform: translateY(-4px); }
+  30% { transform: translate(-4px, -7px); }
+  65% { transform: translate(3px, -2px); }
+}
+
+@keyframes shakeT2 {
+  0%, 100% { transform: translateY(-4px); }
+  20% { transform: translate(-8px, -10px); }
+  45% { transform: translate(8px, 2px); }
+  70% { transform: translate(-4px, -6px); }
+}
+
+@keyframes shakeT3 {
+  0%, 100% { transform: translateY(-4px); }
+  15% { transform: translate(-12px, -12px) scale(1.02); }
+  35% { transform: translate(12px, 4px) rotate(1deg); }
+  55% { transform: translate(-9px, -2px) rotate(-1deg); }
+  78% { transform: translate(5px, -6px); }
+}
+
+@keyframes shakeT4 {
+  0%, 100% { transform: translateY(-4px); }
+  12% { transform: translate(-16px, -14px) scale(1.035); }
+  28% { transform: translate(16px, 8px) rotate(1.6deg); }
+  46% { transform: translate(-14px, 4px) rotate(-1.6deg); }
+  64% { transform: translate(10px, -10px) rotate(0.8deg); }
+  82% { transform: translate(-5px, -2px); }
+}
+
+@keyframes shakeT5 {
+  0% { transform: translateY(-4px) scale(1); }
+  10% { transform: translate(-20px, -18px) scale(1.05) rotate(-2deg); }
+  24% { transform: translate(22px, 12px) scale(1.04) rotate(2.2deg); }
+  38% { transform: translate(-18px, 10px) rotate(-1.8deg); }
+  54% { transform: translate(15px, -14px) rotate(1.4deg); }
+  72% { transform: translate(-10px, 4px) rotate(-0.8deg); }
+  100% { transform: translateY(-4px) scale(1); }
+}

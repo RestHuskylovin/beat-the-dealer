@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Volume2, VolumeX, RotateCcw, Sparkles, Flame, Layers, Zap, Gift, Lock, ChevronRight } from 'lucide-react';
+import { ImpactEvent, ImpactFX } from './components/ImpactFX';
 import { PixelBoss } from './components/PixelBoss';
 import { PokerCardFace } from './components/PokerCard';
 import { RichDesc } from './components/RichDesc';
@@ -201,8 +202,8 @@ export default function App() {
   const [lastPunchDamage, setLastPunchDamage] = useState(0);
 
   // Impact Visual State
-  const [showFist, setShowFist] = useState(false);
-  const [arenaShake, setArenaShake] = useState(false);
+  const [impactEvent, setImpactEvent] = useState<ImpactEvent | null>(null);
+  const [arenaShakeTier, setArenaShakeTier] = useState<0 | 1 | 2 | 3 | 4 | 5>(0);
   const [bossBrokenThisRun, setBossBrokenThisRun] = useState(false);
   const [floatingTexts, setFloatingTexts] = useState<FloatingText[]>([]);
   const [lastBattleBanner, setLastBattleBanner] = useState<string | null>(null);
@@ -509,17 +510,37 @@ export default function App() {
       setActiveBadge(null);
       setSynergyLit(false);
 
+      // Compute 5-Tier Escalating Impact Level!
+      const brokeSeal = plan.finalDamage >= bossGoal;
+      let rawTier: 1 | 2 | 3 | 4 | 5 =
+        plan.finalDamage >= 500_000_000
+          ? 5
+          : plan.finalDamage >= 5_000_000
+            ? 4
+            : plan.finalDamage >= 50_000
+              ? 3
+              : plan.finalDamage >= 2_000
+                ? 2
+                : 1;
+      if (brokeSeal && rawTier < 5) {
+        rawTier = (rawTier + 1) as 1 | 2 | 3 | 4 | 5;
+      }
+
       // IMPACT!!
-      setShowFist(true);
-      setArenaShake(true);
+      setImpactEvent({
+        id: floatIdRef.current++,
+        tier: rawTier,
+        brokeSeal,
+        isCrit: plan.isCrit,
+      });
+      setArenaShakeTier(rawTier);
       setLastPunchDamage(plan.finalDamage);
       if (plan.isCrit) setFormulaBump('crit');
 
-      const brokeSeal = plan.finalDamage >= bossGoal;
-      soundFX.playPunch(brokeSeal || plan.isCrit || plan.finalDamage >= 50_000);
+      soundFX.playPunch(rawTier);
       if (brokeSeal) {
         setBossBrokenThisRun(true);
-        const brkTid = window.setTimeout(() => soundFX.playBossBreak(), 160);
+        const brkTid = window.setTimeout(() => soundFX.playBossBreak(), rawTier === 5 ? 240 : 160);
         timersRef.current.push(brkTid);
       }
 
@@ -694,11 +715,11 @@ export default function App() {
       );
 
       const cleanupTid = window.setTimeout(() => {
-        setShowFist(false);
-        setArenaShake(false);
+        setImpactEvent(null);
+        setArenaShakeTier(0);
         setFormulaBump(null);
         if (!brokeSeal && !isDefeat) setIsPunching(false);
-      }, 520);
+      }, rawTier >= 4 ? 720 : 560);
       timersRef.current.push(cleanupTid);
     }, punchTime);
     timersRef.current.push(punchTid);
@@ -1133,8 +1154,8 @@ export default function App() {
     localStorage.removeItem(SAVE_KEY);
     setSave(INITIAL_SAVE);
     setIsPunching(false);
-    setShowFist(false);
-    setArenaShake(false);
+    setImpactEvent(null);
+    setArenaShakeTier(0);
     setStageUpEvent(null);
     setRevealCards(null);
     setBulkShowcase(null);
@@ -1178,7 +1199,7 @@ export default function App() {
   return (
     <div className="app-shell casino-room">
       {/* Overhead Hanging Lamp Spotlight & Room Vignette */}
-      <div className={`room-spotlight ${arenaShake ? 'lamp-sway' : ''}`} />
+      <div className={`room-spotlight ${arenaShakeTier > 0 ? 'lamp-sway' : ''}`} />
       <div className="room-vignette" />
 
       {/* Top Bar */}
@@ -1328,17 +1349,9 @@ export default function App() {
         </aside>
 
         {/* Center Main Stage: First-Person Buckshot-Style Boss Across Perspective Poker Table */}
-        <main className={`battle-stage first-person-room ${arenaShake ? 'arena-shake' : ''}`}>
-          {/* Full-Stage FX Layer (Fist Slam, Shockwave, 60fps Pack Fountain, Floating Damage) */}
-          {showFist && (
-            <>
-              <div className="punch-flash" />
-              <div className="punch-shockwave" />
-              <div className="punch-fist-overlay">
-                <span className="punch-fist-icon">👊</span>
-              </div>
-            </>
-          )}
+        <main className={`battle-stage first-person-room ${arenaShakeTier > 0 ? `shake-t${arenaShakeTier}` : ''}`}>
+          {/* 5-Tier Escalating Pixel Impact FX Layer (ZERO goofy emoji!) */}
+          <ImpactFX event={impactEvent} />
           <canvas ref={packCanvasRef} className="pack-burst-canvas" />
           {lootPillText && <div className="pack-loot-pill">{lootPillText}</div>}
 
@@ -1470,7 +1483,7 @@ export default function App() {
               <div key={bossEnterTick} className={bossEnterTick > 0 ? 'boss-enter' : ''}>
                 <PixelBoss
                   stageIdx={save.bossStageIdx}
-                  isHit={arenaShake}
+                  isHit={arenaShakeTier > 0}
                   isBroken={bossBrokenThisRun}
                 />
               </div>

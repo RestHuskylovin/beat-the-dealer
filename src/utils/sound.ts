@@ -166,79 +166,113 @@ class SoundFX {
   }
 
   /**
-   * CLIMAX ONE-PUNCH:
-   * Highest blazing power chord + crash explosion + massive 808 "DONG-BOOM!!" sub slam!
+   * 5-TIER ESCALATING ONE-PUNCH SOUND:
+   * T1: Crisp thud -> T2: Heavy punch -> T3: 808 + brass -> T4: Nuclear slam -> T5: Vacuum inhale + God-Slayer boom!
    */
-  playPunch(isMega: boolean) {
+  playPunch(tierOrMega: boolean | 1 | 2 | 3 | 4 | 5) {
     const audio = this.getAudio();
     if (!audio) return;
     const { ctx, out } = audio;
-    const now = ctx.currentTime;
+    const tier: 1 | 2 | 3 | 4 | 5 =
+      typeof tierOrMega === 'number' ? tierOrMega : tierOrMega ? 3 : 2;
 
-    // 1. MASSIVE 808 Sub-bass slam ("DONG——!!")
+    // T5 God-Slayer: 75ms vacuum-silence inhale sweep BEFORE the earth-shattering boom!
+    const offset = tier === 5 ? 0.075 : 0;
+    const now = ctx.currentTime + offset;
+
+    if (tier === 5) {
+      const inh = ctx.createOscillator();
+      const inhGain = ctx.createGain();
+      inh.type = 'sine';
+      inh.frequency.setValueAtTime(90, ctx.currentTime);
+      inh.frequency.exponentialRampToValueAtTime(620, ctx.currentTime + 0.07);
+      inhGain.gain.setValueAtTime(0.01, ctx.currentTime);
+      inhGain.gain.exponentialRampToValueAtTime(0.28, ctx.currentTime + 0.068);
+      inhGain.gain.setValueAtTime(0.001, ctx.currentTime + 0.073);
+      inh.connect(inhGain);
+      inhGain.connect(out);
+      inh.start(ctx.currentTime);
+      inh.stop(ctx.currentTime + 0.076);
+    }
+
+    // 1. Sub-bass body (scales dramatically across T1 -> T5)
     const sub = ctx.createOscillator();
     const subShaper = ctx.createWaveShaper();
-    subShaper.curve = this.getDistortionCurve(isMega ? 55 : 38);
+    const distAmt = tier === 1 ? 14 : tier === 2 ? 28 : tier === 3 ? 42 : tier === 4 ? 56 : 72;
+    subShaper.curve = this.getDistortionCurve(distAmt);
     const subGain = ctx.createGain();
 
     sub.type = 'sine';
-    sub.frequency.setValueAtTime(isMega ? 220 : 185, now);
-    sub.frequency.exponentialRampToValueAtTime(28, now + (isMega ? 0.52 : 0.36));
+    const startFreq = tier === 1 ? 145 : tier === 2 ? 175 : tier === 3 ? 205 : tier === 4 ? 235 : 270;
+    const endFreq = tier === 1 ? 52 : tier === 2 ? 38 : tier === 3 ? 30 : tier === 4 ? 26 : 22;
+    const subDur = tier === 1 ? 0.18 : tier === 2 ? 0.30 : tier === 3 ? 0.44 : tier === 4 ? 0.56 : 0.72;
+    const subVol = tier === 1 ? 0.46 : tier === 2 ? 0.62 : tier === 3 ? 0.76 : tier === 4 ? 0.88 : 0.96;
 
-    subGain.gain.setValueAtTime(isMega ? 0.85 : 0.68, now);
-    subGain.gain.exponentialRampToValueAtTime(0.001, now + (isMega ? 0.58 : 0.4));
+    sub.frequency.setValueAtTime(startFreq, now);
+    sub.frequency.exponentialRampToValueAtTime(endFreq, now + subDur * 0.88);
+    subGain.gain.setValueAtTime(subVol, now);
+    subGain.gain.exponentialRampToValueAtTime(0.001, now + subDur);
 
     sub.connect(subShaper);
     subShaper.connect(subGain);
     subGain.connect(out);
     sub.start(now);
-    sub.stop(now + (isMega ? 0.6 : 0.42));
+    sub.stop(now + subDur + 0.03);
 
-    // 2. HIGHEST-PITCH CLIMAX EXPLOSION CHORD (C5 + G5 + C6 + E6 blazing brass/synth burst!)
-    const peakNotes = isMega
-      ? [523.25, 783.99, 1046.5, 1318.51, 1567.98]
-      : [523.25, 783.99, 1046.5];
-    peakNotes.forEach((freq, idx) => {
-      const o = ctx.createOscillator();
-      const lp = ctx.createBiquadFilter();
-      const g = ctx.createGain();
-      o.type = idx % 2 === 0 ? 'sawtooth' : 'triangle';
-      o.frequency.setValueAtTime(freq, now);
-      // Slight triumphant pitch flare at attack
-      o.frequency.exponentialRampToValueAtTime(freq * 1.015, now + 0.06);
-      o.frequency.exponentialRampToValueAtTime(freq, now + 0.25);
+    // 2. Climax power chord (T2+ adds harmonic brass, T4-T5 blazing full chord!)
+    if (tier >= 2) {
+      const peakNotes =
+        tier === 2
+          ? [392.0, 523.25]
+          : tier === 3
+            ? [523.25, 783.99, 1046.5]
+            : tier === 4
+              ? [523.25, 659.25, 783.99, 1046.5, 1318.51]
+              : [523.25, 659.25, 783.99, 1046.5, 1318.51, 1567.98, 2093.0];
+      const chordDur = tier === 2 ? 0.24 : tier === 3 ? 0.38 : tier === 4 ? 0.52 : 0.68;
+      peakNotes.forEach((freq, idx) => {
+        const o = ctx.createOscillator();
+        const lp = ctx.createBiquadFilter();
+        const g = ctx.createGain();
+        o.type = idx % 2 === 0 ? 'sawtooth' : 'triangle';
+        o.frequency.setValueAtTime(freq, now);
+        o.frequency.exponentialRampToValueAtTime(freq * 1.018, now + 0.06);
+        o.frequency.exponentialRampToValueAtTime(freq, now + 0.24);
 
-      lp.type = 'lowpass';
-      lp.frequency.setValueAtTime(6500, now);
-      lp.frequency.exponentialRampToValueAtTime(1200, now + (isMega ? 0.52 : 0.35));
+        lp.type = 'lowpass';
+        lp.frequency.setValueAtTime(tier >= 4 ? 7600 : 4800, now);
+        lp.frequency.exponentialRampToValueAtTime(1100, now + chordDur);
 
-      g.gain.setValueAtTime(isMega ? 0.14 : 0.11, now);
-      g.gain.exponentialRampToValueAtTime(0.001, now + (isMega ? 0.55 : 0.38));
+        const vol = (tier >= 4 ? 0.14 : 0.1) * (idx < 3 ? 1 : 0.72);
+        g.gain.setValueAtTime(vol, now);
+        g.gain.exponentialRampToValueAtTime(0.001, now + chordDur);
 
-      o.connect(lp);
-      lp.connect(g);
-      g.connect(out);
-      o.start(now);
-      o.stop(now + (isMega ? 0.58 : 0.4));
-    });
+        o.connect(lp);
+        lp.connect(g);
+        g.connect(out);
+        o.start(now);
+        o.stop(now + chordDur + 0.03);
+      });
+    }
 
-    // 3. Explosive bright crash + crunch transient
+    // 3. Impact crunch / explosion crash noise
     const crash = ctx.createBufferSource();
-    crash.buffer = this.makeNoiseBuffer(ctx, isMega ? 0.42 : 0.24);
-    const hp = ctx.createBiquadFilter();
-    hp.type = 'bandpass';
-    hp.frequency.setValueAtTime(isMega ? 4200 : 2800, now);
-    hp.Q.setValueAtTime(0.7, now);
+    const crashDur = tier === 1 ? 0.1 : tier === 2 ? 0.18 : tier === 3 ? 0.28 : tier === 4 ? 0.40 : 0.52;
+    crash.buffer = this.makeNoiseBuffer(ctx, crashDur);
+    const bp = ctx.createBiquadFilter();
+    bp.type = 'bandpass';
+    bp.frequency.setValueAtTime(tier >= 4 ? 4200 : tier === 3 ? 3000 : 2100, now);
+    bp.Q.setValueAtTime(0.75, now);
 
     const crashGain = ctx.createGain();
-    crashGain.gain.setValueAtTime(isMega ? 0.42 : 0.28, now);
-    crashGain.gain.exponentialRampToValueAtTime(0.001, now + (isMega ? 0.4 : 0.22));
+    crashGain.gain.setValueAtTime(0.14 + tier * 0.075, now);
+    crashGain.gain.exponentialRampToValueAtTime(0.001, now + crashDur);
 
-    crash.connect(hp);
-    hp.connect(crashGain);
+    crash.connect(bp);
+    bp.connect(crashGain);
     crashGain.connect(out);
     crash.start(now);
-    crash.stop(now + (isMega ? 0.44 : 0.25));
+    crash.stop(now + crashDur + 0.03);
   }
 
   /** Foil pack rip "TSHHH—" only (for sequential card-by-card reveal) */
