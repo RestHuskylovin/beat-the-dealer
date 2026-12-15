@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Volume2, VolumeX, RotateCcw, Sparkles, Flame, Layers, Zap, Gift, Lock } from 'lucide-react';
+import { RichDesc } from './components/RichDesc';
 import { BOSS_STAGES, CARD_MAP, STAGE1_CARDS } from './data/cards';
 import { getTalentCost, getUnlockedSlotIndices, TALENTS } from './data/talents';
 import {
@@ -112,11 +113,20 @@ const ROLE_LABEL = {
 } as const;
 
 function getAdaptiveDescFontSize(text: string, maxPx = 11.5, minPx = 9.5): number {
-  const len = text.length;
-  if (len <= 20) return maxPx;
-  if (len <= 32) return Math.max(minPx, maxPx - 0.8);
-  if (len <= 44) return Math.max(minPx, maxPx - 1.5);
+  const plainLen = text.replace(/\{[bmck]:([^}]+)\}/g, '$1').length;
+  if (plainLen <= 20) return maxPx;
+  if (plainLen <= 32) return Math.max(minPx, maxPx - 0.8);
+  if (plainLen <= 44) return Math.max(minPx, maxPx - 1.5);
   return minPx;
+}
+
+function getSlotCenterPct(idx: number): { x: string; y: string } {
+  const row = Math.floor(idx / 3);
+  const col = idx % 3;
+  return {
+    x: `${col * 33.333 + 16.666}%`,
+    y: `${row * 33.333 + 16.666}%`,
+  };
 }
 
 export default function App() {
@@ -1096,6 +1106,7 @@ export default function App() {
             {showFist && (
               <>
                 <div className="punch-flash" />
+                <div className="punch-shockwave" />
                 <div className="punch-fist-overlay">
                   <span className="punch-fist-icon">👊</span>
                 </div>
@@ -1159,7 +1170,7 @@ export default function App() {
             <div className="boss-header">
               <div
                 key={bossEnterTick}
-                className={`boss-avatar ${arenaShake ? 'hit' : ''} ${bossEnterTick > 0 ? 'boss-enter' : ''}`}
+                className={`boss-avatar ${arenaShake ? 'hit hit-flash' : ''} ${bossEnterTick > 0 ? 'boss-enter' : ''}`}
               >
                 {currentBoss.avatar}
               </div>
@@ -1260,7 +1271,27 @@ export default function App() {
               <span style={{ fontSize: 12, color: '#94a3b8' }}>拖拽换位 / 点击下阵</span>
             </div>
 
-            <div className="board-grid">
+            <div className="board-wrap">
+              {activeSlot !== null && linkedSlots.length > 0 && (
+                <svg className="board-laser-svg">
+                  {linkedSlots.map((targetIdx) => {
+                    const from = getSlotCenterPct(activeSlot);
+                    const to = getSlotCenterPct(targetIdx);
+                    return (
+                      <line
+                        key={`${activeSlot}-${targetIdx}`}
+                        x1={from.x}
+                        y1={from.y}
+                        x2={to.x}
+                        y2={to.y}
+                        className="laser-line"
+                      />
+                    );
+                  })}
+                </svg>
+              )}
+
+              <div className="board-grid">
               {save.board.map((cid, idx) => {
                 const isUnlocked = unlockedSlots.has(idx);
                 if (!isUnlocked) {
@@ -1373,6 +1404,7 @@ export default function App() {
                   </div>
                 );
               })}
+              </div>
             </div>
           </section>
         </div>
@@ -1716,8 +1748,12 @@ export default function App() {
                           {own ? (onBoard ? '已上阵' : `Lv.${own.level}`) : '未解锁'}
                         </span>
                       </div>
-                      <div style={{ fontSize: 11, color: '#cbd5e1', lineHeight: 1.4 }}>
-                        {own ? def.description : `???（从卡包中抽取解锁 · ${rar.name}）`}
+                      <div style={{ fontSize: 11.5, color: '#cbd5e1', lineHeight: 1.45 }}>
+                        {own ? (
+                          <RichDesc text={def.description} />
+                        ) : (
+                          `???（从卡包中抽取解锁 · ${rar.name}）`
+                        )}
                       </div>
                       {own && (
                         <>
@@ -1873,13 +1909,15 @@ export default function App() {
                         <div style={{ fontSize: 15, fontWeight: 900 }}>{def.name}</div>
                         <div
                           style={{
-                            fontSize: getAdaptiveDescFontSize(def.description, 11.5, 9.5),
                             color: '#e2e8f0',
-                            lineHeight: 1.35,
+                            lineHeight: 1.38,
                             wordBreak: 'break-word',
                           }}
                         >
-                          {def.description}
+                          <RichDesc
+                            text={def.description}
+                            fontSize={getAdaptiveDescFontSize(def.description, 11.5, 9.5)}
+                          />
                         </div>
                       </div>
                     </div>
@@ -1931,7 +1969,9 @@ export default function App() {
                 {rar.name} · {ROLE_LABEL[def.role]}
               </span>
             </div>
-            <div className="tooltip-desc">{def.description}</div>
+            <div className="tooltip-desc">
+              <RichDesc text={def.description} />
+            </div>
             {own && (
               <div className="tooltip-meta">
                 <span>

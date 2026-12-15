@@ -1,5 +1,12 @@
 import { BossStage, CardDef } from '../types';
 
+/**
+ * Rich-text markup tokens for instant 0.5s Balatro-style readability:
+ * {b:...} -> Blue (Base蓄力)
+ * {m:...} -> Red/Crimson (Mult倍率)
+ * {c:...} -> Gold (Crit暴击/爆伤)
+ * {k:...} -> Purple Keyword (触发条件/机制)
+ */
 export const STAGE1_CARDS: CardDef[] = [
   // ==================== Common 白 (6张) ====================
   {
@@ -13,7 +20,7 @@ export const STAGE1_CARDS: CardDef[] = [
     baseCooldown: 1,
     baseCritChance: 0.1,
     baseCritMult: 2,
-    description: '蓄力：注入 +150 基础伤；若放在前排（#1~#3），额外 +80 基础伤。',
+    description: '{b:+150} 蓄力；位于 {k:前排 #1~#3} 额外 {b:+80}',
     flavor: '前排先锋，稳扎稳打。',
   },
   {
@@ -27,7 +34,7 @@ export const STAGE1_CARDS: CardDef[] = [
     baseCooldown: 1,
     baseCritChance: 0.2,
     baseCritMult: 2,
-    description: '蓄力：注入 +110 基础伤，且本拳暴击率 +14%。',
+    description: '{b:+110} 蓄力，{c:暴击 +14%}',
     flavor: '手气红火，刀刀追暴。',
   },
   {
@@ -42,7 +49,7 @@ export const STAGE1_CARDS: CardDef[] = [
     baseCritChance: 0,
     baseCritMult: 2,
     adjDamageFlatPct: 0.4,
-    description: '乘区：上下左右每有 1 张相邻卡，本拳倍率 +0.22×。',
+    description: '每张 {k:上下左右相邻} 牌：{m:+0.22×} 倍率',
     flavor: '放中间，四面开花。',
   },
   {
@@ -56,7 +63,7 @@ export const STAGE1_CARDS: CardDef[] = [
     baseCooldown: 1,
     baseCritChance: 0.1,
     baseCritMult: 2,
-    description: '蓄力：注入 +95 基础伤，并令本拳暴击倍率 +0.45×。',
+    description: '{b:+95} 蓄力，{c:爆伤 +0.45×}',
     flavor: '爆伤体系的廉价起手式。',
   },
   {
@@ -70,7 +77,7 @@ export const STAGE1_CARDS: CardDef[] = [
     baseCooldown: 1,
     baseCritChance: 0.1,
     baseCritMult: 2,
-    description: '蓄力：注入 +110 基础伤；棋盘上每有 1 个已解锁空格位，自身额外 +65 基础伤。',
+    description: '{b:+110} 蓄力；每个 {k:已解锁空位} 额外 {b:+65}',
     flavor: '人越少，它越猛。',
   },
   {
@@ -84,7 +91,7 @@ export const STAGE1_CARDS: CardDef[] = [
     baseCooldown: 0,
     baseCritChance: 0,
     baseCritMult: 2,
-    description: '乘区：不挑站位，直接令本拳总倍率 ×1.45！',
+    description: '无视站位，总倍率 {m:×1.45}',
     flavor: '放边角也能稳吃乘区。',
   },
 
@@ -100,7 +107,7 @@ export const STAGE1_CARDS: CardDef[] = [
     baseCooldown: 1,
     baseCritChance: 0.15,
     baseCritMult: 2,
-    description: '蓄力：注入 +250 基础伤；若放在四角（#1/#3/#7/#9），额外 +150 基础伤！',
+    description: '{b:+250} 蓄力；位于 {k:四角 #1/#3/#7/#9} 额外 {b:+150}',
     flavor: '四角重拳，专占边疆。',
   },
   {
@@ -114,7 +121,7 @@ export const STAGE1_CARDS: CardDef[] = [
     baseCooldown: 1,
     baseCritChance: 0.25,
     baseCritMult: 2.2,
-    description: '蓄力：注入 +240 基础伤，暴击率 +18%，暴击倍率 +0.4×。',
+    description: '{b:+240} 蓄力，{c:暴击 +18%}，{c:爆伤 +0.4×}',
     flavor: '幸运 7，攻暴双全。',
   },
   {
@@ -129,7 +136,7 @@ export const STAGE1_CARDS: CardDef[] = [
     baseCritChance: 0,
     baseCritMult: 2,
     adjDamageMult: 1.42,
-    description: '乘区：上下左右每有 1 张相邻卡，本拳倍率 +0.35×。',
+    description: '每张 {k:上下左右相邻} 牌：{m:+0.35×} 倍率',
     flavor: '乘区才是暴打发牌员的真理。',
   },
   {
@@ -143,7 +150,7 @@ export const STAGE1_CARDS: CardDef[] = [
     baseCooldown: 0,
     baseCritChance: 0,
     baseCritMult: 2,
-    description: '乘区：场上每有 1 张「蓄力」卡，本拳倍率 +0.28×！',
+    description: '场上每张 {k:蓄力牌}：{m:+0.28×} 倍率',
     flavor: '输出海体系的绿色号角。',
   },
   {
@@ -157,7 +164,7 @@ export const STAGE1_CARDS: CardDef[] = [
     baseCooldown: 1,
     baseCritChance: 0.15,
     baseCritMult: 2,
-    description: '蓄力：注入 +185 基础伤；场上每有 1 张红桃，本拳暴击率 +11%。',
+    description: '{b:+185} 蓄力；每张 {k:红桃} 提供 {c:暴击 +11%}',
     flavor: '红桃成排，必出红字。',
   },
   {
@@ -172,7 +179,7 @@ export const STAGE1_CARDS: CardDef[] = [
     baseCritChance: 0,
     baseCritMult: 2,
     engineType: 'haste_adj',
-    description: '引擎：令左侧相邻的非引擎卡立刻额外再点亮 1 次！',
+    description: '令 {k:左侧} 非引擎牌额外 {k:再点亮 1 次}',
     flavor: '平民连携的第一块拼图。',
   },
 
@@ -189,7 +196,7 @@ export const STAGE1_CARDS: CardDef[] = [
     baseCritChance: 0.15,
     baseCritMult: 2,
     perSuitDamagePct: 0.65,
-    description: '蓄力：注入 +480 基础伤；场上每有 1 张梅花，自身基础伤额外 +65%。',
+    description: '{b:+480} 蓄力；每张 {k:梅花} 令自身 {b:+65%}',
     flavor: '梅花成群，基数翻番。',
   },
   {
@@ -205,7 +212,7 @@ export const STAGE1_CARDS: CardDef[] = [
     baseCritMult: 2,
     adjDamageMult: 1.7,
     adjCritBonus: 0.12,
-    description: '乘区：上下左右每有 1 张相邻卡，本拳倍率 +0.55×，暴击率 +10%。',
+    description: '每张 {k:相邻} 牌：{m:+0.55×} 倍率，{c:暴击 +10%}',
     flavor: '红心皇后放正中直接起飞。',
   },
   {
@@ -220,7 +227,7 @@ export const STAGE1_CARDS: CardDef[] = [
     baseCritChance: 0,
     baseCritMult: 2,
     engineType: 'haste_adj',
-    description: '引擎：令上下左右相邻的非引擎卡各立刻额外再点亮 1 次！',
+    description: '令 {k:上下左右相邻} 非引擎牌各 {k:再点亮 1 次}',
     flavor: '四向联动，全盘开花。',
   },
   {
@@ -234,7 +241,7 @@ export const STAGE1_CARDS: CardDef[] = [
     baseCooldown: 1,
     baseCritChance: 0.25,
     baseCritMult: 3.0,
-    description: '蓄力：注入 +950 巨额基础伤，并令本拳暴击倍率 +1.0×！',
+    description: '{b:+950} 蓄力，{c:爆伤 +1.0×}',
     flavor: '重炮级单点爆破。',
   },
   {
@@ -248,7 +255,7 @@ export const STAGE1_CARDS: CardDef[] = [
     baseCooldown: 0,
     baseCritChance: 0,
     baseCritMult: 2,
-    description: '乘区：四个斜角方向每有 1 张相邻卡，本拳倍率 +0.65×。',
+    description: '每张 {k:斜角相邻} 牌：{m:+0.65×} 倍率',
     flavor: '不走寻常路，专吃斜角阵型。',
   },
   {
@@ -262,7 +269,7 @@ export const STAGE1_CARDS: CardDef[] = [
     baseCooldown: 1,
     baseCritChance: 0.15,
     baseCritMult: 2,
-    description: '蓄力：若放在后排（#7~#9），注入 +1,350 巨额基础伤（否则 +450）。',
+    description: '位于 {k:后排 #7~#9} 时 {b:+1,350}，否则 {b:+450}',
     flavor: '压轴后排，蓄满再发。',
   },
   {
@@ -276,7 +283,7 @@ export const STAGE1_CARDS: CardDef[] = [
     baseCooldown: 0,
     baseCritChance: 0,
     baseCritMult: 2,
-    description: '乘区：场上每有 1 种不同花色，本拳倍率 +0.45×。',
+    description: '场上每种 {k:不同花色}：{m:+0.45×} 倍率',
     flavor: '五彩杂色流的中坚乘区。',
   },
   {
@@ -290,7 +297,7 @@ export const STAGE1_CARDS: CardDef[] = [
     baseCooldown: 1,
     baseCritChance: 0.1,
     baseCritMult: 2,
-    description: '蓄力：注入 +350，并将当前「基础蓄力」整体 ×1.45。',
+    description: '{b:+350} 蓄力，并将当前总蓄力 {b:×1.45}',
     flavor: '基数滚雪球的第一推手。',
   },
 
@@ -307,8 +314,8 @@ export const STAGE1_CARDS: CardDef[] = [
     baseCritChance: 0,
     baseCritMult: 2,
     engineType: 'retrigger_lr',
-    description: '引擎：令左右相邻的非引擎卡各立刻额外再点亮 1 次！',
-    flavor: '左两巴掌，右两巴掌。',
+    description: '令 {k:左右相邻} 非引擎牌各 {k:再点亮 1 次}',
+    flavor: '左一巴掌，右一巴掌。',
   },
   {
     id: 'diamond_q',
@@ -322,7 +329,7 @@ export const STAGE1_CARDS: CardDef[] = [
     baseCritChance: 0,
     baseCritMult: 2,
     engineType: 'retrigger_lr',
-    description: '引擎：令上下相邻的非引擎卡各立刻额外再点亮 1 次！',
+    description: '令 {k:上下相邻} 非引擎牌各 {k:再点亮 1 次}',
     flavor: '与方块 10 构成横竖双连发。',
   },
   {
@@ -337,7 +344,7 @@ export const STAGE1_CARDS: CardDef[] = [
     baseCritChance: 0,
     baseCritMult: 2,
     rowColDamageMult: 1.75,
-    description: '乘区：同行与同列每有 1 张卡，本拳倍率 +0.7×。',
+    description: '{k:同行与同列} 每有 1 张牌：{m:+0.7×} 倍率',
     flavor: '十字覆盖，全线拉满。',
   },
   {
@@ -351,7 +358,7 @@ export const STAGE1_CARDS: CardDef[] = [
     baseCooldown: 1,
     baseCritChance: 0.35,
     baseCritMult: 2.5,
-    description: '蓄力：注入 +1,550 基础伤，同时本拳总倍率直接 ×2.1！',
+    description: '{b:+1,550} 蓄力，同时总倍率 {m:×2.1}',
     flavor: '基数与乘区我全都要。',
   },
   {
@@ -366,7 +373,7 @@ export const STAGE1_CARDS: CardDef[] = [
     baseCritChance: 0.2,
     baseCritMult: 2,
     engineType: 'crit_stack_all',
-    description: '蓄力：注入 +500 基础伤，令本拳暴击率 +45%、暴击倍率 +2.2×！',
+    description: '{b:+500} 蓄力，{c:暴击 +45%}，{c:爆伤 +2.2×}',
     flavor: '暴击流与溢暴流的发动机。',
   },
   {
@@ -380,7 +387,7 @@ export const STAGE1_CARDS: CardDef[] = [
     baseCooldown: 0,
     baseCritChance: 0,
     baseCritMult: 2,
-    description: '乘区：棋盘上每有 1 个已解锁空格位，本拳倍率 +0.85×。',
+    description: '每个 {k:已解锁空位}：{m:+0.85×} 倍率',
     flavor: '少即是多，空位即是核弹。',
   },
   {
@@ -394,7 +401,7 @@ export const STAGE1_CARDS: CardDef[] = [
     baseCooldown: 1,
     baseCritChance: 0.15,
     baseCritMult: 2,
-    description: '蓄力：注入 +450 及 √(当前总倍率) × 280 的额外基础伤。',
+    description: '{b:+450} 蓄力，并追加 {b:√总倍率 × 280} 蓄力',
     flavor: '把乘区反哺成巨额基数的黑科技。',
   },
 
@@ -412,7 +419,7 @@ export const STAGE1_CARDS: CardDef[] = [
     baseCritMult: 2,
     globalDamageMult: 5.2,
     globalCritMultBonus: 2.0,
-    description: '乘区：直接令本拳总倍率 ×4.2，且暴击倍率 ×1.8！',
+    description: '总倍率 {m:×4.2}，{c:爆伤 ×1.8}',
     flavor: '发牌员看到这张牌直接冷汗直流。',
   },
   {
@@ -427,7 +434,7 @@ export const STAGE1_CARDS: CardDef[] = [
     baseCritChance: 0.35,
     baseCritMult: 2.8,
     onTriggerSelfMult: 2.0,
-    description: '蓄力：注入 +4,500 基础伤；每次被引擎重复点亮时，自身贡献翻倍！',
+    description: '{b:+4,500} 蓄力；每次被 {k:再点亮} 时自身贡献 {b:×2}',
     flavor: '配合连发引擎，一发比一发恐怖。',
   },
   {
@@ -441,7 +448,7 @@ export const STAGE1_CARDS: CardDef[] = [
     baseCooldown: 0,
     baseCritChance: 0,
     baseCritMult: 2,
-    description: '乘区：若放在九宫格正中央（#5），本拳总倍率 ×6.5（否则 ×2.2）！',
+    description: '位于 {k:正中央 #5} 时总倍率 {m:×6.5}，否则 {m:×2.2}',
     flavor: '坐镇天元，唯我独尊。',
   },
   {
@@ -455,7 +462,7 @@ export const STAGE1_CARDS: CardDef[] = [
     baseCooldown: 0,
     baseCritChance: 0,
     baseCritMult: 2,
-    description: '乘区：场上每有 1 张红桃或黑桃，倍率 +0.9×；若全员为红/黑桃额外再 ×1.8！',
+    description: '每张 {k:红桃/黑桃} {m:+0.9×}；全员红黑额外 {m:×1.8}',
     flavor: '红黑纯色军团的铁血统帅。',
   },
   {
@@ -470,8 +477,8 @@ export const STAGE1_CARDS: CardDef[] = [
     baseCritChance: 0,
     baseCritMult: 2,
     engineType: 'retrigger_all_dmg',
-    description: '引擎：连续随机点亮场上其他非引擎卡 4 次。',
-    flavor: '五发连射，发发致命。',
+    description: '随机令场上其他非引擎牌 {k:连亮 4 次}',
+    flavor: '四发连射，发发致命。',
   },
   {
     id: 'midas_chip',
@@ -484,7 +491,7 @@ export const STAGE1_CARDS: CardDef[] = [
     baseCooldown: 1,
     baseCritChance: 0.2,
     baseCritMult: 2,
-    description: '蓄力：注入 +1,200，并将当前「基础蓄力」整体 ×2.8。',
+    description: '{b:+1,200} 蓄力，并将当前总蓄力 {b:×2.8}',
     flavor: '把前面攒的所有基数一口气点石成金。',
   },
 
@@ -502,7 +509,7 @@ export const STAGE1_CARDS: CardDef[] = [
     baseCritMult: 2,
     perDistinctSuitGlobalMult: 1.6,
     engineType: 'retrigger_all_dmg',
-    description: '【彩卡】场上每有 1 种不同花色，总倍率 ×1.6；并发动「鬼牌狂欢」令全场输出卡全部再点亮 1 次！',
+    description: '每种 {k:花色} 令倍率 {m:×1.6}；令全场 {k:蓄力牌再亮 1 轮}',
     flavor: '规则？那是给输家准备的。',
   },
   {
@@ -517,7 +524,7 @@ export const STAGE1_CARDS: CardDef[] = [
     baseCritChance: 0.5,
     baseCritMult: 3.5,
     onAnyCritGlobalMult: 1.45,
-    description: '【彩卡】注入 +15,000 基础伤，首次点亮将当前「总倍率」拉升至 1.18 次方（重复点亮改为 ×3.5）！',
+    description: '{b:+15,000} 蓄力；首次点亮令总倍率 {m:^1.18}（再触发 {m:×3.5}）',
     flavor: '把发牌员自己的神力夺过来一拳抽爆他！',
   },
   {
@@ -531,7 +538,7 @@ export const STAGE1_CARDS: CardDef[] = [
     baseCooldown: 1,
     baseCritChance: 0,
     baseCritMult: 2,
-    description: '【彩卡】直接复制左侧相邻任意卡牌（非魔镜）的效果并连续触发 2 次！',
+    description: '{k:复制左侧} 任意牌（非魔镜）并连发 {k:2 次}',
     flavor: '一张彩卡不够？那就来两张。',
   },
   {
@@ -545,7 +552,7 @@ export const STAGE1_CARDS: CardDef[] = [
     baseCooldown: 1,
     baseCritChance: 1.0,
     baseCritMult: 3.0,
-    description: '【彩卡】注入 +6,000 基础伤，本拳暴击率 +80%；超过 100% 的暴击率每多 10% 令爆伤额外 ×1.35！',
+    description: '{b:+6,000} 蓄力，{c:暴击 +80%}；每溢出 10% 暴击 {c:爆伤 ×1.35}',
     flavor: '暴击没有上限，只有爆炸。',
   },
   {
@@ -559,7 +566,7 @@ export const STAGE1_CARDS: CardDef[] = [
     baseCooldown: 1,
     baseCritChance: 0.3,
     baseCritMult: 2.5,
-    description: '【彩卡】每有 1 个已解锁空格位，总倍率 +2.2×；若满编上阵则总倍率 ×7 且基础蓄力 ×1.8！',
+    description: '每个 {k:已解锁空位} {m:+2.2×}；满编则倍率 {m:×7} 且蓄力 {b:×1.8}',
     flavor: '空无一物，亦是无穷无尽。',
   },
 ];
