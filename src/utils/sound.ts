@@ -7,9 +7,23 @@ class SoundFX {
   private sharedNoiseBuf: AudioBuffer | null = null;
   public muted = false;
 
-  /** Pre-warm AudioContext on first pointer interaction so the very first punch never hitches */
+  /** Unlock & resume AudioContext reliably on user gestures (macOS Safari/Chrome safe) */
   warmUp() {
-    this.getAudio();
+    if (this.muted || typeof window === 'undefined') return;
+    const audio = this.getAudio();
+    if (!audio) return;
+    if (audio.ctx.state === 'suspended') {
+      audio.ctx.resume().catch(() => {});
+    }
+    try {
+      const silent = audio.ctx.createBuffer(1, 1, 22050);
+      const src = audio.ctx.createBufferSource();
+      src.buffer = silent;
+      src.connect(audio.ctx.destination);
+      src.start(0);
+    } catch {
+      // ignore
+    }
   }
 
   private getAudio(): { ctx: AudioContext; out: AudioNode } | null {

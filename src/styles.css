@@ -686,37 +686,42 @@ body {
 
 .poker-corner-tl {
   position: absolute;
-  top: 9px;
-  left: 10px;
+  top: 10px;
+  left: 11px;
   display: flex;
   flex-direction: column;
   align-items: center;
   line-height: 1;
   gap: 1px;
+  pointer-events: none;
 }
 
 .poker-corner-br {
   position: absolute;
-  bottom: 9px;
-  right: 10px;
+  bottom: 10px;
+  right: 11px;
   display: flex;
   flex-direction: column;
   align-items: center;
   line-height: 1;
   gap: 1px;
   transform: rotate(180deg);
+  pointer-events: none;
 }
 
 .poker-rank {
-  font-size: 10px;
+  font-size: 9.5px;
   font-weight: 900;
   letter-spacing: -0.5px;
 }
 
 .poker-center-pip {
+  position: absolute;
+  inset: 0;
   display: flex;
   align-items: center;
   justify-content: center;
+  pointer-events: none;
 }
 
 .empty-card-outline {
@@ -981,14 +986,16 @@ body {
 
 .mini-board-grid {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 8px;
+  grid-template-columns: repeat(3, 72px);
+  justify-content: center;
+  gap: 8px 14px;
 }
 
 .mini-slot {
   position: relative;
-  height: 76px;
-  border-radius: 10px;
+  width: 72px;
+  height: 90px;
+  border-radius: 7px;
   border: 1.5px dashed rgba(255, 255, 255, 0.14);
   background: rgba(17, 24, 42, 0.65);
   display: flex;
@@ -998,6 +1005,43 @@ body {
   padding: 4px 6px;
   cursor: pointer;
   transition: transform 0.14s, border-color 0.14s, box-shadow 0.14s;
+}
+
+.mini-slot.filled {
+  border: none !important;
+  background-color: transparent !important;
+  box-shadow: 0 5px 10px rgba(0, 0, 0, 0.55);
+}
+
+.mini-corner-tl {
+  position: absolute;
+  top: 9px;
+  left: 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  line-height: 1;
+  gap: 1px;
+  pointer-events: none;
+}
+
+.mini-center-pip {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.mini-slot-idx {
+  position: absolute;
+  bottom: 8px;
+  right: 10px;
+  font-size: 9px;
+  font-weight: 800;
+  color: #64748b;
+  pointer-events: none;
 }
 
 .mini-slot.locked {
@@ -1516,11 +1560,8 @@ body {
   100% { background-position: 0% 50%; }
 }
 
-.board-slot.mythic-glow,
-.flip-front.mythic-front,
 .flip-back.mythic-back,
-.coll-card.mythic-card,
-.pull-item.mythic-card {
+.coll-card.mythic-card {
   border-color: #f9a8d4 !important;
   background: linear-gradient(
     125deg,
@@ -1537,6 +1578,12 @@ body {
     0 0 12px rgba(56, 189, 248, 0.4),
     inset 0 0 18px rgba(255, 255, 255, 0.22) !important;
   text-shadow: 0 1px 4px rgba(0, 0, 0, 0.85);
+}
+
+.pixel-card-frame.mythic-glow {
+  box-shadow:
+    0 0 20px rgba(244, 114, 182, 0.65),
+    0 0 10px rgba(56, 189, 248, 0.45) !important;
 }
 
 .flip-back.mythic-back.upgrading {

@@ -242,15 +242,18 @@ export default function App() {
   useEffect(() => {
     const warm = () => soundFX.warmUp();
     const onKeyDown = (e: KeyboardEvent) => {
+      soundFX.warmUp();
       if (e.key === 'Escape') {
         setDrawerOpen(false);
         setSelectedCardId(null);
       }
     };
-    window.addEventListener('pointerdown', warm, { once: true });
+    window.addEventListener('pointerdown', warm);
+    window.addEventListener('click', warm);
     window.addEventListener('keydown', onKeyDown);
     return () => {
       window.removeEventListener('pointerdown', warm);
+      window.removeEventListener('click', warm);
       window.removeEventListener('keydown', onKeyDown);
       timersRef.current.forEach((id) => window.clearTimeout(id));
       packTimersRef.current.forEach((id) => window.clearTimeout(id));
@@ -1897,7 +1900,7 @@ export default function App() {
                               }}
                               onMouseLeave={() => setHoveredCard(null)}
                             >
-                              <div style={{ fontSize: 11, color: finalRar.color, fontWeight: 800 }}>
+                              <div style={{ fontSize: 10.5, color: '#334155', fontWeight: 900 }}>
                                 {rc.result.isNew
                                   ? '🆕 NEW! '
                                   : rc.result.leveledUp
@@ -1909,15 +1912,31 @@ export default function App() {
                               </div>
                               <div
                                 style={{
-                                  fontSize: 28,
+                                  display: 'flex',
+                                  alignItems: 'center',
+                                  justifyContent: 'center',
+                                  gap: 4,
+                                  fontSize: 22,
                                   fontWeight: 900,
-                                  color: SUIT_META[def.suit].color,
+                                  color:
+                                    def.suit === 'heart'
+                                      ? '#dc2626'
+                                      : def.suit === 'diamond'
+                                        ? '#0284c7'
+                                        : def.suit === 'club'
+                                          ? '#15803d'
+                                          : '#18181b',
                                 }}
                               >
-                                {def.symbol}
+                                <img
+                                  src={`/assets/cards/suit_${def.suit}.png`}
+                                  alt=""
+                                  className="pixel-suit-hero"
+                                />
+                                <span>{def.symbol.replace(/[♠♥♦♣]/g, '') || ''}</span>
                               </div>
-                              <div style={{ fontSize: 13, fontWeight: 800 }}>{def.name}</div>
-                              <div style={{ fontSize: 10, color: '#cbd5e1' }}>
+                              <div style={{ fontSize: 12.5, fontWeight: 900, color: '#18181b' }}>{def.name}</div>
+                              <div style={{ fontSize: 10, color: '#475569', fontWeight: 700 }}>
                                 {ROLE_LABEL[def.role]}
                                 {rc.result.dustGained > 0 ? ` · +${rc.result.dustGained}尘` : ''}
                               </div>
@@ -1950,11 +1969,12 @@ export default function App() {
                         return (
                           <div
                             key={i}
-                            className={`pull-item ${p.rarity === 'mythic' ? 'mythic-card' : ''}`}
+                            className={`pull-item pixel-card-frame ${p.rarity === 'mythic' ? 'mythic-glow' : p.rarity === 'legendary' ? 'legendary-shimmer' : ''}`}
                             style={{
-                              borderColor: rar.color,
-                              background: p.rarity === 'mythic' ? undefined : rar.bg,
+                              backgroundImage: `url(/assets/cards/frame_${p.rarity}.png)`,
+                              borderColor: 'transparent',
                               cursor: 'pointer',
+                              color: '#18181b',
                             }}
                             onMouseEnter={(e) =>
                               setHoveredCard({ cardId: def.id, x: e.clientX, y: e.clientY })
@@ -1964,15 +1984,32 @@ export default function App() {
                             }
                             onMouseLeave={() => setHoveredCard(null)}
                           >
-                            <div style={{ fontSize: 11, color: rar.color, fontWeight: 800 }}>
-                              {p.isNew ? '🆕 NEW! ' : p.leveledUp ? '⬆️ 升星! ' : p.autoDusted ? '♻️ 分解 ' : ''}
-                              [{rar.label}]
+                            <div style={{ fontSize: 10, color: '#334155', fontWeight: 900 }}>
+                              {p.isNew ? '🆕 ' : p.autoDusted ? '♻️ ' : ''}[{rar.label}]
                             </div>
-                            <div style={{ fontSize: 20, margin: '3px 0' }}>{def.symbol}</div>
-                            <div style={{ fontSize: 12, fontWeight: 700 }}>{def.name}</div>
+                            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 3, margin: '4px 0' }}>
+                              <img src={`/assets/cards/suit_${def.suit}.png`} alt="" style={{ width: 18, height: 18, imageRendering: 'pixelated' }} />
+                              <span
+                                style={{
+                                  fontSize: 15,
+                                  fontWeight: 900,
+                                  color:
+                                    def.suit === 'heart'
+                                      ? '#dc2626'
+                                      : def.suit === 'diamond'
+                                        ? '#0284c7'
+                                        : def.suit === 'club'
+                                          ? '#15803d'
+                                          : '#18181b',
+                                }}
+                              >
+                                {def.symbol.replace(/[♠♥♦♣]/g, '') || ''}
+                              </span>
+                            </div>
+                            <div style={{ fontSize: 11, fontWeight: 900, color: '#18181b' }}>{def.name}</div>
                             {p.dustGained > 0 && (
-                              <div style={{ fontSize: 10, color: '#d8b4fe', marginTop: 2 }}>
-                                +{p.dustGained} 卡尘
+                              <div style={{ fontSize: 9.5, color: '#7e22ce', fontWeight: 800, marginTop: 2 }}>
+                                +{p.dustGained} 尘
                               </div>
                             )}
                           </div>
@@ -2034,14 +2071,14 @@ export default function App() {
                     return (
                       <div
                         key={idx}
-                        className={`mini-slot unlocked ${def ? 'filled' : ''} ${
+                        className={`mini-slot unlocked ${def ? 'filled pixel-card-frame' : ''} ${
                           selectedCardId ? 'targetable' : ''
-                        } ${def?.rarity === 'mythic' ? 'mythic-glow' : ''}`}
+                        } ${def?.rarity === 'mythic' ? 'mythic-glow' : def?.rarity === 'legendary' ? 'legendary-shimmer' : ''}`}
                         style={
                           def && rar
                             ? {
-                                borderColor: rar.color,
-                                background: def.rarity === 'mythic' ? undefined : rar.bg,
+                                backgroundImage: `url(/assets/cards/frame_${def.rarity}.png)`,
+                                borderColor: 'transparent',
                               }
                             : undefined
                         }
@@ -2077,14 +2114,29 @@ export default function App() {
                       >
                         {def && rar ? (
                           <>
-                            <div className="mini-slot-top">
-                              <span style={{ color: rar.color }}>#{idx + 1}</span>
-                              <span style={{ color: SUIT_META[def.suit].color }}>{SUIT_META[def.suit].icon}</span>
+                            <div className="mini-corner-tl">
+                              <span
+                                style={{
+                                  fontSize: 10,
+                                  fontWeight: 900,
+                                  color:
+                                    def.suit === 'heart'
+                                      ? '#dc2626'
+                                      : def.suit === 'diamond'
+                                        ? '#0284c7'
+                                        : def.suit === 'club'
+                                          ? '#15803d'
+                                          : '#18181b',
+                                }}
+                              >
+                                {def.symbol.replace(/[♠♥♦♣]/g, '') || '★'}
+                              </span>
+                              <img src={`/assets/cards/suit_${def.suit}.png`} alt="" style={{ width: 8, height: 8, imageRendering: 'pixelated' }} />
                             </div>
-                            <div className="mini-slot-sym" style={{ color: SUIT_META[def.suit].color }}>
-                              {def.symbol}
+                            <div className="mini-center-pip">
+                              <img src={`/assets/cards/suit_${def.suit}.png`} alt="" style={{ width: 20, height: 20, imageRendering: 'pixelated' }} />
                             </div>
-                            <div className="mini-slot-name">{def.name}</div>
+                            <div className="mini-slot-idx">#{idx + 1}</div>
                           </>
                         ) : (
                           <span className="mini-slot-empty">#{idx + 1} 空位</span>
@@ -2262,39 +2314,55 @@ export default function App() {
                       </div>
 
                       <div
-                        className={`flip-face flip-front ${
-                          rc.result.rarity === 'mythic' ? 'mythic-front' : ''
+                        className={`flip-face flip-front pixel-card-frame ${
+                          rc.result.rarity === 'mythic' ? 'mythic-glow' : rc.result.rarity === 'legendary' ? 'legendary-shimmer' : ''
                         }`}
                         style={{
-                          borderColor: finalRar.color,
-                          background: finalRar.bg,
+                          backgroundImage: `url(/assets/cards/frame_${rc.result.rarity}.png)`,
+                          borderColor: 'transparent',
                           boxShadow: `0 0 28px ${finalRar.color}`,
+                          color: '#18181b',
                         }}
                       >
-                        <div style={{ fontSize: 12, color: finalRar.color, fontWeight: 900 }}>
+                        <div style={{ fontSize: 11.5, color: '#334155', fontWeight: 900 }}>
                           {rc.result.isNew ? '🆕 NEW! ' : '♻️ 重复化尘 '}
                           [{finalRar.name}]
                         </div>
                         <div
                           style={{
-                            fontSize: 38,
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            gap: 5,
+                            fontSize: 30,
                             fontWeight: 900,
-                            color: SUIT_META[def.suit].color,
+                            color:
+                              def.suit === 'heart'
+                                ? '#dc2626'
+                                : def.suit === 'diamond'
+                                  ? '#0284c7'
+                                  : def.suit === 'club'
+                                    ? '#15803d'
+                                    : '#18181b',
                           }}
                         >
-                          {def.symbol}
+                          <img src={`/assets/cards/suit_${def.suit}.png`} alt="" style={{ width: 28, height: 28, imageRendering: 'pixelated' }} />
+                          <span>{def.symbol.replace(/[♠♥♦♣]/g, '') || ''}</span>
                         </div>
-                        <div style={{ fontSize: 15, fontWeight: 900 }}>{def.name}</div>
+                        <div style={{ fontSize: 14, fontWeight: 900, color: '#18181b' }}>{def.name}</div>
                         <div
                           style={{
-                            color: '#e2e8f0',
-                            lineHeight: 1.38,
+                            color: '#1e293b',
+                            background: 'rgba(15, 23, 42, 0.88)',
+                            padding: '4px 6px',
+                            borderRadius: 6,
+                            lineHeight: 1.35,
                             wordBreak: 'break-word',
                           }}
                         >
                           <RichDesc
                             text={def.description}
-                            fontSize={getAdaptiveDescFontSize(def.description, 11.5, 9.5)}
+                            fontSize={getAdaptiveDescFontSize(def.description, 11, 9.5)}
                           />
                         </div>
                       </div>
