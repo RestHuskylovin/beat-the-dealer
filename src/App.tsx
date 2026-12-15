@@ -1587,12 +1587,8 @@ export default function App() {
                     onClick={() => handleSlotClick(idx)}
                     onMouseEnter={(e) => {
                       if (cid) {
-                        setHoveredCard({ cardId: cid, slotIdx: idx, x: e.clientX, y: e.clientY });
-                      }
-                    }}
-                    onMouseMove={(e) => {
-                      if (cid) {
-                        setHoveredCard({ cardId: cid, slotIdx: idx, x: e.clientX, y: e.clientY });
+                        const rect = e.currentTarget.getBoundingClientRect();
+                        setHoveredCard({ cardId: cid, slotIdx: idx, x: rect.right, y: rect.top });
                       }
                     }}
                     onMouseLeave={() => setHoveredCard(null)}
@@ -2108,10 +2104,10 @@ export default function App() {
                           }
                         }}
                         onMouseEnter={(e) => {
-                          if (cid) setHoveredCard({ cardId: cid, slotIdx: idx, x: e.clientX, y: e.clientY });
-                        }}
-                        onMouseMove={(e) => {
-                          if (cid) setHoveredCard({ cardId: cid, slotIdx: idx, x: e.clientX, y: e.clientY });
+                          if (cid) {
+                            const rect = e.currentTarget.getBoundingClientRect();
+                            setHoveredCard({ cardId: cid, slotIdx: idx, x: rect.left - 280, y: rect.top });
+                          }
                         }}
                         onMouseLeave={() => setHoveredCard(null)}
                       >

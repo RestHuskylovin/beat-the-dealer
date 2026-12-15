@@ -36,41 +36,27 @@ body {
   overflow: hidden;
 }
 
-/* Buckshot-Roulette Atmospheric Dark Casino Room (GPU-friendly for Chrome & Safari 60fps!) */
+/* Buckshot-Roulette Atmospheric Dark Casino Room (Single static background layer = 60fps in Chrome & Safari!) */
 .casino-room {
-  background: radial-gradient(ellipse 64% 58% at 50% 34%, rgba(16, 52, 40, 0.42) 0%, rgba(6, 9, 16, 0.98) 72%);
+  background:
+    radial-gradient(circle at 50% 48%, transparent 38%, rgba(2, 4, 9, 0.84) 100%),
+    radial-gradient(ellipse 64% 58% at 50% 34%, rgba(16, 52, 40, 0.42) 0%, rgba(6, 9, 16, 0.98) 72%);
 }
 
 .room-spotlight {
-  position: fixed;
+  position: absolute;
   top: -110px;
   left: 50%;
   transform: translateX(-50%);
   width: 780px;
   height: 520px;
-  background: radial-gradient(ellipse at 50% 12%, rgba(254, 240, 138, 0.17) 0%, rgba(56, 189, 248, 0.04) 40%, transparent 72%);
+  background: radial-gradient(ellipse at 50% 12%, rgba(254, 240, 138, 0.16) 0%, rgba(56, 189, 248, 0.04) 40%, transparent 72%);
   pointer-events: none;
   z-index: 0;
-  transition: transform 0.2s ease;
-}
-
-.room-spotlight.lamp-sway {
-  animation: lampSwing 0.55s ease-out;
-}
-
-@keyframes lampSwing {
-  0% { transform: translateX(-50%) rotate(0deg); opacity: 1.5; }
-  25% { transform: translateX(-46%) rotate(-5deg); opacity: 0.65; }
-  55% { transform: translateX(-54%) rotate(4deg); opacity: 1.3; }
-  100% { transform: translateX(-50%) rotate(0deg); opacity: 1; }
 }
 
 .room-vignette {
-  position: fixed;
-  inset: 0;
-  background: radial-gradient(circle at 50% 48%, transparent 40%, rgba(2, 4, 9, 0.86) 100%);
-  pointer-events: none;
-  z-index: 1;
+  display: none;
 }
 
 .app-shell > header,
@@ -2278,30 +2264,7 @@ body {
 }
 
 /* ==================== v0.2.0 PIXEL ARCADE VISUAL OVERHAUL ==================== */
-body {
-  background:
-    radial-gradient(circle at 50% -10%, #1d2c28 0%, #0d131a 55%, #070a10 100%);
-  image-rendering: pixelated;
-}
-
-/* Subtle CRT scanlines overlay (non-blocking, GPU cheap) */
-body::after {
-  content: '';
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  z-index: 9999;
-  background: repeating-linear-gradient(
-    0deg,
-    rgba(0, 0, 0, 0.14) 0px,
-    rgba(0, 0, 0, 0.14) 1px,
-    transparent 1px,
-    transparent 3px
-  );
-  opacity: 0.45;
-}
-
-/* Crisp Pixel-Stepped Panels & Cards */
+/* Crisp Pixel-Stepped Panels & Cards (No full-screen fixed CRT overlay so Chrome stays locked 60fps!) */
 .topbar,
 .panel,
 .boss-arena,
