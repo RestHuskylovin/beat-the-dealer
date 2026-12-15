@@ -2721,3 +2721,136 @@ body {
   box-shadow: 0 5px 10px rgba(0, 0, 0, 0.55) !important;
   overflow: visible !important;
 }
+
+/* ==================== v0.7.3 FLOATING 3D MYTHIC HOLOGRAM PROJECTION ==================== */
+.poker-table-surface,
+.table-player-zone,
+.player-board-wrap,
+.player-board-wrap .board-grid,
+.poker-table-surface .board-slot.filled {
+  transform-style: preserve-3d;
+}
+
+.holo-proj-stage {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 16;
+  transform-style: preserve-3d;
+}
+
+/* Glowing holographic emitter ring on the flat card surface */
+.holo-emitter-ring {
+  position: absolute;
+  left: 50%;
+  top: 52%;
+  width: 46px;
+  height: 22px;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  border: 1.5px solid rgba(103, 232, 249, 0.85);
+  background: radial-gradient(ellipse at center, rgba(244, 114, 182, 0.35), rgba(56, 189, 248, 0.16) 60%, transparent 100%);
+  box-shadow: 0 0 14px rgba(56, 189, 248, 0.75), inset 0 0 8px rgba(244, 114, 182, 0.6);
+  animation: holoRingPulse 2.2s ease-in-out infinite;
+}
+
+@keyframes holoRingPulse {
+  0%, 100% { opacity: 0.65; transform: translate(-50%, -50%) scale(0.94); }
+  50% { opacity: 1; transform: translate(-50%, -50%) scale(1.06); }
+}
+
+/* Upward iridescent hologram beam cone */
+.holo-light-cone {
+  position: absolute;
+  left: 50%;
+  bottom: 46%;
+  width: 58px;
+  height: 54px;
+  transform: translateX(-50%);
+  clip-path: polygon(18% 100%, 82% 100%, 100% 0%, 0% 0%);
+  background: linear-gradient(
+    0deg,
+    rgba(56, 189, 248, 0.52) 0%,
+    rgba(244, 114, 182, 0.28) 48%,
+    rgba(253, 224, 71, 0.14) 80%,
+    transparent 100%
+  );
+  animation: holoBeamFlicker 2.6s ease-in-out infinite;
+}
+
+@keyframes holoBeamFlicker {
+  0%, 100% { opacity: 0.58; }
+  45% { opacity: 0.92; }
+  52% { opacity: 0.68; }
+  75% { opacity: 0.88; }
+}
+
+/* Floating Holographic God's Hand standing vertically ABOVE the card! */
+.holo-float-unit {
+  position: absolute;
+  left: 50%;
+  bottom: 48%;
+  width: 54px;
+  height: 58px;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  animation: holoLevitate 2.4s ease-in-out infinite;
+}
+
+/* Counter-rotate on the 3D perspective poker table so the hologram stands UPRIGHT in 3D space! */
+.poker-table-surface .holo-float-unit {
+  transform-origin: 50% 100%;
+  animation: holoLevitateTable 2.4s ease-in-out infinite;
+}
+
+.poker-table-surface .holo-light-cone {
+  transform-origin: 50% 100%;
+  transform: translateX(-50%) rotateX(-27deg);
+}
+
+@keyframes holoLevitate {
+  0%, 100% { transform: translateX(-50%) translateY(0px); }
+  50% { transform: translateX(-50%) translateY(-6px); }
+}
+
+@keyframes holoLevitateTable {
+  0%, 100% { transform: translateX(-50%) rotateX(-27deg) translateY(0px) translateZ(14px); }
+  50% { transform: translateX(-50%) rotateX(-27deg) translateY(-7px) translateZ(18px); }
+}
+
+.holo-pixel-svg {
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+  filter: drop-shadow(0 0 8px rgba(56, 189, 248, 0.85)) drop-shadow(0 0 14px rgba(244, 114, 182, 0.65));
+}
+
+/* Larger hologram when flipped in 3D Pack Reveal / High-Rarity Showcase */
+.poker-face-lg .holo-float-unit {
+  width: 72px;
+  height: 78px;
+  bottom: 46%;
+}
+
+.poker-face-lg .holo-light-cone {
+  width: 78px;
+  height: 72px;
+}
+
+/* Extra intense flare when pack_god_hand triggers during One-Punch cascade! */
+.board-slot.active-step .holo-pixel-svg {
+  filter: drop-shadow(0 0 14px #fde047) drop-shadow(0 0 24px #f472b6) brightness(1.4);
+}
+
+.board-slot.active-step .holo-light-cone {
+  opacity: 1;
+  background: linear-gradient(
+    0deg,
+    rgba(253, 224, 71, 0.78) 0%,
+    rgba(244, 114, 182, 0.5) 50%,
+    rgba(56, 189, 248, 0.25) 85%,
+    transparent 100%
+  );
+}

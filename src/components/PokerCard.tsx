@@ -1,5 +1,6 @@
 import React from 'react';
 import { CardDef } from '../types';
+import { MythicHologram } from './MythicHologram';
 
 interface PokerCardProps {
   def: CardDef;
@@ -51,6 +52,8 @@ export const PokerCardFace: React.FC<PokerCardProps> = ({ def, size = 'md' }) =>
         </span>
         <img src={`/assets/cards/suit_${def.suit}.png`} alt="" className="pf-suit-mini" />
       </div>
+
+      {def.rarity === 'mythic' && <MythicHologram cardId={def.id} />}
     </div>
   );
 };
