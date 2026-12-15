@@ -774,24 +774,24 @@ export function rollCardFromPack(tier: PackTier, luckyLevel: number): string {
           rare: 11.5 * Math.pow(luckBoost, 0.5),
           epic: 4.4 * Math.pow(luckBoost, 0.75),
           legendary: 0.95 * luckBoost,
-          mythic: 0.06 * Math.pow(luckBoost, 1.15),
+          mythic: 0.04 * luckBoost,
         }
       : tier === 'gold'
         ? {
             common: 14,
             uncommon: 26,
-            rare: 32,
-            epic: 19 * Math.pow(luckBoost, 0.5),
-            legendary: 7.2 * Math.pow(luckBoost, 0.85),
-            mythic: 0.9 * Math.pow(luckBoost, 1.05),
+            rare: 32.5,
+            epic: 19.5 * Math.pow(luckBoost, 0.5),
+            legendary: 7.65 * Math.pow(luckBoost, 0.85),
+            mythic: 0.35 * Math.pow(luckBoost, 0.95),
           }
         : {
             common: 0,
             uncommon: 6,
             rare: 23,
-            epic: 38,
-            legendary: 25.5 * Math.pow(luckBoost, 0.5),
-            mythic: 7.5 * Math.pow(luckBoost, 0.75),
+            epic: 39,
+            legendary: 26 * Math.pow(luckBoost, 0.5),
+            mythic: 6.0 * Math.pow(luckBoost, 0.7),
           };
 
   const entries = Object.entries(weights) as [Rarity, number][];
