@@ -2954,3 +2954,36 @@ body {
 .pf-mythic-layout .holo-float-unit {
   bottom: 56%;
 }
+
+/* Compact hologram height ONLY inside Right Drawer (Lineup & Collection Binder) so top never clips! */
+.mini-slot .pf-mythic-layout .holo-float-unit,
+.binder-card .pf-mythic-layout .holo-float-unit {
+  bottom: 36%;
+  width: 40px;
+  height: 42px;
+}
+
+.mini-slot .pf-mythic-layout .holo-light-cone,
+.binder-card .pf-mythic-layout .holo-light-cone {
+  bottom: 36%;
+  width: 44px;
+  height: 32px;
+}
+
+.mini-slot .pf-mythic-layout .holo-emitter-ring,
+.binder-card .pf-mythic-layout .holo-emitter-ring {
+  top: 60%;
+  width: 36px;
+  height: 14px;
+}
+
+.mini-slot .pf-mythic-suit,
+.binder-card .pf-mythic-suit {
+  bottom: 9px;
+}
+
+.mini-slot .pf-suit-mythic,
+.binder-card .pf-suit-mythic {
+  width: 16px;
+  height: 16px;
+}
