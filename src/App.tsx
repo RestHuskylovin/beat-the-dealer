@@ -931,6 +931,11 @@ export default function App() {
     const highPulls = results.filter((r) => RARITY_ORDER[r.rarity] >= RARITY_ORDER.epic);
     if (highPulls.length > 0) {
       const featured = highPulls.slice(0, 3);
+      // Shuffle display order so flipping a Purple first never spoils Gold/Mythic behind it!
+      for (let i = featured.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [featured[i], featured[j]] = [featured[j], featured[i]];
+      }
       soundFX.playPackTear();
       setBulkShowcase({
         cards: featured.map((r) => ({

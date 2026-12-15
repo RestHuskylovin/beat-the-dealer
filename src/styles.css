@@ -2367,14 +2367,18 @@ body {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 22px;
+  gap: 28px;
   flex-wrap: wrap;
-  margin-bottom: 26px;
+  width: 100%;
+  margin-bottom: 28px;
 }
 
 .floating-card-wrap {
-  width: 176px;
-  height: 236px;
+  width: 120px;
+  height: 150px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   animation: floatHover 2.4s ease-in-out infinite;
 }
 
