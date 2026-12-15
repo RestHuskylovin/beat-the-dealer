@@ -963,6 +963,24 @@ export default function App() {
         const j = Math.floor(Math.random() * (i + 1));
         [featured[i], featured[j]] = [featured[j], featured[i]];
       }
+      // If the same newly-unlocked card appears multiple times in featured, ensure the FIRST displayed copy gets NEW and later copies show +dust!
+      const newCardIdsInFeatured = new Set(featured.filter((r) => r.isNew).map((r) => r.cardId));
+      const assignedNew = new Set<string>();
+      for (let i = 0; i < featured.length; i++) {
+        const r = featured[i];
+        if (!newCardIdsInFeatured.has(r.cardId)) continue;
+        if (!assignedNew.has(r.cardId)) {
+          assignedNew.add(r.cardId);
+          featured[i] = { ...r, isNew: true, autoDusted: false, dustGained: 0 };
+        } else {
+          featured[i] = {
+            ...r,
+            isNew: false,
+            autoDusted: true,
+            dustGained: RARITY_META[r.rarity].dust,
+          };
+        }
+      }
       soundFX.playPackTear();
       setBulkShowcase({
         cards: featured.map((r) => ({
