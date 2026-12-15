@@ -3637,10 +3637,17 @@ body {
   color: #cbd5e1;
 }
 
+.dex-suit-pill.locked {
+  opacity: 0.48;
+  filter: grayscale(0.8);
+  color: #64748b;
+}
+
 .dex-suit-pill.done {
-  background: rgba(251, 191, 36, 0.16);
-  border-color: rgba(251, 191, 36, 0.55);
+  background: rgba(251, 191, 36, 0.18);
+  border-color: rgba(251, 191, 36, 0.65);
   color: #fef08a;
+  box-shadow: 0 0 12px rgba(251, 191, 36, 0.22);
 }
 
 .dex-suit-check {
@@ -3650,6 +3657,147 @@ body {
   background: #fbbf24;
   color: #090c14;
   font-weight: 900;
+}
+
+.dex-modal-tabs {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.dex-tab-btn {
+  flex: 1;
+  padding: 8px 12px;
+  border-radius: 9px;
+  background: rgba(15, 23, 42, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  color: #94a3b8;
+  font-size: 13px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.dex-tab-btn:hover {
+  color: #e2e8f0;
+  border-color: rgba(255, 255, 255, 0.22);
+}
+
+.dex-tab-btn.active {
+  background: linear-gradient(135deg, rgba(251, 191, 36, 0.2), rgba(192, 132, 252, 0.16));
+  border-color: rgba(251, 191, 36, 0.6);
+  color: #fef08a;
+}
+
+.dex-gallery-scroll {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding-right: 4px;
+}
+
+.dex-rarity-section {
+  background: rgba(9, 13, 24, 0.65);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: 12px;
+  padding: 10px 12px;
+}
+
+.dex-rarity-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 12.5px;
+  margin-bottom: 8px;
+}
+
+.dex-rarity-count {
+  font-size: 11.5px;
+  font-weight: 800;
+  color: #94a3b8;
+}
+
+.dex-cards-grid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 10px 8px;
+}
+
+.dex-card-cell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+}
+
+.dex-card-box {
+  position: relative;
+  width: 72px;
+  height: 90px;
+  border-radius: 6px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background-size: 100% 100%;
+  image-rendering: pixelated;
+  transition: transform 0.14s ease;
+}
+
+.dex-card-box.unlocked:hover {
+  transform: translateY(-3px) scale(1.04);
+}
+
+/* Keep Mythic floating hologram compact inside the Dex gallery (matching binder style) */
+.dex-card-box .mythic-holo-wrap {
+  top: -10px;
+  transform: translateX(-50%) scale(0.86);
+}
+
+.dex-card-box.locked {
+  background: linear-gradient(160deg, #101626 0%, #090d17 100%);
+  border: 1.5px dashed rgba(148, 163, 184, 0.3);
+  color: #475569;
+}
+
+.dex-card-box.locked-mythic {
+  background: radial-gradient(circle at 50% 35%, rgba(168, 85, 247, 0.16), #070912 78%);
+  border: 1.5px dashed rgba(244, 114, 182, 0.35);
+  box-shadow: inset 0 0 14px rgba(192, 132, 252, 0.12);
+}
+
+.dex-locked-q {
+  font-size: 18px;
+  font-weight: 900;
+  color: #475569;
+  letter-spacing: 0.5px;
+}
+
+.dex-card-box.locked-mythic .dex-locked-q {
+  font-size: 14px;
+  color: #a855f7;
+  opacity: 0.78;
+}
+
+.dex-locked-sub {
+  margin-top: 4px;
+  font-size: 9.5px;
+  font-weight: 700;
+  color: #475569;
+}
+
+.dex-card-label {
+  font-size: 10.5px;
+  font-weight: 800;
+  text-align: center;
+  max-width: 82px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.dex-card-label.dim {
+  color: #475569;
 }
 
 .dex-milestone-list {
@@ -3663,13 +3811,27 @@ body {
   gap: 10px;
   padding: 10px 12px;
   border-radius: 11px;
-  background: rgba(15, 23, 42, 0.72);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(11, 15, 27, 0.78);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  transition: all 0.2s ease;
+}
+
+.dex-milestone-item.locked {
+  opacity: 0.48;
+  filter: grayscale(0.85);
+}
+
+.dex-milestone-item.locked .dex-m-top strong,
+.dex-milestone-item.locked .dex-m-reward {
+  color: #64748b;
 }
 
 .dex-milestone-item.achieved {
-  background: linear-gradient(135deg, rgba(251, 191, 36, 0.14), rgba(192, 132, 252, 0.1));
-  border-color: rgba(251, 191, 36, 0.5);
+  opacity: 1;
+  filter: none;
+  background: linear-gradient(135deg, rgba(251, 191, 36, 0.18), rgba(192, 132, 252, 0.14));
+  border-color: rgba(251, 191, 36, 0.68);
+  box-shadow: 0 0 18px rgba(251, 191, 36, 0.18);
 }
 
 .dex-m-icon {
@@ -3689,13 +3851,13 @@ body {
   justify-content: space-between;
   gap: 6px;
   font-size: 13px;
-  color: #f8fafc;
+  color: #fef08a;
 }
 
 .dex-m-status {
   font-size: 11px;
   font-weight: 800;
-  color: #94a3b8;
+  color: #64748b;
 }
 
 .dex-m-status.done {
@@ -3710,7 +3872,7 @@ body {
 
 .dex-m-reward {
   font-size: 11.5px;
-  color: #fde68a;
-  font-weight: 700;
+  color: #fde047;
+  font-weight: 800;
   margin-top: 4px;
 }

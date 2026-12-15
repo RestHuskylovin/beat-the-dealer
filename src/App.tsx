@@ -183,6 +183,7 @@ export default function App() {
   const [activeTab, setActiveTab] = useState<'packs' | 'collection' | 'talents'>('packs');
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [dexModalOpen, setDexModalOpen] = useState(false);
+  const [dexModalTab, setDexModalTab] = useState<'cards' | 'milestones'>('cards');
   const [dexUnlockToast, setDexUnlockToast] = useState<string | null>(null);
   const [selectedCardId, setSelectedCardId] = useState<string | null>(null);
   const [muted, setMuted] = useState(false);
@@ -2333,77 +2334,179 @@ export default function App() {
 
       {/* Dex Milestone Unlock Toast */}
       {dexUnlockToast && (
-        <div className="dex-unlock-toast" onClick={() => setDexModalOpen(true)}>
+        <div
+          className="dex-unlock-toast"
+          onClick={() => {
+            setDexModalTab('milestones');
+            setDexModalOpen(true);
+          }}
+        >
           {dexUnlockToast}
         </div>
       )}
 
-      {/* Dex Collection Milestones Modal */}
-      {dexModalOpen && (
-        <div className="dex-modal-overlay" onClick={() => setDexModalOpen(false)}>
-          <div className="dex-modal-card" onClick={(e) => e.stopPropagation()}>
-            <div className="dex-modal-header">
-              <div>
-                <div className="dex-modal-title">📚 卡牌图鉴 · 永久收集里程碑</div>
-                <div className="dex-modal-sub">
-                  已收集 {save.unlockedDex.length} / {STAGE1_CARDS.length} 张 · 所有已解锁奖励跨轮次永久生效
+      {/* Dex Collection Modal: Full 38-Card Gallery + Permanent Milestones */}
+      {dexModalOpen && (() => {
+        const unlockedSet = new Set(save.unlockedDex);
+        const rarityGroups: Rarity[] = ['common', 'uncommon', 'rare', 'epic', 'legendary', 'mythic'];
+        return (
+          <div className="dex-modal-overlay" onClick={() => setDexModalOpen(false)}>
+            <div className="dex-modal-card" onClick={(e) => e.stopPropagation()}>
+              <div className="dex-modal-header">
+                <div>
+                  <div className="dex-modal-title">📚 卡牌图鉴与永久收集里程碑</div>
+                  <div className="dex-modal-sub">
+                    已收集 {save.unlockedDex.length} / {STAGE1_CARDS.length} 张 · 所有已达成里程碑跨轮次永久生效
+                  </div>
                 </div>
+                <button className="icon-btn" onClick={() => setDexModalOpen(false)}>
+                  关闭
+                </button>
               </div>
-              <button className="icon-btn" onClick={() => setDexModalOpen(false)}>
-                关闭
-              </button>
-            </div>
 
-            {/* Active Permanent Bonuses Summary Bar */}
-            <div className="dex-active-summary">
-              <span>总倍率 ×{dexBonus.totalMultBonus.toFixed(2)}</span>
-              <span>基础蓄力 +{dexBonus.flatBaseBonus}</span>
-              <span>暴击 +{Math.round(dexBonus.critChanceBonus * 100)}%</span>
-              <span>爆伤 +{dexBonus.critMultBonus.toFixed(1)}×</span>
-              <span>
-                开局送包 +{dexBonus.startBasicPacks}纸
-                {dexBonus.startGoldPacks > 0 ? ` +${dexBonus.startGoldPacks}金` : ''}
-              </span>
-            </div>
+              {/* Active Permanent Bonuses Summary Bar */}
+              <div className="dex-active-summary">
+                <span>总倍率 ×{dexBonus.totalMultBonus.toFixed(2)}</span>
+                <span>基础蓄力 +{dexBonus.flatBaseBonus}</span>
+                <span>暴击 +{Math.round(dexBonus.critChanceBonus * 100)}%</span>
+                <span>爆伤 +{dexBonus.critMultBonus.toFixed(1)}×</span>
+                <span>
+                  开局送包 +{dexBonus.startBasicPacks}纸
+                  {dexBonus.startGoldPacks > 0 ? ` +${dexBonus.startGoldPacks}金` : ''}
+                </span>
+              </div>
 
-            {/* Four Suits Completion Strip */}
-            <div className="dex-suits-row">
-              {suitDexProgress.map((sp) => {
-                const done = sp.unlocked >= sp.total;
-                const sm = SUIT_META[sp.suit];
-                return (
-                  <div key={sp.suit} className={`dex-suit-pill ${done ? 'done' : ''}`}>
-                    <span style={{ color: sm.color, fontSize: 15 }}>{sm.icon}</span>
-                    <span>
-                      {sm.name} {sp.unlocked}/{sp.total}
-                    </span>
-                    {done && <span className="dex-suit-check">×1.25</span>}
-                  </div>
-                );
-              })}
-            </div>
+              {/* Modal Sub-Tabs */}
+              <div className="dex-modal-tabs">
+                <button
+                  className={`dex-tab-btn ${dexModalTab === 'cards' ? 'active' : ''}`}
+                  onClick={() => setDexModalTab('cards')}
+                >
+                  🃏 全部卡牌 ({save.unlockedDex.length}/{STAGE1_CARDS.length})
+                </button>
+                <button
+                  className={`dex-tab-btn ${dexModalTab === 'milestones' ? 'active' : ''}`}
+                  onClick={() => setDexModalTab('milestones')}
+                >
+                  🏆 收集里程碑 ({dexBonus.achievedCount}/{dexBonus.milestones.length})
+                </button>
+              </div>
 
-            {/* Milestones Grid */}
-            <div className="dex-milestone-list">
-              {dexBonus.milestones.map((m) => (
-                <div key={m.id} className={`dex-milestone-item ${m.achieved ? 'achieved' : ''}`}>
-                  <div className="dex-m-icon">{m.icon}</div>
-                  <div className="dex-m-body">
-                    <div className="dex-m-top">
-                      <strong>{m.title}</strong>
-                      <span className={`dex-m-status ${m.achieved ? 'done' : ''}`}>
-                        {m.achieved ? '✓ 已生效' : `${m.current} / ${m.target}`}
-                      </span>
-                    </div>
-                    <div className="dex-m-cond">{m.conditionText}</div>
-                    <div className="dex-m-reward">{m.rewardText}</div>
-                  </div>
+              {dexModalTab === 'cards' ? (
+                <div className="dex-gallery-scroll">
+                  {rarityGroups.map((rarKey) => {
+                    const groupCards = STAGE1_CARDS.filter((c) => c.rarity === rarKey);
+                    const unlockedInGroup = groupCards.filter((c) => unlockedSet.has(c.id)).length;
+                    const rMeta = RARITY_META[rarKey];
+                    return (
+                      <div key={rarKey} className="dex-rarity-section">
+                        <div className="dex-rarity-header">
+                          <span style={{ color: rMeta.color, fontWeight: 900 }}>
+                            {rMeta.name}（{rMeta.label}）
+                          </span>
+                          <span className="dex-rarity-count">
+                            {unlockedInGroup} / {groupCards.length}
+                          </span>
+                        </div>
+                        <div className="dex-cards-grid">
+                          {groupCards.map((def) => {
+                            const isUnlocked = unlockedSet.has(def.id);
+                            const isHiddenMythic = !isUnlocked && def.rarity === 'mythic';
+                            return (
+                              <div key={def.id} className="dex-card-cell">
+                                {isUnlocked ? (
+                                  <div
+                                    className={`dex-card-box unlocked pixel-card-frame ${
+                                      def.rarity === 'mythic'
+                                        ? 'mythic-glow'
+                                        : def.rarity === 'legendary'
+                                          ? 'legendary-shimmer'
+                                          : ''
+                                    }`}
+                                    style={{
+                                      backgroundImage: `url(/assets/cards/frame_${def.rarity}.png)`,
+                                    }}
+                                    onMouseEnter={(e) => {
+                                      const rect = e.currentTarget.getBoundingClientRect();
+                                      setHoveredCard({ cardId: def.id, x: rect.right, y: rect.top });
+                                    }}
+                                    onMouseLeave={() => setHoveredCard(null)}
+                                  >
+                                    <PokerCardFace def={def} size="md" />
+                                  </div>
+                                ) : (
+                                  <div
+                                    className={`dex-card-box locked ${isHiddenMythic ? 'locked-mythic' : ''}`}
+                                    style={{ borderColor: isHiddenMythic ? undefined : `${rMeta.color}44` }}
+                                    title={
+                                      isHiddenMythic
+                                        ? '？？？ · 未知神话卡牌（从彩光神包中发掘）'
+                                        : `未收集：${def.name}（从卡包中抽取解锁）`
+                                    }
+                                  >
+                                    <div className="dex-locked-q">{isHiddenMythic ? '？？？' : '?'}</div>
+                                    <div className="dex-locked-sub">
+                                      {isHiddenMythic ? '未知神话' : `${SUIT_META[def.suit].icon} 待收集`}
+                                    </div>
+                                  </div>
+                                )}
+                                <div
+                                  className={`dex-card-label ${isUnlocked ? 'lit' : 'dim'}`}
+                                  style={isUnlocked ? { color: rMeta.color } : undefined}
+                                >
+                                  {isHiddenMythic ? '？？？' : def.name}
+                                </div>
+                              </div>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    );
+                  })}
                 </div>
-              ))}
+              ) : (
+                <>
+                  {/* Four Suits Completion Strip */}
+                  <div className="dex-suits-row">
+                    {suitDexProgress.map((sp) => {
+                      const done = sp.unlocked >= sp.total;
+                      const sm = SUIT_META[sp.suit];
+                      return (
+                        <div key={sp.suit} className={`dex-suit-pill ${done ? 'done' : 'locked'}`}>
+                          <span style={{ color: done ? sm.color : '#64748b', fontSize: 15 }}>{sm.icon}</span>
+                          <span>
+                            {sm.name} {sp.unlocked}/{sp.total}
+                          </span>
+                          {done && <span className="dex-suit-check">×1.25</span>}
+                        </div>
+                      );
+                    })}
+                  </div>
+
+                  {/* Milestones Grid (Locked = Dim/Grayscale, Achieved = Bright Gold Glow) */}
+                  <div className="dex-milestone-list">
+                    {dexBonus.milestones.map((m) => (
+                      <div key={m.id} className={`dex-milestone-item ${m.achieved ? 'achieved' : 'locked'}`}>
+                        <div className="dex-m-icon">{m.icon}</div>
+                        <div className="dex-m-body">
+                          <div className="dex-m-top">
+                            <strong>{m.title}</strong>
+                            <span className={`dex-m-status ${m.achieved ? 'done' : ''}`}>
+                              {m.achieved ? '✓ 已生效' : `${m.current} / ${m.target}`}
+                            </span>
+                          </div>
+                          <div className="dex-m-cond">{m.conditionText}</div>
+                          <div className="dex-m-reward">{m.rewardText}</div>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </>
+              )}
             </div>
           </div>
-        </div>
-      )}
+        );
+      })()}
 
       {/* Instant Floating Card Tooltip */}
       {hoveredCard && CARD_MAP[hoveredCard.cardId] && (() => {
