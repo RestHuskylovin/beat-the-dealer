@@ -349,16 +349,20 @@ export function buildOnePunchPlan(
         return;
       }
       case 'diamond_j': {
-        const targets = getOrthogonalNeighbors(idx).filter(
-          (n) => board[n] !== null && CARD_MAP[board[n]!]?.role !== 'engine'
-        );
+        const col = idx % 3;
+        const rightIdx = col < 2 ? idx + 1 : -1;
+        const hasTarget = rightIdx !== -1 && board[rightIdx] !== null && CARD_MAP[board[rightIdx]!]?.role !== 'engine';
+        const factor = 1.35 * (1 + (lv - 1) * 0.1);
+        mult *= factor;
         pushStep(
           'engine',
-          `相邻再亮!`,
-          `${prefix}${def.name} 令 ${targets.length} 张相邻卡再次点亮！`,
-          targets
+          hasTarget ? `×${factor.toFixed(2)} 右卡再亮!` : `×${factor.toFixed(2)} 右侧空`,
+          hasTarget
+            ? `${prefix}${def.name} 总倍率 ×${factor.toFixed(2)}，并令右侧卡牌再次点亮！`
+            : `${prefix}${def.name} 总倍率 ×${factor.toFixed(2)}（右侧无可连携卡）`,
+          hasTarget ? [rightIdx] : undefined
         );
-        for (const t of targets) resolveSlot(t, depth + 1);
+        if (hasTarget) resolveSlot(rightIdx, depth + 1);
         return;
       }
       case 'spade_k': {

@@ -227,8 +227,8 @@ export const STAGE1_CARDS: CardDef[] = [
     baseCritChance: 0,
     baseCritMult: 2,
     engineType: 'haste_adj',
-    description: '令 {k:上下左右相邻} 非引擎牌各 {k:再点亮 1 次}',
-    flavor: '四向联动，全盘开花。',
+    description: '总倍率 {m:×1.35}，令 {k:右侧} 非引擎牌 {k:再点亮 1 次}',
+    flavor: '精准右推，稳步加速。',
   },
   {
     id: 'spade_k',
