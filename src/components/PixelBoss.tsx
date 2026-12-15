@@ -22,8 +22,6 @@ export const PixelBoss: React.FC<PixelBossProps> = ({ stageIdx, isHit, isBroken 
 
   return (
     <div className={`pixel-boss-figure ${isHit ? 'boss-hit' : ''} ${isBroken ? 'boss-broken' : ''}`}>
-      {/* Mysterious dark aura behind the dealer */}
-      <div className="boss-aura" style={{ background: `radial-gradient(circle, ${pal.trim}44 0%, transparent 70%)` }} />
       <svg
         viewBox="0 0 32 28"
         className="pixel-boss-svg"
