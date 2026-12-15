@@ -6,9 +6,7 @@ import { getTalentCost, getUnlockedSlotIndices, TALENTS } from './data/talents';
 import {
   buildOnePunchPlan,
   computePacksFromDamage,
-  copiesNeededForNextLevel,
   evaluatePokerSynergy,
-  getCardLevelMult,
   rollCardFromPack,
 } from './engine/gameLogic';
 import { FloatingText, OwnedCard, PackTier, PulledResult, Rarity } from './types';
@@ -698,42 +696,18 @@ export default function App() {
           dustGained: 0,
         });
       } else {
+        // Duplicate card -> automatically convert into full dust!
         existing.totalPulled += 1;
-        const dustMode = save.autoDustTier ?? (save.autoDustLow ? 'uncommon' : 'off');
-        const shouldAutoDust =
-          (dustMode === 'uncommon' && (def.rarity === 'common' || def.rarity === 'uncommon')) ||
-          (dustMode === 'rare' &&
-            (def.rarity === 'common' || def.rarity === 'uncommon' || def.rarity === 'rare'));
-        if (shouldAutoDust) {
-          const d = RARITY_META[def.rarity].dust;
-          dustEarned += d;
-          results.push({
-            cardId: cid,
-            rarity: def.rarity,
-            isNew: false,
-            leveledUp: false,
-            autoDusted: true,
-            dustGained: d,
-          });
-        } else {
-          existing.copies += 1;
-          const bonusDust = Math.floor(RARITY_META[def.rarity].dust * 0.1);
-          dustEarned += bonusDust;
-          let leveledUp = false;
-          while (existing.copies >= copiesNeededForNextLevel(existing.level)) {
-            existing.copies -= copiesNeededForNextLevel(existing.level);
-            existing.level += 1;
-            leveledUp = true;
-          }
-          results.push({
-            cardId: cid,
-            rarity: def.rarity,
-            isNew: false,
-            leveledUp,
-            autoDusted: false,
-            dustGained: bonusDust,
-          });
-        }
+        const d = RARITY_META[def.rarity].dust;
+        dustEarned += d;
+        results.push({
+          cardId: cid,
+          rarity: def.rarity,
+          isNew: false,
+          leveledUp: false,
+          autoDusted: true,
+          dustGained: d,
+        });
       }
     }
 
@@ -880,24 +854,11 @@ export default function App() {
     );
   };
 
-  const getCardSellValue = (cardId: string, own: OwnedCard): number => {
+  const getCardSellValue = (cardId: string): number => {
     const def = CARD_MAP[cardId];
     if (!def) return 0;
-    const baseDust = RARITY_META[def.rarity].dust;
-    // Value accounts for card itself + invested level copies + leftover copies
-    const approxCopies = 1 + (own.level - 1) * 2 + own.copies;
-    return Math.max(baseDust, Math.floor(baseDust * approxCopies * 0.75));
+    return RARITY_META[def.rarity].dust;
   };
-
-  const totalSpareCopiesDust = useMemo(() => {
-    let sum = 0;
-    for (const [cid, own] of Object.entries(save.owned)) {
-      const def = CARD_MAP[cid];
-      if (!def || own.copies <= 0) continue;
-      sum += own.copies * RARITY_META[def.rarity].dust;
-    }
-    return sum;
-  }, [save.owned]);
 
   const bulkLowRarityInfo = useMemo(() => {
     const ownedKeys = Object.keys(save.owned);
@@ -912,12 +873,11 @@ export default function App() {
         sellable.push(cid);
       }
     }
-    // Never leave the player with 0 cards total
     if (ownedKeys.length - sellable.length < 1 && sellable.length > 0) {
       sellable.pop();
     }
     for (const cid of sellable) {
-      dust += getCardSellValue(cid, save.owned[cid]);
+      dust += getCardSellValue(cid);
     }
     return { ids: sellable, dust };
   }, [save.owned, save.board]);
@@ -932,47 +892,12 @@ export default function App() {
       let gained = 0;
       for (const cid of toRemove) {
         if (nextOwned[cid]) {
-          gained += getCardSellValue(cid, nextOwned[cid]);
+          gained += getCardSellValue(cid);
           delete nextOwned[cid];
         }
       }
       return { ...prev, owned: nextOwned, dust: prev.dust + gained };
     });
-  };
-
-  const dustAllSpareCopies = () => {
-    if (totalSpareCopiesDust <= 0) return;
-    soundFX.playUpgrade();
-    setSave((prev) => {
-      const nextOwned: Record<string, OwnedCard> = {};
-      let gained = 0;
-      for (const [cid, own] of Object.entries(prev.owned)) {
-        const def = CARD_MAP[cid];
-        if (def && own.copies > 0) {
-          gained += own.copies * RARITY_META[def.rarity].dust;
-          nextOwned[cid] = { ...own, copies: 0 };
-        } else {
-          nextOwned[cid] = own;
-        }
-      }
-      return { ...prev, owned: nextOwned, dust: prev.dust + gained };
-    });
-  };
-
-  const dustSingleCardCopies = (cardId: string) => {
-    const own = save.owned[cardId];
-    const def = CARD_MAP[cardId];
-    if (!own || !def || own.copies <= 0) return;
-    const gained = own.copies * RARITY_META[def.rarity].dust;
-    soundFX.playUpgrade();
-    setSave((prev) => ({
-      ...prev,
-      dust: prev.dust + gained,
-      owned: {
-        ...prev.owned,
-        [cardId]: { ...prev.owned[cardId], copies: 0 },
-      },
-    }));
   };
 
   const sellWholeCard = (cardId: string) => {
@@ -982,10 +907,10 @@ export default function App() {
     if (save.board.includes(cardId)) return;
     if (Object.keys(save.owned).length <= 1) return;
 
-    const val = getCardSellValue(cardId, own);
+    const val = getCardSellValue(cardId);
     if (
       (def.rarity === 'legendary' || def.rarity === 'mythic') &&
-      !window.confirm(`确定出售【${def.name}】(Lv.${own.level}) 换取 +${formatNumber(val)} 卡尘吗？`)
+      !window.confirm(`确定出售【${def.name}】换取 +${formatNumber(val)} 卡尘吗？`)
     ) {
       return;
     }
@@ -1354,7 +1279,7 @@ export default function App() {
                       <>
                         <div className="slot-top">
                           <span style={{ color: rar.color }}>
-                            #{idx + 1} [{rar.label}] Lv.{own.level}
+                            #{idx + 1} [{rar.label}]
                           </span>
                           <span className="role-tag">{ROLE_LABEL[def.role]}</span>
                         </div>
@@ -1370,29 +1295,29 @@ export default function App() {
                               : def.id === 'club_k'
                                 ? '倍率转基数'
                                 : def.id === 'center_emperor'
-                                  ? '正中×9.5'
+                                  ? '正中×6.5'
                                   : def.id === 'revolver_six'
-                                    ? '随机5连射'
+                                    ? '随机4连射'
                                     : def.id === 'quantum_mirror'
                                       ? '复制左卡×2'
                                       : def.id === 'overcrit_nova'
                                         ? '溢暴转化'
                                         : def.id === 'void_dealer'
-                                          ? '空位×2.6'
+                                          ? '空位+2.2×'
                                           : def.id === 'spade_10'
-                                            ? '空位×1.85'
+                                            ? '空位+0.85×'
                                             : def.id === 'diamond_8'
-                                              ? '斜角×1.85'
+                                              ? '斜角+0.65×'
                                               : def.id === 'blood_baron'
                                                 ? '红黑纯色'
                                                 : def.baseDamage > 0
-                                                  ? `+${formatNumber(def.baseDamage * getCardLevelMult(own.level))}`
+                                                  ? `+${formatNumber(def.baseDamage)}`
                                                   : def.adjDamageMult
-                                                    ? `相邻×${def.adjDamageMult}`
+                                                    ? `相邻乘区`
                                                     : def.rowColDamageMult
-                                                      ? `十字×${def.rowColDamageMult}`
+                                                      ? `十字乘区`
                                                       : def.globalDamageMult
-                                                        ? `全场×${def.globalDamageMult}`
+                                                        ? `全场×4.2`
                                                         : def.engineType
                                                           ? '连锁再亮'
                                                           : '乘区增幅'}
@@ -1501,33 +1426,7 @@ export default function App() {
               </div>
 
               <div className="auto-dust-row">
-                <span>抽到重复低阶卡时自动分解为全额卡尘：</span>
-                <div className="auto-dust-pills">
-                  {(
-                    [
-                      ['off', '关闭'],
-                      ['uncommon', '白/绿'],
-                      ['rare', '白/绿/蓝'],
-                    ] as const
-                  ).map(([mode, label]) => {
-                    const curMode = save.autoDustTier ?? (save.autoDustLow ? 'uncommon' : 'off');
-                    return (
-                      <button
-                        key={mode}
-                        className={`dust-pill-btn ${curMode === mode ? 'active' : ''}`}
-                        onClick={() =>
-                          setSave((p) => ({
-                            ...p,
-                            autoDustTier: mode,
-                            autoDustLow: mode !== 'off',
-                          }))
-                        }
-                      >
-                        {label}
-                      </button>
-                    );
-                  })}
-                </div>
+                <span>✨ 抽到已拥有的重复卡会自动全额分解为卡尘（无升星/碎片负担）</span>
               </div>
 
               {revealCards ? (
@@ -1697,25 +1596,15 @@ export default function App() {
                 <span style={{ fontSize: 12, color: '#94a3b8' }}>
                   点击选中放入九宫格（#1→#9 顺序）
                 </span>
-                <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
-                  <button
-                    className={`pack-btn ${totalSpareCopiesDust > 0 ? 'primary' : ''}`}
-                    disabled={totalSpareCopiesDust <= 0}
-                    onClick={dustAllSpareCopies}
-                    style={{ fontSize: 11, padding: '6px 9px' }}
-                  >
-                    ♻️ 碎碎片 (+{formatNumber(totalSpareCopiesDust)}尘)
-                  </button>
-                  <button
-                    className={`pack-btn ${bulkLowRarityInfo.ids.length > 0 ? 'primary' : ''}`}
-                    disabled={bulkLowRarityInfo.ids.length === 0}
-                    onClick={sellAllLowRarityCards}
-                    style={{ fontSize: 11, padding: '6px 9px' }}
-                    title="一键分解所有未上阵的白/绿/蓝卡换取卡尘（已上阵卡牌受保护）"
-                  >
-                    🔥 一键分解白/绿/蓝 (+{formatNumber(bulkLowRarityInfo.dust)}尘)
-                  </button>
-                </div>
+                <button
+                  className={`pack-btn ${bulkLowRarityInfo.ids.length > 0 ? 'primary' : ''}`}
+                  disabled={bulkLowRarityInfo.ids.length === 0}
+                  onClick={sellAllLowRarityCards}
+                  style={{ fontSize: 11, padding: '6px 10px' }}
+                  title="一键卖掉所有未上阵的白/绿/蓝卡换取卡尘（已上阵卡牌受保护）"
+                >
+                  🔥 一键分解白/绿/蓝 (+{formatNumber(bulkLowRarityInfo.dust)}尘)
+                </button>
               </div>
               <div className="collection-grid">
                 {sortedCollection.map((def) => {
@@ -1723,8 +1612,7 @@ export default function App() {
                   const rar = RARITY_META[def.rarity];
                   const onBoard = save.board.includes(def.id);
                   const isSelected = selectedCardId === def.id;
-                  const copiesDust = own ? own.copies * rar.dust : 0;
-                  const sellVal = own ? getCardSellValue(def.id, own) : 0;
+                  const sellVal = own ? getCardSellValue(def.id) : 0;
 
                   return (
                     <div
@@ -1745,42 +1633,25 @@ export default function App() {
                           {def.symbol} {def.name}
                         </span>
                         <span className="role-tag">
-                          {own ? (onBoard ? '已上阵' : `Lv.${own.level}`) : '未解锁'}
+                          {own ? (onBoard ? '已上阵' : ROLE_LABEL[def.role]) : '未拥有'}
                         </span>
                       </div>
                       <div style={{ fontSize: 11.5, color: '#cbd5e1', lineHeight: 1.45 }}>
                         {own ? (
                           <RichDesc text={def.description} />
                         ) : (
-                          `???（从卡包中抽取解锁 · ${rar.name}）`
+                          `???（从卡包中抽取获得 · ${rar.name}）`
                         )}
                       </div>
-                      {own && (
-                        <>
-                          <div style={{ fontSize: 10, color: '#94a3b8', marginTop: 2 }}>
-                            升星进度：{own.copies}/{copiesNeededForNextLevel(own.level)} · {ROLE_LABEL[def.role]}
-                          </div>
-                          {(copiesDust > 0 || (!onBoard && Object.keys(save.owned).length > 1)) && (
-                            <div className="coll-actions" onClick={(e) => e.stopPropagation()}>
-                              {copiesDust > 0 && (
-                                <button
-                                  className="mini-sell-btn"
-                                  onClick={() => dustSingleCardCopies(def.id)}
-                                >
-                                  ♻️ 碎 +{formatNumber(copiesDust)}尘
-                                </button>
-                              )}
-                              {!onBoard && Object.keys(save.owned).length > 1 && (
-                                <button
-                                  className="mini-sell-btn danger"
-                                  onClick={() => sellWholeCard(def.id)}
-                                >
-                                  出售 +{formatNumber(sellVal)}尘
-                                </button>
-                              )}
-                            </div>
-                          )}
-                        </>
+                      {own && !onBoard && Object.keys(save.owned).length > 1 && (
+                        <div className="coll-actions" onClick={(e) => e.stopPropagation()}>
+                          <button
+                            className="mini-sell-btn danger"
+                            onClick={() => sellWholeCard(def.id)}
+                          >
+                            出售换尘 +{formatNumber(sellVal)}尘
+                          </button>
+                        </div>
                       )}
                     </div>
                   );
@@ -1894,7 +1765,7 @@ export default function App() {
                         }}
                       >
                         <div style={{ fontSize: 12, color: finalRar.color, fontWeight: 900 }}>
-                          {rc.result.isNew ? '🆕 NEW! ' : rc.result.leveledUp ? '⬆️ 升星! ' : ''}
+                          {rc.result.isNew ? '🆕 NEW! ' : '♻️ 重复化尘 '}
                           [{finalRar.name}]
                         </div>
                         <div
@@ -1972,14 +1843,10 @@ export default function App() {
             <div className="tooltip-desc">
               <RichDesc text={def.description} />
             </div>
-            {own && (
-              <div className="tooltip-meta">
-                <span>
-                  等级 Lv.{own.level}（成长 ×{getCardLevelMult(own.level).toFixed(2)}）
-                </span>
-                <span>槽位 #{hoveredCard.slotIdx + 1}</span>
-              </div>
-            )}
+            <div className="tooltip-meta">
+              <span>花色：{SUIT_META[def.suit].icon} {SUIT_META[def.suit].name}</span>
+              <span>槽位 #{hoveredCard.slotIdx + 1}</span>
+            </div>
             <div className="tooltip-flavor">“{def.flavor}”</div>
           </div>
         );

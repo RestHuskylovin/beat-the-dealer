@@ -91,12 +91,12 @@ export function evaluatePokerSynergy(board: (string | null)[]): PokerSynergy {
   return { name: '散牌高牌', desc: '凑齐同花色或四种花色可激活牌型乘区', multiplier: 1.0 };
 }
 
-export function getCardLevelMult(level: number): number {
-  return 1 + (level - 1) * 0.35 + Math.pow(Math.max(0, level - 1), 1.35) * 0.12;
+export function getCardLevelMult(_level: number): number {
+  return 1;
 }
 
-export function copiesNeededForNextLevel(level: number): number {
-  return Math.max(2, Math.floor(1 + level * 1.4));
+export function copiesNeededForNextLevel(_level: number): number {
+  return 0;
 }
 
 export interface CascadeStep {

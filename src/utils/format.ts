@@ -9,12 +9,12 @@ export function formatNumber(num: number): string {
 }
 
 export const RARITY_META = {
-  common: { label: '白', name: '普通', color: '#cbd5e1', bg: 'rgba(148,163,184,0.14)', dust: 1 },
-  uncommon: { label: '绿', name: '优秀', color: '#4ade80', bg: 'rgba(74,222,128,0.14)', dust: 4 },
-  rare: { label: '蓝', name: '稀有', color: '#38bdf8', bg: 'rgba(56,189,248,0.16)', dust: 12 },
-  epic: { label: '紫', name: '史诗', color: '#c084fc', bg: 'rgba(192,132,252,0.18)', dust: 35 },
-  legendary: { label: '金', name: '传说', color: '#fbbf24', bg: 'rgba(251,191,36,0.20)', dust: 120 },
-  mythic: { label: '彩', name: '神话彩卡', color: '#f472b6', bg: 'rgba(244,114,182,0.22)', dust: 400 },
+  common: { label: '白', name: '普通', color: '#cbd5e1', bg: 'rgba(148,163,184,0.14)', dust: 2 },
+  uncommon: { label: '绿', name: '优秀', color: '#4ade80', bg: 'rgba(74,222,128,0.14)', dust: 6 },
+  rare: { label: '蓝', name: '稀有', color: '#38bdf8', bg: 'rgba(56,189,248,0.16)', dust: 18 },
+  epic: { label: '紫', name: '史诗', color: '#c084fc', bg: 'rgba(192,132,252,0.18)', dust: 50 },
+  legendary: { label: '金', name: '传说', color: '#fbbf24', bg: 'rgba(251,191,36,0.20)', dust: 160 },
+  mythic: { label: '彩', name: '神话彩卡', color: '#f472b6', bg: 'rgba(244,114,182,0.22)', dust: 500 },
 } as const;
 
 export const SUIT_META = {
