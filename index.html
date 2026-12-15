@@ -4,6 +4,17 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>暴打发牌员 · Beat The Dealer (MVP)</title>
+    <!-- Preload all 2.6KB pixel card frames & suits on page load so Gold/Mythic never fail over slow tunnels -->
+    <link rel="preload" as="image" href="/assets/cards/frame_common.png" />
+    <link rel="preload" as="image" href="/assets/cards/frame_uncommon.png" />
+    <link rel="preload" as="image" href="/assets/cards/frame_rare.png" />
+    <link rel="preload" as="image" href="/assets/cards/frame_epic.png" />
+    <link rel="preload" as="image" href="/assets/cards/frame_legendary.png" />
+    <link rel="preload" as="image" href="/assets/cards/frame_mythic.png" />
+    <link rel="preload" as="image" href="/assets/cards/suit_spade.png" />
+    <link rel="preload" as="image" href="/assets/cards/suit_heart.png" />
+    <link rel="preload" as="image" href="/assets/cards/suit_diamond.png" />
+    <link rel="preload" as="image" href="/assets/cards/suit_club.png" />
   </head>
   <body>
     <div id="root"></div>
