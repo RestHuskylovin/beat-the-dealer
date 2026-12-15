@@ -42,7 +42,7 @@ const CROWD_SEATS: SeatDef[] = [
   {
     id: 0,
     side: 'left',
-    leftPct: -6,
+    leftPct: 0,
     topPx: 178,
     depth: 'mid',
     archetype: 'gentleman',
@@ -63,7 +63,7 @@ const CROWD_SEATS: SeatDef[] = [
   {
     id: 1,
     side: 'right',
-    leftPct: 106,
+    leftPct: 100,
     topPx: 178,
     depth: 'mid',
     archetype: 'lady',
@@ -84,7 +84,7 @@ const CROWD_SEATS: SeatDef[] = [
   {
     id: 2,
     side: 'left',
-    leftPct: 6,
+    leftPct: 13,
     topPx: 54,
     depth: 'far',
     archetype: 'biker',
@@ -105,7 +105,7 @@ const CROWD_SEATS: SeatDef[] = [
   {
     id: 3,
     side: 'right',
-    leftPct: 96,
+    leftPct: 89,
     topPx: 54,
     depth: 'far',
     archetype: 'vip',
@@ -126,7 +126,7 @@ const CROWD_SEATS: SeatDef[] = [
   {
     id: 4,
     side: 'left',
-    leftPct: -11,
+    leftPct: -5,
     topPx: 322,
     depth: 'near',
     archetype: 'paparazzi',
@@ -148,7 +148,7 @@ const CROWD_SEATS: SeatDef[] = [
   {
     id: 5,
     side: 'right',
-    leftPct: 111,
+    leftPct: 105,
     topPx: 322,
     depth: 'near',
     archetype: 'hoodie',
@@ -169,7 +169,7 @@ const CROWD_SEATS: SeatDef[] = [
   {
     id: 6,
     side: 'left',
-    leftPct: -16,
+    leftPct: -9,
     topPx: 112,
     depth: 'far',
     archetype: 'vip',
@@ -425,25 +425,37 @@ export const SpectatorCrowd: React.FC<SpectatorCrowdProps> = ({
 }) => {
   const [reactTier, setReactTier] = useState<0 | 1 | 2 | 3 | 4 | 5>(0);
   const [reactId, setReactId] = useState(0);
+  const [celebrateBurst, setCelebrateBurst] = useState(false);
 
   useEffect(() => {
     if (!impactEvent) return;
     setReactTier(impactEvent.tier);
     setReactId(impactEvent.id);
-    const dur = impactEvent.tier >= 4 ? 1350 : 1050;
+    const dur = impactEvent.tier >= 4 ? 1150 : 950;
     const tid = window.setTimeout(() => setReactTier(0), dur);
     return () => window.clearTimeout(tid);
   }, [impactEvent]);
+
+  // Shield-break cheer burst lasts 1.4s then fades out cleanly (no endless blinking!)
+  useEffect(() => {
+    if (!bossBroken) {
+      setCelebrateBurst(false);
+      return;
+    }
+    setCelebrateBurst(true);
+    const tid = window.setTimeout(() => setCelebrateBurst(false), 1400);
+    return () => window.clearTimeout(tid);
+  }, [bossBroken]);
 
   const clampedIdx = Math.max(0, Math.min(stageIdx, STAGE_CROWD_COUNT.length - 1));
   const visibleCount = STAGE_CROWD_COUNT[clampedIdx];
   if (visibleCount === 0) return null;
 
   const visibleSeats = CROWD_SEATS.slice(0, visibleCount);
-  const isHyped = bossBroken || reactTier >= 2;
-  const isMegaHype = bossBroken || reactTier >= 4;
+  const isHyped = celebrateBurst || reactTier >= 2;
+  const isMegaHype = celebrateBurst || reactTier >= 4;
 
-  const moodClass = bossBroken
+  const moodClass = celebrateBurst
     ? 'crowd-celebrating'
     : reactTier >= 4
       ? 'crowd-hyped-mega'
@@ -456,7 +468,7 @@ export const SpectatorCrowd: React.FC<SpectatorCrowdProps> = ({
   return (
     <div className={`spectator-crowd ${moodClass}`} aria-hidden="true">
       {visibleSeats.map((seat) => {
-        const showBubble = bossBroken
+        const showBubble = celebrateBurst
           ? true
           : reactTier >= 4
             ? true
@@ -464,7 +476,7 @@ export const SpectatorCrowd: React.FC<SpectatorCrowdProps> = ({
               ? seat.id % 2 === 0
               : false;
 
-        const showFlash = Boolean(seat.hasFlash) && (bossBroken || reactTier >= 3);
+        const showFlash = Boolean(seat.hasFlash) && (celebrateBurst || reactTier >= 3);
 
         return (
           <div
@@ -481,10 +493,10 @@ export const SpectatorCrowd: React.FC<SpectatorCrowdProps> = ({
           >
             {showBubble && (
               <div
-                key={`b-${reactId}-${bossBroken ? 'brk' : 'hit'}`}
-                className={`spectator-bubble ${bossBroken ? 'bubble-broken' : isMegaHype ? 'bubble-mega' : ''}`}
+                key={`b-${reactId}-${celebrateBurst ? 'brk' : 'hit'}`}
+                className={`spectator-bubble ${celebrateBurst ? 'bubble-broken' : isMegaHype ? 'bubble-mega' : ''}`}
               >
-                {bossBroken ? seat.brokenText : seat.bubbleText}
+                {celebrateBurst ? seat.brokenText : seat.bubbleText}
               </div>
             )}
             <div className="spectator-facing">

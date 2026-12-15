@@ -3401,9 +3401,9 @@ body {
   animation: spectatorMegaJump 0.36s cubic-bezier(0.22, 1, 0.36, 1) var(--cheer-delay, 0s) 3;
 }
 
-/* Mood 5: Continuous shield-break rave! */
+/* Mood 5: Crisp finite shield-break cheer burst (3 jumps, never loops forever!) */
 .crowd-celebrating .spectator-actor {
-  animation: spectatorCelebrate 0.42s cubic-bezier(0.25, 0.9, 0.35, 1) var(--cheer-delay, 0s) infinite;
+  animation: spectatorCelebrate 0.42s cubic-bezier(0.25, 0.9, 0.35, 1) var(--cheer-delay, 0s) 3;
 }
 
 /* Glowing eye blink on idle */
@@ -3411,16 +3411,16 @@ body {
   animation: spectatorEyeBlink 4.6s step-end var(--sway-delay, 0s) infinite;
 }
 
-/* Camera flash starburst */
+/* Camera flash starburst (single crisp flash burst, never loops forever!) */
 .camera-flash-star {
   transform-origin: center;
-  animation: cameraFlashPop 0.32s ease-out infinite alternate;
+  animation: cameraFlashPop 0.28s ease-out 2 alternate both;
 }
 
-/* Crisp Pixel Exclamation Bubbles (never mirrored) */
+/* Crisp Pixel Exclamation Bubbles (cleanly positioned above head & auto-fade out) */
 .spectator-bubble {
   position: absolute;
-  bottom: calc(100% - 4px);
+  bottom: calc(100% + 4px);
   left: 50%;
   transform: translateX(-50%);
   padding: 2px 7px;
@@ -3431,23 +3431,28 @@ body {
   color: #090c14;
   background: #fef08a;
   border: 2px solid #090c14;
-  box-shadow: 0 2px 0 rgba(0, 0, 0, 0.75), 0 0 12px rgba(254, 240, 138, 0.55);
+  box-shadow: 0 2px 0 rgba(0, 0, 0, 0.75), 0 0 10px rgba(254, 240, 138, 0.5);
   white-space: nowrap;
   z-index: 10;
-  animation: bubblePop 0.85s cubic-bezier(0.22, 1, 0.36, 1) var(--cheer-delay, 0s) both;
+  animation: bubblePop 0.95s cubic-bezier(0.22, 1, 0.36, 1) var(--cheer-delay, 0s) forwards;
+}
+
+.spectator-slot.depth-far .spectator-bubble {
+  bottom: auto;
+  top: -10px;
 }
 
 .spectator-bubble.bubble-mega {
   background: #fb7185;
   color: #ffffff;
-  box-shadow: 0 2px 0 rgba(0, 0, 0, 0.8), 0 0 14px rgba(251, 113, 133, 0.78);
+  box-shadow: 0 2px 0 rgba(0, 0, 0, 0.8), 0 0 12px rgba(251, 113, 133, 0.72);
 }
 
 .spectator-bubble.bubble-broken {
   background: linear-gradient(90deg, #fde047, #fb923c);
   color: #090c14;
-  box-shadow: 0 2px 0 rgba(0, 0, 0, 0.8), 0 0 14px rgba(253, 224, 71, 0.82);
-  animation: bubbleCelebrate 0.65s ease-in-out var(--cheer-delay, 0s) infinite alternate;
+  box-shadow: 0 2px 0 rgba(0, 0, 0, 0.8), 0 0 12px rgba(253, 224, 71, 0.75);
+  animation: bubblePop 1.25s cubic-bezier(0.22, 1, 0.36, 1) var(--cheer-delay, 0s) forwards;
 }
 
 @keyframes crowdEnter {
