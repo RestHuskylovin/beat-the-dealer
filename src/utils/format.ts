@@ -4,7 +4,7 @@ export function formatNumber(num: number): string {
   if (num < 1_000_000) return (num / 1000).toFixed(num < 10_000 ? 2 : 1) + 'K';
   if (num < 1_000_000_000) return (num / 1_000_000).toFixed(2) + 'M';
   if (num < 1_000_000_000_000) return (num / 1_000_000_000).toFixed(2) + 'B';
-  if (num < 1e15) return (num / 1e12).toFixed(2) + 'T';
+  if (num < 1e16) return (num / 1e12).toFixed(num < 1e14 ? 2 : 0) + 'T';
   return num.toExponential(2).replace('+', '');
 }
 

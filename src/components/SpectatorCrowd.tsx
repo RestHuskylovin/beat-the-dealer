@@ -7,14 +7,16 @@ type RingDepth = 'far' | 'mid' | 'near';
 interface SeatDef {
   id: number;
   side: 'left' | 'right';
-  /** Horizontal position relative to .first-person-room (720px wide). Negative/over-100 extends cleanly into the dark casino wings. */
   leftPct: number;
-  /** Vertical top offset in px inside .first-person-room, wrapping from Dealer flanks down along the poker table sides. */
   topPx: number;
   depth: RingDepth;
   archetype: Archetype;
+  /** Rich casino outfit palette (dimmed cleanly by CSS depth filter so Boss stays the brightest focal point) */
   coatColor: string;
   shadeColor: string;
+  hatColor: string;
+  shirtColor: string;
+  skinColor: string;
   eyeColor: string;
   accentColor: string;
   swayDelay: number;
@@ -27,10 +29,9 @@ interface SeatDef {
 /**
  * 14 seats wrapping around the entire poker table in a U-shape (left & right flanks from back to foreground).
  * Unlocks 2 per stage: Stage 1 = 0, Stage 2 = 2, ..., Stage 8+ = 14!
- * Never overlaps the central Dealer (28%..72% top) or the 3x3 poker table (10%..90% mid-bottom).
  */
 const CROWD_SEATS: SeatDef[] = [
-  // Stage 2 (2 spectators): first curious onlookers leaning in beside the mid-table edges
+  // Stage 2 (2 spectators): Royal Cobalt Gentleman & Crimson Velvet Lady
   {
     id: 0,
     side: 'left',
@@ -38,10 +39,13 @@ const CROWD_SEATS: SeatDef[] = [
     topPx: 148,
     depth: 'mid',
     archetype: 'gentleman',
-    coatColor: '#131c31',
-    shadeColor: '#0b101d',
-    eyeColor: '#38bdf8',
-    accentColor: '#38bdf8',
+    coatColor: '#254e82',
+    shadeColor: '#163154',
+    hatColor: '#1d3d68',
+    shirtColor: '#e2e8f0',
+    skinColor: '#7c655a',
+    eyeColor: '#7dd3fc',
+    accentColor: '#fbbf24',
     swayDelay: 0.0,
     cheerDelay: 0.04,
     bubbleText: '!',
@@ -54,17 +58,20 @@ const CROWD_SEATS: SeatDef[] = [
     topPx: 148,
     depth: 'mid',
     archetype: 'lady',
-    coatColor: '#1f1229',
-    shadeColor: '#100918',
-    eyeColor: '#f472b6',
-    accentColor: '#fb7185',
+    coatColor: '#9f1d45',
+    shadeColor: '#631029',
+    hatColor: '#3f1d38',
+    shirtColor: '#f8fafc',
+    skinColor: '#8d7063',
+    eyeColor: '#fde047',
+    accentColor: '#fbbf24',
     swayDelay: 0.45,
     cheerDelay: 0.1,
     bubbleText: '?!',
     brokenText: '!!',
   },
 
-  // Stage 3 (4 spectators): Dealer's back flanks fill in
+  // Stage 3 (4 spectators): Leather Biker & Emerald Hoodie Gambler behind Dealer
   {
     id: 2,
     side: 'left',
@@ -72,10 +79,13 @@ const CROWD_SEATS: SeatDef[] = [
     topPx: 62,
     depth: 'far',
     archetype: 'biker',
-    coatColor: '#151926',
-    shadeColor: '#0a0d16',
+    coatColor: '#6b3a24',
+    shadeColor: '#422214',
+    hatColor: '#2c1810',
+    shirtColor: '#cbd5e1',
+    skinColor: '#806457',
     eyeColor: '#e2e8f0',
-    accentColor: '#fbbf24',
+    accentColor: '#38bdf8',
     swayDelay: 0.8,
     cheerDelay: 0.02,
     bubbleText: '!!',
@@ -88,17 +98,20 @@ const CROWD_SEATS: SeatDef[] = [
     topPx: 62,
     depth: 'far',
     archetype: 'hoodie',
-    coatColor: '#101d29',
-    shadeColor: '#081018',
+    coatColor: '#1b6b52',
+    shadeColor: '#104232',
+    hatColor: '#155440',
+    shirtColor: '#d1fae5',
+    skinColor: '#6d574d',
     eyeColor: '#4ade80',
-    accentColor: '#4ade80',
+    accentColor: '#fbbf24',
     swayDelay: 0.2,
     cheerDelay: 0.14,
     bubbleText: '★',
     brokenText: '★',
   },
 
-  // Stage 4 (6 spectators): Lower mid-table sides + first paparazzi flash
+  // Stage 4 (6 spectators): Teal Trench Paparazzi & Burgundy-Gold VIP
   {
     id: 4,
     side: 'left',
@@ -106,10 +119,13 @@ const CROWD_SEATS: SeatDef[] = [
     topPx: 256,
     depth: 'mid',
     archetype: 'paparazzi',
-    coatColor: '#171e2e',
-    shadeColor: '#0b0f19',
+    coatColor: '#2c5e6e',
+    shadeColor: '#1a3a45',
+    hatColor: '#475569',
+    shirtColor: '#e2e8f0',
+    skinColor: '#856b5e',
     eyeColor: '#7dd3fc',
-    accentColor: '#f8fafc',
+    accentColor: '#f59e0b',
     swayDelay: 1.1,
     cheerDelay: 0.06,
     bubbleText: '⚡',
@@ -123,8 +139,11 @@ const CROWD_SEATS: SeatDef[] = [
     topPx: 256,
     depth: 'mid',
     archetype: 'vip',
-    coatColor: '#211811',
-    shadeColor: '#110c08',
+    coatColor: '#6b2737',
+    shadeColor: '#401420',
+    hatColor: '#2e1620',
+    shirtColor: '#fef3c7',
+    skinColor: '#876b5d',
     eyeColor: '#fde047',
     accentColor: '#fbbf24',
     swayDelay: 0.65,
@@ -133,7 +152,7 @@ const CROWD_SEATS: SeatDef[] = [
     brokenText: 'KO!',
   },
 
-  // Stage 5 (8 spectators): Foreground table corners! Tall immersive silhouettes!
+  // Stage 5 (8 spectators): Foreground table wings! Purple Neon Biker & Plum-Gold Gentleman
   {
     id: 6,
     side: 'left',
@@ -141,10 +160,13 @@ const CROWD_SEATS: SeatDef[] = [
     topPx: 368,
     depth: 'near',
     archetype: 'biker',
-    coatColor: '#121827',
-    shadeColor: '#090c15',
-    eyeColor: '#c084fc',
-    accentColor: '#c084fc',
+    coatColor: '#4c2d73',
+    shadeColor: '#2e1a4a',
+    hatColor: '#25153b',
+    shirtColor: '#e2e8f0',
+    skinColor: '#84685b',
+    eyeColor: '#f472b6',
+    accentColor: '#38bdf8',
     swayDelay: 0.3,
     cheerDelay: 0.09,
     bubbleText: '?!',
@@ -157,10 +179,13 @@ const CROWD_SEATS: SeatDef[] = [
     topPx: 368,
     depth: 'near',
     archetype: 'gentleman',
-    coatColor: '#181426',
-    shadeColor: '#0b0913',
-    eyeColor: '#fb7185',
-    accentColor: '#fbbf24',
+    coatColor: '#1f5c4d',
+    shadeColor: '#12382f',
+    hatColor: '#19473c',
+    shirtColor: '#f8fafc',
+    skinColor: '#806457',
+    eyeColor: '#fde047',
+    accentColor: '#f43f5e',
     swayDelay: 0.95,
     cheerDelay: 0.03,
     bubbleText: '!!',
@@ -175,8 +200,11 @@ const CROWD_SEATS: SeatDef[] = [
     topPx: 54,
     depth: 'far',
     archetype: 'vip',
-    coatColor: '#1c1528',
-    shadeColor: '#0d0a14',
+    coatColor: '#5b3a78',
+    shadeColor: '#36214a',
+    hatColor: '#2a1a3b',
+    shirtColor: '#fef08a',
+    skinColor: '#84695c',
     eyeColor: '#fbbf24',
     accentColor: '#fde047',
     swayDelay: 0.5,
@@ -191,10 +219,13 @@ const CROWD_SEATS: SeatDef[] = [
     topPx: 54,
     depth: 'far',
     archetype: 'paparazzi',
-    coatColor: '#121b2b',
-    shadeColor: '#080e18',
+    coatColor: '#7c4d2b',
+    shadeColor: '#4d2e18',
+    hatColor: '#334155',
+    shirtColor: '#e2e8f0',
+    skinColor: '#826759',
     eyeColor: '#38bdf8',
-    accentColor: '#f8fafc',
+    accentColor: '#fb7185',
     swayDelay: 1.3,
     cheerDelay: 0.07,
     bubbleText: '⚡',
@@ -210,9 +241,12 @@ const CROWD_SEATS: SeatDef[] = [
     topPx: 170,
     depth: 'mid',
     archetype: 'lady',
-    coatColor: '#221327',
-    shadeColor: '#100814',
-    eyeColor: '#38bdf8',
+    coatColor: '#245c7a',
+    shadeColor: '#15384c',
+    hatColor: '#1e293b',
+    shirtColor: '#f8fafc',
+    skinColor: '#8b6f62',
+    eyeColor: '#7dd3fc',
     accentColor: '#f472b6',
     swayDelay: 0.72,
     cheerDelay: 0.05,
@@ -226,10 +260,13 @@ const CROWD_SEATS: SeatDef[] = [
     topPx: 170,
     depth: 'mid',
     archetype: 'hoodie',
-    coatColor: '#101b24',
-    shadeColor: '#070d12',
+    coatColor: '#8c2d3b',
+    shadeColor: '#541922',
+    hatColor: '#70222e',
+    shirtColor: '#fde68a',
+    skinColor: '#785e52',
     eyeColor: '#fb923c',
-    accentColor: '#fb923c',
+    accentColor: '#fbbf24',
     swayDelay: 0.15,
     cheerDelay: 0.11,
     bubbleText: '!',
@@ -244,10 +281,13 @@ const CROWD_SEATS: SeatDef[] = [
     topPx: 295,
     depth: 'near',
     archetype: 'paparazzi',
-    coatColor: '#151c2e',
-    shadeColor: '#090d17',
+    coatColor: '#364d75',
+    shadeColor: '#202f4a',
+    hatColor: '#475569',
+    shirtColor: '#f8fafc',
+    skinColor: '#856b5e',
     eyeColor: '#fde047',
-    accentColor: '#f8fafc',
+    accentColor: '#38bdf8',
     swayDelay: 1.05,
     cheerDelay: 0.08,
     bubbleText: '⚡',
@@ -261,9 +301,12 @@ const CROWD_SEATS: SeatDef[] = [
     topPx: 295,
     depth: 'near',
     archetype: 'lady',
-    coatColor: '#241226',
-    shadeColor: '#110814',
-    eyeColor: '#c084fc',
+    coatColor: '#6d2875',
+    shadeColor: '#411647',
+    hatColor: '#2e1036',
+    shirtColor: '#fef08a',
+    skinColor: '#8f7264',
+    eyeColor: '#f472b6',
     accentColor: '#fbbf24',
     swayDelay: 0.4,
     cheerDelay: 0.02,
@@ -274,15 +317,15 @@ const CROWD_SEATS: SeatDef[] = [
 
 /**
  * Detailed 28x38 crisp-pixel casino spectator drawn facing RIGHT (toward center table).
- * Right-side spectators are mirrored via CSS scaleX(-1) so everyone naturally faces the table!
+ * Styled with distinct retro-casino outfit colors & accessories, then softly dimmed via CSS depth filter
+ * so they remain crisp & readable while keeping the main spotlight firmly on the central Boss.
  */
 const SpectatorPixelFigure: React.FC<{
   seat: SeatDef;
   armsUp: boolean;
   flashActive: boolean;
 }> = ({ seat, armsUp, flashActive }) => {
-  const { coatColor, shadeColor, eyeColor, accentColor, archetype } = seat;
-  const rimOp = seat.depth === 'near' ? 0.62 : seat.depth === 'mid' ? 0.5 : 0.38;
+  const { coatColor, shadeColor, hatColor, shirtColor, skinColor, eyeColor, accentColor, archetype } = seat;
 
   return (
     <svg
@@ -294,108 +337,99 @@ const SpectatorPixelFigure: React.FC<{
       {/* ==================== HEADGEAR / HAIR ==================== */}
       {archetype === 'gentleman' && (
         <>
-          {/* Tilted Fedora Hat */}
-          <rect x="8" y="2" width="11" height="4" fill={coatColor} />
+          <rect x="8" y="2" width="11" height="4" fill={hatColor} />
           <rect x="9" y="1" width="9" height="1" fill={coatColor} />
-          <rect x="8" y="5" width="11" height="1" fill={accentColor} opacity={rimOp + 0.25} />
+          <rect x="8" y="5" width="11" height="1" fill={accentColor} />
           <rect x="5" y="6" width="18" height="2" fill={shadeColor} />
-          <rect x="18" y="6" width="5" height="1" fill={accentColor} opacity={rimOp} />
+          <rect x="17" y="6" width="6" height="1" fill={coatColor} />
         </>
       )}
 
       {archetype === 'vip' && (
         <>
-          {/* Tall Aristocrat Top Hat */}
-          <rect x="8" y="0" width="11" height="6" fill={coatColor} />
-          <rect x="18" y="0" width="1" height="6" fill={accentColor} opacity={rimOp} />
-          <rect x="8" y="5" width="11" height="1" fill="#fbbf24" opacity="0.85" />
+          <rect x="8" y="0" width="11" height="6" fill={hatColor} />
+          <rect x="17" y="0" width="2" height="5" fill={coatColor} />
+          <rect x="8" y="5" width="11" height="1" fill="#fbbf24" />
           <rect x="5" y="6" width="18" height="2" fill={shadeColor} />
         </>
       )}
 
       {archetype === 'lady' && (
         <>
-          {/* Retro Wavy Bob Hair + Feather Plume */}
-          <rect x="6" y="4" width="14" height="4" fill={coatColor} />
-          <rect x="5" y="7" width="4" height="9" fill={coatColor} />
+          {/* Retro Wavy Bob Hair + Bright Feather Plume */}
+          <rect x="6" y="4" width="14" height="4" fill={hatColor} />
+          <rect x="5" y="7" width="4" height="9" fill={hatColor} />
           <rect x="4" y="11" width="2" height="5" fill={shadeColor} />
-          {/* Feather ornament */}
-          <rect x="7" y="1" width="2" height="3" fill={accentColor} opacity="0.85" />
-          <rect x="6" y="2" width="1" height="2" fill="#fef08a" opacity="0.7" />
-          <rect x="8" y="4" width="11" height="1" fill={accentColor} opacity={rimOp} />
+          <rect x="7" y="1" width="2" height="3" fill={accentColor} />
+          <rect x="6" y="2" width="1" height="2" fill="#fef08a" />
+          <rect x="8" y="5" width="11" height="1" fill={accentColor} />
         </>
       )}
 
       {archetype === 'biker' && (
         <>
-          {/* Slick Pompadour Hair */}
-          <rect x="7" y="3" width="13" height="4" fill={shadeColor} />
-          <rect x="12" y="2" width="9" height="2" fill={coatColor} />
-          <rect x="14" y="2" width="6" height="1" fill={accentColor} opacity={rimOp} />
+          <rect x="7" y="3" width="13" height="4" fill={hatColor} />
+          <rect x="12" y="2" width="9" height="2" fill={shadeColor} />
+          <rect x="14" y="2" width="6" height="1" fill={accentColor} opacity="0.7" />
         </>
       )}
 
       {archetype === 'paparazzi' && (
         <>
-          {/* Street Cap facing right */}
-          <rect x="7" y="3" width="12" height="4" fill={coatColor} />
-          <rect x="16" y="5" width="7" height="2" fill={shadeColor} />
-          <rect x="17" y="5" width="5" height="1" fill={accentColor} opacity={rimOp + 0.15} />
+          <rect x="7" y="3" width="12" height="4" fill={hatColor} />
+          <rect x="16" y="5" width="7" height="2" fill={coatColor} />
+          <rect x="17" y="5" width="5" height="1" fill={accentColor} />
         </>
       )}
 
       {archetype === 'hoodie' && (
         <>
-          {/* Deep Mysterious Hood */}
           <rect x="6" y="3" width="15" height="4" fill={coatColor} />
           <rect x="5" y="6" width="16" height="10" fill={coatColor} />
-          <rect x="19" y="5" width="2" height="10" fill={accentColor} opacity={rimOp} />
-          <rect x="8" y="7" width="11" height="9" fill="#04060c" />
+          <rect x="19" y="5" width="2" height="10" fill={accentColor} opacity="0.75" />
+          <rect x="8" y="7" width="11" height="9" fill="#0b101d" />
         </>
       )}
 
       {/* ==================== FACE & EXPRESSIVE FEATURES ==================== */}
       {archetype !== 'hoodie' && (
         <>
-          {/* Shadowed 3/4 Profile Face */}
-          <rect x="8" y="8" width="11" height="8" fill="#060912" />
-          <rect x="18" y="9" width="2" height="6" fill="#060912" />
-          {/* Jaw & cheek rim light from poker table lamp */}
-          <rect x="19" y="10" width="1" height="5" fill={accentColor} opacity={rimOp} />
-          <rect x="15" y="15" width="4" height="1" fill={accentColor} opacity={rimOp * 0.7} />
+          {/* Shaded 3/4 Profile Face (readable warm shadow tone, not pitch black) */}
+          <rect x="8" y="8" width="11" height="8" fill={skinColor} />
+          <rect x="18" y="9" width="2" height="6" fill={skinColor} />
+          {/* Shadow side of face */}
+          <rect x="8" y="8" width="4" height="8" fill="#1e1b26" opacity="0.45" />
+          {/* Rim light on front cheek */}
+          <rect x="19" y="10" width="1" height="5" fill="#fde68a" opacity="0.55" />
         </>
       )}
 
       {/* Eyes / Shades / Monocle */}
       {archetype === 'biker' ? (
         <>
-          {/* Reflective Cyber-Shades */}
-          <rect x="10" y="10" width="10" height="3" fill="#020617" />
-          <rect x="11" y="10" width="3" height="1" fill="#ffffff" opacity="0.92" />
-          <rect x="16" y="10" width="3" height="1" fill="#ffffff" opacity="0.92" />
-          <rect x="12" y="11" width="2" height="1" fill={accentColor} opacity="0.7" />
-          <rect x="17" y="11" width="2" height="1" fill={accentColor} opacity="0.7" />
+          <rect x="10" y="10" width="10" height="3" fill="#0f172a" />
+          <rect x="11" y="10" width="3" height="1" fill="#ffffff" />
+          <rect x="16" y="10" width="3" height="1" fill="#ffffff" />
+          <rect x="12" y="11" width="2" height="1" fill={accentColor} />
+          <rect x="17" y="11" width="2" height="1" fill={accentColor} />
         </>
       ) : archetype === 'vip' ? (
         <>
-          {/* Glowing Eye + Golden Monocle */}
           <rect x="12" y="10" width="2" height="2" fill={eyeColor} className="spectator-eye" />
-          <rect x="16" y="10" width="3" height="2" fill="#fef08a" opacity="0.95" />
+          <rect x="16" y="10" width="3" height="2" fill="#fef08a" />
           <rect x="16" y="9" width="3" height="1" fill="#fbbf24" />
           <rect x="16" y="12" width="3" height="1" fill="#fbbf24" />
-          <rect x="18" y="13" width="1" height="4" fill="#fbbf24" opacity="0.65" />
+          <rect x="18" y="13" width="1" height="4" fill="#fbbf24" />
         </>
       ) : (
         <>
-          {/* Sharp Glowing Eyes looking toward center */}
           <rect x="12" y="10" width="2" height="2" fill={eyeColor} className="spectator-eye" />
           <rect x="16" y="10" width="2" height="2" fill={eyeColor} className="spectator-eye" />
-          <rect x="13" y="10" width="1" height="1" fill="#ffffff" opacity="0.85" />
-          <rect x="17" y="10" width="1" height="1" fill="#ffffff" opacity="0.85" />
-          {/* Subtle smirk or glowing ember for hoodie */}
+          <rect x="13" y="10" width="1" height="1" fill="#ffffff" />
+          <rect x="17" y="10" width="1" height="1" fill="#ffffff" />
           {archetype === 'hoodie' && (
             <>
-              <rect x="16" y="14" width="4" height="1" fill="#94a3b8" opacity="0.7" />
+              <rect x="16" y="14" width="4" height="1" fill="#cbd5e1" />
               <rect x="20" y="14" width="1" height="1" fill="#fb923c" />
             </>
           )}
@@ -403,83 +437,88 @@ const SpectatorPixelFigure: React.FC<{
       )}
 
       {/* ==================== NECK, SHOULDERS & TORSO ==================== */}
-      {/* Neck */}
-      <rect x="11" y="16" width="5" height="2" fill={shadeColor} />
+      <rect x="11" y="16" width="5" height="2" fill={skinColor} />
 
-      {/* Main Coat / Dress Body */}
+      {/* Main Colored Coat / Gown Body */}
       <rect x="5" y="18" width="18" height="20" fill={coatColor} />
       <rect x="3" y="20" width="2" height="18" fill={shadeColor} />
+      <rect x="5" y="18" width="5" height="20" fill={shadeColor} />
       <rect x="23" y="20" width="2" height="18" fill={coatColor} />
 
-      {/* Spotlight Shoulder & Right-Edge Rim Light */}
-      <rect x="15" y="18" width="8" height="1" fill={accentColor} opacity={rimOp} />
-      <rect x="23" y="20" width="1" height="14" fill={accentColor} opacity={rimOp * 0.75} />
+      {/* Warm spotlight rim facing center table */}
+      <rect x="15" y="18" width="8" height="1" fill="#fde68a" opacity="0.45" />
+      <rect x="23" y="20" width="1" height="15" fill="#fde68a" opacity="0.35" />
 
       {/* Outfit Details by Archetype */}
       {(archetype === 'gentleman' || archetype === 'vip') && (
         <>
-          {/* Tuxedo V-shirt, lapels & bow tie */}
-          <rect x="13" y="18" width="5" height="9" fill="#cbd5e1" opacity="0.85" />
-          <rect x="11" y="18" width="2" height="10" fill={shadeColor} />
-          <rect x="18" y="18" width="2" height="10" fill={shadeColor} />
+          {/* Crisp V-shirt, contrasting lapels & tie */}
+          <rect x="13" y="18" width="5" height="10" fill={shirtColor} />
+          <rect x="11" y="18" width="2" height="11" fill={shadeColor} />
+          <rect x="18" y="18" width="2" height="11" fill={shadeColor} />
           <rect x="14" y="19" width="3" height="2" fill={accentColor} />
-          <rect x="15" y="21" width="1" height="5" fill={accentColor} opacity="0.85" />
+          <rect x="15" y="21" width="1" height="6" fill={accentColor} />
+          {/* Pocket square */}
+          <rect x="19" y="24" width="2" height="1" fill={accentColor} />
           {archetype === 'vip' && (
-            /* Fur collar trim */
-            <rect x="7" y="18" width="14" height="2" fill="#475569" opacity="0.65" />
+            /* Plush light fur collar */
+            <rect x="7" y="18" width="14" height="2" fill="#cbd5e1" opacity="0.78" />
           )}
         </>
       )}
 
       {archetype === 'lady' && (
         <>
-          {/* Evening Gown Neckline & Pearl Necklace */}
-          <rect x="10" y="18" width="8" height="4" fill="#090d18" />
-          <rect x="11" y="19" width="1" height="1" fill="#fde047" />
-          <rect x="13" y="20" width="2" height="1" fill="#fde047" />
-          <rect x="16" y="19" width="1" height="1" fill="#fde047" />
-          <rect x="9" y="22" width="10" height="1" fill={accentColor} opacity="0.7" />
+          {/* Evening Gown Neckline & Bright Pearl Necklace */}
+          <rect x="10" y="18" width="8" height="4" fill={skinColor} />
+          <rect x="11" y="19" width="1" height="1" fill="#fef08a" />
+          <rect x="13" y="20" width="2" height="1" fill="#fef08a" />
+          <rect x="16" y="19" width="1" height="1" fill="#fef08a" />
+          <rect x="9" y="22" width="10" height="1" fill={accentColor} />
+          <rect x="13" y="23" width="2" height="2" fill={accentColor} />
         </>
       )}
 
       {archetype === 'biker' && (
         <>
-          {/* Leather Jacket Collar & Zipper */}
-          <rect x="9" y="17" width="3" height="3" fill={shadeColor} />
-          <rect x="17" y="17" width="3" height="3" fill={shadeColor} />
-          <rect x="15" y="19" width="1" height="17" fill="#94a3b8" opacity="0.55" />
-          <rect x="10" y="23" width="3" height="1" fill={accentColor} opacity="0.6" />
+          {/* Jacket Lapels, Tee & Metallic Zipper */}
+          <rect x="12" y="18" width="6" height="5" fill={shirtColor} />
+          <rect x="9" y="17" width="3" height="4" fill={shadeColor} />
+          <rect x="18" y="17" width="3" height="4" fill={shadeColor} />
+          <rect x="15" y="22" width="1" height="15" fill="#cbd5e1" />
+          <rect x="10" y="24" width="3" height="1" fill={accentColor} />
         </>
       )}
 
       {archetype === 'hoodie' && (
         <>
-          {/* Hoodie Drawstrings */}
-          <rect x="13" y="18" width="1" height="6" fill="#cbd5e1" opacity="0.65" />
-          <rect x="16" y="18" width="1" height="5" fill="#cbd5e1" opacity="0.65" />
+          {/* Bright Drawstrings & Front Pocket Trim */}
+          <rect x="13" y="18" width="1" height="7" fill={shirtColor} />
+          <rect x="16" y="18" width="1" height="6" fill={shirtColor} />
+          <rect x="10" y="28" width="10" height="1" fill={accentColor} opacity="0.75" />
         </>
       )}
 
       {archetype === 'paparazzi' && (
         <>
-          {/* Scarf & Camera Strap */}
-          <rect x="9" y="17" width="10" height="3" fill={accentColor} opacity="0.45" />
-          <rect x="10" y="20" width="2" height="7" fill={accentColor} opacity="0.38" />
+          {/* Bright Scarf & Trench Buttons */}
+          <rect x="9" y="17" width="10" height="3" fill={accentColor} />
+          <rect x="10" y="20" width="2" height="8" fill={accentColor} opacity="0.88" />
+          <rect x="16" y="24" width="1" height="1" fill={shirtColor} />
+          <rect x="16" y="28" width="1" height="1" fill={shirtColor} />
         </>
       )}
 
       {/* ==================== ARMS, PROPS & CHEERING POSES ==================== */}
       {armsUp ? (
         <>
-          {/* Raised Cheering Arms! */}
           <rect x="1" y="11" width="3" height="11" fill={coatColor} />
           <rect x="24" y="10" width="3" height="12" fill={coatColor} />
-          <rect x="1" y="9" width="3" height="3" fill="#cbd5e1" opacity="0.82" />
-          <rect x="24" y="8" width="3" height="3" fill="#cbd5e1" opacity="0.82" />
-          {/* Raised prop highlight (wine glass / poker chip / glow stick) */}
+          <rect x="1" y="9" width="3" height="3" fill={skinColor} />
+          <rect x="24" y="8" width="3" height="3" fill={skinColor} />
           {archetype === 'gentleman' && (
             <>
-              <rect x="24" y="4" width="3" height="2" fill="#38bdf8" opacity="0.85" />
+              <rect x="24" y="4" width="3" height="2" fill="#38bdf8" />
               <rect x="25" y="6" width="1" height="2" fill="#e2e8f0" />
             </>
           )}
@@ -489,18 +528,19 @@ const SpectatorPixelFigure: React.FC<{
         </>
       ) : archetype === 'paparazzi' ? (
         <>
-          {/* Holding Detailed Pixel DSLR Camera */}
-          <rect x="18" y="13" width="8" height="5" fill="#334155" />
-          <rect x="20" y="12" width="3" height="1" fill="#475569" />
+          {/* Silver/Dark Pixel DSLR Camera */}
+          <rect x="18" y="13" width="8" height="5" fill="#475569" />
+          <rect x="19" y="13" width="6" height="1" fill="#cbd5e1" />
+          <rect x="20" y="12" width="3" height="1" fill="#64748b" />
           <rect x="24" y="14" width="3" height="3" fill="#0f172a" />
           <rect x="25" y="15" width="1" height="1" fill="#38bdf8" />
         </>
       ) : archetype === 'gentleman' ? (
         <>
-          {/* Holding a Martini Glass casually */}
-          <rect x="21" y="23" width="3" height="2" fill="#cbd5e1" opacity="0.7" />
-          <rect x="22" y="20" width="1" height="3" fill="#e2e8f0" opacity="0.8" />
-          <rect x="20" y="18" width="5" height="2" fill="#38bdf8" opacity="0.65" />
+          {/* Martini Glass */}
+          <rect x="21" y="23" width="3" height="2" fill={skinColor} />
+          <rect x="22" y="20" width="1" height="3" fill="#e2e8f0" />
+          <rect x="20" y="18" width="5" height="2" fill="#38bdf8" />
         </>
       ) : null}
 
@@ -509,7 +549,7 @@ const SpectatorPixelFigure: React.FC<{
         <g className="camera-flash-star">
           <rect x="24" y="9" width="2" height="12" fill="#ffffff" />
           <rect x="19" y="14" width="12" height="2" fill="#ffffff" />
-          <rect x="22" y="12" width="6" height="6" fill="#fef08a" opacity="0.9" />
+          <rect x="22" y="12" width="6" height="6" fill="#fef08a" opacity="0.92" />
         </g>
       )}
     </svg>

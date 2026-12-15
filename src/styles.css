@@ -3326,22 +3326,31 @@ body {
 .spectator-slot.depth-far {
   width: 96px;
   z-index: 2;
-  opacity: 0.88;
-  filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.8));
+  opacity: 0.92;
+  filter: brightness(0.56) saturate(0.88) drop-shadow(0 6px 12px rgba(0, 0, 0, 0.8));
+  transition: filter 0.25s ease;
 }
 
 .spectator-slot.depth-mid {
   width: 112px;
   z-index: 6;
-  opacity: 0.96;
-  filter: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.85));
+  opacity: 0.97;
+  filter: brightness(0.68) saturate(0.92) drop-shadow(0 8px 16px rgba(0, 0, 0, 0.85));
+  transition: filter 0.25s ease;
 }
 
 .spectator-slot.depth-near {
   width: 128px;
   z-index: 7;
   opacity: 1;
-  filter: drop-shadow(0 12px 22px rgba(0, 0, 0, 0.92));
+  filter: brightness(0.75) saturate(0.95) drop-shadow(0 12px 22px rgba(0, 0, 0, 0.92));
+  transition: filter 0.25s ease;
+}
+
+/* Slight light-up when cheering or under camera flashes, while Boss remains brightest */
+.crowd-celebrating .spectator-slot,
+.crowd-hyped-mega .spectator-slot {
+  filter: brightness(0.85) saturate(1.02) drop-shadow(0 10px 18px rgba(0, 0, 0, 0.88));
 }
 
 .spectator-facing {
