@@ -1597,64 +1597,31 @@ export default function App() {
 
                     {def && own && rar ? (
                       <>
-                        <div className="slot-top">
-                          <span style={{ color: rar.color, display: 'inline-flex', alignItems: 'center', gap: 2 }}>
-                            #{idx + 1}
-                            <img
-                              src={`/assets/cards/suit_${def.suit}.png`}
-                              alt={SUIT_META[def.suit].name}
-                              className="pixel-suit-mini"
-                            />
+                        <div className="poker-corner-tl">
+                          <span className="poker-rank" style={{ color: def.suit === 'heart' ? '#dc2626' : def.suit === 'diamond' ? '#0284c7' : def.suit === 'club' ? '#15803d' : '#18181b' }}>
+                            {def.symbol.replace(/[♠♥♦♣]/g, '') || '★'}
                           </span>
-                          <span className="role-tag">{ROLE_LABEL[def.role]}</span>
+                          <img
+                            src={`/assets/cards/suit_${def.suit}.png`}
+                            alt={SUIT_META[def.suit].name}
+                            className="pixel-suit-mini"
+                          />
                         </div>
-                        <div className="slot-symbol" style={{ color: SUIT_META[def.suit].color }}>
+                        <div className="poker-slot-idx">#{idx + 1}</div>
+                        <div className="poker-center-pip">
                           <img
                             src={`/assets/cards/suit_${def.suit}.png`}
                             alt=""
                             className="pixel-suit-hero"
                           />
-                          <span>{def.symbol.replace(/[♠♥♦♣]/g, '') || def.symbol}</span>
                         </div>
-                        <div className="slot-name">{def.name}</div>
-                        <div className="slot-sub">
-                          {def.id === 'midas_chip'
-                            ? '基数×2.8'
-                            : def.id === 'club_q'
-                              ? '基数×1.60'
-                              : def.id === 'club_k'
-                                ? '倍率转基数'
-                                : def.id === 'center_emperor'
-                                  ? '正中×6.5'
-                                  : def.id === 'revolver_six'
-                                    ? '随机4连射'
-                                    : def.id === 'quantum_mirror'
-                                      ? '复制左卡×2'
-                                      : def.id === 'overcrit_nova'
-                                        ? '溢暴转化'
-                                        : def.id === 'void_dealer'
-                                          ? '空位+2.2×'
-                                          : def.id === 'spade_10'
-                                            ? '空位+0.85×'
-                                            : def.id === 'diamond_8'
-                                              ? '斜角+0.78×'
-                                              : def.id === 'blood_baron'
-                                                ? '红黑纯色'
-                                                : def.baseDamage > 0
-                                                  ? `+${formatNumber(def.baseDamage)}`
-                                                  : def.adjDamageMult
-                                                    ? `相邻乘区`
-                                                    : def.rowColDamageMult
-                                                      ? `十字乘区`
-                                                      : def.globalDamageMult
-                                                        ? `全场×4.2`
-                                                        : def.engineType
-                                                          ? '连锁再亮'
-                                                          : '乘区增幅'}
+                        <div className="poker-bottom-info">
+                          <div className="poker-card-name">{def.name}</div>
+                          <div className="poker-card-role">{ROLE_LABEL[def.role]}</div>
                         </div>
                       </>
                     ) : (
-                      <span style={{ fontSize: 12, color: '#64748b' }}>#{idx + 1} + 放入卡牌</span>
+                      <span className="empty-card-outline">#{idx + 1}<br />+ 放牌</span>
                     )}
                   </div>
                 );
