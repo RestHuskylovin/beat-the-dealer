@@ -174,7 +174,7 @@ export default function App() {
   const [speedMult, setSpeedMult] = useState<1 | 2>(1);
   const [hoveredCard, setHoveredCard] = useState<{
     cardId: string;
-    slotIdx: number;
+    slotIdx?: number;
     x: number;
     y: number;
   } | null>(null);
@@ -1709,6 +1709,17 @@ export default function App() {
                                 borderColor: finalRar.color,
                                 background: finalRar.bg,
                               }}
+                              onMouseEnter={(e) => {
+                                if (isFlipped) {
+                                  setHoveredCard({ cardId: def.id, x: e.clientX, y: e.clientY });
+                                }
+                              }}
+                              onMouseMove={(e) => {
+                                if (isFlipped) {
+                                  setHoveredCard({ cardId: def.id, x: e.clientX, y: e.clientY });
+                                }
+                              }}
+                              onMouseLeave={() => setHoveredCard(null)}
                             >
                               <div style={{ fontSize: 11, color: finalRar.color, fontWeight: 800 }}>
                                 {rc.result.isNew
@@ -1767,7 +1778,15 @@ export default function App() {
                             style={{
                               borderColor: rar.color,
                               background: p.rarity === 'mythic' ? undefined : rar.bg,
+                              cursor: 'pointer',
                             }}
+                            onMouseEnter={(e) =>
+                              setHoveredCard({ cardId: def.id, x: e.clientX, y: e.clientY })
+                            }
+                            onMouseMove={(e) =>
+                              setHoveredCard({ cardId: def.id, x: e.clientX, y: e.clientY })
+                            }
+                            onMouseLeave={() => setHoveredCard(null)}
                           >
                             <div style={{ fontSize: 11, color: rar.color, fontWeight: 800 }}>
                               {p.isNew ? '🆕 NEW! ' : p.leveledUp ? '⬆️ 升星! ' : p.autoDusted ? '♻️ 分解 ' : ''}
@@ -2053,7 +2072,11 @@ export default function App() {
             </div>
             <div className="tooltip-meta">
               <span>花色：{SUIT_META[def.suit].icon} {SUIT_META[def.suit].name}</span>
-              <span>槽位 #{hoveredCard.slotIdx + 1}</span>
+              <span>
+                {typeof hoveredCard.slotIdx === 'number'
+                  ? `槽位 #${hoveredCard.slotIdx + 1}`
+                  : `分解价值：${rar.dust} 尘`}
+              </span>
             </div>
             <div className="tooltip-flavor">“{def.flavor}”</div>
           </div>
