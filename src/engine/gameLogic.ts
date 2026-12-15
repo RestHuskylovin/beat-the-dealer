@@ -204,7 +204,7 @@ export function buildOnePunchPlan(
       // ---------- COMMON (6) ----------
       case 'spade_2': {
         const isFront = idx <= 2;
-        const add = (150 + (isFront ? 80 : 0)) * lvScale;
+        const add = (210 + (isFront ? 110 : 0)) * lvScale;
         base += add;
         pushStep(
           'base',
@@ -214,15 +214,15 @@ export function buildOnePunchPlan(
         return;
       }
       case 'heart_3': {
-        const add = 110 * lvScale;
+        const add = 165 * lvScale;
         base += add;
-        critChance += 0.14;
-        pushStep('base', `+${formatNumber(add)} 暴+14%`, `${prefix}${def.name} +${formatNumber(add)}，暴击率 +14%`);
+        critChance += 0.16;
+        pushStep('base', `+${formatNumber(add)} 暴+16%`, `${prefix}${def.name} +${formatNumber(add)}，暴击率 +16%`);
         return;
       }
       case 'club_4': {
         const neighbors = getOrthogonalNeighbors(idx).filter((n) => board[n] !== null);
-        const factor = 1 + neighbors.length * 0.22 * (1 + (lv - 1) * 0.12);
+        const factor = 1 + neighbors.length * 0.30 * (1 + (lv - 1) * 0.12);
         mult *= factor;
         pushStep(
           'mult',
@@ -233,14 +233,14 @@ export function buildOnePunchPlan(
         return;
       }
       case 'diamond_2': {
-        const add = 95 * lvScale;
+        const add = 150 * lvScale;
         base += add;
-        critMult += 0.45;
-        pushStep('base', `+${formatNumber(add)} 爆伤+0.45×`, `${prefix}${def.name} +${formatNumber(add)}，暴击倍率 +0.45×`);
+        critMult += 0.55;
+        pushStep('base', `+${formatNumber(add)} 爆伤+0.55×`, `${prefix}${def.name} +${formatNumber(add)}，暴击倍率 +0.55×`);
         return;
       }
       case 'spade_4': {
-        const add = (110 + emptyCount * 65) * lvScale;
+        const add = (160 + emptyCount * 85) * lvScale;
         base += add;
         pushStep(
           'base',
@@ -250,7 +250,7 @@ export function buildOnePunchPlan(
         return;
       }
       case 'club_3': {
-        const factor = 1.45 * (1 + (lv - 1) * 0.1);
+        const factor = 1.65 * (1 + (lv - 1) * 0.1);
         mult *= factor;
         pushStep('mult', `×${factor.toFixed(2)}`, `${prefix}${def.name} 稳定乘区 → 总倍率 ×${factor.toFixed(2)}`);
         return;
@@ -326,7 +326,7 @@ export function buildOnePunchPlan(
 
       // ---------- RARE (8) ----------
       case 'club_9': {
-        const add = 480 * lvScale * (1 + clubCount * 0.65);
+        const add = 620 * lvScale * (1 + clubCount * 0.75);
         base += add;
         pushStep(
           'base',
@@ -337,9 +337,9 @@ export function buildOnePunchPlan(
       }
       case 'heart_q': {
         const neighbors = getOrthogonalNeighbors(idx).filter((n) => board[n] !== null);
-        const factor = 1 + neighbors.length * 0.55 * multLvScale;
+        const factor = 1 + neighbors.length * 0.68 * multLvScale;
         mult *= factor;
-        if (neighbors.length > 0) critChance += 0.1 * neighbors.length;
+        if (neighbors.length > 0) critChance += 0.12 * neighbors.length;
         pushStep(
           'mult',
           neighbors.length > 0 ? `×${formatNumber(factor)}` : '无相邻',
@@ -352,7 +352,7 @@ export function buildOnePunchPlan(
         const col = idx % 3;
         const rightIdx = col < 2 ? idx + 1 : -1;
         const hasTarget = rightIdx !== -1 && board[rightIdx] !== null && CARD_MAP[board[rightIdx]!]?.role !== 'engine';
-        const factor = 1.35 * (1 + (lv - 1) * 0.1);
+        const factor = 1.5 * (1 + (lv - 1) * 0.1);
         mult *= factor;
         pushStep(
           'engine',
@@ -366,15 +366,15 @@ export function buildOnePunchPlan(
         return;
       }
       case 'spade_k': {
-        const add = 950 * lvScale;
+        const add = 1250 * lvScale;
         base += add;
-        critMult += 1.0;
-        pushStep('base', `+${formatNumber(add)} 爆伤+1×`, `${prefix}${def.name} +${formatNumber(add)}，暴击倍率 +1.0×`);
+        critMult += 1.2;
+        pushStep('base', `+${formatNumber(add)} 爆伤+1.2×`, `${prefix}${def.name} +${formatNumber(add)}，暴击倍率 +1.2×`);
         return;
       }
       case 'diamond_8': {
         const diag = getDiagonalNeighbors(idx).filter((n) => board[n] !== null);
-        const factor = 1 + diag.length * 0.65 * multLvScale;
+        const factor = 1 + diag.length * 0.78 * multLvScale;
         mult *= factor;
         pushStep(
           'mult',
@@ -386,7 +386,7 @@ export function buildOnePunchPlan(
       }
       case 'spade_9': {
         const isBack = idx >= 6;
-        const add = (isBack ? 1350 : 450) * lvScale;
+        const add = (isBack ? 1750 : 600) * lvScale;
         base += add;
         pushStep(
           'base',
@@ -396,7 +396,7 @@ export function buildOnePunchPlan(
         return;
       }
       case 'heart_10': {
-        const factor = 1 + Math.max(1, distinctSuits.size) * 0.45 * (1 + (lv - 1) * 0.14);
+        const factor = 1 + Math.max(1, distinctSuits.size) * 0.58 * (1 + (lv - 1) * 0.14);
         mult *= factor;
         pushStep(
           'mult',
@@ -406,8 +406,8 @@ export function buildOnePunchPlan(
         return;
       }
       case 'club_q': {
-        const add = 350 * lvScale;
-        const baseScale = 1.45 + (lv - 1) * 0.08;
+        const add = 480 * lvScale;
+        const baseScale = 1.6 + (lv - 1) * 0.08;
         base = (base + add) * baseScale;
         pushStep(
           'base',

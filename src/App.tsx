@@ -1554,7 +1554,7 @@ export default function App() {
                           {def.id === 'midas_chip'
                             ? '基数×2.8'
                             : def.id === 'club_q'
-                              ? '基数×1.45'
+                              ? '基数×1.60'
                               : def.id === 'club_k'
                                 ? '倍率转基数'
                                 : def.id === 'center_emperor'
@@ -1570,7 +1570,7 @@ export default function App() {
                                           : def.id === 'spade_10'
                                             ? '空位+0.85×'
                                             : def.id === 'diamond_8'
-                                              ? '斜角+0.65×'
+                                              ? '斜角+0.78×'
                                               : def.id === 'blood_baron'
                                                 ? '红黑纯色'
                                                 : def.baseDamage > 0
