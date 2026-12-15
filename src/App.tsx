@@ -1893,7 +1893,7 @@ export default function App() {
                             {!p.isNew && p.dustGained > 0 && (
                               <span className="card-corner-pill dust">+{p.dustGained}</span>
                             )}
-                            <PokerCardFace def={def} size="sm" />
+                            <PokerCardFace def={def} size="md" />
                           </div>
                         );
                       })}
