@@ -2863,3 +2863,94 @@ body {
 .pixel-card-frame.legendary-shimmer {
   box-shadow: 0 0 14px rgba(245, 158, 11, 0.52), 0 6px 12px rgba(0, 0, 0, 0.6) !important;
 }
+
+/* ==================== v0.7.7 GOLD & MYTHIC DEDICATED CARD FACE LAYOUTS ==================== */
+/* Gold Card: NO corners -> upper bespoke pixel emblem + lower pixel suit */
+.pf-gold-layout {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 12px 8px;
+}
+
+.pf-gold-emblem {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.pf-gold-svg {
+  width: 28px;
+  height: 24px;
+  image-rendering: pixelated;
+  display: block;
+}
+
+.pf-gold-suit {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.pf-suit-gold {
+  width: 18px;
+  height: 18px;
+  image-rendering: pixelated;
+  display: block;
+}
+
+/* Large Gold Card (Single-Pack Flip & Showcase) */
+.poker-face-lg.pf-gold-layout {
+  gap: 10px;
+}
+.poker-face-lg .pf-gold-svg {
+  width: 42px;
+  height: 36px;
+}
+.poker-face-lg .pf-suit-gold {
+  width: 26px;
+  height: 26px;
+}
+
+/* Mythic Card: NO corners -> floating 3D hologram above + crisp pixel suit below the hologram! */
+.pf-mythic-suit {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.pf-suit-mythic {
+  width: 19px;
+  height: 19px;
+  image-rendering: pixelated;
+  display: block;
+}
+
+.poker-face-lg .pf-mythic-suit {
+  bottom: 18px;
+}
+
+.poker-face-lg .pf-suit-mythic {
+  width: 28px;
+  height: 28px;
+}
+
+/* Slightly higher hologram emitter on Mythic cards so suit sits cleanly beneath it */
+.pf-mythic-layout .holo-emitter-ring {
+  top: 44%;
+}
+
+.pf-mythic-layout .holo-light-cone {
+  bottom: 54%;
+}
+
+.pf-mythic-layout .holo-float-unit {
+  bottom: 56%;
+}

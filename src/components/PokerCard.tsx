@@ -1,5 +1,6 @@
 import React from 'react';
 import { CardDef } from '../types';
+import { GoldIcon } from './GoldIcon';
 import { MythicHologram } from './MythicHologram';
 
 interface PokerCardProps {
@@ -27,9 +28,35 @@ function getCardRank(symbol: string): string {
 
 /**
  * Pure, text-free classic pixel playing card face (NO Chinese text on the card face).
- * Used identically across the 3x3 poker table, lineup editor, collection binder, and pack reveals.
+ * - Common/Uncommon/Rare/Epic: classic corner ranks + centered suit
+ * - Legendary (Gold): NO corners; upper-center bespoke Gold emblem + lower-center suit
+ * - Mythic (Rainbow): NO corners; lower-center suit + floating 3D upright pixel hologram above!
  */
 export const PokerCardFace: React.FC<PokerCardProps> = ({ def, size = 'md' }) => {
+  if (def.rarity === 'mythic') {
+    return (
+      <div className={`poker-face-root poker-face-${size} pf-mythic-layout`}>
+        <MythicHologram cardId={def.id} />
+        <div className="pf-mythic-suit">
+          <img src={`/assets/cards/suit_${def.suit}.png`} alt="" className="pf-suit-mythic" />
+        </div>
+      </div>
+    );
+  }
+
+  if (def.rarity === 'legendary') {
+    return (
+      <div className={`poker-face-root poker-face-${size} pf-gold-layout`}>
+        <div className="pf-gold-emblem">
+          <GoldIcon cardId={def.id} />
+        </div>
+        <div className="pf-gold-suit">
+          <img src={`/assets/cards/suit_${def.suit}.png`} alt="" className="pf-suit-gold" />
+        </div>
+      </div>
+    );
+  }
+
   const ink = getSuitInkColor(def.suit);
   const rank = getCardRank(def.symbol);
 
@@ -52,8 +79,6 @@ export const PokerCardFace: React.FC<PokerCardProps> = ({ def, size = 'md' }) =>
         </span>
         <img src={`/assets/cards/suit_${def.suit}.png`} alt="" className="pf-suit-mini" />
       </div>
-
-      {def.rarity === 'mythic' && <MythicHologram cardId={def.id} />}
     </div>
   );
 };
