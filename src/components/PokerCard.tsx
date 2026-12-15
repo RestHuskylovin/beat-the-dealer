@@ -38,7 +38,7 @@ export const PokerCardFace: React.FC<PokerCardProps> = ({ def, size = 'md' }) =>
       <div className={`poker-face-root poker-face-${size} pf-mythic-layout`}>
         <MythicHologram cardId={def.id} />
         <div className="pf-mythic-suit">
-          <img src={`/assets/cards/suit_${def.suit}.png`} alt="" className="pf-suit-mythic" />
+          <img src={`assets/cards/suit_${def.suit}.png`} alt="" className="pf-suit-mythic" />
         </div>
       </div>
     );
@@ -51,7 +51,7 @@ export const PokerCardFace: React.FC<PokerCardProps> = ({ def, size = 'md' }) =>
           <GoldIcon cardId={def.id} />
         </div>
         <div className="pf-gold-suit">
-          <img src={`/assets/cards/suit_${def.suit}.png`} alt="" className="pf-suit-gold" />
+          <img src={`assets/cards/suit_${def.suit}.png`} alt="" className="pf-suit-gold" />
         </div>
       </div>
     );
@@ -66,18 +66,18 @@ export const PokerCardFace: React.FC<PokerCardProps> = ({ def, size = 'md' }) =>
         <span className="pf-rank" style={{ color: ink }}>
           {rank}
         </span>
-        <img src={`/assets/cards/suit_${def.suit}.png`} alt="" className="pf-suit-mini" />
+        <img src={`assets/cards/suit_${def.suit}.png`} alt="" className="pf-suit-mini" />
       </div>
 
       <div className="pf-center">
-        <img src={`/assets/cards/suit_${def.suit}.png`} alt="" className="pf-suit-hero" />
+        <img src={`assets/cards/suit_${def.suit}.png`} alt="" className="pf-suit-hero" />
       </div>
 
       <div className="pf-corner pf-br">
         <span className="pf-rank" style={{ color: ink }}>
           {rank}
         </span>
-        <img src={`/assets/cards/suit_${def.suit}.png`} alt="" className="pf-suit-mini" />
+        <img src={`assets/cards/suit_${def.suit}.png`} alt="" className="pf-suit-mini" />
       </div>
     </div>
   );

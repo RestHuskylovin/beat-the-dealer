@@ -1667,7 +1667,7 @@ export default function App() {
                     style={
                       def && rar
                         ? {
-                            backgroundImage: `url(/assets/cards/frame_${def.rarity}.png)`,
+                            backgroundImage: `url(assets/cards/frame_${def.rarity}.png)`,
                             borderColor: 'transparent',
                           }
                         : undefined
@@ -1933,7 +1933,7 @@ export default function App() {
                                 rc.result.rarity === 'mythic' ? 'mythic-glow' : rc.result.rarity === 'legendary' ? 'legendary-shimmer' : ''
                               }`}
                               style={{
-                                backgroundImage: `url(/assets/cards/frame_${rc.result.rarity}.png)`,
+                                backgroundImage: `url(assets/cards/frame_${rc.result.rarity}.png)`,
                                 borderColor: 'transparent',
                               }}
                               onMouseEnter={(e) => {
@@ -1979,7 +1979,7 @@ export default function App() {
                             key={i}
                             className={`pull-item pure-poker-pull pixel-card-frame ${p.rarity === 'mythic' ? 'mythic-glow' : p.rarity === 'legendary' ? 'legendary-shimmer' : ''}`}
                             style={{
-                              backgroundImage: `url(/assets/cards/frame_${p.rarity}.png)`,
+                              backgroundImage: `url(assets/cards/frame_${p.rarity}.png)`,
                               borderColor: 'transparent',
                               cursor: 'pointer',
                             }}
@@ -2059,7 +2059,7 @@ export default function App() {
                         style={
                           def && rar
                             ? {
-                                backgroundImage: `url(/assets/cards/frame_${def.rarity}.png)`,
+                                backgroundImage: `url(assets/cards/frame_${def.rarity}.png)`,
                                 borderColor: 'transparent',
                               }
                             : undefined
@@ -2133,7 +2133,7 @@ export default function App() {
                         style={
                           own
                             ? {
-                                backgroundImage: `url(/assets/cards/frame_${def.rarity}.png)`,
+                                backgroundImage: `url(assets/cards/frame_${def.rarity}.png)`,
                               }
                             : undefined
                         }
@@ -2289,7 +2289,7 @@ export default function App() {
                           rc.result.rarity === 'mythic' ? 'mythic-glow' : rc.result.rarity === 'legendary' ? 'legendary-shimmer' : ''
                         }`}
                         style={{
-                          backgroundImage: `url(/assets/cards/frame_${rc.result.rarity}.png)`,
+                          backgroundImage: `url(assets/cards/frame_${rc.result.rarity}.png)`,
                           borderColor: 'transparent',
                           boxShadow: `0 0 28px ${finalRar.color}`,
                         }}
@@ -2424,7 +2424,7 @@ export default function App() {
                                           : ''
                                     }`}
                                     style={{
-                                      backgroundImage: `url(/assets/cards/frame_${def.rarity}.png)`,
+                                      backgroundImage: `url(assets/cards/frame_${def.rarity}.png)`,
                                     }}
                                     onMouseEnter={(e) => {
                                       const rect = e.currentTarget.getBoundingClientRect();
