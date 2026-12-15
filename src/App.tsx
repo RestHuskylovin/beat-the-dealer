@@ -1164,10 +1164,16 @@ export default function App() {
       </header>
 
       <div className={`game-stage ${drawerOpen ? 'drawer-shifted' : ''}`}>
-        {/* Left Stage: Boss Arena */}
-        <section className={`boss-arena ${arenaShake ? 'arena-shake' : ''}`}>
-            {/* 8-Stage Seal Stepper */}
-            <div className="stage-stepper" title={`当前进度：第 ${Math.min(save.bossStageIdx + 1, BOSS_STAGES.length)} / ${BOSS_STAGES.length} 道封印`}>
+        {/* Left HUD Column: Scoreboard, Synergy, Punch Counter & Controls */}
+        <aside className="hud-sidebar">
+          <div className="hud-card hud-stepper-card">
+            <div className="hud-section-title">
+              <span>封印进度</span>
+              <span style={{ color: '#fbbf24' }}>
+                第 {Math.min(save.bossStageIdx + 1, BOSS_STAGES.length)} / {BOSS_STAGES.length} 关
+              </span>
+            </div>
+            <div className="stage-stepper" style={{ marginBottom: 0 }}>
               {BOSS_STAGES.map((b, i) => (
                 <div
                   key={b.stage}
@@ -1177,7 +1183,103 @@ export default function App() {
                 />
               ))}
             </div>
+          </div>
 
+          {/* Balatro-style Live Formula Scoreboard */}
+          <div className="hud-card hud-formula-card">
+            <div className="hud-section-title">
+              <span>本拳实时结算</span>
+              <span style={{ color: '#94a3b8' }}>基础 × 倍率 × 暴击</span>
+            </div>
+            <div className="hud-formula-stack">
+              <div className={`formula-box base ${formulaBump === 'base' ? 'bump' : ''}`}>
+                <div className="formula-label">基础蓄力</div>
+                <div className="formula-val" style={{ color: '#38bdf8' }}>
+                  {formatNumber(dispBase)}
+                </div>
+              </div>
+              <div className="hud-formula-row-bottom">
+                <div className={`formula-box mult ${formulaBump === 'mult' ? 'bump' : ''}`}>
+                  <div className="formula-label">总倍率</div>
+                  <div className="formula-val" style={{ color: '#fb7185' }}>
+                    ×{formatNumber(dispMult)}
+                  </div>
+                </div>
+                <span className="formula-op">×</span>
+                <div className={`formula-box crit ${formulaBump === 'crit' ? 'bump' : ''}`}>
+                  <div className="formula-label">暴击 ({Math.round(dispCritChance * 100)}%)</div>
+                  <div className="formula-val" style={{ color: '#fbbf24' }}>
+                    ×{dispCritMult.toFixed(1)}
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div className="cascade-log hud-cascade-log">{cascadeLog}</div>
+          </div>
+
+          {/* Active Poker Synergy */}
+          <div className={`synergy-bar hud-synergy ${synergyLit ? 'synergy-lit' : ''}`}>
+            <span className="synergy-badge">
+              ♠ {synergy.name} (×{synergy.multiplier})
+            </span>
+            <div style={{ fontSize: 11.5, color: '#cbd5e1', marginTop: 4 }}>{synergy.desc}</div>
+          </div>
+
+          {/* Roguelike Punch Counter & Big Punch Action */}
+          <div className="hud-card hud-action-card">
+            <div className={`punch-counter-bar hud-punch-counter ${save.punchesLeft <= 1 ? 'danger' : ''}`}>
+              <div style={{ fontSize: 12, fontWeight: 700 }}>
+                {save.runFailed
+                  ? '💀 本轮已失败'
+                  : save.punchesLeft === 1
+                    ? '⚠️ 最后一拳！破不了盾就出局！'
+                    : `🥊 本关剩余：${save.punchesLeft} / ${maxPunches} 拳`}
+              </div>
+              <div className="punch-pips">
+                {Array.from({ length: maxPunches }).map((_, i) => (
+                  <span key={i} className={`punch-pip ${i >= save.punchesLeft ? 'used' : ''}`}>
+                    👊
+                  </span>
+                ))}
+              </div>
+            </div>
+
+            <div className="fight-controls" style={{ marginTop: 10 }}>
+              {save.runFailed ? (
+                <button
+                  className="fight-btn"
+                  style={{ marginTop: 0, background: 'linear-gradient(135deg, #7c3aed, #db2777)' }}
+                  onClick={startNewRoguelikeRun}
+                >
+                  🔄 带着强化天赋 · 开启新一轮！
+                </button>
+              ) : (
+                <button
+                  className="fight-btn"
+                  style={{ marginTop: 0 }}
+                  onClick={triggerOnePunch}
+                  disabled={isPunching || save.punchesLeft <= 0}
+                >
+                  {isPunching ? '⚡ 逐格蓄力中...' : `👊 蓄力出拳！`}
+                </button>
+              )}
+              <button
+                className="speed-btn"
+                onClick={() => setSpeedMult((s) => (s === 1 ? 2 : 1))}
+                title="切换逐格结算速度"
+              >
+                {speedMult}×
+              </button>
+            </div>
+
+            {lastBattleBanner && <div className="toast-banner" style={{ marginTop: 8 }}>{lastBattleBanner}</div>}
+          </div>
+        </aside>
+
+        {/* Center Main Stage: Top Boss Arena + Bottom 3x3 Board */}
+        <main className="battle-stage">
+          <section className={`boss-arena stage-top ${arenaShake ? 'arena-shake' : ''}`}>
             {showFist && (
               <>
                 <div className="punch-flash" />
@@ -1315,33 +1417,7 @@ export default function App() {
               </div>
             </div>
 
-            {/* Balatro-style Live Formula Scoreboard */}
-            <div className="formula-board">
-              <div className={`formula-box base ${formulaBump === 'base' ? 'bump' : ''}`}>
-                <div className="formula-label">基础蓄力</div>
-                <div className="formula-val" style={{ color: '#38bdf8' }}>
-                  {formatNumber(dispBase)}
-                </div>
-              </div>
-              <span className="formula-op">×</span>
-              <div className={`formula-box mult ${formulaBump === 'mult' ? 'bump' : ''}`}>
-                <div className="formula-label">总倍率</div>
-                <div className="formula-val" style={{ color: '#fb7185' }}>
-                  ×{formatNumber(dispMult)}
-                </div>
-              </div>
-              <span className="formula-op">×</span>
-              <div className={`formula-box crit ${formulaBump === 'crit' ? 'bump' : ''}`}>
-                <div className="formula-label">暴击 ({Math.round(dispCritChance * 100)}%)</div>
-                <div className="formula-val" style={{ color: '#fbbf24' }}>
-                  ×{dispCritMult.toFixed(1)}
-                </div>
-              </div>
-            </div>
-
-            <div className="cascade-log">{cascadeLog}</div>
-
-            <div className="hp-bar-wrap">
+            <div className="hp-bar-wrap" style={{ marginTop: 12 }}>
               <div className="hp-bar-labels">
                 <span>上拳伤害：{formatNumber(lastPunchDamage)}</span>
                 <span>
@@ -1352,78 +1428,18 @@ export default function App() {
                 <div className="hp-bar-fill" style={{ width: `${hpPct}%` }} />
               </div>
             </div>
-
-            {/* Roguelike Punch Counter */}
-            <div className={`punch-counter-bar ${save.punchesLeft <= 1 ? 'danger' : ''}`}>
-              <span>
-                {save.runFailed
-                  ? '💀 本轮已失败（点天赋后开启新一轮）'
-                  : save.punchesLeft === 1
-                    ? '⚠️ 最后一拳！破不了盾就会被踢出牌桌！'
-                    : `🥊 本关限定出拳：剩余 ${save.punchesLeft} / ${maxPunches} 拳（提前破盾奖速通赏金）`}
-              </span>
-              <div className="punch-pips">
-                {Array.from({ length: maxPunches }).map((_, i) => (
-                  <span key={i} className={`punch-pip ${i >= save.punchesLeft ? 'used' : ''}`}>
-                    👊
-                  </span>
-                ))}
-              </div>
-            </div>
-
-            <div className="fight-controls">
-              {save.runFailed ? (
-                <button
-                  className="fight-btn"
-                  style={{ marginTop: 0, background: 'linear-gradient(135deg, #7c3aed, #db2777)' }}
-                  onClick={startNewRoguelikeRun}
-                >
-                  🔄 带着强化后的天赋 · 开启新一轮肉鸽挑战！
-                </button>
-              ) : (
-                <button
-                  className="fight-btn"
-                  style={{ marginTop: 0 }}
-                  onClick={triggerOnePunch}
-                  disabled={isPunching || save.punchesLeft <= 0}
-                >
-                  {isPunching
-                    ? '⚡ 正在逐格蓄力计算...'
-                    : `👊 蓄力出拳！（剩余 ${save.punchesLeft} 拳）`}
-                </button>
-              )}
-              <button
-                className="speed-btn"
-                onClick={() => setSpeedMult((s) => (s === 1 ? 2 : 1))}
-                title="切换逐格结算速度"
-              >
-                {speedMult}× 速
-              </button>
-            </div>
-
-            {lastBattleBanner && <div className="toast-banner">{lastBattleBanner}</div>}
           </section>
 
           <section className="panel board-stage-panel">
-            <div className={`synergy-bar ${synergyLit ? 'synergy-lit' : ''}`}>
-              <div>
-                <span className="synergy-badge">
-                  ♠ 主题牌型：{synergy.name} (×{synergy.multiplier})
-                </span>
-                <div style={{ fontSize: 12, color: '#94a3b8', marginTop: 2 }}>{synergy.desc}</div>
-              </div>
-              {selectedCardId && (
-                <span style={{ fontSize: 12, color: '#fbbf24', fontWeight: 700 }}>
-                  👉 点击格子放入【{CARD_MAP[selectedCardId]?.name}】
-                </span>
-              )}
-            </div>
-
-            <div className="board-header">
+            <div className="board-header" style={{ marginBottom: 10 }}>
               <strong style={{ fontSize: 14 }}>
-                3×3 蓄力棋盘 ({unlockedSlots.size}/9 格已解锁 · 按 1→9 顺序点亮)
+                3×3 蓄力棋盘 ({unlockedSlots.size}/9 格已解锁 · 按 #1→#9 顺序点亮)
               </strong>
-              <span style={{ fontSize: 12, color: '#94a3b8' }}>拖拽换位 / 点击下阵</span>
+              <span style={{ fontSize: 12, color: '#94a3b8' }}>
+                {selectedCardId
+                  ? `👉 点击格子放入【${CARD_MAP[selectedCardId]?.name}】`
+                  : '拖拽换位 / 点击空位打开阵容'}
+              </span>
             </div>
 
             <div className="board-wrap">
@@ -1565,6 +1581,7 @@ export default function App() {
               </div>
             </div>
           </section>
+        </main>
       </div>
 
       {/* Right-Edge Collapsible Drawer Dock (Packs / Deck+Board / Talents) */}
