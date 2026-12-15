@@ -28,6 +28,11 @@ class SoundFX {
 
   private getAudio(): { ctx: AudioContext; out: AudioNode } | null {
     if (this.muted || typeof window === 'undefined') return null;
+    if (this.ctx && this.ctx.state === 'closed') {
+      this.ctx = null;
+      this.master = null;
+      this.sharedNoiseBuf = null;
+    }
     if (!this.ctx) {
       const AudioCtx =
         window.AudioContext ||
@@ -44,14 +49,13 @@ class SoundFX {
       comp.connect(this.ctx.destination);
       this.master = comp;
 
-      // Pre-allocate a single reusable 0.6s noise buffer (zero GC/allocation on hits!)
       const len = Math.floor(this.ctx.sampleRate * 0.6);
       const buf = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
       const data = buf.getChannelData(0);
       for (let i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
       this.sharedNoiseBuf = buf;
     }
-    if (this.ctx.state === 'suspended') {
+    if (this.ctx.state !== 'running') {
       this.ctx.resume().catch(() => {});
     }
     return { ctx: this.ctx, out: this.master ?? this.ctx.destination };
