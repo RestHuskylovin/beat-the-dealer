@@ -11,6 +11,8 @@ import {
   buildOnePunchPlan,
   computePacksFromDamage,
   evaluatePokerSynergy,
+  isCardDisabledByBoss,
+  isSlotBlockedByBoss,
   rollCardFromPack,
 } from './engine/gameLogic';
 import { FloatingText, OwnedCard, PackTier, PulledResult, Rarity } from './types';
@@ -135,6 +137,8 @@ interface StageUpEvent {
   nextName: string;
   nextAvatar: string;
   nextGoal: number;
+  nextSkillName?: string;
+  nextSkillDesc?: string;
   bonusText: string;
   isAllClear: boolean;
 }
@@ -462,7 +466,13 @@ export default function App() {
     timersRef.current.forEach((id) => window.clearTimeout(id));
     timersRef.current = [];
 
-    const plan = buildOnePunchPlan(save.board, save.owned, save.talents, unlockedSlots.size);
+    const plan = buildOnePunchPlan(
+      save.board,
+      save.owned,
+      save.talents,
+      unlockedSlots.size,
+      currentBoss.skill
+    );
     const stepDelay = speedMult === 2 ? 135 : 290;
 
     setIsPunching(true);
@@ -471,7 +481,8 @@ export default function App() {
     setLastPunchDamage(0);
     setDispBase(0);
     setDispMult(1);
-    setDispCritChance(0.1 + (save.talents.crit_mastery ?? 0) * 0.1);
+    const critPenalty = currentBoss.skill?.id === 'card_counting' ? 0.2 : 0;
+    setDispCritChance(Math.max(0, 0.1 + (save.talents.crit_mastery ?? 0) * 0.1 - critPenalty));
     setDispCritMult(2.0 + (save.talents.crit_mastery ?? 0) * 0.6);
     setActiveSlot(null);
     setLinkedSlots([]);
@@ -700,6 +711,8 @@ export default function App() {
               : nextBoss.name,
             nextAvatar: nextBoss.avatar,
             nextGoal: nextGoalVal,
+            nextSkillName: nextBoss.skill?.name,
+            nextSkillDesc: nextBoss.skill?.shortDesc,
             bonusText: bonusParts.join(' · '),
             isAllClear: nextIdx === BOSS_STAGES.length,
           });
@@ -1387,6 +1400,11 @@ export default function App() {
                   <div style={{ fontSize: 15, fontWeight: 800 }}>
                     {stageUpEvent.nextName} · 破盾目标 {formatNumber(stageUpEvent.nextGoal)}
                   </div>
+                  {stageUpEvent.nextSkillName && (
+                    <div style={{ fontSize: 11.5, color: '#fda4af', marginTop: 3 }}>
+                      ⚠️ 技能【{stageUpEvent.nextSkillName}】：{stageUpEvent.nextSkillDesc}
+                    </div>
+                  )}
                 </div>
               </div>
               <button
@@ -1486,6 +1504,12 @@ export default function App() {
                   </span>
                 </div>
               </div>
+              {currentBoss.skill && (
+                <div className="boss-skill-strip">
+                  <span className="boss-skill-tag">技能 · {currentBoss.skill.name}</span>
+                  <span className="boss-skill-desc">{currentBoss.skill.shortDesc}</span>
+                </div>
+              )}
             </div>
 
             <div className="dealer-center-stage">
@@ -1587,13 +1611,17 @@ export default function App() {
                 const rar = def ? RARITY_META[def.rarity] : null;
                 const isActive = activeSlot === idx;
                 const isLinked = linkedSlots.includes(idx);
+                const isBossBlocked = isSlotBlockedByBoss(idx, currentBoss.skill);
+                const isBossDisabled = Boolean(cid && isCardDisabledByBoss(cid, currentBoss.skill));
 
                 return (
                   <div
                     key={idx}
                     className={`board-slot unlocked ${def ? 'filled pixel-card-frame' : ''} ${
                       def?.rarity === 'mythic' ? 'mythic-glow' : def?.rarity === 'legendary' ? 'legendary-shimmer' : ''
-                    } ${isActive ? 'active-step' : ''} ${isLinked ? 'linked-step' : ''}`}
+                    } ${isActive ? 'active-step' : ''} ${isLinked ? 'linked-step' : ''} ${
+                      isBossBlocked ? 'boss-blocked-slot' : ''
+                    } ${isBossDisabled ? 'boss-disabled-card' : ''}`}
                     style={
                       def && rar
                         ? {
@@ -1624,6 +1652,8 @@ export default function App() {
                     {activeBadge && activeBadge.slot === idx && (
                       <div className="step-pop-badge">{activeBadge.text}</div>
                     )}
+                    {isBossBlocked && <span className="boss-seal-tag">🚫 封印</span>}
+                    {!isBossBlocked && isBossDisabled && <span className="boss-seal-tag muted">失效</span>}
 
                     {def && own && rar ? (
                       <PokerCardFace def={def} size="md" />
@@ -1977,12 +2007,16 @@ export default function App() {
                     }
                     const def = cid ? CARD_MAP[cid] : null;
                     const rar = def ? RARITY_META[def.rarity] : null;
+                    const isBossBlocked = isSlotBlockedByBoss(idx, currentBoss.skill);
+                    const isBossDisabled = Boolean(cid && isCardDisabledByBoss(cid, currentBoss.skill));
                     return (
                       <div
                         key={idx}
                         className={`mini-slot unlocked ${def ? 'filled pixel-card-frame' : ''} ${
                           selectedCardId ? 'targetable' : ''
-                        } ${def?.rarity === 'mythic' ? 'mythic-glow' : def?.rarity === 'legendary' ? 'legendary-shimmer' : ''}`}
+                        } ${def?.rarity === 'mythic' ? 'mythic-glow' : def?.rarity === 'legendary' ? 'legendary-shimmer' : ''} ${
+                          isBossBlocked ? 'boss-blocked-slot' : ''
+                        } ${isBossDisabled ? 'boss-disabled-card' : ''}`}
                         style={
                           def && rar
                             ? {
@@ -2021,6 +2055,8 @@ export default function App() {
                         }}
                         onMouseLeave={() => setHoveredCard(null)}
                       >
+                        {isBossBlocked && <span className="boss-seal-tag">🚫 封印</span>}
+                        {!isBossBlocked && isBossDisabled && <span className="boss-seal-tag muted">失效</span>}
                         {def && rar ? (
                           <PokerCardFace def={def} size="md" />
                         ) : (

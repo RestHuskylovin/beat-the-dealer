@@ -1,6 +1,27 @@
 import { CARD_MAP, STAGE1_CARDS } from '../data/cards';
-import { OwnedCard, PackTier, PokerSynergy, Rarity, Suit } from '../types';
+import { BossSkillDef, OwnedCard, PackTier, PokerSynergy, Rarity, Suit } from '../types';
 import { formatNumber } from '../utils/format';
+
+const RARITY_RANK: Record<Rarity, number> = {
+  common: 1,
+  uncommon: 2,
+  rare: 3,
+  epic: 4,
+  legendary: 5,
+  mythic: 6,
+};
+
+export function isSlotBlockedByBoss(slotIndex: number, bossSkill?: BossSkillDef): boolean {
+  if (!bossSkill?.blockedSlots) return false;
+  return bossSkill.blockedSlots.includes(slotIndex);
+}
+
+export function isCardDisabledByBoss(cardId: string, bossSkill?: BossSkillDef): boolean {
+  if (!bossSkill?.minRarity) return false;
+  const def = CARD_MAP[cardId];
+  if (!def) return false;
+  return RARITY_RANK[def.rarity] < RARITY_RANK[bossSkill.minRarity];
+}
 
 export function getOrthogonalNeighbors(index: number): number[] {
   const row = Math.floor(index / 3);
@@ -129,14 +150,17 @@ export function buildOnePunchPlan(
   board: (string | null)[],
   owned: Record<string, OwnedCard>,
   talents: Record<string, number>,
-  unlockedSlotCount = 3
+  unlockedSlotCount = 3,
+  bossSkill?: BossSkillDef
 ): PunchPlan {
   const steps: CascadeStep[] = [];
   let base = 0;
   let mult = 1;
-  let critChance = 0.1 + (talents.crit_mastery ?? 0) * 0.1; // intentionally uncapped for Overcrit Nova!
+  const bossCritPenalty = bossSkill?.id === 'card_counting' ? 0.2 : 0;
+  let critChance = Math.max(0, 0.1 + (talents.crit_mastery ?? 0) * 0.1 - bossCritPenalty); // intentionally uncapped for Overcrit Nova!
   let critMult = 2.0 + (talents.crit_mastery ?? 0) * 0.6;
   let hasOvercritNova = false;
+  const maxDepth = bossSkill?.id === 'iron_wall' ? 1 : 2;
 
   const triggerCounts = Array(9).fill(0);
   const occupiedIndices = board.map((c, i) => (c ? i : -1)).filter((i) => i !== -1);
@@ -168,11 +192,44 @@ export function buildOnePunchPlan(
   const MAX_STEPS = 48;
 
   const resolveSlot = (idx: number, depth = 0, isEcho = false, overrideCardId?: string) => {
-    if (steps.length >= MAX_STEPS || depth > 2) return;
+    if (steps.length >= MAX_STEPS || depth > maxDepth) return;
     const cid = overrideCardId ?? board[idx];
     if (!cid) return;
     const def = CARD_MAP[cid];
     if (!def) return;
+
+    // Boss Skill check: blocked slot or disabled low-rarity card
+    if (isSlotBlockedByBoss(idx, bossSkill)) {
+      if (depth === 0 && !overrideCardId) {
+        steps.push({
+          slotIndex: idx,
+          kind: 'mult',
+          badge: '🚫 Boss封印',
+          logText: `🚫 ${def.name} 位于被【${bossSkill!.name}】封印的 #${idx + 1} 格，本拳失效！`,
+          baseAfter: base,
+          multAfter: mult,
+          critChanceAfter: critChance,
+          critMultAfter: critMult,
+        });
+      }
+      return;
+    }
+
+    if (isCardDisabledByBoss(cid, bossSkill)) {
+      if (depth === 0 && !overrideCardId) {
+        steps.push({
+          slotIndex: idx,
+          kind: 'mult',
+          badge: '🚫 品质失效',
+          logText: `🚫 ${def.name} 被 Boss【${bossSkill!.name}】压制失效！`,
+          baseAfter: base,
+          multAfter: mult,
+          critChanceAfter: critChance,
+          critMultAfter: critMult,
+        });
+      }
+      return;
+    }
 
     const lv = owned[cid]?.level ?? 1;
     const lvScale = getCardLevelMult(lv);
@@ -721,15 +778,52 @@ export function buildOnePunchPlan(
     }
   }
 
-  // Pass 4: Poker Synergy Stage Multiplier
+  // Pass 4: Poker Synergy Stage Multiplier (subject to Boss Stage 4 'chip_tax')
   const synergy = evaluatePokerSynergy(board);
   if (synergy.multiplier > 1) {
-    mult *= synergy.multiplier;
+    const isTaxed = bossSkill?.id === 'chip_tax';
+    const effSynergyMult = isTaxed ? Number((1 + (synergy.multiplier - 1) * 0.4).toFixed(2)) : synergy.multiplier;
+    mult *= effSynergyMult;
     steps.push({
       slotIndex: null,
       kind: 'synergy',
-      badge: `♠ ${synergy.name} ×${synergy.multiplier}`,
-      logText: `主题牌型【${synergy.name}】触发 → 总倍率 ×${synergy.multiplier}！`,
+      badge: isTaxed
+        ? `💸 ${synergy.name} ×${effSynergyMult} (抽水)`
+        : `♠ ${synergy.name} ×${effSynergyMult}`,
+      logText: isTaxed
+        ? `💸 牌型【${synergy.name}】遭 Boss【赌场抽水】削弱 60% → 倍率仅 ×${effSynergyMult}！`
+        : `主题牌型【${synergy.name}】触发 → 总倍率 ×${effSynergyMult}！`,
+      baseAfter: base,
+      multAfter: mult,
+      critChanceAfter: critChance,
+      critMultAfter: critMult,
+    });
+  }
+
+  // Pass 4.5: Boss Skill Global Modifiers
+  if (bossSkill?.id === 'iron_wall') {
+    const frontCount = [0, 1, 2].filter((i) => board[i] !== null).length;
+    if (frontCount > 0) {
+      const penalty = Math.max(0.4, 1 - frontCount * 0.15);
+      mult *= penalty;
+      steps.push({
+        slotIndex: null,
+        kind: 'mult',
+        badge: `🛡️ 铁壁 ×${penalty.toFixed(2)}`,
+        logText: `🛡️ Boss【铁壁格挡】压制前排 ${frontCount} 张牌 → 总倍率 ×${penalty.toFixed(2)}！`,
+        baseAfter: base,
+        multAfter: mult,
+        critChanceAfter: critChance,
+        critMultAfter: critMult,
+      });
+    }
+  } else if (bossSkill?.id === 'neon_tax') {
+    mult *= 0.35;
+    steps.push({
+      slotIndex: null,
+      kind: 'mult',
+      badge: '🦁 豪赌税 ×0.35',
+      logText: '🦁 Boss【豪赌税·暴击铁律】征收重税 → 总倍率 ×0.35！',
       baseAfter: base,
       multAfter: mult,
       critChanceAfter: critChance,
@@ -756,7 +850,15 @@ export function buildOnePunchPlan(
 
   const isCrit = Math.random() < Math.min(1, critChance);
   const finalCritMult = isCrit ? critMult : 1;
-  const finalDamage = Math.floor(base * mult * finalCritMult);
+  let rawDamage = base * mult * finalCritMult;
+
+  if (bossSkill?.id === 'neon_tax' && !isCrit) {
+    rawDamage *= 0.2;
+  } else if (bossSkill?.id === 'god_judgment' && rawDamage > 1) {
+    rawDamage = Math.pow(rawDamage, 0.92);
+  }
+
+  const finalDamage = Math.floor(rawDamage);
 
   return {
     steps,

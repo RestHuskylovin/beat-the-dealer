@@ -595,6 +595,11 @@ export const BOSS_STAGES: BossStage[] = [
     tauntIdle: '“我算准了你这几拳绝对破不了我的盾。”',
     tauntHit: '“不对劲，你的乘区怎么叠这么快？！”',
     tauntBroken: '“我的记牌本全碎了——”',
+    skill: {
+      id: 'card_counting',
+      name: '记牌压制',
+      shortDesc: '基础暴击率 -20%，更难触发暴击',
+    },
   },
   {
     stage: 3,
@@ -605,6 +610,12 @@ export const BOSS_STAGES: BossStage[] = [
     tauntIdle: '“拳数用完就滚出牌桌吧！”',
     tauntHit: '“这倍率数字怎么翻倍停不下来了？！”',
     tauntBroken: '“不可能！我藏在袖子里的金包全爆出来了！”',
+    skill: {
+      id: 'lock_center',
+      name: '抽老千·封中宫',
+      shortDesc: '封锁正中 #5 格，该格卡牌本关失效',
+      blockedSlots: [4],
+    },
   },
   {
     stage: 4,
@@ -615,6 +626,11 @@ export const BOSS_STAGES: BossStage[] = [
     tauntIdle: '“一拳打不出近百万，别想碰我的镀金卡包。”',
     tauntHit: '“停停停！我的护盾要被一拳干碎了！”',
     tauntBroken: '“救命啊！这家伙的九宫格在指数爆炸！”',
+    skill: {
+      id: 'chip_tax',
+      name: '赌场抽水',
+      shortDesc: '扑克牌型乘区削弱 60%（单靠凑花色倍率大降）',
+    },
   },
   {
     stage: 5,
@@ -625,6 +641,11 @@ export const BOSS_STAGES: BossStage[] = [
     tauntIdle: '“七百五十万重盾，没有金卡和完整连携休想踏进这里。”',
     tauntHit: '“重拳穿透护甲了——好痛！！”',
     tauntBroken: '“防线崩溃……快去通知庄家！”',
+    skill: {
+      id: 'iron_wall',
+      name: '铁壁格挡',
+      shortDesc: '限制额外连携深度，且前排 #1~#3 每有 1 张牌总倍率 -15%',
+    },
   },
   {
     stage: 6,
@@ -635,6 +656,13 @@ export const BOSS_STAGES: BossStage[] = [
     tauntIdle: '“九千五百万铁壁，从我这里才配见到彩光神包！”',
     tauntHit: '“这什么鬼彩卡？！直接给倍率取次方？！”',
     tauntBroken: '“我的神包库存……全被你一拳震碎了……”',
+    skill: {
+      id: 'shadow_devour',
+      name: '暗影吞噬',
+      shortDesc: '白/绿/蓝卡失效，且封锁前排两角 #1、#3 格',
+      blockedSlots: [0, 2],
+      minRarity: 'epic',
+    },
   },
   {
     stage: 7,
@@ -645,6 +673,12 @@ export const BOSS_STAGES: BossStage[] = [
     tauntIdle: '“40T 万亿级重盾，没成型彩卡核爆阵休想掀翻我的桌子！”',
     tauntHit: '“整栋大楼都在跟着你这一拳震动！！”',
     tauntBroken: '“完了，连卡包之神都快压不住你了……”',
+    skill: {
+      id: 'neon_tax',
+      name: '豪赌税·暴击铁律',
+      shortDesc: '封锁 #5 中宫格；未暴击伤害 -80%，且总倍率 ×0.35',
+      blockedSlots: [4],
+    },
   },
   {
     stage: 8,
@@ -655,5 +689,12 @@ export const BOSS_STAGES: BossStage[] = [
     tauntIdle: '“凡人，你能一拳轰出 2000T 的终极神话核爆吗？”',
     tauntHit: '“宇宙的数值在颤抖——别再点亮了！！”',
     tauntBroken: '“我认输！从今天起，你才是新的卡包之神！”',
+    skill: {
+      id: 'god_judgment',
+      name: '神之审牌',
+      shortDesc: '封锁 #1/#3/#5 格；仅金卡与彩卡生效；最终伤害承受神威衰减 (^0.92)',
+      blockedSlots: [0, 2, 4],
+      minRarity: 'legendary',
+    },
   },
 ];

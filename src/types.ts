@@ -51,6 +51,24 @@ export interface TalentDef {
   icon: string;
 }
 
+export type BossSkillId =
+  | 'card_counting'
+  | 'lock_center'
+  | 'chip_tax'
+  | 'iron_wall'
+  | 'shadow_devour'
+  | 'neon_tax'
+  | 'god_judgment';
+
+export interface BossSkillDef {
+  id: BossSkillId;
+  name: string;
+  shortDesc: string;
+  blockedSlots?: number[];
+  /** Cards strictly below this rarity are disabled during this boss fight */
+  minRarity?: Rarity;
+}
+
 export interface BossStage {
   stage: number;
   name: string;
@@ -60,6 +78,7 @@ export interface BossStage {
   tauntIdle: string;
   tauntHit: string;
   tauntBroken: string;
+  skill?: BossSkillDef;
 }
 
 export interface PokerSynergy {
