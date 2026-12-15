@@ -819,23 +819,27 @@ export function computePacksFromDamage(
   packTalentLv: number,
   bossStageIdx = 0
 ): { basic: number; gold: number; mythic: number } {
-  const mult = 1 + packTalentLv * 0.3;
+  const mult = 1 + packTalentLv * 0.25;
   if (totalDamage <= 0) return { basic: 1, gold: 0, mythic: 0 };
 
-  const basic = Math.max(1, Math.floor((1 + Math.pow(totalDamage / 1_200, 0.32)) * mult));
+  // Smooth logarithmic curve with tight caps so late-game punches never flood packs
+  const basicRaw = 1 + Math.max(0, Math.log10(Math.max(1, totalDamage / 600))) * 0.72;
+  const basic = Math.max(1, Math.floor(basicRaw * mult));
+
   const gold =
     totalDamage >= 25_000
-      ? Math.max(1, Math.floor(Math.pow(totalDamage / 25_000, 0.28) * mult))
+      ? Math.max(1, Math.floor((1 + Math.log10(totalDamage / 25_000) * 0.52) * mult))
       : 0;
+
   // Mythic God Packs only unlock from Boss Stage 6 (index >= 5) onwards!
   const mythic =
-    bossStageIdx >= 5 && totalDamage >= 15_000_000
-      ? Math.max(1, Math.floor(Math.pow(totalDamage / 15_000_000, 0.24) * mult))
+    bossStageIdx >= 5 && totalDamage >= 20_000_000
+      ? Math.max(1, Math.floor((1 + Math.log10(totalDamage / 20_000_000) * 0.42) * mult))
       : 0;
 
   return {
-    basic: Math.min(basic, 40),
-    gold: Math.min(gold, 25),
-    mythic: Math.min(mythic, 12),
+    basic: Math.min(basic, 6),
+    gold: Math.min(gold, 4),
+    mythic: Math.min(mythic, 3),
   };
 }

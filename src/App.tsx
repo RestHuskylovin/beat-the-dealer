@@ -439,11 +439,12 @@ export default function App() {
   };
 
   const triggerOnePunch = () => {
-    if (isPunching || save.runFailed || save.punchesLeft <= 0) return;
+    if (isPunching || bossBrokenThisRun || stageUpEvent || save.runFailed || save.punchesLeft <= 0) return;
     const hasCard = save.board.some((c) => c !== null);
     if (!hasCard) {
-      setLastBattleBanner('请先从右侧「我的卡库」放至少 1 张牌到九宫格里！');
+      setLastBattleBanner('请先从右侧「阵容/卡库」放至少 1 张牌到九宫格里！');
       setActiveTab('collection');
+      setDrawerOpen(true);
       return;
     }
 
@@ -1266,9 +1267,13 @@ export default function App() {
                   className="fight-btn"
                   style={{ marginTop: 0 }}
                   onClick={triggerOnePunch}
-                  disabled={isPunching || save.punchesLeft <= 0}
+                  disabled={isPunching || bossBrokenThisRun || Boolean(stageUpEvent) || save.punchesLeft <= 0}
                 >
-                  {isPunching ? '⚡ 逐格蓄力中...' : `👊 蓄力出拳！`}
+                  {bossBrokenThisRun || stageUpEvent
+                    ? '💥 护盾已破！请确认进阶'
+                    : isPunching
+                      ? '⚡ 逐格蓄力中...'
+                      : `👊 蓄力出拳！`}
                 </button>
               )}
               <button
