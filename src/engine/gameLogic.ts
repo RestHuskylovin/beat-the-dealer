@@ -1,4 +1,5 @@
 import { CARD_MAP, STAGE1_CARDS } from '../data/cards';
+import { DexBonusSummary } from '../data/dexMilestones';
 import { OwnedCard, PackTier, PokerSynergy, Rarity, Suit } from '../types';
 import { formatNumber } from '../utils/format';
 
@@ -129,13 +130,14 @@ export function buildOnePunchPlan(
   board: (string | null)[],
   owned: Record<string, OwnedCard>,
   talents: Record<string, number>,
-  unlockedSlotCount = 3
+  unlockedSlotCount = 3,
+  dexBonus?: DexBonusSummary
 ): PunchPlan {
   const steps: CascadeStep[] = [];
-  let base = 0;
+  let base = dexBonus?.flatBaseBonus ?? 0;
   let mult = 1;
-  let critChance = 0.1 + (talents.crit_mastery ?? 0) * 0.1; // intentionally uncapped for Overcrit Nova!
-  let critMult = 2.0 + (talents.crit_mastery ?? 0) * 0.6;
+  let critChance = 0.1 + (talents.crit_mastery ?? 0) * 0.1 + (dexBonus?.critChanceBonus ?? 0); // intentionally uncapped for Overcrit Nova!
+  let critMult = 2.0 + (talents.crit_mastery ?? 0) * 0.6 + (dexBonus?.critMultBonus ?? 0);
   let hasOvercritNova = false;
 
   const triggerCounts = Array(9).fill(0);
@@ -754,6 +756,21 @@ export function buildOnePunchPlan(
     });
   }
 
+  // Pass 6: Permanent Dex Collection Resonance Multiplier
+  if (dexBonus && dexBonus.totalMultBonus > 1.001) {
+    mult *= dexBonus.totalMultBonus;
+    steps.push({
+      slotIndex: null,
+      kind: 'synergy',
+      badge: `📚 图鉴共鸣 ×${dexBonus.totalMultBonus.toFixed(2)}`,
+      logText: `📚 图鉴收集里程碑共鸣 → 总倍率永久 ×${dexBonus.totalMultBonus.toFixed(2)}！`,
+      baseAfter: base,
+      multAfter: mult,
+      critChanceAfter: critChance,
+      critMultAfter: critMult,
+    });
+  }
+
   const isCrit = Math.random() < Math.min(1, critChance);
   const finalCritMult = isCrit ? critMult : 1;
   const finalDamage = Math.floor(base * mult * finalCritMult);
@@ -833,8 +850,8 @@ export function computePacksFromDamage(
 
   // Mythic God Packs only unlock from Boss Stage 6 (index >= 5) onwards!
   const mythic =
-    bossStageIdx >= 5 && totalDamage >= 20_000_000
-      ? Math.max(1, Math.floor((1 + Math.log10(totalDamage / 20_000_000) * 0.42) * mult))
+    bossStageIdx >= 5 && totalDamage >= 150_000_000
+      ? Math.max(1, Math.floor((1 + Math.log10(totalDamage / 150_000_000) * 0.42) * mult))
       : 0;
 
   return {

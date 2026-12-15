@@ -49,7 +49,7 @@ export const TALENTS: TalentDef[] = [
   {
     id: 'pack_multiplier',
     name: '重拳掉包加成',
-    desc: '每拳结算爆出的卡包数量每级 +30%',
+    desc: '每拳结算爆出的卡包数量每级 +25%',
     maxLevel: 5,
     baseCost: 90,
     costScale: 3.0,

@@ -6,6 +6,7 @@ import { PokerCardFace } from './components/PokerCard';
 import { RichDesc } from './components/RichDesc';
 import { SpectatorCrowd } from './components/SpectatorCrowd';
 import { BOSS_STAGES, CARD_MAP, STAGE1_CARDS } from './data/cards';
+import { computeDexBonuses, getSuitDexProgress } from './data/dexMilestones';
 import { getTalentCost, getUnlockedSlotIndices, TALENTS } from './data/talents';
 import {
   buildOnePunchPlan,
@@ -181,6 +182,8 @@ export default function App() {
   const [save, setSave] = useState<SaveState>(loadSave);
   const [activeTab, setActiveTab] = useState<'packs' | 'collection' | 'talents'>('packs');
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const [dexModalOpen, setDexModalOpen] = useState(false);
+  const [dexUnlockToast, setDexUnlockToast] = useState<string | null>(null);
   const [selectedCardId, setSelectedCardId] = useState<string | null>(null);
   const [muted, setMuted] = useState(false);
   const [speedMult, setSpeedMult] = useState<1 | 2>(1);
@@ -422,6 +425,9 @@ export default function App() {
     timersRef.current.push(tid);
   };
 
+  const dexBonus = useMemo(() => computeDexBonuses(save.unlockedDex), [save.unlockedDex]);
+  const suitDexProgress = useMemo(() => getSuitDexProgress(save.unlockedDex), [save.unlockedDex]);
+
   const startNewRoguelikeRun = () => {
     timersRef.current.forEach((id) => window.clearTimeout(id));
     timersRef.current = [];
@@ -438,12 +444,20 @@ export default function App() {
     setBulkShowcase(null);
     setLastPulls([]);
     setPullSummary(null);
-    setLastBattleBanner('🔄 全新一轮肉鸽挑战开始！所有卡尘与全局天赋已完整继承！');
+    const bonusPackMsg =
+      dexBonus.startBasicPacks > 0 || dexBonus.startGoldPacks > 0
+        ? `（📚 图鉴开局福利：+${dexBonus.startBasicPacks}纸包${dexBonus.startGoldPacks > 0 ? ` +${dexBonus.startGoldPacks}金包` : ''}）`
+        : '';
+    setLastBattleBanner(`🔄 全新一轮挑战开始！卡尘、天赋与图鉴加成已继承${bonusPackMsg}`);
     setSave((prev) => ({
       ...prev,
       owned: { ...STARTER_OWNED },
       board: [...STARTER_BOARD],
-      packs: { basic: 2, gold: 0, mythic: 0 },
+      packs: {
+        basic: 2 + dexBonus.startBasicPacks,
+        gold: dexBonus.startGoldPacks,
+        mythic: 0,
+      },
       bossStageIdx: 0,
       punchesLeft: 3 + (prev.talents.extra_punches ?? 0),
       runBestDamage: 0,
@@ -467,17 +481,23 @@ export default function App() {
     timersRef.current.forEach((id) => window.clearTimeout(id));
     timersRef.current = [];
 
-    const plan = buildOnePunchPlan(save.board, save.owned, save.talents, unlockedSlots.size);
+    const plan = buildOnePunchPlan(
+      save.board,
+      save.owned,
+      save.talents,
+      unlockedSlots.size,
+      dexBonus
+    );
     const stepDelay = speedMult === 2 ? 135 : 290;
 
     setIsPunching(true);
     setBossBrokenThisRun(false);
     setLastBattleBanner(null);
     setLastPunchDamage(0);
-    setDispBase(0);
+    setDispBase(dexBonus.flatBaseBonus);
     setDispMult(1);
-    setDispCritChance(0.1 + (save.talents.crit_mastery ?? 0) * 0.1);
-    setDispCritMult(2.0 + (save.talents.crit_mastery ?? 0) * 0.6);
+    setDispCritChance(0.1 + (save.talents.crit_mastery ?? 0) * 0.1 + dexBonus.critChanceBonus);
+    setDispCritMult(2.0 + (save.talents.crit_mastery ?? 0) * 0.6 + dexBonus.critMultBonus);
     setActiveSlot(null);
     setLinkedSlots([]);
     setActiveBadge(null);
@@ -859,7 +879,7 @@ export default function App() {
 
     const cardsPerPack = 3;
     const totalCards = toOpen * cardsPerPack;
-    const luckyLv = save.talents.lucky_pull ?? 0;
+    const luckyLv = (save.talents.lucky_pull ?? 0) + dexBonus.extraLuckyLv;
 
     const nextOwned: Record<string, OwnedCard> = {};
     for (const [k, v] of Object.entries(save.owned)) {
@@ -904,20 +924,30 @@ export default function App() {
       }
     }
 
-    setSave((prev) => {
-      const dexSet = new Set(prev.unlockedDex);
-      Object.keys(nextOwned).forEach((id) => dexSet.add(id));
-      return {
-        ...prev,
-        owned: nextOwned,
-        unlockedDex: Array.from(dexSet),
-        dust: prev.dust + dustEarned,
-        packs: {
-          ...prev.packs,
-          [tier]: prev.packs[tier] - toOpen,
-        },
-      };
-    });
+    const prevDexBonus = computeDexBonuses(save.unlockedDex);
+    const nextDexSet = new Set(save.unlockedDex);
+    Object.keys(nextOwned).forEach((id) => nextDexSet.add(id));
+    const nextDexArr = Array.from(nextDexSet);
+    const nextDexBonus = computeDexBonuses(nextDexArr);
+    const newlyAchieved = nextDexBonus.milestones.filter(
+      (m, i) => m.achieved && !prevDexBonus.milestones[i]?.achieved
+    );
+    if (newlyAchieved.length > 0) {
+      const names = newlyAchieved.map((m) => `【${m.title}】`).join(' ');
+      setDexUnlockToast(`📚 图鉴里程碑达成：${names} 永久加成已生效！`);
+      window.setTimeout(() => setDexUnlockToast(null), 4200);
+    }
+
+    setSave((prev) => ({
+      ...prev,
+      owned: nextOwned,
+      unlockedDex: nextDexArr,
+      dust: prev.dust + dustEarned,
+      packs: {
+        ...prev.packs,
+        [tier]: prev.packs[tier] - toOpen,
+      },
+    }));
 
     const mythicCount = results.filter((r) => r.rarity === 'mythic').length;
     const legCount = results.filter((r) => r.rarity === 'legendary').length;
@@ -1242,9 +1272,17 @@ export default function App() {
           <div className="stat-chip" style={{ color: '#c084fc' }}>
             <Sparkles size={15} /> 卡尘: {formatNumber(save.dust)}
           </div>
-          <div className="stat-chip" style={{ color: '#fde68a' }} title="永久解锁图鉴进度（重开保留）">
+          <button
+            className="stat-chip dex-chip-btn"
+            style={{ color: '#fde68a' }}
+            onClick={() => setDexModalOpen(true)}
+            title="点击查看永久图鉴收集里程碑奖励"
+          >
             <Layers size={15} /> 图鉴: {save.unlockedDex.length}/{STAGE1_CARDS.length}
-          </div>
+            {dexBonus.achievedCount > 0 && (
+              <span className="dex-chip-badge">✓{dexBonus.achievedCount}</span>
+            )}
+          </button>
           <div className="stat-chip" style={{ color: '#fb7185' }}>
             <Flame size={15} /> 最高一拳: {formatNumber(save.bestDamage)}
           </div>
@@ -2289,6 +2327,80 @@ export default function App() {
                 ✨ 收下极品，查看完整汇总
               </button>
             )}
+          </div>
+        </div>
+      )}
+
+      {/* Dex Milestone Unlock Toast */}
+      {dexUnlockToast && (
+        <div className="dex-unlock-toast" onClick={() => setDexModalOpen(true)}>
+          {dexUnlockToast}
+        </div>
+      )}
+
+      {/* Dex Collection Milestones Modal */}
+      {dexModalOpen && (
+        <div className="dex-modal-overlay" onClick={() => setDexModalOpen(false)}>
+          <div className="dex-modal-card" onClick={(e) => e.stopPropagation()}>
+            <div className="dex-modal-header">
+              <div>
+                <div className="dex-modal-title">📚 卡牌图鉴 · 永久收集里程碑</div>
+                <div className="dex-modal-sub">
+                  已收集 {save.unlockedDex.length} / {STAGE1_CARDS.length} 张 · 所有已解锁奖励跨轮次永久生效
+                </div>
+              </div>
+              <button className="icon-btn" onClick={() => setDexModalOpen(false)}>
+                关闭
+              </button>
+            </div>
+
+            {/* Active Permanent Bonuses Summary Bar */}
+            <div className="dex-active-summary">
+              <span>总倍率 ×{dexBonus.totalMultBonus.toFixed(2)}</span>
+              <span>基础蓄力 +{dexBonus.flatBaseBonus}</span>
+              <span>暴击 +{Math.round(dexBonus.critChanceBonus * 100)}%</span>
+              <span>爆伤 +{dexBonus.critMultBonus.toFixed(1)}×</span>
+              <span>
+                开局送包 +{dexBonus.startBasicPacks}纸
+                {dexBonus.startGoldPacks > 0 ? ` +${dexBonus.startGoldPacks}金` : ''}
+              </span>
+            </div>
+
+            {/* Four Suits Completion Strip */}
+            <div className="dex-suits-row">
+              {suitDexProgress.map((sp) => {
+                const done = sp.unlocked >= sp.total;
+                const sm = SUIT_META[sp.suit];
+                return (
+                  <div key={sp.suit} className={`dex-suit-pill ${done ? 'done' : ''}`}>
+                    <span style={{ color: sm.color, fontSize: 15 }}>{sm.icon}</span>
+                    <span>
+                      {sm.name} {sp.unlocked}/{sp.total}
+                    </span>
+                    {done && <span className="dex-suit-check">×1.25</span>}
+                  </div>
+                );
+              })}
+            </div>
+
+            {/* Milestones Grid */}
+            <div className="dex-milestone-list">
+              {dexBonus.milestones.map((m) => (
+                <div key={m.id} className={`dex-milestone-item ${m.achieved ? 'achieved' : ''}`}>
+                  <div className="dex-m-icon">{m.icon}</div>
+                  <div className="dex-m-body">
+                    <div className="dex-m-top">
+                      <strong>{m.title}</strong>
+                      <span className={`dex-m-status ${m.achieved ? 'done' : ''}`}>
+                        {m.achieved ? '✓ 已生效' : `${m.current} / ${m.target}`}
+                      </span>
+                    </div>
+                    <div className="dex-m-cond">{m.conditionText}</div>
+                    <div className="dex-m-reward">{m.rewardText}</div>
+                  </div>
+                </div>
+              ))}
+            </div>
           </div>
         </div>
       )}
