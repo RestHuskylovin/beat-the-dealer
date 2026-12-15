@@ -3302,3 +3302,245 @@ body {
   72% { transform: translate(-10px, 4px) rotate(-0.8deg); }
   100% { transform: translateY(-4px) scale(1); }
 }
+
+/* ============================================================================
+   PROGRESSIVE SHADOW-PIXEL SPECTATOR CROWD (v0.8.2)
+   Grows from 0 (Stage 1) up to 14 packed spectators (Stage 8+),
+   with punch shock reactions & shield-break celebration!
+   ============================================================================ */
+.spectator-crowd {
+  position: absolute;
+  top: 20px;
+  left: -108px;
+  right: -108px;
+  height: 215px;
+  z-index: 1;
+  pointer-events: none;
+  overflow: visible;
+}
+
+.crowd-side-glow {
+  position: absolute;
+  bottom: 0;
+  width: 260px;
+  height: 150px;
+  pointer-events: none;
+  opacity: 0.45;
+  transition: opacity 0.35s ease;
+}
+
+.crowd-side-glow.left {
+  left: 0;
+  background: radial-gradient(ellipse at 35% 80%, rgba(56, 189, 248, 0.14) 0%, transparent 70%);
+}
+
+.crowd-side-glow.right {
+  right: 0;
+  background: radial-gradient(ellipse at 65% 80%, rgba(244, 63, 94, 0.14) 0%, transparent 70%);
+}
+
+.spectator-crowd.crowd-celebrating .crowd-side-glow,
+.spectator-crowd.crowd-hyped-mega .crowd-side-glow {
+  opacity: 0.95;
+}
+
+.spectator-slot {
+  position: absolute;
+  transform: translateX(-50%);
+  transform-origin: bottom center;
+  animation: crowdEnter 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.spectator-slot.row-front {
+  width: 66px;
+  z-index: 3;
+  filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.85));
+}
+
+.spectator-slot.row-mid {
+  width: 56px;
+  z-index: 2;
+  opacity: 0.9;
+  filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.8));
+}
+
+.spectator-slot.row-back {
+  width: 46px;
+  z-index: 1;
+  opacity: 0.78;
+}
+
+.spectator-actor {
+  width: 100%;
+  transform-origin: bottom center;
+}
+
+.spectator-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  image-rendering: pixelated;
+}
+
+/* Mood 1: Idle breathing & subtle sway */
+.crowd-idle .spectator-actor {
+  animation: spectatorIdle 2.9s ease-in-out var(--sway-delay, 0s) infinite;
+}
+
+/* Mood 2: Tense lean-in during card cascade */
+.crowd-tense .spectator-actor {
+  animation: spectatorTense 0.7s ease-in-out var(--sway-delay, 0s) infinite alternate;
+}
+
+/* Mood 3: Punch impact cheer (T2-T3) */
+.crowd-hyped .spectator-actor {
+  animation: spectatorJump 0.44s cubic-bezier(0.25, 0.9, 0.35, 1) var(--cheer-delay, 0s) 2;
+}
+
+/* Mood 4: Mega punch shock/hype (T4-T5) */
+.crowd-hyped-mega .spectator-actor {
+  animation: spectatorMegaJump 0.36s cubic-bezier(0.22, 1, 0.36, 1) var(--cheer-delay, 0s) 3;
+}
+
+/* Mood 5: Continuous shield-break rave! */
+.crowd-celebrating .spectator-actor {
+  animation: spectatorCelebrate 0.42s cubic-bezier(0.25, 0.9, 0.35, 1) var(--cheer-delay, 0s) infinite;
+}
+
+/* Glowing eye blink on idle */
+.crowd-idle .spectator-eye {
+  animation: spectatorEyeBlink 4.6s step-end var(--sway-delay, 0s) infinite;
+}
+
+/* Camera flash starburst */
+.camera-flash-star {
+  transform-origin: center;
+  animation: cameraFlashPop 0.32s ease-out infinite alternate;
+}
+
+/* Crisp Pixel Exclamation Bubbles */
+.spectator-bubble {
+  position: absolute;
+  bottom: calc(100% + 2px);
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 2px 6px;
+  font-size: 11px;
+  font-weight: 900;
+  line-height: 1.1;
+  letter-spacing: 0.5px;
+  color: #090c14;
+  background: #fef08a;
+  border: 2px solid #090c14;
+  box-shadow: 0 2px 0 rgba(0, 0, 0, 0.7), 0 0 10px rgba(254, 240, 138, 0.55);
+  white-space: nowrap;
+  animation: bubblePop 0.85s cubic-bezier(0.22, 1, 0.36, 1) var(--cheer-delay, 0s) both;
+}
+
+.spectator-bubble.bubble-mega {
+  background: #fb7185;
+  color: #ffffff;
+  box-shadow: 0 2px 0 rgba(0, 0, 0, 0.75), 0 0 14px rgba(251, 113, 133, 0.75);
+}
+
+.spectator-bubble.bubble-broken {
+  background: linear-gradient(90deg, #fde047, #fb923c);
+  color: #090c14;
+  box-shadow: 0 2px 0 rgba(0, 0, 0, 0.75), 0 0 14px rgba(253, 224, 71, 0.8);
+  animation: bubbleCelebrate 0.65s ease-in-out var(--cheer-delay, 0s) infinite alternate;
+}
+
+/* Shield-Break Pixel Confetti Layer */
+.crowd-confetti-layer {
+  position: absolute;
+  inset: -24px 0 0 0;
+  overflow: visible;
+  pointer-events: none;
+  z-index: 4;
+}
+
+.crowd-confetti-bit {
+  position: absolute;
+  top: 0;
+  width: 6px;
+  height: 6px;
+  box-shadow: 0 0 4px rgba(255, 255, 255, 0.45);
+  animation: confettiDrop 1.4s linear infinite;
+}
+
+@keyframes crowdEnter {
+  0% {
+    opacity: 0;
+    transform: translateX(-50%) translateY(16px) scale(0.86);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0) scale(1);
+  }
+}
+
+@keyframes spectatorIdle {
+  0%, 100% { transform: translateY(0) scaleY(1); }
+  50% { transform: translateY(-2.5px) scaleY(1.02); }
+}
+
+@keyframes spectatorTense {
+  0% { transform: translateY(0) scale(1); }
+  100% { transform: translateY(2px) scale(1.03, 0.97); }
+}
+
+@keyframes spectatorJump {
+  0%, 100% { transform: translateY(0) scale(1); }
+  45% { transform: translateY(-13px) scale(1.06, 0.96); }
+  75% { transform: translateY(2px) scale(0.97, 1.03); }
+}
+
+@keyframes spectatorMegaJump {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  40% { transform: translateY(-20px) scale(1.1) rotate(-4deg); }
+  70% { transform: translateY(-4px) rotate(4deg); }
+}
+
+@keyframes spectatorCelebrate {
+  0%, 100% { transform: translateY(0) rotate(-3deg); }
+  45% { transform: translateY(-18px) scale(1.08) rotate(3deg); }
+}
+
+@keyframes spectatorEyeBlink {
+  0%, 92%, 100% { opacity: 1; }
+  94%, 97% { opacity: 0.15; }
+}
+
+@keyframes cameraFlashPop {
+  0% { opacity: 0.15; transform: scale(0.75); }
+  100% { opacity: 1; transform: scale(1.25); }
+}
+
+@keyframes bubblePop {
+  0% { opacity: 0; transform: translateX(-50%) translateY(8px) scale(0.6); }
+  20% { opacity: 1; transform: translateX(-50%) translateY(-4px) scale(1.1); }
+  75% { opacity: 1; transform: translateX(-50%) translateY(-8px) scale(1); }
+  100% { opacity: 0; transform: translateX(-50%) translateY(-14px) scale(0.9); }
+}
+
+@keyframes bubbleCelebrate {
+  0% { transform: translateX(-50%) translateY(-2px) scale(0.96); }
+  100% { transform: translateX(-50%) translateY(-10px) scale(1.08); }
+}
+
+@keyframes confettiDrop {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0) rotate(0deg);
+  }
+  15% {
+    opacity: 1;
+  }
+  85% {
+    opacity: 0.9;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--drift, 10px), 175px) rotate(270deg);
+  }
+}

@@ -4,6 +4,7 @@ import { ImpactEvent, ImpactFX } from './components/ImpactFX';
 import { PixelBoss } from './components/PixelBoss';
 import { PokerCardFace } from './components/PokerCard';
 import { RichDesc } from './components/RichDesc';
+import { SpectatorCrowd } from './components/SpectatorCrowd';
 import { BOSS_STAGES, CARD_MAP, STAGE1_CARDS } from './data/cards';
 import { getTalentCost, getUnlockedSlotIndices, TALENTS } from './data/talents';
 import {
@@ -1452,6 +1453,14 @@ export default function App() {
               </div>
             </div>
           )}
+
+          {/* Progressive Shadow-Pixel Spectator Crowd (scales with stage + reacts to punches & shield breaks!) */}
+          <SpectatorCrowd
+            stageIdx={save.bossStageIdx}
+            isPunching={isPunching}
+            bossBroken={bossBrokenThisRun}
+            impactEvent={impactEvent}
+          />
 
           {/* Opponent Standing Across the Table */}
           <section className="dealer-across">
