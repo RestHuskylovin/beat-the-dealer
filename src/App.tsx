@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Volume2, VolumeX, RotateCcw, Sparkles, Flame, Layers, Zap, Gift, Lock } from 'lucide-react';
+import { Volume2, VolumeX, RotateCcw, Sparkles, Flame, Layers, Zap, Gift, Lock, ChevronRight } from 'lucide-react';
 import { RichDesc } from './components/RichDesc';
 import { BOSS_STAGES, CARD_MAP, STAGE1_CARDS } from './data/cards';
 import { getTalentCost, getUnlockedSlotIndices, TALENTS } from './data/talents';
@@ -169,6 +169,7 @@ function getSlotCenterPct(idx: number): { x: string; y: string } {
 export default function App() {
   const [save, setSave] = useState<SaveState>(loadSave);
   const [activeTab, setActiveTab] = useState<'packs' | 'collection' | 'talents'>('packs');
+  const [drawerOpen, setDrawerOpen] = useState(false);
   const [selectedCardId, setSelectedCardId] = useState<string | null>(null);
   const [muted, setMuted] = useState(false);
   const [speedMult, setSpeedMult] = useState<1 | 2>(1);
@@ -237,9 +238,17 @@ export default function App() {
 
   useEffect(() => {
     const warm = () => soundFX.warmUp();
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setDrawerOpen(false);
+        setSelectedCardId(null);
+      }
+    };
     window.addEventListener('pointerdown', warm, { once: true });
+    window.addEventListener('keydown', onKeyDown);
     return () => {
       window.removeEventListener('pointerdown', warm);
+      window.removeEventListener('keydown', onKeyDown);
       timersRef.current.forEach((id) => window.clearTimeout(id));
       packTimersRef.current.forEach((id) => window.clearTimeout(id));
       if (packRafRef.current !== null) cancelAnimationFrame(packRafRef.current);
@@ -689,6 +698,9 @@ export default function App() {
         nextBoard[slotIdx] = null;
         return { ...prev, board: nextBoard };
       });
+    } else {
+      setActiveTab('collection');
+      setDrawerOpen(true);
     }
   };
 
@@ -1103,6 +1115,22 @@ export default function App() {
   }, [save.owned]);
 
   const totalPacks = save.packs.basic + save.packs.gold + save.packs.mythic;
+  const affordableTalentCount = useMemo(() => {
+    return TALENTS.filter((t) => {
+      const lv = save.talents[t.id] ?? 0;
+      return lv < t.maxLevel && save.dust >= getTalentCost(t, lv);
+    }).length;
+  }, [save.talents, save.dust]);
+
+  const toggleDrawerTab = (tab: 'packs' | 'collection' | 'talents') => {
+    if (drawerOpen && activeTab === tab) {
+      setDrawerOpen(false);
+    } else {
+      setActiveTab(tab);
+      setDrawerOpen(true);
+    }
+  };
+
   const hpPct = Math.min(100, (lastPunchDamage / bossGoal) * 100);
 
   return (
@@ -1135,10 +1163,9 @@ export default function App() {
         </div>
       </header>
 
-      <div className="main-grid">
-        {/* Left Column: Boss Arena + Formula + 3x3 Grid */}
-        <div>
-          <section className={`boss-arena ${arenaShake ? 'arena-shake' : ''}`}>
+      <div className={`game-stage ${drawerOpen ? 'drawer-shifted' : ''}`}>
+        {/* Left Stage: Boss Arena */}
+        <section className={`boss-arena ${arenaShake ? 'arena-shake' : ''}`}>
             {/* 8-Stage Seal Stepper */}
             <div className="stage-stepper" title={`当前进度：第 ${Math.min(save.bossStageIdx + 1, BOSS_STAGES.length)} / ${BOSS_STAGES.length} 道封印`}>
               {BOSS_STAGES.map((b, i) => (
@@ -1232,6 +1259,7 @@ export default function App() {
                     onClick={() => {
                       setDefeatEvent(null);
                       setActiveTab('talents');
+                      setDrawerOpen(true);
                     }}
                   >
                     ⚡ 先去点天赋树
@@ -1376,7 +1404,7 @@ export default function App() {
             {lastBattleBanner && <div className="toast-banner">{lastBattleBanner}</div>}
           </section>
 
-          <section className="panel">
+          <section className="panel board-stage-panel">
             <div className={`synergy-bar ${synergyLit ? 'synergy-lit' : ''}`}>
               <div>
                 <span className="synergy-badge">
@@ -1537,34 +1565,86 @@ export default function App() {
               </div>
             </div>
           </section>
+      </div>
+
+      {/* Right-Edge Collapsible Drawer Dock (Packs / Collection / Talents) */}
+      {drawerOpen && activeTab !== 'collection' && (
+        <div className="side-drawer-backdrop" onClick={() => setDrawerOpen(false)} />
+      )}
+
+      <aside className={`side-drawer ${drawerOpen ? 'open' : ''}`}>
+        {/* Floating Vertical Handle Tabs pinned to right edge */}
+        <div className="right-edge-dock">
+          <button
+            key={`dock-packs-${packTabPulse}`}
+            className={`edge-tab ${drawerOpen && activeTab === 'packs' ? 'active' : ''} ${packTabPulse > 0 ? 'pack-pulse' : ''}`}
+            onClick={() => toggleDrawerTab('packs')}
+            title="狂撕卡包"
+          >
+            <Gift size={18} />
+            <span className="edge-tab-label">卡包</span>
+            {totalPacks > 0 && <span className="edge-badge">{totalPacks}</span>}
+          </button>
+
+          <button
+            className={`edge-tab ${drawerOpen && activeTab === 'collection' ? 'active' : ''}`}
+            onClick={() => toggleDrawerTab('collection')}
+            title="我的卡库"
+          >
+            <Layers size={18} />
+            <span className="edge-tab-label">卡库</span>
+            <span className="edge-badge subtle">{Object.keys(save.owned).length}</span>
+          </button>
+
+          <button
+            className={`edge-tab ${drawerOpen && activeTab === 'talents' ? 'active' : ''} ${affordableTalentCount > 0 ? 'talent-ready' : ''}`}
+            onClick={() => toggleDrawerTab('talents')}
+            title="全局天赋树"
+          >
+            <Zap size={18} />
+            <span className="edge-tab-label">天赋</span>
+            {affordableTalentCount > 0 && <span className="edge-badge gold">{affordableTalentCount}</span>}
+          </button>
         </div>
 
-        {/* Right Column: Packs / Collection / Talents */}
-        <section className="panel">
-          <div className="tabs">
+        {/* Drawer Body */}
+        <div className="side-drawer-body">
+          <div className="side-drawer-header">
+            <div className="tabs" style={{ flex: 1, marginBottom: 0 }}>
+              <button
+                key={`packs-tab-${packTabPulse}`}
+                className={`tab-btn ${activeTab === 'packs' ? 'active' : ''} ${packTabPulse > 0 ? 'pack-pulse' : ''}`}
+                onClick={() => setActiveTab('packs')}
+              >
+                <Gift size={14} style={{ verticalAlign: -2, marginRight: 4 }} />
+                卡包 ({totalPacks})
+              </button>
+              <button
+                className={`tab-btn ${activeTab === 'collection' ? 'active' : ''}`}
+                onClick={() => setActiveTab('collection')}
+              >
+                <Layers size={14} style={{ verticalAlign: -2, marginRight: 4 }} />
+                卡库
+              </button>
+              <button
+                className={`tab-btn ${activeTab === 'talents' ? 'active' : ''}`}
+                onClick={() => setActiveTab('talents')}
+              >
+                <Zap size={14} style={{ verticalAlign: -2, marginRight: 4 }} />
+                天赋
+              </button>
+            </div>
             <button
-              key={`packs-tab-${packTabPulse}`}
-              className={`tab-btn ${activeTab === 'packs' ? 'active' : ''} ${packTabPulse > 0 ? 'pack-pulse' : ''}`}
-              onClick={() => setActiveTab('packs')}
+              className="drawer-close-btn"
+              onClick={() => setDrawerOpen(false)}
+              title="收起右侧栏 (ESC)"
             >
-              <Gift size={14} style={{ verticalAlign: -2, marginRight: 4 }} />
-              狂撕卡包 ({totalPacks})
-            </button>
-            <button
-              className={`tab-btn ${activeTab === 'collection' ? 'active' : ''}`}
-              onClick={() => setActiveTab('collection')}
-            >
-              <Layers size={14} style={{ verticalAlign: -2, marginRight: 4 }} />
-              我的卡库
-            </button>
-            <button
-              className={`tab-btn ${activeTab === 'talents' ? 'active' : ''}`}
-              onClick={() => setActiveTab('talents')}
-            >
-              <Zap size={14} style={{ verticalAlign: -2, marginRight: 4 }} />
-              全局天赋树
+              <ChevronRight size={16} />
+              收起
             </button>
           </div>
+
+          <div className="side-drawer-scroll">
 
           {activeTab === 'packs' && (
             <div>
@@ -1918,8 +1998,9 @@ export default function App() {
               })}
             </div>
           )}
-        </section>
-      </div>
+          </div>
+        </div>
+      </aside>
 
       {/* Bulk-Open Floating High-Rarity Showcase */}
       {bulkShowcase && (
