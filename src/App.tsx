@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Volume2, VolumeX, RotateCcw, Sparkles, Flame, Layers, Zap, Gift, Lock, ChevronRight } from 'lucide-react';
+import { PixelBoss } from './components/PixelBoss';
 import { RichDesc } from './components/RichDesc';
 import { BOSS_STAGES, CARD_MAP, STAGE1_CARDS } from './data/cards';
 import { getTalentCost, getUnlockedSlotIndices, TALENTS } from './data/talents';
@@ -266,12 +267,14 @@ export default function App() {
 
     const addBatch = (tier: PackTier, count: number, cap: number) => {
       const n = Math.min(cap, count);
+      const originX = rect.width * 0.5;
+      const originY = 128;
       for (let i = 0; i < n; i++) {
-        const speedX = 140 + Math.random() * 290;
-        const speedY = -(240 + Math.random() * 220);
+        const speedX = (Math.random() - 0.5) * 560;
+        const speedY = -(220 + Math.random() * 240);
         packParticlesRef.current.push({
-          x: 56 + (Math.random() - 0.5) * 18,
-          y: 66 + (Math.random() - 0.5) * 14,
+          x: originX + (Math.random() - 0.5) * 44,
+          y: originY + (Math.random() - 0.5) * 20,
           vx: speedX,
           vy: speedY,
           rot: (Math.random() - 0.5) * 0.6,
@@ -1134,7 +1137,11 @@ export default function App() {
   const hpPct = Math.min(100, (lastPunchDamage / bossGoal) * 100);
 
   return (
-    <div className="app-shell">
+    <div className="app-shell casino-room">
+      {/* Overhead Hanging Lamp Spotlight & Room Vignette */}
+      <div className={`room-spotlight ${arenaShake ? 'lamp-sway' : ''}`} />
+      <div className="room-vignette" />
+
       {/* Top Bar */}
       <header className="topbar">
         <div className="brand">
@@ -1277,170 +1284,172 @@ export default function App() {
           </div>
         </aside>
 
-        {/* Center Main Stage: Top Boss Arena + Bottom 3x3 Board */}
-        <main className="battle-stage">
-          <section className={`boss-arena stage-top ${arenaShake ? 'arena-shake' : ''}`}>
-            {showFist && (
-              <>
-                <div className="punch-flash" />
-                <div className="punch-shockwave" />
-                <div className="punch-fist-overlay">
-                  <span className="punch-fist-icon">👊</span>
-                </div>
-              </>
-            )}
+        {/* Center Main Stage: First-Person Buckshot-Style Boss Across Perspective Poker Table */}
+        <main className={`battle-stage first-person-room ${arenaShake ? 'arena-shake' : ''}`}>
+          {/* Full-Stage FX Layer (Fist Slam, Shockwave, 60fps Pack Fountain, Floating Damage) */}
+          {showFist && (
+            <>
+              <div className="punch-flash" />
+              <div className="punch-shockwave" />
+              <div className="punch-fist-overlay">
+                <span className="punch-fist-icon">👊</span>
+              </div>
+            </>
+          )}
+          <canvas ref={packCanvasRef} className="pack-burst-canvas" />
+          {lootPillText && <div className="pack-loot-pill">{lootPillText}</div>}
 
-            {/* 60fps Canvas Pack Fountain */}
-            <canvas ref={packCanvasRef} className="pack-burst-canvas" />
+          <div className="floating-layer">
+            {floatingTexts.map((f) => (
+              <div
+                key={f.id}
+                className={`floating-dmg ${f.isCrit ? 'crit' : ''} ${f.isMythic ? 'mythic' : ''}`}
+                style={{ left: `${f.x}%`, top: `${f.y}%` }}
+              >
+                {f.text}
+              </div>
+            ))}
+          </div>
 
-            {lootPillText && <div className="pack-loot-pill">{lootPillText}</div>}
-
-            {/* Stage Clear / Next Boss Promotion Overlay (Manual Dismiss!) */}
-            {stageUpEvent && (
-              <div className="stage-up-overlay">
-                <div className="stage-up-title">
-                  {stageUpEvent.isAllClear ? '👑 第 1 关彻底通关！' : '💥 封印击碎 · STAGE CLEAR!'}
-                </div>
-                <div style={{ fontSize: 13, color: '#cbd5e1', marginTop: 4 }}>
-                  已轰飞【{stageUpEvent.clearedName}】
-                  {stageUpEvent.bonusText ? ` · 破盾加赠：${stageUpEvent.bonusText}` : ''}
-                </div>
-                <div className="stage-up-next">
-                  <span style={{ fontSize: 28 }}>{stageUpEvent.nextAvatar}</span>
-                  <div style={{ textAlign: 'left' }}>
-                    <div style={{ fontSize: 11, color: '#fbbf24', fontWeight: 700 }}>
-                      {stageUpEvent.isAllClear ? '已开启无尽刷分挑战' : '⚠️ 下一位发牌员登场'}
-                    </div>
-                    <div style={{ fontSize: 15, fontWeight: 800 }}>
-                      {stageUpEvent.nextName} · 破盾目标 {formatNumber(stageUpEvent.nextGoal)}
-                    </div>
+          {/* Stage Clear / Next Boss Promotion Overlay (Manual Dismiss!) */}
+          {stageUpEvent && (
+            <div className="stage-up-overlay">
+              <div className="stage-up-title">
+                {stageUpEvent.isAllClear ? '👑 第 1 关彻底通关！' : '💥 封印击碎 · STAGE CLEAR!'}
+              </div>
+              <div style={{ fontSize: 13, color: '#cbd5e1', marginTop: 4 }}>
+                已轰飞【{stageUpEvent.clearedName}】
+                {stageUpEvent.bonusText ? ` · 破盾加赠：${stageUpEvent.bonusText}` : ''}
+              </div>
+              <div className="stage-up-next">
+                <span style={{ fontSize: 28 }}>{stageUpEvent.nextAvatar}</span>
+                <div style={{ textAlign: 'left' }}>
+                  <div style={{ fontSize: 11, color: '#fbbf24', fontWeight: 700 }}>
+                    {stageUpEvent.isAllClear ? '已开启无尽刷分挑战' : '⚠️ 下一位发牌员登场'}
+                  </div>
+                  <div style={{ fontSize: 15, fontWeight: 800 }}>
+                    {stageUpEvent.nextName} · 破盾目标 {formatNumber(stageUpEvent.nextGoal)}
                   </div>
                 </div>
+              </div>
+              <button
+                className="pack-btn primary"
+                style={{ marginTop: 12, padding: '8px 22px', fontSize: 13 }}
+                onClick={() => {
+                  setStageUpEvent(null);
+                  setSave((prev) => ({
+                    ...prev,
+                    bossStageIdx: prev.bossStageIdx + 1,
+                    punchesLeft: 3 + (prev.talents.extra_punches ?? 0),
+                  }));
+                  setBossBrokenThisRun(false);
+                  setLastPunchDamage(0);
+                  setBossEnterTick((t) => t + 1);
+                }}
+              >
+                🔥 迎接下一位发牌员（出拳回满）
+              </button>
+            </div>
+          )}
+
+          {/* Roguelike Defeat Overlay */}
+          {defeatEvent && (
+            <div className="defeat-overlay">
+              <div className="defeat-title">💀 拳数耗尽 · 被发牌员踢出牌桌！</div>
+              <div className="defeat-stats">
+                <div>
+                  止步于：<strong>第 {defeatEvent.stageNum} 道封印 · {defeatEvent.bossName}</strong>
+                </div>
+                <div>
+                  本轮最高一拳：<strong>{formatNumber(defeatEvent.runBest)}</strong>
+                </div>
+                <div style={{ color: '#d8b4fe' }}>
+                  未拆卡包已折算为永久卡尘：<strong>+{formatNumber(defeatEvent.convertedDust)} 尘</strong>
+                </div>
+                <div style={{ fontSize: 11.5, color: '#94a3b8', marginTop: 4 }}>
+                  所有卡尘、全局天赋树与图鉴进度均永久保留！
+                </div>
+              </div>
+              <div style={{ display: 'flex', gap: 10, marginTop: 14 }}>
                 <button
-                  className="pack-btn primary"
-                  style={{ marginTop: 12, padding: '8px 22px', fontSize: 13 }}
+                  className="icon-btn"
+                  style={{ padding: '9px 16px', fontSize: 13 }}
                   onClick={() => {
-                    setStageUpEvent(null);
-                    setSave((prev) => ({
-                      ...prev,
-                      bossStageIdx: prev.bossStageIdx + 1,
-                      punchesLeft: 3 + (prev.talents.extra_punches ?? 0),
-                    }));
-                    setBossBrokenThisRun(false);
-                    setLastPunchDamage(0);
-                    setBossEnterTick((t) => t + 1);
+                    setDefeatEvent(null);
+                    setActiveTab('talents');
+                    setDrawerOpen(true);
                   }}
                 >
-                  🔥 迎接下一位发牌员（出拳回满）
+                  ⚡ 先去点天赋树
+                </button>
+                <button
+                  className="pack-btn primary"
+                  style={{ padding: '9px 18px', fontSize: 13 }}
+                  onClick={startNewRoguelikeRun}
+                >
+                  🔄 立刻开启新一轮挑战
                 </button>
               </div>
-            )}
-
-            {/* Roguelike Defeat Overlay */}
-            {defeatEvent && (
-              <div className="defeat-overlay">
-                <div className="defeat-title">💀 拳数耗尽 · 被发牌员踢出牌桌！</div>
-                <div className="defeat-stats">
-                  <div>
-                    止步于：<strong>第 {defeatEvent.stageNum} 道封印 · {defeatEvent.bossName}</strong>
-                  </div>
-                  <div>
-                    本轮最高一拳：<strong>{formatNumber(defeatEvent.runBest)}</strong>
-                  </div>
-                  <div style={{ color: '#d8b4fe' }}>
-                    未拆卡包已折算为永久卡尘：<strong>+{formatNumber(defeatEvent.convertedDust)} 尘</strong>
-                  </div>
-                  <div style={{ fontSize: 11.5, color: '#94a3b8', marginTop: 4 }}>
-                    所有卡尘、全局天赋树与图鉴进度均永久保留！
-                  </div>
-                </div>
-                <div style={{ display: 'flex', gap: 10, marginTop: 14 }}>
-                  <button
-                    className="icon-btn"
-                    style={{ padding: '9px 16px', fontSize: 13 }}
-                    onClick={() => {
-                      setDefeatEvent(null);
-                      setActiveTab('talents');
-                      setDrawerOpen(true);
-                    }}
-                  >
-                    ⚡ 先去点天赋树
-                  </button>
-                  <button
-                    className="pack-btn primary"
-                    style={{ padding: '9px 18px', fontSize: 13 }}
-                    onClick={startNewRoguelikeRun}
-                  >
-                    🔄 立刻开启新一轮挑战
-                  </button>
-                </div>
-              </div>
-            )}
-
-            <div className="floating-layer">
-              {floatingTexts.map((f) => (
-                <div
-                  key={f.id}
-                  className={`floating-dmg ${f.isCrit ? 'crit' : ''} ${f.isMythic ? 'mythic' : ''}`}
-                  style={{ left: `${f.x}%`, top: `${f.y}%` }}
-                >
-                  {f.text}
-                </div>
-              ))}
             </div>
+          )}
 
-            <div className="boss-header">
-              <div
-                key={bossEnterTick}
-                className={`boss-avatar ${arenaShake ? 'hit hit-flash' : ''} ${bossEnterTick > 0 ? 'boss-enter' : ''}`}
-              >
-                {currentBoss.avatar}
-              </div>
-              <div className="boss-info">
-                <div className="boss-name-row">
-                  <span className="boss-name">
-                    {isEndless
-                      ? `无尽·卡包之神 Lv.${save.bossStageIdx - BOSS_STAGES.length + 1}`
-                      : currentBoss.name}
-                  </span>
-                  <span className="boss-title">
-                    {isEndless ? '无尽刷分模式' : currentBoss.title}
-                  </span>
-                </div>
-                <div className="boss-taunt">
-                  {bossBrokenThisRun
-                    ? currentBoss.tauntBroken
-                    : isPunching
-                      ? currentBoss.tauntHit
-                      : currentBoss.tauntIdle}
-                </div>
-              </div>
-            </div>
-
-            <div className="hp-bar-wrap" style={{ marginTop: 12 }}>
-              <div className="hp-bar-labels">
-                <span>上拳伤害：{formatNumber(lastPunchDamage)}</span>
-                <span>
-                  破盾目标：{formatNumber(bossGoal)} ({hpPct.toFixed(1)}%)
+          {/* Opponent Standing Across the Table */}
+          <section className="dealer-across">
+            <div className="dealer-hud-plate">
+              <div className="dealer-name-line">
+                <span className="boss-name">
+                  {isEndless
+                    ? `无尽·卡包之神 Lv.${save.bossStageIdx - BOSS_STAGES.length + 1}`
+                    : currentBoss.name}
+                </span>
+                <span className="boss-title">
+                  {isEndless ? '无尽刷分模式' : currentBoss.title}
                 </span>
               </div>
-              <div className="hp-bar-track">
-                <div className="hp-bar-fill" style={{ width: `${hpPct}%` }} />
+              <div className="dealer-hp-wrap">
+                <div className="hp-bar-track dealer-hp-track">
+                  <div className="hp-bar-fill" style={{ width: `${hpPct}%` }} />
+                </div>
+                <div className="hp-bar-labels" style={{ marginTop: 3 }}>
+                  <span>上拳：{formatNumber(lastPunchDamage)}</span>
+                  <span>
+                    护盾：{formatNumber(bossGoal)} ({hpPct.toFixed(1)}%)
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            <div className="dealer-center-stage">
+              <div key={bossEnterTick} className={bossEnterTick > 0 ? 'boss-enter' : ''}>
+                <PixelBoss
+                  stageIdx={save.bossStageIdx}
+                  isHit={arenaShake}
+                  isBroken={bossBrokenThisRun}
+                />
+              </div>
+              <div className="dealer-speech-bubble">
+                {bossBrokenThisRun
+                  ? currentBoss.tauntBroken
+                  : isPunching
+                    ? currentBoss.tauntHit
+                    : currentBoss.tauntIdle}
               </div>
             </div>
           </section>
 
-          <section className="panel board-stage-panel">
-            <div className="board-header" style={{ marginBottom: 10 }}>
-              <strong style={{ fontSize: 14 }}>
-                3×3 蓄力棋盘 ({unlockedSlots.size}/9 格已解锁 · 按 #1→#9 顺序点亮)
-              </strong>
-              <span style={{ fontSize: 12, color: '#94a3b8' }}>
-                {selectedCardId
-                  ? `👉 点击格子放入【${CARD_MAP[selectedCardId]?.name}】`
-                  : '拖拽换位 / 点击空位打开阵容'}
-              </span>
-            </div>
+          {/* 3D Perspective Pixel Gambling Table */}
+          <section className="table-perspective-wrap">
+            <div className="poker-table-surface">
+              <div className="table-felt-inlay" />
+              <div className="table-watermark">♠ ♥ ♦ ♣</div>
+              <div className="table-top-label">
+                <span>街头扑克赌桌 · 3×3 蓄力盘 ({unlockedSlots.size}/9)</span>
+                <span style={{ color: selectedCardId ? '#fde047' : '#86efac' }}>
+                  {selectedCardId
+                    ? `👉 点击桌格放入【${CARD_MAP[selectedCardId]?.name}】`
+                    : '按 #1→#9 点亮 · 拖拽换位 / 点空位开阵容'}
+                </span>
+              </div>
 
             <div className="board-wrap">
               {activeSlot !== null && linkedSlots.length > 0 && (
@@ -1579,6 +1588,7 @@ export default function App() {
                 );
               })}
               </div>
+            </div>
             </div>
           </section>
         </main>
