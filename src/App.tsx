@@ -27,6 +27,7 @@ interface SaveState {
   dust: number;
   talents: Record<string, number>;
   bossStageIdx: number;
+  maxStageIdxReached: number;
   punchesLeft: number;
   bestDamage: number;
   runBestDamage: number;
@@ -62,6 +63,7 @@ const INITIAL_SAVE: SaveState = {
   dust: 10,
   talents: {},
   bossStageIdx: 0,
+  maxStageIdxReached: 0,
   punchesLeft: 3,
   bestDamage: 0,
   runBestDamage: 0,
@@ -83,9 +85,12 @@ function loadSave(): SaveState {
       ...Object.keys(owned),
     ]);
     const maxP = 3 + (parsed.talents?.extra_punches ?? 0);
+    const loadedStageIdx = parsed.bossStageIdx ?? 0;
+    const loadedMaxStage = Math.max(parsed.maxStageIdxReached ?? 0, loadedStageIdx);
     return {
       ...INITIAL_SAVE,
       ...parsed,
+      maxStageIdxReached: loadedMaxStage,
       packs: { ...INITIAL_SAVE.packs, ...(parsed.packs ?? {}) },
       owned,
       unlockedDex: Array.from(dexSet),
@@ -1179,6 +1184,10 @@ export default function App() {
   }, [save.owned]);
 
   const totalPacks = save.packs.basic + save.packs.gold + save.packs.mythic;
+  const highestStageIdx = Math.max(save.maxStageIdxReached ?? 0, save.bossStageIdx);
+  const canBulkBasic = highestStageIdx >= 3; // Stage 4+
+  const canBulkGold = highestStageIdx >= 6; // Stage 7+
+  const canBulkMythic = highestStageIdx >= 7; // Stage 8+
   const affordableTalentCount = useMemo(() => {
     return TALENTS.filter((t) => {
       const lv = save.talents[t.id] ?? 0;
@@ -1394,11 +1403,15 @@ export default function App() {
                 style={{ marginTop: 12, padding: '8px 22px', fontSize: 13 }}
                 onClick={() => {
                   setStageUpEvent(null);
-                  setSave((prev) => ({
-                    ...prev,
-                    bossStageIdx: prev.bossStageIdx + 1,
-                    punchesLeft: 3 + (prev.talents.extra_punches ?? 0),
-                  }));
+                  setSave((prev) => {
+                    const nextIdx = prev.bossStageIdx + 1;
+                    return {
+                      ...prev,
+                      bossStageIdx: nextIdx,
+                      maxStageIdxReached: Math.max(prev.maxStageIdxReached ?? 0, nextIdx),
+                      punchesLeft: 3 + (prev.talents.extra_punches ?? 0),
+                    };
+                  });
                   setBossBrokenThisRun(false);
                   setLastPunchDamage(0);
                   setBossEnterTick((t) => t + 1);
@@ -1736,10 +1749,11 @@ export default function App() {
                   </button>
                   <button
                     className="pack-btn"
-                    disabled={save.packs.basic <= 0}
-                    onClick={() => openPacks('basic', save.packs.basic, true)}
+                    disabled={!canBulkBasic || save.packs.basic <= 0}
+                    onClick={() => canBulkBasic && openPacks('basic', save.packs.basic, true)}
+                    title={canBulkBasic ? '一键全撕所有街头纸包' : '历史到达第 4 关永久解锁纸包全撕'}
                   >
-                    全撕 ({save.packs.basic})
+                    {canBulkBasic ? `全撕 (${save.packs.basic})` : '🔒 第4关解锁'}
                   </button>
                 </div>
 
@@ -1756,10 +1770,11 @@ export default function App() {
                   </button>
                   <button
                     className="pack-btn"
-                    disabled={save.packs.gold <= 0}
-                    onClick={() => openPacks('gold', save.packs.gold, true)}
+                    disabled={!canBulkGold || save.packs.gold <= 0}
+                    onClick={() => canBulkGold && openPacks('gold', save.packs.gold, true)}
+                    title={canBulkGold ? '一键全撕所有镀金卡包' : '历史到达第 7 关永久解锁金包全撕'}
                   >
-                    全撕 ({save.packs.gold})
+                    {canBulkGold ? `全撕 (${save.packs.gold})` : '🔒 第7关解锁'}
                   </button>
                 </div>
 
@@ -1776,10 +1791,11 @@ export default function App() {
                   </button>
                   <button
                     className="pack-btn"
-                    disabled={save.packs.mythic <= 0}
-                    onClick={() => openPacks('mythic', save.packs.mythic, true)}
+                    disabled={!canBulkMythic || save.packs.mythic <= 0}
+                    onClick={() => canBulkMythic && openPacks('mythic', save.packs.mythic, true)}
+                    title={canBulkMythic ? '一键全撕所有彩光神包' : '历史到达第 8 关永久解锁彩包全撕'}
                   >
-                    全撕 ({save.packs.mythic})
+                    {canBulkMythic ? `全撕 (${save.packs.mythic})` : '🔒 第8关解锁'}
                   </button>
                 </div>
               </div>
