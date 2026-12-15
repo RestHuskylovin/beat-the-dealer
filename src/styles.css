@@ -661,44 +661,210 @@ body {
   50% { opacity: 0.72; }
 }
 
-.poker-corner-tl {
+/* Unified Pure Pixel Playing Card Face (NO Chinese text on card face!) */
+.poker-face-root {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.pf-corner {
   position: absolute;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  line-height: 1;
+  gap: 1px;
+}
+
+.pf-tl {
   top: 10px;
   left: 11px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  line-height: 1;
-  gap: 1px;
-  pointer-events: none;
 }
 
-.poker-corner-br {
-  position: absolute;
+.pf-br {
   bottom: 10px;
   right: 11px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  line-height: 1;
-  gap: 1px;
   transform: rotate(180deg);
-  pointer-events: none;
 }
 
-.poker-rank {
+.pf-rank {
   font-size: 9.5px;
   font-weight: 900;
   letter-spacing: -0.5px;
 }
 
-.poker-center-pip {
+.pf-suit-mini {
+  width: 8px;
+  height: 8px;
+  image-rendering: pixelated;
+  display: block;
+}
+
+.pf-center {
   position: absolute;
   inset: 0;
   display: flex;
   align-items: center;
   justify-content: center;
+}
+
+.pf-suit-hero {
+  width: 22px;
+  height: 22px;
+  image-rendering: pixelated;
+  display: block;
+}
+
+/* Small size (Bulk Pull Summary Grid) */
+.poker-face-sm .pf-tl { top: 8px; left: 9px; }
+.poker-face-sm .pf-br { bottom: 8px; right: 9px; }
+.poker-face-sm .pf-rank { font-size: 9px; }
+.poker-face-sm .pf-suit-mini { width: 7px; height: 7px; }
+.poker-face-sm .pf-suit-hero { width: 20px; height: 20px; }
+
+/* Large size (3D Single-Pack Flip & Bulk High-Rarity Showcase) */
+.poker-face-lg .pf-tl { top: 14px; left: 15px; gap: 2px; }
+.poker-face-lg .pf-br { bottom: 14px; right: 15px; gap: 2px; }
+.poker-face-lg .pf-rank { font-size: 16px; }
+.poker-face-lg .pf-suit-mini { width: 13px; height: 13px; }
+.poker-face-lg .pf-suit-hero { width: 42px; height: 42px; }
+
+/* Pure Playing Card Front in 3D Pack Reveal */
+.pure-poker-front {
+  padding: 0 !important;
+  border: none !important;
+  overflow: visible !important;
+}
+
+/* Pure Playing Card in Bulk Pull Results */
+.pull-results {
+  grid-template-columns: repeat(auto-fill, minmax(72px, 72px)) !important;
+  justify-content: center;
+  gap: 10px !important;
+}
+
+.pure-poker-pull {
+  position: relative;
+  width: 72px;
+  height: 92px;
+  padding: 0 !important;
+  border: none !important;
+  background-color: transparent !important;
+  box-shadow: 0 5px 10px rgba(0, 0, 0, 0.55);
+  transition: transform 0.14s ease;
+}
+
+.pure-poker-pull:hover {
+  transform: translateY(-4px) scale(1.06);
+  z-index: 5;
+}
+
+/* Collection Binder Grid (4 pure playing cards per row!) */
+.poker-binder-grid {
+  display: grid !important;
+  grid-template-columns: repeat(4, 78px) !important;
+  justify-content: center;
+  gap: 12px 14px !important;
+  padding: 4px 0 12px;
+}
+
+.binder-cell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.binder-card {
+  position: relative;
+  width: 78px;
+  height: 98px;
+  border-radius: 6px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.14s ease, box-shadow 0.14s ease;
+}
+
+.binder-card.owned {
+  box-shadow: 0 5px 12px rgba(0, 0, 0, 0.6);
+}
+
+.binder-card.owned:hover {
+  transform: translateY(-4px) scale(1.05);
+  z-index: 6;
+}
+
+.binder-card.selected {
+  transform: translateY(-5px) scale(1.07);
+  box-shadow: 0 0 0 2.5px #fde047, 0 0 18px rgba(251, 191, 36, 0.7) !important;
+  z-index: 8;
+}
+
+.binder-card.on-board {
+  box-shadow: 0 0 0 2px #38bdf8, 0 6px 12px rgba(0, 0, 0, 0.6);
+}
+
+.binder-card.unowned {
+  background: rgba(15, 23, 42, 0.65);
+  border: 1.5px dashed rgba(255, 255, 255, 0.12);
+  cursor: default;
+  opacity: 0.45;
+}
+
+.binder-locked-q {
+  font-size: 22px;
+  font-weight: 900;
+  color: #475569;
+}
+
+.binder-sell-pill {
+  padding: 2px 7px;
+  border-radius: 999px;
+  border: 1px solid rgba(244, 63, 94, 0.45);
+  background: rgba(127, 29, 29, 0.65);
+  color: #fecdd3;
+  font-size: 10px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: all 0.12s;
+}
+
+.binder-sell-pill:hover {
+  background: #e11d48;
+  color: #fff;
+}
+
+/* Tiny external status badge on card corner (no Chinese text on card face!) */
+.card-corner-pill {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  padding: 1px 5px;
+  border-radius: 999px;
+  font-size: 9px;
+  font-weight: 900;
+  z-index: 5;
+  border: 1.5px solid #090c14;
   pointer-events: none;
+}
+
+.card-corner-pill.new {
+  background: #f59e0b;
+  color: #090c14;
+}
+
+.card-corner-pill.dust {
+  background: #7e22ce;
+  color: #f3e8ff;
+}
+
+.card-corner-pill.equipped {
+  background: #0284c7;
+  color: #ffffff;
 }
 
 .empty-card-outline {
@@ -706,20 +872,6 @@ body {
   font-weight: 700;
   color: rgba(167, 243, 208, 0.45);
   text-align: center;
-}
-
-.pixel-suit-mini {
-  width: 8px;
-  height: 8px;
-  image-rendering: pixelated;
-  display: inline-block;
-}
-
-.pixel-suit-hero {
-  width: 22px;
-  height: 22px;
-  image-rendering: pixelated;
-  display: inline-block;
 }
 
 .poker-table-surface .board-slot.unlocked:hover {

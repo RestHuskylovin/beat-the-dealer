@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Volume2, VolumeX, RotateCcw, Sparkles, Flame, Layers, Zap, Gift, Lock, ChevronRight } from 'lucide-react';
 import { PixelBoss } from './components/PixelBoss';
+import { PokerCardFace } from './components/PokerCard';
 import { RichDesc } from './components/RichDesc';
 import { BOSS_STAGES, CARD_MAP, STAGE1_CARDS } from './data/cards';
 import { getTalentCost, getUnlockedSlotIndices, TALENTS } from './data/talents';
@@ -1598,59 +1599,7 @@ export default function App() {
                     )}
 
                     {def && own && rar ? (
-                      <>
-                        <div className="poker-corner-tl">
-                          <span
-                            className="poker-rank"
-                            style={{
-                              color:
-                                def.suit === 'heart'
-                                  ? '#dc2626'
-                                  : def.suit === 'diamond'
-                                    ? '#0284c7'
-                                    : def.suit === 'club'
-                                      ? '#15803d'
-                                      : '#18181b',
-                            }}
-                          >
-                            {def.symbol.replace(/[♠♥♦♣]/g, '') || '★'}
-                          </span>
-                          <img
-                            src={`/assets/cards/suit_${def.suit}.png`}
-                            alt=""
-                            className="pixel-suit-mini"
-                          />
-                        </div>
-                        <div className="poker-center-pip">
-                          <img
-                            src={`/assets/cards/suit_${def.suit}.png`}
-                            alt=""
-                            className="pixel-suit-hero"
-                          />
-                        </div>
-                        <div className="poker-corner-br">
-                          <span
-                            className="poker-rank"
-                            style={{
-                              color:
-                                def.suit === 'heart'
-                                  ? '#dc2626'
-                                  : def.suit === 'diamond'
-                                    ? '#0284c7'
-                                    : def.suit === 'club'
-                                      ? '#15803d'
-                                      : '#18181b',
-                            }}
-                          >
-                            {def.symbol.replace(/[♠♥♦♣]/g, '') || '★'}
-                          </span>
-                          <img
-                            src={`/assets/cards/suit_${def.suit}.png`}
-                            alt=""
-                            className="pixel-suit-mini"
-                          />
-                        </div>
-                      </>
+                      <PokerCardFace def={def} size="md" />
                     ) : (
                       <span className="empty-card-outline">#{idx + 1}</span>
                     )}
@@ -1878,10 +1827,10 @@ export default function App() {
                               </div>
                             </div>
 
-                            {/* Front of card (revealed after 3D flip!) */}
+                            {/* Front of card (pure playing-card face, NO Chinese text!) */}
                             <div
-                              className={`flip-face flip-front pixel-card-frame ${
-                                rc.result.rarity === 'mythic' ? 'mythic-front' : rc.result.rarity === 'legendary' ? 'legendary-shimmer' : ''
+                              className={`flip-face flip-front pixel-card-frame pure-poker-front ${
+                                rc.result.rarity === 'mythic' ? 'mythic-glow' : rc.result.rarity === 'legendary' ? 'legendary-shimmer' : ''
                               }`}
                               style={{
                                 backgroundImage: `url(/assets/cards/frame_${rc.result.rarity}.png)`,
@@ -1889,56 +1838,17 @@ export default function App() {
                               }}
                               onMouseEnter={(e) => {
                                 if (isFlipped) {
-                                  setHoveredCard({ cardId: def.id, x: e.clientX, y: e.clientY });
-                                }
-                              }}
-                              onMouseMove={(e) => {
-                                if (isFlipped) {
-                                  setHoveredCard({ cardId: def.id, x: e.clientX, y: e.clientY });
+                                  const rect = e.currentTarget.getBoundingClientRect();
+                                  setHoveredCard({ cardId: def.id, x: rect.left - 275, y: rect.top });
                                 }
                               }}
                               onMouseLeave={() => setHoveredCard(null)}
                             >
-                              <div style={{ fontSize: 10.5, color: '#334155', fontWeight: 900 }}>
-                                {rc.result.isNew
-                                  ? '🆕 NEW! '
-                                  : rc.result.leveledUp
-                                    ? '⬆️ 升星! '
-                                    : rc.result.autoDusted
-                                      ? '♻️ 分解 '
-                                      : ''}
-                                [{finalRar.label}]
-                              </div>
-                              <div
-                                style={{
-                                  display: 'flex',
-                                  alignItems: 'center',
-                                  justifyContent: 'center',
-                                  gap: 4,
-                                  fontSize: 22,
-                                  fontWeight: 900,
-                                  color:
-                                    def.suit === 'heart'
-                                      ? '#dc2626'
-                                      : def.suit === 'diamond'
-                                        ? '#0284c7'
-                                        : def.suit === 'club'
-                                          ? '#15803d'
-                                          : '#18181b',
-                                }}
-                              >
-                                <img
-                                  src={`/assets/cards/suit_${def.suit}.png`}
-                                  alt=""
-                                  className="pixel-suit-hero"
-                                />
-                                <span>{def.symbol.replace(/[♠♥♦♣]/g, '') || ''}</span>
-                              </div>
-                              <div style={{ fontSize: 12.5, fontWeight: 900, color: '#18181b' }}>{def.name}</div>
-                              <div style={{ fontSize: 10, color: '#475569', fontWeight: 700 }}>
-                                {ROLE_LABEL[def.role]}
-                                {rc.result.dustGained > 0 ? ` · +${rc.result.dustGained}尘` : ''}
-                              </div>
+                              {rc.result.isNew && <span className="card-corner-pill new">NEW</span>}
+                              {!rc.result.isNew && rc.result.dustGained > 0 && (
+                                <span className="card-corner-pill dust">+{rc.result.dustGained}</span>
+                              )}
+                              <PokerCardFace def={def} size="lg" />
                             </div>
                           </div>
                         </div>
@@ -1964,53 +1874,26 @@ export default function App() {
                     <div className="pull-results">
                       {lastPulls.map((p, i) => {
                         const def = CARD_MAP[p.cardId];
-                        const rar = RARITY_META[p.rarity];
                         return (
                           <div
                             key={i}
-                            className={`pull-item pixel-card-frame ${p.rarity === 'mythic' ? 'mythic-glow' : p.rarity === 'legendary' ? 'legendary-shimmer' : ''}`}
+                            className={`pull-item pure-poker-pull pixel-card-frame ${p.rarity === 'mythic' ? 'mythic-glow' : p.rarity === 'legendary' ? 'legendary-shimmer' : ''}`}
                             style={{
                               backgroundImage: `url(/assets/cards/frame_${p.rarity}.png)`,
                               borderColor: 'transparent',
                               cursor: 'pointer',
-                              color: '#18181b',
                             }}
-                            onMouseEnter={(e) =>
-                              setHoveredCard({ cardId: def.id, x: e.clientX, y: e.clientY })
-                            }
-                            onMouseMove={(e) =>
-                              setHoveredCard({ cardId: def.id, x: e.clientX, y: e.clientY })
-                            }
+                            onMouseEnter={(e) => {
+                              const rect = e.currentTarget.getBoundingClientRect();
+                              setHoveredCard({ cardId: def.id, x: rect.left - 275, y: rect.top });
+                            }}
                             onMouseLeave={() => setHoveredCard(null)}
                           >
-                            <div style={{ fontSize: 10, color: '#334155', fontWeight: 900 }}>
-                              {p.isNew ? '🆕 ' : p.autoDusted ? '♻️ ' : ''}[{rar.label}]
-                            </div>
-                            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 3, margin: '4px 0' }}>
-                              <img src={`/assets/cards/suit_${def.suit}.png`} alt="" style={{ width: 18, height: 18, imageRendering: 'pixelated' }} />
-                              <span
-                                style={{
-                                  fontSize: 15,
-                                  fontWeight: 900,
-                                  color:
-                                    def.suit === 'heart'
-                                      ? '#dc2626'
-                                      : def.suit === 'diamond'
-                                        ? '#0284c7'
-                                        : def.suit === 'club'
-                                          ? '#15803d'
-                                          : '#18181b',
-                                }}
-                              >
-                                {def.symbol.replace(/[♠♥♦♣]/g, '') || ''}
-                              </span>
-                            </div>
-                            <div style={{ fontSize: 11, fontWeight: 900, color: '#18181b' }}>{def.name}</div>
-                            {p.dustGained > 0 && (
-                              <div style={{ fontSize: 9.5, color: '#7e22ce', fontWeight: 800, marginTop: 2 }}>
-                                +{p.dustGained} 尘
-                              </div>
+                            {p.isNew && <span className="card-corner-pill new">NEW</span>}
+                            {!p.isNew && p.dustGained > 0 && (
+                              <span className="card-corner-pill dust">+{p.dustGained}</span>
                             )}
+                            <PokerCardFace def={def} size="sm" />
                           </div>
                         );
                       })}
@@ -2112,33 +1995,9 @@ export default function App() {
                         onMouseLeave={() => setHoveredCard(null)}
                       >
                         {def && rar ? (
-                          <>
-                            <div className="mini-corner-tl">
-                              <span
-                                style={{
-                                  fontSize: 10,
-                                  fontWeight: 900,
-                                  color:
-                                    def.suit === 'heart'
-                                      ? '#dc2626'
-                                      : def.suit === 'diamond'
-                                        ? '#0284c7'
-                                        : def.suit === 'club'
-                                          ? '#15803d'
-                                          : '#18181b',
-                                }}
-                              >
-                                {def.symbol.replace(/[♠♥♦♣]/g, '') || '★'}
-                              </span>
-                              <img src={`/assets/cards/suit_${def.suit}.png`} alt="" style={{ width: 8, height: 8, imageRendering: 'pixelated' }} />
-                            </div>
-                            <div className="mini-center-pip">
-                              <img src={`/assets/cards/suit_${def.suit}.png`} alt="" style={{ width: 20, height: 20, imageRendering: 'pixelated' }} />
-                            </div>
-                            <div className="mini-slot-idx">#{idx + 1}</div>
-                          </>
+                          <PokerCardFace def={def} size="md" />
                         ) : (
-                          <span className="mini-slot-empty">#{idx + 1} 空位</span>
+                          <span className="mini-slot-empty">#{idx + 1}</span>
                         )}
                       </div>
                     );
@@ -2160,55 +2019,61 @@ export default function App() {
                   🔥 一键分解白/绿/蓝 (+{formatNumber(bulkLowRarityInfo.dust)}尘)
                 </button>
               </div>
-              <div className="collection-grid">
+              <div className="collection-grid poker-binder-grid">
                 {sortedCollection.map((def) => {
                   const own = save.owned[def.id];
-                  const rar = RARITY_META[def.rarity];
                   const onBoard = save.board.includes(def.id);
                   const isSelected = selectedCardId === def.id;
                   const sellVal = own ? getCardSellValue(def.id) : 0;
 
                   return (
-                    <div
-                      key={def.id}
-                      className={`coll-card ${!own ? 'unowned' : ''} ${isSelected ? 'selected' : ''} ${own && def.rarity === 'mythic' ? 'mythic-card' : ''}`}
-                      style={own ? { borderColor: rar.color, background: def.rarity === 'mythic' ? undefined : rar.bg } : undefined}
-                      draggable={Boolean(own) && !isPunching}
-                      onDragStart={(e) => {
-                        if (own) e.dataTransfer.setData('text/plain', def.id);
-                      }}
-                      onClick={() => {
-                        if (!own || isPunching) return;
-                        setSelectedCardId(isSelected ? null : def.id);
-                      }}
-                    >
-                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                        <span style={{ fontSize: 12, fontWeight: 800, color: rar.color }}>
-                          <span style={{ color: SUIT_META[def.suit].color, marginRight: 3 }}>
-                            {SUIT_META[def.suit].icon}
-                          </span>
-                          {def.name}
-                        </span>
-                        <span className="role-tag">
-                          {own ? (onBoard ? '已上阵' : ROLE_LABEL[def.role]) : '未拥有'}
-                        </span>
-                      </div>
-                      <div style={{ fontSize: 11.5, color: '#cbd5e1', lineHeight: 1.45 }}>
+                    <div key={def.id} className="binder-cell">
+                      <div
+                        className={`binder-card ${own ? 'owned pixel-card-frame' : 'unowned'} ${isSelected ? 'selected' : ''} ${onBoard ? 'on-board' : ''} ${own && def.rarity === 'mythic' ? 'mythic-glow' : own && def.rarity === 'legendary' ? 'legendary-shimmer' : ''}`}
+                        style={
+                          own
+                            ? {
+                                backgroundImage: `url(/assets/cards/frame_${def.rarity}.png)`,
+                              }
+                            : undefined
+                        }
+                        draggable={Boolean(own) && !isPunching}
+                        onDragStart={(e) => {
+                          if (own) e.dataTransfer.setData('text/plain', def.id);
+                        }}
+                        onClick={() => {
+                          if (!own || isPunching) return;
+                          setSelectedCardId(isSelected ? null : def.id);
+                        }}
+                        onMouseEnter={(e) => {
+                          if (own) {
+                            const rect = e.currentTarget.getBoundingClientRect();
+                            setHoveredCard({ cardId: def.id, x: rect.left - 275, y: rect.top });
+                          }
+                        }}
+                        onMouseLeave={() => setHoveredCard(null)}
+                      >
                         {own ? (
-                          <RichDesc text={def.description} />
+                          <>
+                            {onBoard && <span className="card-corner-pill equipped">✓</span>}
+                            <PokerCardFace def={def} size="md" />
+                          </>
                         ) : (
-                          `???（从卡包中抽取获得 · ${rar.name}）`
+                          <span className="binder-locked-q">?</span>
                         )}
                       </div>
+
                       {own && !onBoard && Object.keys(save.owned).length > 1 && (
-                        <div className="coll-actions" onClick={(e) => e.stopPropagation()}>
-                          <button
-                            className="mini-sell-btn danger"
-                            onClick={() => sellWholeCard(def.id)}
-                          >
-                            出售换尘 +{formatNumber(sellVal)}尘
-                          </button>
-                        </div>
+                        <button
+                          className="binder-sell-pill"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            sellWholeCard(def.id);
+                          }}
+                          title={`出售【${def.name}】换取 +${formatNumber(sellVal)} 卡尘`}
+                        >
+                          +{formatNumber(sellVal)}尘
+                        </button>
                       )}
                     </div>
                   );
@@ -2313,57 +2178,27 @@ export default function App() {
                       </div>
 
                       <div
-                        className={`flip-face flip-front pixel-card-frame ${
+                        className={`flip-face flip-front pixel-card-frame pure-poker-front ${
                           rc.result.rarity === 'mythic' ? 'mythic-glow' : rc.result.rarity === 'legendary' ? 'legendary-shimmer' : ''
                         }`}
                         style={{
                           backgroundImage: `url(/assets/cards/frame_${rc.result.rarity}.png)`,
                           borderColor: 'transparent',
                           boxShadow: `0 0 28px ${finalRar.color}`,
-                          color: '#18181b',
                         }}
+                        onMouseEnter={(e) => {
+                          if (isFlipped) {
+                            const rect = e.currentTarget.getBoundingClientRect();
+                            setHoveredCard({ cardId: def.id, x: rect.right + 12, y: rect.top });
+                          }
+                        }}
+                        onMouseLeave={() => setHoveredCard(null)}
                       >
-                        <div style={{ fontSize: 11.5, color: '#334155', fontWeight: 900 }}>
-                          {rc.result.isNew ? '🆕 NEW! ' : '♻️ 重复化尘 '}
-                          [{finalRar.name}]
-                        </div>
-                        <div
-                          style={{
-                            display: 'flex',
-                            alignItems: 'center',
-                            justifyContent: 'center',
-                            gap: 5,
-                            fontSize: 30,
-                            fontWeight: 900,
-                            color:
-                              def.suit === 'heart'
-                                ? '#dc2626'
-                                : def.suit === 'diamond'
-                                  ? '#0284c7'
-                                  : def.suit === 'club'
-                                    ? '#15803d'
-                                    : '#18181b',
-                          }}
-                        >
-                          <img src={`/assets/cards/suit_${def.suit}.png`} alt="" style={{ width: 28, height: 28, imageRendering: 'pixelated' }} />
-                          <span>{def.symbol.replace(/[♠♥♦♣]/g, '') || ''}</span>
-                        </div>
-                        <div style={{ fontSize: 14, fontWeight: 900, color: '#18181b' }}>{def.name}</div>
-                        <div
-                          style={{
-                            color: '#1e293b',
-                            background: 'rgba(15, 23, 42, 0.88)',
-                            padding: '4px 6px',
-                            borderRadius: 6,
-                            lineHeight: 1.35,
-                            wordBreak: 'break-word',
-                          }}
-                        >
-                          <RichDesc
-                            text={def.description}
-                            fontSize={getAdaptiveDescFontSize(def.description, 11, 9.5)}
-                          />
-                        </div>
+                        {rc.result.isNew && <span className="card-corner-pill new">NEW</span>}
+                        {!rc.result.isNew && rc.result.dustGained > 0 && (
+                          <span className="card-corner-pill dust">+{rc.result.dustGained}</span>
+                        )}
+                        <PokerCardFace def={def} size="lg" />
                       </div>
                     </div>
                   </div>
