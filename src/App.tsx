@@ -1598,16 +1598,27 @@ export default function App() {
                     {def && own && rar ? (
                       <>
                         <div className="poker-corner-tl">
-                          <span className="poker-rank" style={{ color: def.suit === 'heart' ? '#dc2626' : def.suit === 'diamond' ? '#0284c7' : def.suit === 'club' ? '#15803d' : '#18181b' }}>
+                          <span
+                            className="poker-rank"
+                            style={{
+                              color:
+                                def.suit === 'heart'
+                                  ? '#dc2626'
+                                  : def.suit === 'diamond'
+                                    ? '#0284c7'
+                                    : def.suit === 'club'
+                                      ? '#15803d'
+                                      : '#18181b',
+                            }}
+                          >
                             {def.symbol.replace(/[♠♥♦♣]/g, '') || '★'}
                           </span>
                           <img
                             src={`/assets/cards/suit_${def.suit}.png`}
-                            alt={SUIT_META[def.suit].name}
+                            alt=""
                             className="pixel-suit-mini"
                           />
                         </div>
-                        <div className="poker-slot-idx">#{idx + 1}</div>
                         <div className="poker-center-pip">
                           <img
                             src={`/assets/cards/suit_${def.suit}.png`}
@@ -1615,13 +1626,31 @@ export default function App() {
                             className="pixel-suit-hero"
                           />
                         </div>
-                        <div className="poker-bottom-info">
-                          <div className="poker-card-name">{def.name}</div>
-                          <div className="poker-card-role">{ROLE_LABEL[def.role]}</div>
+                        <div className="poker-corner-br">
+                          <span
+                            className="poker-rank"
+                            style={{
+                              color:
+                                def.suit === 'heart'
+                                  ? '#dc2626'
+                                  : def.suit === 'diamond'
+                                    ? '#0284c7'
+                                    : def.suit === 'club'
+                                      ? '#15803d'
+                                      : '#18181b',
+                            }}
+                          >
+                            {def.symbol.replace(/[♠♥♦♣]/g, '') || '★'}
+                          </span>
+                          <img
+                            src={`/assets/cards/suit_${def.suit}.png`}
+                            alt=""
+                            className="pixel-suit-mini"
+                          />
                         </div>
                       </>
                     ) : (
-                      <span className="empty-card-outline">#{idx + 1}<br />+ 放牌</span>
+                      <span className="empty-card-outline">#{idx + 1}</span>
                     )}
                   </div>
                 );
