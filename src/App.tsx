@@ -1557,14 +1557,14 @@ export default function App() {
                 return (
                   <div
                     key={idx}
-                    className={`board-slot unlocked ${def ? 'filled' : ''} ${
-                      def?.rarity === 'mythic' ? 'mythic-glow' : ''
+                    className={`board-slot unlocked ${def ? 'filled pixel-card-frame' : ''} ${
+                      def?.rarity === 'mythic' ? 'mythic-glow' : def?.rarity === 'legendary' ? 'legendary-shimmer' : ''
                     } ${isActive ? 'active-step' : ''} ${isLinked ? 'linked-step' : ''}`}
                     style={
                       def && rar
                         ? {
-                            borderColor: rar.color,
-                            background: def.rarity === 'mythic' ? undefined : rar.bg,
+                            backgroundImage: `url(/assets/cards/frame_${def.rarity}.png)`,
+                            borderColor: 'transparent',
                           }
                         : undefined
                     }
@@ -1598,16 +1598,23 @@ export default function App() {
                     {def && own && rar ? (
                       <>
                         <div className="slot-top">
-                          <span style={{ color: rar.color }}>
-                            #{idx + 1} [{rar.label}]{' '}
-                            <span style={{ color: SUIT_META[def.suit].color, fontSize: 13 }}>
-                              {SUIT_META[def.suit].icon}
-                            </span>
+                          <span style={{ color: rar.color, display: 'inline-flex', alignItems: 'center', gap: 2 }}>
+                            #{idx + 1}
+                            <img
+                              src={`/assets/cards/suit_${def.suit}.png`}
+                              alt={SUIT_META[def.suit].name}
+                              className="pixel-suit-mini"
+                            />
                           </span>
                           <span className="role-tag">{ROLE_LABEL[def.role]}</span>
                         </div>
                         <div className="slot-symbol" style={{ color: SUIT_META[def.suit].color }}>
-                          {def.symbol}
+                          <img
+                            src={`/assets/cards/suit_${def.suit}.png`}
+                            alt=""
+                            className="pixel-suit-hero"
+                          />
+                          <span>{def.symbol.replace(/[♠♥♦♣]/g, '') || def.symbol}</span>
                         </div>
                         <div className="slot-name">{def.name}</div>
                         <div className="slot-sub">
@@ -1875,12 +1882,12 @@ export default function App() {
 
                             {/* Front of card (revealed after 3D flip!) */}
                             <div
-                              className={`flip-face flip-front ${
-                                rc.result.rarity === 'mythic' ? 'mythic-front' : ''
+                              className={`flip-face flip-front pixel-card-frame ${
+                                rc.result.rarity === 'mythic' ? 'mythic-front' : rc.result.rarity === 'legendary' ? 'legendary-shimmer' : ''
                               }`}
                               style={{
-                                borderColor: finalRar.color,
-                                background: finalRar.bg,
+                                backgroundImage: `url(/assets/cards/frame_${rc.result.rarity}.png)`,
+                                borderColor: 'transparent',
                               }}
                               onMouseEnter={(e) => {
                                 if (isFlipped) {

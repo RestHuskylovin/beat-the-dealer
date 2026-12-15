@@ -637,7 +637,55 @@ body {
 }
 
 .poker-table-surface .board-slot.filled {
-  box-shadow: 0 7px 14px rgba(0, 0, 0, 0.7);
+  background-color: transparent !important;
+  border: none !important;
+  border-radius: 6px;
+  padding: 7px 9px 10px;
+  box-shadow: 0 8px 16px rgba(0, 0, 0, 0.72);
+}
+
+.pixel-card-frame {
+  background-size: 100% 100% !important;
+  background-repeat: no-repeat !important;
+  image-rendering: pixelated;
+  position: relative;
+}
+
+.pixel-card-frame.legendary-shimmer::after,
+.pixel-card-frame.mythic-glow::after {
+  content: '';
+  position: absolute;
+  inset: 4px;
+  border-radius: 4px;
+  background: linear-gradient(
+    118deg,
+    transparent 28%,
+    rgba(255, 255, 255, 0.22) 48%,
+    transparent 68%
+  );
+  background-size: 240% 240%;
+  animation: foilSweep 3.2s linear infinite;
+  pointer-events: none;
+}
+
+@keyframes foilSweep {
+  0% { background-position: 140% 0%; }
+  100% { background-position: -60% 0%; }
+}
+
+.pixel-suit-mini {
+  width: 12px;
+  height: 12px;
+  image-rendering: pixelated;
+  display: inline-block;
+}
+
+.pixel-suit-hero {
+  width: 22px;
+  height: 22px;
+  image-rendering: pixelated;
+  display: inline-block;
+  vertical-align: middle;
 }
 
 .poker-table-surface .board-slot.unlocked:hover {
@@ -651,8 +699,14 @@ body {
 }
 
 .poker-table-surface .slot-symbol {
-  font-size: 21px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  font-size: 19px;
+  font-weight: 900;
   margin: 1px 0;
+  text-shadow: 0 2px 0 rgba(0, 0, 0, 0.85);
 }
 
 .poker-table-surface .slot-name {
