@@ -140,7 +140,9 @@ interface DefeatEvent {
   bossName: string;
   stageNum: number;
   runBest: number;
-  convertedDust: number;
+  convertedPackDust: number;
+  convertedCardDust: number;
+  dismantledCardCount: number;
 }
 
 const ROLE_LABEL = {
@@ -544,17 +546,39 @@ export default function App() {
       const totalMythicDrop = rewardPacks.mythic + bonusMythic;
 
       if (isDefeat) {
-        // Convert all leftover packs + this punch's drops into permanent dust!
+        // 1. Convert all leftover packs + this punch's drops into permanent dust
         const finalBasic = save.packs.basic + totalBasicDrop;
         const finalGold = save.packs.gold + totalGoldDrop;
         const finalMythic = save.packs.mythic + totalMythicDrop;
-        const convertedDust = finalBasic * 5 + finalGold * 25 + finalMythic * 90;
+        const convertedPackDust = finalBasic * 5 + finalGold * 25 + finalMythic * 90;
+
+        // 2. Auto-dismantle all off-board cards: Common/Uncommon/Rare 100%, Epic/Legendary/Mythic 70%
+        const onBoardSet = new Set(save.board.filter((c): c is string => c !== null));
+        const nextOwned: Record<string, OwnedCard> = {};
+        let convertedCardDust = 0;
+        let dismantledCardCount = 0;
+        for (const [cid, own] of Object.entries(save.owned)) {
+          if (onBoardSet.has(cid)) {
+            nextOwned[cid] = own;
+            continue;
+          }
+          const def = CARD_MAP[cid];
+          if (!def) continue;
+          const baseDust = RARITY_META[def.rarity].dust;
+          const isLow = def.rarity === 'common' || def.rarity === 'uncommon' || def.rarity === 'rare';
+          convertedCardDust += isLow ? baseDust : Math.floor(baseDust * 0.7);
+          dismantledCardCount++;
+        }
+
+        const totalConvertedDust = convertedPackDust + convertedCardDust;
         const nextRunBest = Math.max(save.runBestDamage, plan.finalDamage);
+        setSelectedCardId(null);
 
         setSave((prev) => ({
           ...prev,
+          owned: nextOwned,
           packs: { basic: 0, gold: 0, mythic: 0 },
-          dust: prev.dust + convertedDust,
+          dust: prev.dust + totalConvertedDust,
           punchesLeft: 0,
           bestDamage: Math.max(prev.bestDamage, plan.finalDamage),
           runBestDamage: nextRunBest,
@@ -570,7 +594,9 @@ export default function App() {
               : currentBoss.name,
             stageNum: save.bossStageIdx + 1,
             runBest: nextRunBest,
-            convertedDust,
+            convertedPackDust,
+            convertedCardDust,
+            dismantledCardCount,
           });
           setIsPunching(false);
         }, 1150);
@@ -1369,7 +1395,11 @@ export default function App() {
                   本轮最高一拳：<strong>{formatNumber(defeatEvent.runBest)}</strong>
                 </div>
                 <div style={{ color: '#d8b4fe' }}>
-                  未拆卡包已折算为永久卡尘：<strong>+{formatNumber(defeatEvent.convertedDust)} 尘</strong>
+                  未拆卡包折算：<strong>+{formatNumber(defeatEvent.convertedPackDust)} 尘</strong>
+                </div>
+                <div style={{ color: '#fde68a' }}>
+                  闲置卡牌分解（{defeatEvent.dismantledCardCount} 张，白绿蓝全额 / 紫金彩 7 折）：
+                  <strong>+{formatNumber(defeatEvent.convertedCardDust)} 尘</strong>
                 </div>
                 <div style={{ fontSize: 11.5, color: '#94a3b8', marginTop: 4 }}>
                   所有卡尘、全局天赋树与图鉴进度均永久保留！
