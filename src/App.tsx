@@ -1567,8 +1567,8 @@ export default function App() {
           </section>
       </div>
 
-      {/* Right-Edge Collapsible Drawer Dock (Packs / Collection / Talents) */}
-      {drawerOpen && activeTab !== 'collection' && (
+      {/* Right-Edge Collapsible Drawer Dock (Packs / Deck+Board / Talents) */}
+      {drawerOpen && (
         <div className="side-drawer-backdrop" onClick={() => setDrawerOpen(false)} />
       )}
 
@@ -1589,10 +1589,10 @@ export default function App() {
           <button
             className={`edge-tab ${drawerOpen && activeTab === 'collection' ? 'active' : ''}`}
             onClick={() => toggleDrawerTab('collection')}
-            title="我的卡库"
+            title="阵容与卡库"
           >
             <Layers size={18} />
-            <span className="edge-tab-label">卡库</span>
+            <span className="edge-tab-label">阵容</span>
             <span className="edge-badge subtle">{Object.keys(save.owned).length}</span>
           </button>
 
@@ -1624,7 +1624,7 @@ export default function App() {
                 onClick={() => setActiveTab('collection')}
               >
                 <Layers size={14} style={{ verticalAlign: -2, marginRight: 4 }} />
-                卡库
+                阵容/卡库
               </button>
               <button
                 className={`tab-btn ${activeTab === 'talents' ? 'active' : ''}`}
@@ -1896,9 +1896,112 @@ export default function App() {
 
           {activeTab === 'collection' && (
             <div>
+              {/* Integrated 3x3 Lineup Editor inside the Drawer */}
+              <div className="drawer-lineup-box">
+                <div className="drawer-lineup-head">
+                  <div>
+                    <strong style={{ fontSize: 13 }}>当前 3×3 出战阵容 ({unlockedSlots.size}/9 格)</strong>
+                    <div style={{ fontSize: 11, color: '#94a3b8', marginTop: 2 }}>
+                      <span style={{ color: '#7dd3fc', fontWeight: 700 }}>
+                        ♠ {synergy.name} (×{synergy.multiplier})
+                      </span>
+                      {' · '}
+                      {selectedCardId
+                        ? `👉 点上方格子放入【${CARD_MAP[selectedCardId]?.name}】`
+                        : '拖拽换位 / 点已上阵牌下阵'}
+                    </div>
+                  </div>
+                  {selectedCardId && (
+                    <button
+                      className="icon-btn"
+                      style={{ fontSize: 11, padding: '4px 8px' }}
+                      onClick={() => setSelectedCardId(null)}
+                    >
+                      取消选中
+                    </button>
+                  )}
+                </div>
+
+                <div className="mini-board-grid">
+                  {save.board.map((cid, idx) => {
+                    const isUnlocked = unlockedSlots.has(idx);
+                    if (!isUnlocked) {
+                      return (
+                        <div key={idx} className="mini-slot locked">
+                          <Lock size={13} />
+                          <span>未解锁</span>
+                        </div>
+                      );
+                    }
+                    const def = cid ? CARD_MAP[cid] : null;
+                    const rar = def ? RARITY_META[def.rarity] : null;
+                    return (
+                      <div
+                        key={idx}
+                        className={`mini-slot unlocked ${def ? 'filled' : ''} ${
+                          selectedCardId ? 'targetable' : ''
+                        } ${def?.rarity === 'mythic' ? 'mythic-glow' : ''}`}
+                        style={
+                          def && rar
+                            ? {
+                                borderColor: rar.color,
+                                background: def.rarity === 'mythic' ? undefined : rar.bg,
+                              }
+                            : undefined
+                        }
+                        draggable={Boolean(cid) && !isPunching}
+                        onDragStart={(e) => {
+                          if (cid) e.dataTransfer.setData('text/plain', cid);
+                        }}
+                        onDragOver={(e) => e.preventDefault()}
+                        onDrop={(e) => {
+                          e.preventDefault();
+                          const droppedId = e.dataTransfer.getData('text/plain');
+                          if (droppedId && CARD_MAP[droppedId]) placeCardOnSlot(idx, droppedId);
+                        }}
+                        onClick={() => {
+                          if (isPunching) return;
+                          if (selectedCardId) {
+                            placeCardOnSlot(idx, selectedCardId);
+                          } else if (cid) {
+                            setSave((prev) => {
+                              const nextBoard = [...prev.board];
+                              nextBoard[idx] = null;
+                              return { ...prev, board: nextBoard };
+                            });
+                          }
+                        }}
+                        onMouseEnter={(e) => {
+                          if (cid) setHoveredCard({ cardId: cid, slotIdx: idx, x: e.clientX, y: e.clientY });
+                        }}
+                        onMouseMove={(e) => {
+                          if (cid) setHoveredCard({ cardId: cid, slotIdx: idx, x: e.clientX, y: e.clientY });
+                        }}
+                        onMouseLeave={() => setHoveredCard(null)}
+                      >
+                        {def && rar ? (
+                          <>
+                            <div className="mini-slot-top">
+                              <span style={{ color: rar.color }}>#{idx + 1}</span>
+                              <span style={{ color: SUIT_META[def.suit].color }}>{SUIT_META[def.suit].icon}</span>
+                            </div>
+                            <div className="mini-slot-sym" style={{ color: SUIT_META[def.suit].color }}>
+                              {def.symbol}
+                            </div>
+                            <div className="mini-slot-name">{def.name}</div>
+                          </>
+                        ) : (
+                          <span className="mini-slot-empty">#{idx + 1} 空位</span>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+
               <div className="coll-toolbar">
                 <span style={{ fontSize: 12, color: '#94a3b8' }}>
-                  点击选中放入九宫格（#1→#9 顺序）
+                  点牌选中 / 直接拖进上方格子
                 </span>
                 <button
                   className={`pack-btn ${bulkLowRarityInfo.ids.length > 0 ? 'primary' : ''}`}
