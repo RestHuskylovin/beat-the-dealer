@@ -7,19 +7,21 @@ class SoundFX {
   private sharedNoiseBuf: AudioBuffer | null = null;
   public muted = false;
 
-  /** Unlock & resume AudioContext reliably on user gestures (macOS Safari/Chrome safe) */
+  /** Unlock & resume AudioContext reliably on Safari & Chrome user gestures */
   warmUp() {
     if (this.muted || typeof window === 'undefined') return;
     const audio = this.getAudio();
     if (!audio) return;
-    if (audio.ctx.state === 'suspended') {
-      audio.ctx.resume().catch(() => {});
+    const { ctx } = audio;
+    if (ctx.state !== 'running') {
+      ctx.resume().catch(() => {});
     }
     try {
-      const silent = audio.ctx.createBuffer(1, 1, 22050);
-      const src = audio.ctx.createBufferSource();
+      // Gold-standard Safari WebAudio unlock: 1-sample buffer at native sampleRate + muted osc tick
+      const silent = ctx.createBuffer(1, 1, ctx.sampleRate);
+      const src = ctx.createBufferSource();
       src.buffer = silent;
-      src.connect(audio.ctx.destination);
+      src.connect(ctx.destination);
       src.start(0);
     } catch {
       // ignore
@@ -40,16 +42,20 @@ class SoundFX {
       if (!AudioCtx) return null;
       this.ctx = new AudioCtx();
 
-      const comp = this.ctx.createDynamicsCompressor();
-      comp.threshold.setValueAtTime(-14, this.ctx.currentTime);
-      comp.knee.setValueAtTime(12, this.ctx.currentTime);
-      comp.ratio.setValueAtTime(6, this.ctx.currentTime);
-      comp.attack.setValueAtTime(0.002, this.ctx.currentTime);
-      comp.release.setValueAtTime(0.15, this.ctx.currentTime);
-      comp.connect(this.ctx.destination);
-      this.master = comp;
+      try {
+        const comp = this.ctx.createDynamicsCompressor();
+        comp.threshold.setValueAtTime(-14, this.ctx.currentTime);
+        comp.knee.setValueAtTime(12, this.ctx.currentTime);
+        comp.ratio.setValueAtTime(6, this.ctx.currentTime);
+        comp.attack.setValueAtTime(0.002, this.ctx.currentTime);
+        comp.release.setValueAtTime(0.15, this.ctx.currentTime);
+        comp.connect(this.ctx.destination);
+        this.master = comp;
+      } catch {
+        this.master = null;
+      }
 
-      const len = Math.floor(this.ctx.sampleRate * 0.6);
+      const len = Math.max(1, Math.floor(this.ctx.sampleRate * 0.6));
       const buf = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
       const data = buf.getChannelData(0);
       for (let i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;

@@ -248,13 +248,15 @@ export default function App() {
         setSelectedCardId(null);
       }
     };
-    window.addEventListener('pointerdown', warm);
-    window.addEventListener('click', warm);
-    window.addEventListener('keydown', onKeyDown);
+    window.addEventListener('mousedown', warm, true);
+    window.addEventListener('click', warm, true);
+    window.addEventListener('touchstart', warm, true);
+    window.addEventListener('keydown', onKeyDown, true);
     return () => {
-      window.removeEventListener('pointerdown', warm);
-      window.removeEventListener('click', warm);
-      window.removeEventListener('keydown', onKeyDown);
+      window.removeEventListener('mousedown', warm, true);
+      window.removeEventListener('click', warm, true);
+      window.removeEventListener('touchstart', warm, true);
+      window.removeEventListener('keydown', onKeyDown, true);
       timersRef.current.forEach((id) => window.clearTimeout(id));
       packTimersRef.current.forEach((id) => window.clearTimeout(id));
       if (packRafRef.current !== null) cancelAnimationFrame(packRafRef.current);
@@ -444,6 +446,7 @@ export default function App() {
   };
 
   const triggerOnePunch = () => {
+    soundFX.warmUp();
     if (isPunching || bossBrokenThisRun || stageUpEvent || save.runFailed || save.punchesLeft <= 0) return;
     const hasCard = save.board.some((c) => c !== null);
     if (!hasCard) {
