@@ -1279,7 +1279,10 @@ export default function App() {
                       <>
                         <div className="slot-top">
                           <span style={{ color: rar.color }}>
-                            #{idx + 1} [{rar.label}]
+                            #{idx + 1} [{rar.label}]{' '}
+                            <span style={{ color: SUIT_META[def.suit].color, fontSize: 13 }}>
+                              {SUIT_META[def.suit].icon}
+                            </span>
                           </span>
                           <span className="role-tag">{ROLE_LABEL[def.role]}</span>
                         </div>
@@ -1630,7 +1633,10 @@ export default function App() {
                     >
                       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                         <span style={{ fontSize: 12, fontWeight: 800, color: rar.color }}>
-                          {def.symbol} {def.name}
+                          <span style={{ color: SUIT_META[def.suit].color, marginRight: 3 }}>
+                            {SUIT_META[def.suit].icon}
+                          </span>
+                          {def.name}
                         </span>
                         <span className="role-tag">
                           {own ? (onBoard ? '已上阵' : ROLE_LABEL[def.role]) : '未拥有'}

@@ -409,7 +409,7 @@ export const STAGE1_CARDS: CardDef[] = [
   {
     id: 'royal_flush',
     name: '皇家同花顺',
-    suit: 'joker',
+    suit: 'heart',
     rarity: 'legendary',
     role: 'buff',
     symbol: '👑',
@@ -499,7 +499,7 @@ export const STAGE1_CARDS: CardDef[] = [
   {
     id: 'crazy_joker',
     name: '疯狂小丑',
-    suit: 'joker',
+    suit: 'club',
     rarity: 'mythic',
     role: 'mythic',
     symbol: '🃏',
@@ -515,7 +515,7 @@ export const STAGE1_CARDS: CardDef[] = [
   {
     id: 'pack_god_hand',
     name: '神之发牌手',
-    suit: 'joker',
+    suit: 'club',
     rarity: 'mythic',
     role: 'mythic',
     symbol: '🌈',
@@ -530,7 +530,7 @@ export const STAGE1_CARDS: CardDef[] = [
   {
     id: 'quantum_mirror',
     name: '量子魔镜',
-    suit: 'joker',
+    suit: 'diamond',
     rarity: 'mythic',
     role: 'mythic',
     symbol: '🪞',
@@ -544,7 +544,7 @@ export const STAGE1_CARDS: CardDef[] = [
   {
     id: 'overcrit_nova',
     name: '超暴新星',
-    suit: 'joker',
+    suit: 'heart',
     rarity: 'mythic',
     role: 'mythic',
     symbol: '⚡',
@@ -558,7 +558,7 @@ export const STAGE1_CARDS: CardDef[] = [
   {
     id: 'void_dealer',
     name: '虚空荷官',
-    suit: 'joker',
+    suit: 'spade',
     rarity: 'mythic',
     role: 'mythic',
     symbol: '🌌',
