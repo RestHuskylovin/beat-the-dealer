@@ -1964,13 +1964,13 @@ export default function App() {
                 </div>
               ) : (
                 <>
-                  {pullSummary && (
+                  {!bulkShowcase && pullSummary && (
                     <div className="toast-banner" style={{ marginTop: 10 }}>
                       {pullSummary}
                     </div>
                   )}
 
-                  {lastPulls.length > 0 ? (
+                  {!bulkShowcase && lastPulls.length > 0 ? (
                     <div className="pull-results">
                       {lastPulls.map((p, i) => {
                         const def = CARD_MAP[p.cardId];
@@ -2332,8 +2332,8 @@ export default function App() {
         </div>
       )}
 
-      {/* Dex Milestone Unlock Toast */}
-      {dexUnlockToast && (
+      {/* Dex Milestone Unlock Toast (hidden during bulkShowcase so it never spoils rarity) */}
+      {!bulkShowcase && dexUnlockToast && (
         <div
           className="dex-unlock-toast"
           onClick={() => {

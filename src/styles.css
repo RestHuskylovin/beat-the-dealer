@@ -3876,3 +3876,8 @@ body {
   font-weight: 800;
   margin-top: 4px;
 }
+
+/* Deepen bulk-open showcase backdrop so nothing behind it ever leaks/spoils colors */
+.bulk-showcase-backdrop {
+  background: rgba(3, 5, 11, 0.94) !important;
+}

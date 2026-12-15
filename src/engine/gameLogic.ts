@@ -801,10 +801,10 @@ export function rollCardFromPack(tier: PackTier, luckyLevel: number): string {
         ? {
             common: 14,
             uncommon: 26,
-            rare: 35.5,
+            rare: 34.5,
             epic: 19.0 * Math.pow(luckBoost, 0.45),
             legendary: 5.3 * Math.pow(luckBoost, 0.65),
-            mythic: 0.15 * Math.pow(luckBoost, 0.85),
+            mythic: 1.15 * Math.pow(luckBoost, 0.52),
           }
         : {
             common: 0,
