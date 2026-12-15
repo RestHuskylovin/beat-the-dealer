@@ -790,29 +790,29 @@ export function rollCardFromPack(tier: PackTier, luckyLevel: number): string {
   const weights: Record<Rarity, number> =
     tier === 'basic'
       ? {
-          common: 56.3,
-          uncommon: 27,
-          rare: 11.5 * Math.pow(luckBoost, 0.5),
-          epic: 4.4 * Math.pow(luckBoost, 0.75),
-          legendary: 0.65 * Math.pow(luckBoost, 0.9),
-          mythic: 0.04 * luckBoost,
+          common: 57.5,
+          uncommon: 27.5,
+          rare: 11.3 * Math.pow(luckBoost, 0.45),
+          epic: 3.5 * Math.pow(luckBoost, 0.65),
+          legendary: 0.18 * Math.pow(luckBoost, 0.75),
+          mythic: 0,
         }
       : tier === 'gold'
         ? {
-            common: 14,
-            uncommon: 26,
-            rare: 34.5,
-            epic: 20.0 * Math.pow(luckBoost, 0.5),
-            legendary: 5.2 * Math.pow(luckBoost, 0.8),
-            mythic: 0.35 * Math.pow(luckBoost, 0.95),
+            common: 15,
+            uncommon: 27,
+            rare: 36,
+            epic: 19.0 * Math.pow(luckBoost, 0.45),
+            legendary: 2.8 * Math.pow(luckBoost, 0.7),
+            mythic: 0.15 * Math.pow(luckBoost, 0.85),
           }
         : {
             common: 0,
-            uncommon: 6,
-            rare: 26,
-            epic: 44,
-            legendary: 18.0 * Math.pow(luckBoost, 0.45),
-            mythic: 6.0 * Math.pow(luckBoost, 0.7),
+            uncommon: 7,
+            rare: 28.5,
+            epic: 46,
+            legendary: 14.0 * Math.pow(luckBoost, 0.4),
+            mythic: 4.5 * Math.pow(luckBoost, 0.65),
           };
 
   const entries = Object.entries(weights) as [Rarity, number][];
