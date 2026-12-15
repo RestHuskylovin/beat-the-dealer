@@ -1472,21 +1472,51 @@ export default function App() {
             </div>
           </section>
 
-          {/* 3D Perspective Pixel Gambling Table */}
+          {/* 3D Perspective Pixel Gambling Table (Flatter Buckshot-style depth!) */}
           <section className="table-perspective-wrap">
             <div className="poker-table-surface">
               <div className="table-felt-inlay" />
               <div className="table-watermark">♠ ♥ ♦ ♣</div>
-              <div className="table-top-label">
-                <span>街头扑克赌桌 · 3×3 蓄力盘 ({unlockedSlots.size}/9)</span>
-                <span style={{ color: selectedCardId ? '#fde047' : '#86efac' }}>
-                  {selectedCardId
-                    ? `👉 点击桌格放入【${CARD_MAP[selectedCardId]?.name}】`
-                    : '按 #1→#9 点亮 · 拖拽换位 / 点空位开阵容'}
-                </span>
+
+              {/* Far Side of Table: Dealer's Zone (Chips, Felt Emblem, Pack Stack) */}
+              <div className="table-dealer-zone">
+                <div className="table-prop-chips" title="庄家筹码堆">
+                  <span className="chip-stack chip-red" />
+                  <span className="chip-stack chip-blue" />
+                  <span className="chip-stack chip-gold" />
+                </div>
+
+                <div className="table-felt-emblem">
+                  <div className="table-emblem-main">STREET POKER TABLE</div>
+                  <div className="table-emblem-sub">♠ 街头扑克局 · 一拳破盾赌局 ♠</div>
+                </div>
+
+                <button
+                  className={`table-prop-deck ${totalPacks > 0 ? 'has-packs' : ''}`}
+                  onClick={() => toggleDrawerTab('packs')}
+                  title="点击打开卡包抽屉"
+                >
+                  <span className="deck-card-layer" />
+                  <span className="deck-card-top">
+                    {totalPacks > 0 ? `🎁 ${totalPacks}` : '🃏'}
+                  </span>
+                </button>
               </div>
 
-            <div className="board-wrap">
+              <div className="table-midline" />
+
+              {/* Near Side of Table: Player's Compact 3x3 Board right in front of you */}
+              <div className="table-player-zone">
+                <div className="table-top-label">
+                  <span>我的蓄力盘 ({unlockedSlots.size}/9)</span>
+                  <span style={{ color: selectedCardId ? '#fde047' : '#86efac' }}>
+                    {selectedCardId
+                      ? `👉 点格子放入【${CARD_MAP[selectedCardId]?.name}】`
+                      : '#1→#9 点亮 · 拖拽换位 / 点空位开阵容'}
+                  </span>
+                </div>
+
+                <div className="board-wrap player-board-wrap">
               {activeSlot !== null && linkedSlots.length > 0 && (
                 <svg className="board-laser-svg">
                   {linkedSlots.map((targetIdx) => {
@@ -1622,8 +1652,9 @@ export default function App() {
                   </div>
                 );
               })}
+                  </div>
+                </div>
               </div>
-            </div>
             </div>
           </section>
         </main>
