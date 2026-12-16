@@ -504,7 +504,7 @@ export const STAGE1_CARDS: CardDef[] = [
     baseCooldown: 0,
     baseCritChance: 0,
     baseCritMult: 2,
-    description: '{k:被动}：其他牌结算完成后投掷 {k:2 颗骰子 (1~6)}，总倍率乘以 {m:点数之积}；掷出 {c:豹子} 额外 {m:×2}',
+    description: '{k:被动}：其他牌结算完成后投掷 {k:2 颗骰子 (1~6)}，总倍率乘以 {m:点数之和}；若掷出 {c:豹子} 则改为 {m:点数之积}',
     flavor: '命运从不讲理——直到两颗六点同时停下。',
   },
 

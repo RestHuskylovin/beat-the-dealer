@@ -837,12 +837,13 @@ export function buildOnePunchPlan(
   }
 
   // Pass 2.5: Passive Mascot "命运骰子" rolls 2 dice (1..6) after all other cards finish!
+  // Normal: multiply by sum (d1 + d2); Doubles: multiply by product (d1 * d2)!
   for (const actor of fateDiceActors) {
     if (steps.length >= MAX_STEPS) break;
     const d1 = Math.floor(Math.random() * 6) + 1;
     const d2 = Math.floor(Math.random() * 6) + 1;
     const isDoubles = d1 === d2;
-    const factor = d1 * d2 * (isDoubles ? 2 : 1);
+    const factor = isDoubles ? d1 * d2 : d1 + d2;
     mult *= factor;
     steps.push({
       slotIndex: actor.slotIndex,
@@ -850,9 +851,9 @@ export function buildOnePunchPlan(
       mythicFxCardId: 'fate_dice',
       mirrorCardId: actor.isMirror ? 'fate_dice' : undefined,
       diceValues: [d1, d2],
-      badge: isDoubles ? `🎲 豹子 ${d1}×${d2} (×${factor})!` : `🎲 ${d1}×${d2} = ×${factor}`,
+      badge: isDoubles ? `🎲 豹子 ${d1}×${d2} = ×${factor}!` : `🎲 ${d1}+${d2} = ×${factor}`,
       logText: `${actor.isMirror ? '🪞 化形·' : ''}🎲 命运骰子掷出【${d1}】与【${d2}】${
-        isDoubles ? '（豹子额外 ×2！！）' : ''
+        isDoubles ? '（豹子变乘积！）' : ''
       } → 总倍率 ×${factor}！`,
       baseAfter: base,
       multAfter: mult,
