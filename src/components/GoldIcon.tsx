@@ -10,90 +10,102 @@ interface GoldIconProps {
  */
 export const GoldIcon: React.FC<GoldIconProps> = ({ cardId }) => {
   switch (cardId) {
-    // 皇家同花顺：高清 28x24 冰蓝白银多面切割巨钻（零黄色，华贵锐利！）
+    // 皇家同花顺：高清 28x24 冰蓝白银多面切割巨钻（底尖干净收拢，零突出！）
     case 'royal_flush':
       return (
         <svg viewBox="0 0 28 24" className="pf-gold-svg" shapeRendering="crispEdges">
-          {/* Crisp dark outer silhouette */}
-          <rect x="7" y="1" width="14" height="2" fill="#111827" />
-          <rect x="5" y="3" width="18" height="2" fill="#111827" />
-          <rect x="3" y="5" width="22" height="2" fill="#111827" />
-          <rect x="2" y="7" width="24" height="3" fill="#111827" />
-          <rect x="4" y="10" width="20" height="2" fill="#111827" />
-          <rect x="6" y="12" width="16" height="2" fill="#111827" />
-          <rect x="8" y="14" width="12" height="2" fill="#111827" />
-          <rect x="10" y="16" width="8" height="2" fill="#111827" />
-          <rect x="12" y="18" width="4" height="2" fill="#111827" />
-          <rect x="13" y="20" width="2" height="2" fill="#111827" />
+          {/* Crisp dark outer silhouette with clean tapered tip */}
+          <rect x="7" y="2" width="14" height="2" fill="#111827" />
+          <rect x="5" y="4" width="18" height="2" fill="#111827" />
+          <rect x="3" y="6" width="22" height="2" fill="#111827" />
+          <rect x="2" y="8" width="24" height="3" fill="#111827" />
+          <rect x="4" y="11" width="20" height="2" fill="#111827" />
+          <rect x="6" y="13" width="16" height="2" fill="#111827" />
+          <rect x="8" y="15" width="12" height="2" fill="#111827" />
+          <rect x="10" y="17" width="8" height="2" fill="#111827" />
+          <rect x="12" y="19" width="4" height="1" fill="#111827" />
 
           {/* Crown top facets (ice-white & sky cyan) */}
-          <rect x="8" y="2" width="12" height="2" fill="#e0f2fe" />
-          <rect x="6" y="4" width="16" height="2" fill="#7dd3fc" />
-          <rect x="9" y="4" width="10" height="2" fill="#ffffff" />
-          <rect x="4" y="6" width="20" height="2" fill="#38bdf8" />
-          <rect x="8" y="6" width="12" height="2" fill="#bae6fd" />
-          <rect x="11" y="6" width="6" height="2" fill="#ffffff" />
+          <rect x="8" y="3" width="12" height="2" fill="#e0f2fe" />
+          <rect x="6" y="5" width="16" height="2" fill="#7dd3fc" />
+          <rect x="9" y="5" width="10" height="2" fill="#ffffff" />
+          <rect x="4" y="7" width="20" height="2" fill="#38bdf8" />
+          <rect x="8" y="7" width="12" height="2" fill="#bae6fd" />
+          <rect x="11" y="7" width="6" height="2" fill="#ffffff" />
 
           {/* Lower pavilion facets (rich sapphire blue -> bright cyan core) */}
-          <rect x="4" y="8" width="20" height="2" fill="#0284c7" />
-          <rect x="6" y="10" width="16" height="2" fill="#0369a1" />
-          <rect x="8" y="12" width="12" height="2" fill="#0284c7" />
-          <rect x="10" y="14" width="8" height="2" fill="#0369a1" />
-          <rect x="12" y="16" width="4" height="2" fill="#0284c7" />
-          <rect x="13" y="18" width="2" height="2" fill="#38bdf8" />
+          <rect x="4" y="9" width="20" height="2" fill="#0284c7" />
+          <rect x="6" y="11" width="16" height="2" fill="#0369a1" />
+          <rect x="8" y="13" width="12" height="2" fill="#0284c7" />
+          <rect x="10" y="15" width="8" height="2" fill="#0369a1" />
+          <rect x="12" y="17" width="4" height="2" fill="#38bdf8" />
 
           {/* Bright diagonal specular facet cuts */}
-          <rect x="10" y="8" width="8" height="2" fill="#7dd3fc" />
-          <rect x="11" y="10" width="6" height="2" fill="#38bdf8" />
-          <rect x="12" y="12" width="4" height="2" fill="#7dd3fc" />
-          <rect x="13" y="14" width="2" height="2" fill="#bae6fd" />
-          <rect x="5" y="8" width="3" height="1" fill="#bae6fd" />
-          <rect x="20" y="8" width="3" height="1" fill="#075985" />
-          <rect x="17" y="10" width="4" height="2" fill="#075985" />
-          <rect x="15" y="12" width="4" height="2" fill="#075985" />
+          <rect x="10" y="9" width="8" height="2" fill="#7dd3fc" />
+          <rect x="11" y="11" width="6" height="2" fill="#38bdf8" />
+          <rect x="12" y="13" width="4" height="2" fill="#7dd3fc" />
+          <rect x="13" y="15" width="2" height="2" fill="#bae6fd" />
+          <rect x="5" y="9" width="3" height="1" fill="#bae6fd" />
+          <rect x="20" y="9" width="3" height="1" fill="#075985" />
+          <rect x="17" y="11" width="4" height="2" fill="#075985" />
+          <rect x="15" y="13" width="4" height="2" fill="#075985" />
 
           {/* Tiny sparkle accents */}
-          <rect x="2" y="2" width="2" height="2" fill="#ffffff" />
-          <rect x="24" y="3" width="2" height="2" fill="#bae6fd" />
+          <rect x="2" y="3" width="2" height="2" fill="#ffffff" />
+          <rect x="24" y="4" width="2" height="2" fill="#bae6fd" />
         </svg>
       );
 
-    // 黄金王牌：高清 28x24 猩红白心闪耀四芒星标
+    // 黄金王牌：高清 28x24 经典扑克衬线大 A（流畅斜边 + 清晰镂空 + 精致底衬线）
     case 'golden_ace':
       return (
         <svg viewBox="0 0 28 24" className="pf-gold-svg" shapeRendering="crispEdges">
-          {/* Dark crisp outline of sharp 4-point star */}
-          <rect x="13" y="0" width="2" height="24" fill="#111827" />
-          <rect x="12" y="2" width="4" height="20" fill="#111827" />
-          <rect x="11" y="5" width="6" height="14" fill="#111827" />
-          <rect x="9" y="7" width="10" height="10" fill="#111827" />
-          <rect x="7" y="9" width="14" height="6" fill="#111827" />
-          <rect x="4" y="10" width="20" height="4" fill="#111827" />
-          <rect x="2" y="11" width="24" height="2" fill="#111827" />
+          {/* Smooth high-res dark outline of classic serif poker 'A' (center triangle 100% transparent!) */}
+          <rect x="12" y="1" width="4" height="2" fill="#111827" />
+          <rect x="11" y="3" width="6" height="2" fill="#111827" />
+          <rect x="10" y="5" width="4" height="3" fill="#111827" />
+          <rect x="14" y="5" width="4" height="3" fill="#111827" />
+          <rect x="9" y="8" width="4" height="3" fill="#111827" />
+          <rect x="15" y="8" width="4" height="3" fill="#111827" />
+          <rect x="8" y="11" width="4" height="3" fill="#111827" />
+          <rect x="16" y="11" width="4" height="3" fill="#111827" />
+          {/* Crossbar outline */}
+          <rect x="7" y="13" width="14" height="4" fill="#111827" />
+          {/* Lower legs outline */}
+          <rect x="6" y="17" width="5" height="3" fill="#111827" />
+          <rect x="17" y="17" width="5" height="3" fill="#111827" />
+          {/* Classic poker serif feet outline */}
+          <rect x="4" y="19" width="8" height="4" fill="#111827" />
+          <rect x="16" y="19" width="8" height="4" fill="#111827" />
 
-          {/* Deep crimson star body */}
-          <rect x="13" y="2" width="2" height="20" fill="#dc2626" />
-          <rect x="12" y="5" width="4" height="14" fill="#dc2626" />
-          <rect x="10" y="8" width="8" height="8" fill="#b91c1c" />
-          <rect x="8" y="10" width="12" height="4" fill="#dc2626" />
-          <rect x="4" y="11" width="20" height="2" fill="#dc2626" />
+          {/* Crisp Crimson 'A' Fill */}
+          <rect x="13" y="2" width="2" height="3" fill="#dc2626" />
+          <rect x="12" y="4" width="2" height="2" fill="#dc2626" />
+          <rect x="14" y="4" width="2" height="2" fill="#b91c1c" />
+          {/* Left diagonal leg */}
+          <rect x="11" y="6" width="2" height="3" fill="#dc2626" />
+          <rect x="10" y="9" width="2" height="3" fill="#dc2626" />
+          <rect x="9" y="12" width="2" height="3" fill="#dc2626" />
+          <rect x="8" y="15" width="2" height="3" fill="#dc2626" />
+          <rect x="7" y="18" width="2" height="3" fill="#dc2626" />
+          {/* Right diagonal leg */}
+          <rect x="15" y="6" width="2" height="3" fill="#b91c1c" />
+          <rect x="16" y="9" width="2" height="3" fill="#b91c1c" />
+          <rect x="17" y="12" width="2" height="3" fill="#b91c1c" />
+          <rect x="18" y="15" width="2" height="3" fill="#b91c1c" />
+          <rect x="19" y="18" width="2" height="3" fill="#b91c1c" />
+          {/* Clean crossbar */}
+          <rect x="9" y="14" width="10" height="2" fill="#dc2626" />
+          {/* Serif feet */}
+          <rect x="5" y="20" width="6" height="2" fill="#dc2626" />
+          <rect x="17" y="20" width="6" height="2" fill="#b91c1c" />
 
-          {/* Bright rose-white inner rays */}
-          <rect x="13" y="4" width="2" height="16" fill="#fca5a5" />
-          <rect x="7" y="11" width="14" height="2" fill="#fca5a5" />
-          <rect x="11" y="9" width="6" height="6" fill="#ef4444" />
-          <rect x="12" y="10" width="4" height="4" fill="#ffffff" />
-          <rect x="13" y="7" width="2" height="10" fill="#ffffff" />
-          <rect x="10" y="11" width="8" height="2" fill="#ffffff" />
-
-          {/* Corner twinkling mini-stars */}
-          <rect x="5" y="3" width="2" height="2" fill="#111827" />
-          <rect x="5" y="3" width="1" height="1" fill="#ffffff" />
-          <rect x="21" y="4" width="3" height="1" fill="#ffffff" />
-          <rect x="22" y="3" width="1" height="3" fill="#ffffff" />
-          <rect x="4" y="18" width="3" height="1" fill="#fca5a5" />
-          <rect x="5" y="17" width="1" height="3" fill="#fca5a5" />
-          <rect x="22" y="19" width="2" height="2" fill="#ffffff" />
+          {/* Specular white/rose highlights */}
+          <rect x="13" y="2" width="1" height="2" fill="#ffffff" />
+          <rect x="11" y="6" width="1" height="3" fill="#fca5a5" />
+          <rect x="10" y="9" width="1" height="3" fill="#fca5a5" />
+          <rect x="10" y="14" width="8" height="1" fill="#ffffff" />
+          <rect x="5" y="20" width="5" height="1" fill="#fca5a5" />
         </svg>
       );
 
