@@ -1275,11 +1275,6 @@ export default function App() {
   };
 
   const triggerDevUnlockAll = () => {
-    const pwd = window.prompt('请输入开发者测试密码：');
-    if (pwd !== '123456') {
-      if (pwd !== null) setLastBattleBanner('❌ 测试密码错误');
-      return;
-    }
     const allOwned: Record<string, OwnedCard> = {};
     const allDex: string[] = [];
     for (const c of STAGE1_CARDS) {
