@@ -4940,10 +4940,11 @@ body {
     order: 2;
     width: 100% !important;
     flex: 0 0 auto;
-    display: flex !important;
-    flex-direction: column !important;
-    gap: 3px !important;
+    display: grid !important;
+    grid-template-columns: 1fr auto !important;
+    gap: 4px !important;
     padding: 0 !important;
+    align-items: stretch !important;
   }
 
   /* Hide verbose stepper, synergy, cascade log & banner on phone so HUD stays ultra-thin and NEVER blocks the table! */
@@ -4959,71 +4960,101 @@ body {
     border-radius: 7px !important;
   }
 
-  /* Ultra-thin single-row Formula Strip (~28px total!) */
+  /* Put Formula Strip (left) & Punch Counter (right) on the EXACT SAME ROW! */
+  .hud-formula-card {
+    grid-column: 1 !important;
+    grid-row: 1 !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    padding: 3px 5px !important;
+  }
+
+  .hud-action-card {
+    display: contents !important;
+  }
+
   .hud-formula-card .hud-section-title {
     display: none;
   }
 
   .formula-row {
     gap: 3px !important;
+    width: 100% !important;
   }
 
   .formula-op {
-    font-size: 11px !important;
+    font-size: 10px !important;
   }
 
   .formula-box {
-    padding: 2px 3px !important;
+    padding: 2px 2px !important;
     display: flex !important;
-    align-items: baseline !important;
+    flex-direction: column !important;
+    align-items: center !important;
     justify-content: center !important;
-    gap: 3px !important;
+    gap: 1px !important;
+    min-width: 0 !important;
   }
 
   .formula-label {
-    font-size: 9px !important;
+    font-size: 8.5px !important;
     line-height: 1 !important;
     margin: 0 !important;
   }
 
   .formula-val {
-    font-size: 11.5px !important;
+    font-size: 11px !important;
     line-height: 1.1 !important;
   }
 
-  /* Ultra-compact Punch Action Bar (~58px total!) */
-  .hud-action-card {
-    padding: 4px 6px !important;
+  .hud-punch-counter {
+    grid-column: 2 !important;
+    grid-row: 1 !important;
+    margin-top: 0 !important;
+    padding: 3px 6px !important;
+    border-radius: 7px !important;
+    flex-direction: column !important;
+    justify-content: center !important;
+    align-items: center !important;
+    gap: 2px !important;
+    min-width: 76px !important;
   }
 
-  .hud-punch-counter {
-    margin-top: 0 !important;
-    padding: 2px 6px !important;
-    font-size: 10px !important;
+  .hud-punch-counter > div:first-child {
+    font-size: 9px !important;
+    line-height: 1 !important;
+    white-space: nowrap !important;
+  }
+
+  .punch-pips {
+    gap: 2px !important;
   }
 
   .punch-pip {
-    width: 15px !important;
-    height: 15px !important;
-    font-size: 10px !important;
+    width: 14px !important;
+    height: 14px !important;
+    font-size: 9px !important;
   }
 
   .hud-action-card .fight-controls {
-    margin-top: 3px !important;
+    grid-column: 1 / -1 !important;
+    grid-row: 2 !important;
+    margin-top: 0 !important;
     gap: 5px !important;
   }
 
   .hud-action-card .fight-btn {
-    padding: 6px 8px !important;
-    font-size: 13px !important;
+    padding: 7px 8px !important;
+    font-size: 13.5px !important;
   }
 
   .hud-action-card .speed-btn {
-    padding: 6px 9px !important;
-    font-size: 11.5px !important;
+    padding: 7px 10px !important;
+    font-size: 12px !important;
   }
 
-  /* 3. Compact Boss & Perspective Table — 100% visible with zero clipping! */
+  /* 3. Compact Boss & Perspective Table — Boss name 100% visible & table never clipped! */
   .spectator-crowd-layer {
     transform: scale(0.58);
     transform-origin: center bottom;
@@ -5031,22 +5062,37 @@ body {
   }
 
   .dealer-across {
-    padding-top: 0 !important;
-    gap: 2px !important;
+    padding-top: 2px !important;
+    gap: 3px !important;
   }
 
   .dealer-hud-plate {
     width: 100% !important;
     max-width: 100% !important;
-    padding: 4px 8px !important;
+    padding: 5px 8px !important;
+  }
+
+  .dealer-name-line {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 6px !important;
+    flex-wrap: nowrap !important;
   }
 
   .dealer-name-line .boss-name {
-    font-size: 12.5px !important;
+    font-size: 13px !important;
+    line-height: 1.25 !important;
+    white-space: nowrap !important;
+    flex-shrink: 0 !important;
   }
 
   .dealer-name-line .boss-title {
     font-size: 10px !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    min-width: 0 !important;
   }
 
   .hp-bar-labels {
@@ -5364,6 +5410,26 @@ body {
   /* Ensure Bulk High-Rarity Showcase & Dex Modal always float ABOVE mobile drawer (z-index 160)! */
   .bulk-showcase-backdrop {
     z-index: 280 !important;
+    padding: 16px 12px !important;
+    text-align: center !important;
+  }
+
+  .bulk-showcase-title {
+    font-size: 16px !important;
+    line-height: 1.35 !important;
+    text-align: center !important;
+    width: 100% !important;
+    margin: 0 auto !important;
+    padding: 0 8px !important;
+    box-sizing: border-box !important;
+  }
+
+  .bulk-showcase-sub {
+    font-size: 12px !important;
+    text-align: center !important;
+    width: 100% !important;
+    padding: 0 8px !important;
+    box-sizing: border-box !important;
   }
 
   .dex-modal-overlay {
