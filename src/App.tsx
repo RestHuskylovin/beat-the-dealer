@@ -539,8 +539,8 @@ export default function App() {
           const ttl =
             step.mythicFxCardId === 'overcrit_nova'
               ? speedMult === 2
-                ? 760
-                : 1150
+                ? 360
+                : 580
               : speedMult === 2
                 ? 280
                 : 460;

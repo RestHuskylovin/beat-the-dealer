@@ -89,103 +89,12 @@ export const MythicTriggerFX: React.FC<MythicTriggerFXProps> = ({ event, fast = 
         </>
       )}
 
-      {/* 4. 超暴新星: Full-screen sky-to-card pixel lightning bolt + spreading glowing table cracks! */}
+      {/* 4. 超暴新星: Full-screen sky-to-card pixel lightning bolt + thunder flash + sparks! */}
       {cardId === 'overcrit_nova' && (
         <>
           {/* Brief crisp full-screen thunder flash via body portal (zero clipping!) */}
           {typeof document !== 'undefined' &&
             createPortal(<div key={`nflash-${event.id}`} className="mfx-nova-sky-flash" />, document.body)}
-
-          {/* Spreading Pixel Table Cracks radiating outward across the poker felt then fading out */}
-          <svg
-            viewBox="0 0 140 110"
-            className="mfx-nova-cracks"
-            shapeRendering="crispEdges"
-          >
-            {/* Dark charred crater core */}
-            <rect x="64" y="49" width="12" height="12" fill="#05070d" />
-            <rect x="62" y="51" width="16" height="8" fill="#05070d" />
-
-            {/* Branch 1: Upper-Left jagged fissure */}
-            <rect x="56" y="46" width="8" height="3" fill="#05070d" />
-            <rect x="46" y="40" width="11" height="3" fill="#05070d" />
-            <rect x="34" y="34" width="13" height="2" fill="#05070d" />
-            <rect x="22" y="26" width="13" height="2" fill="#05070d" />
-            <rect x="11" y="21" width="12" height="2" fill="#05070d" />
-            <rect x="38" y="27" width="3" height="7" fill="#05070d" />
-            <rect x="34" y="22" width="5" height="5" fill="#05070d" />
-            {/* Electric glow inside Branch 1 */}
-            <rect x="57" y="47" width="7" height="1" fill="#fde047" />
-            <rect x="47" y="41" width="10" height="1" fill="#c084fc" />
-            <rect x="35" y="34" width="11" height="1" fill="#fde047" />
-            <rect x="23" y="26" width="11" height="1" fill="#c084fc" />
-            <rect x="13" y="21" width="9" height="1" fill="#38bdf8" />
-
-            {/* Branch 2: Upper-Right jagged fissure */}
-            <rect x="76" y="46" width="9" height="3" fill="#05070d" />
-            <rect x="84" y="39" width="12" height="3" fill="#05070d" />
-            <rect x="95" y="32" width="13" height="2" fill="#05070d" />
-            <rect x="107" y="24" width="14" height="2" fill="#05070d" />
-            <rect x="119" y="18" width="11" height="2" fill="#05070d" />
-            <rect x="96" y="24" width="3" height="8" fill="#05070d" />
-            {/* Electric glow inside Branch 2 */}
-            <rect x="76" y="47" width="8" height="1" fill="#fde047" />
-            <rect x="85" y="40" width="10" height="1" fill="#c084fc" />
-            <rect x="96" y="32" width="11" height="1" fill="#fde047" />
-            <rect x="108" y="24" width="12" height="1" fill="#38bdf8" />
-
-            {/* Branch 3: Far-Left horizontal split */}
-            <rect x="48" y="54" width="14" height="3" fill="#05070d" />
-            <rect x="32" y="56" width="17" height="2" fill="#05070d" />
-            <rect x="16" y="53" width="17" height="2" fill="#05070d" />
-            <rect x="4" y="55" width="13" height="2" fill="#05070d" />
-            <rect x="26" y="58" width="3" height="8" fill="#05070d" />
-            {/* Glow */}
-            <rect x="49" y="55" width="12" height="1" fill="#fde047" />
-            <rect x="33" y="56" width="15" height="1" fill="#c084fc" />
-            <rect x="17" y="53" width="15" height="1" fill="#38bdf8" />
-
-            {/* Branch 4: Far-Right horizontal split */}
-            <rect x="78" y="54" width="14" height="3" fill="#05070d" />
-            <rect x="91" y="57" width="17" height="2" fill="#05070d" />
-            <rect x="107" y="54" width="17" height="2" fill="#05070d" />
-            <rect x="123" y="56" width="13" height="2" fill="#05070d" />
-            <rect x="109" y="56" width="3" height="9" fill="#05070d" />
-            {/* Glow */}
-            <rect x="79" y="55" width="12" height="1" fill="#fde047" />
-            <rect x="92" y="57" width="15" height="1" fill="#c084fc" />
-            <rect x="108" y="54" width="15" height="1" fill="#38bdf8" />
-
-            {/* Branch 5: Lower-Left jagged fissure */}
-            <rect x="57" y="61" width="8" height="3" fill="#05070d" />
-            <rect x="48" y="64" width="10" height="3" fill="#05070d" />
-            <rect x="37" y="71" width="12" height="3" fill="#05070d" />
-            <rect x="25" y="79" width="13" height="2" fill="#05070d" />
-            <rect x="14" y="88" width="12" height="2" fill="#05070d" />
-            <rect x="44" y="74" width="3" height="10" fill="#05070d" />
-            {/* Glow */}
-            <rect x="58" y="62" width="6" height="1" fill="#fde047" />
-            <rect x="49" y="65" width="8" height="1" fill="#c084fc" />
-            <rect x="38" y="72" width="10" height="1" fill="#fde047" />
-            <rect x="26" y="79" width="11" height="1" fill="#c084fc" />
-
-            {/* Branch 6: Lower-Right jagged fissure */}
-            <rect x="75" y="61" width="9" height="3" fill="#05070d" />
-            <rect x="83" y="65" width="11" height="3" fill="#05070d" />
-            <rect x="93" y="73" width="12" height="3" fill="#05070d" />
-            <rect x="104" y="82" width="13" height="2" fill="#05070d" />
-            <rect x="116" y="90" width="12" height="2" fill="#05070d" />
-            <rect x="90" y="76" width="3" height="11" fill="#05070d" />
-            {/* Glow */}
-            <rect x="76" y="62" width="7" height="1" fill="#fde047" />
-            <rect x="84" y="66" width="9" height="1" fill="#c084fc" />
-            <rect x="94" y="74" width="10" height="1" fill="#fde047" />
-            <rect x="105" y="82" width="11" height="1" fill="#38bdf8" />
-
-            {/* White-hot impact center */}
-            <rect x="66" y="51" width="8" height="8" fill="#c084fc" />
-            <rect x="68" y="53" width="4" height="4" fill="#ffffff" />
-          </svg>
 
           {/* Giant Sky-to-Card Pixel Lightning Bolt extending all the way past the top of the screen! */}
           <svg
