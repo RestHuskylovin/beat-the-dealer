@@ -213,6 +213,38 @@ export const GoldIcon: React.FC<GoldIconProps> = ({ cardId }) => {
         </svg>
       );
 
+    // 命运骰子：20x16 复古像素赌场红白双骰（高对比珐琅色 + 完整 1px 黑描边）
+    case 'fate_dice':
+      return (
+        <svg viewBox="0 0 20 16" className="pf-gold-svg" shapeRendering="crispEdges">
+          {/* Back-left Crimson Die (x=1..10, y=1..10) */}
+          <rect x="2" y="1" width="8" height="1" fill="#111827" />
+          <rect x="1" y="2" width="10" height="8" fill="#111827" />
+          <rect x="2" y="10" width="8" height="1" fill="#111827" />
+          <rect x="2" y="2" width="8" height="8" fill="#dc2626" />
+          <rect x="2" y="2" width="8" height="1" fill="#ef4444" />
+          <rect x="2" y="9" width="8" height="1" fill="#991b1b" />
+          {/* 3 crisp ivory pips on crimson die */}
+          <rect x="3" y="3" width="2" height="2" fill="#f8fafc" />
+          <rect x="5" y="5" width="2" height="2" fill="#f8fafc" />
+          <rect x="7" y="7" width="2" height="2" fill="#f8fafc" />
+
+          {/* Front-right Ivory Die (x=9..18, y=5..14) */}
+          <rect x="10" y="5" width="8" height="1" fill="#111827" />
+          <rect x="9" y="6" width="10" height="8" fill="#111827" />
+          <rect x="10" y="14" width="8" height="1" fill="#111827" />
+          <rect x="10" y="6" width="8" height="8" fill="#f8fafc" />
+          <rect x="10" y="13" width="8" height="1" fill="#cbd5e1" />
+          <rect x="17" y="6" width="1" height="8" fill="#cbd5e1" />
+          {/* 5 crisp pips on ivory die (crimson center pip + dark corners) */}
+          <rect x="11" y="7" width="1" height="1" fill="#111827" />
+          <rect x="16" y="7" width="1" height="1" fill="#111827" />
+          <rect x="13" y="9" width="2" height="2" fill="#dc2626" />
+          <rect x="11" y="12" width="1" height="1" fill="#111827" />
+          <rect x="16" y="12" width="1" height="1" fill="#111827" />
+        </svg>
+      );
+
     // 点金筹码：翡翠绿 + 象牙白 + 深紫芯高级赌场筹码
     case 'midas_chip':
     default:

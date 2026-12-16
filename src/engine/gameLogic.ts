@@ -107,6 +107,7 @@ export interface CascadeStep {
   mythicFxCardId?: string;
   mimicGoldId?: string;
   mirrorCardId?: string;
+  diceValues?: [number, number];
   badge: string;
   logText: string;
   baseAfter: number;
@@ -172,16 +173,25 @@ export function buildOnePunchPlan(
 
   const MAX_STEPS = 96;
 
-  // Detect all passive Mascot (Lucky Cat) actors on board, including Quantum Mirrors directly to the right of a Lucky Cat!
+  // Detect all passive Mascot actors on board, including Quantum Mirrors directly to the right of any Mascot!
   const luckyCatActors: { slotIndex: number; isMirror: boolean }[] = [];
+  const fateDiceActors: { slotIndex: number; isMirror: boolean }[] = [];
+  const morphedMascotMirrors: { slotIndex: number; leftIdx: number; targetId: string }[] = [];
   const morphedMascotMirrorSlots = new Set<number>();
   for (let i = 0; i < 9; i++) {
     const cid = board[i];
     if (cid === 'lucky_cat') {
       luckyCatActors.push({ slotIndex: i, isMirror: false });
-    } else if (cid === 'quantum_mirror' && i % 3 > 0 && board[i - 1] === 'lucky_cat') {
-      luckyCatActors.push({ slotIndex: i, isMirror: true });
-      morphedMascotMirrorSlots.add(i);
+    } else if (cid === 'fate_dice') {
+      fateDiceActors.push({ slotIndex: i, isMirror: false });
+    } else if (cid === 'quantum_mirror' && i % 3 > 0) {
+      const leftId = board[i - 1];
+      if (leftId && CARD_MAP[leftId]?.role === 'mascot') {
+        morphedMascotMirrors.push({ slotIndex: i, leftIdx: i - 1, targetId: leftId });
+        morphedMascotMirrorSlots.add(i);
+        if (leftId === 'lucky_cat') luckyCatActors.push({ slotIndex: i, isMirror: true });
+        if (leftId === 'fate_dice') fateDiceActors.push({ slotIndex: i, isMirror: true });
+      }
     }
   }
   let activeBounceCount = 0;
@@ -760,7 +770,7 @@ export function buildOnePunchPlan(
           return otherDef?.rarity === 'legendary' || otherDef?.rarity === 'mythic';
         });
         const repeatCount = hasOtherGoldOrMythic ? 2 : 4;
-        const goldPool = STAGE1_CARDS.filter((c) => c.rarity === 'legendary');
+        const goldPool = STAGE1_CARDS.filter((c) => c.rarity === 'legendary' && c.role !== 'mascot');
         if (goldPool.length === 0) return;
 
         pushStep(
@@ -776,25 +786,26 @@ export function buildOnePunchPlan(
         }
         return;
       }
-      case 'lucky_cat': {
-        // Passive Mascot: never takes an active turn; triggers automatically every 3 bounces of other cards!
+      case 'lucky_cat':
+      case 'fate_dice': {
+        // Passive Mascots: never take an active turn in Pass 1!
         return;
       }
     }
   };
 
   // Pass 0: Any Quantum Mirror sitting to the right of a Mascot morphs into it right at punch start!
-  for (const actor of luckyCatActors) {
-    if (actor.isMirror && steps.length < MAX_STEPS) {
-      const leftIdx = actor.slotIndex - 1;
+  for (const m of morphedMascotMirrors) {
+    if (steps.length < MAX_STEPS) {
+      const targetName = CARD_MAP[m.targetId]?.name ?? '吉祥物';
       steps.push({
-        slotIndex: actor.slotIndex,
-        linkedSlots: [leftIdx],
+        slotIndex: m.slotIndex,
+        linkedSlots: [m.leftIdx],
         kind: 'mythic',
         mythicFxCardId: 'quantum_mirror',
-        mirrorCardId: 'lucky_cat',
-        badge: '🪞 化形招财猫!',
-        logText: '🪞 量子魔镜复制左侧吉祥物【招财猫】，本轮直接化形为招财猫！',
+        mirrorCardId: m.targetId,
+        badge: `🪞 化形${targetName}!`,
+        logText: `🪞 量子魔镜复制左侧吉祥物【${targetName}】，本轮直接化形为${targetName}！`,
         baseAfter: base,
         multAfter: mult,
         critChanceAfter: critChance,
@@ -823,6 +834,31 @@ export function buildOnePunchPlan(
     for (let e = 0; e < echoCount; e++) {
       resolveSlot(echoPool[e], 1, true);
     }
+  }
+
+  // Pass 2.5: Passive Mascot "命运骰子" rolls 2 dice (1..6) after all other cards finish!
+  for (const actor of fateDiceActors) {
+    if (steps.length >= MAX_STEPS) break;
+    const d1 = Math.floor(Math.random() * 6) + 1;
+    const d2 = Math.floor(Math.random() * 6) + 1;
+    const isDoubles = d1 === d2;
+    const factor = d1 * d2 * (isDoubles ? 2 : 1);
+    mult *= factor;
+    steps.push({
+      slotIndex: actor.slotIndex,
+      kind: isDoubles ? 'mythic' : 'mult',
+      mythicFxCardId: 'fate_dice',
+      mirrorCardId: actor.isMirror ? 'fate_dice' : undefined,
+      diceValues: [d1, d2],
+      badge: isDoubles ? `🎲 豹子 ${d1}×${d2} (×${factor})!` : `🎲 ${d1}×${d2} = ×${factor}`,
+      logText: `${actor.isMirror ? '🪞 化形·' : ''}🎲 命运骰子掷出【${d1}】与【${d2}】${
+        isDoubles ? '（豹子额外 ×2！！）' : ''
+      } → 总倍率 ×${factor}！`,
+      baseAfter: base,
+      multAfter: mult,
+      critChanceAfter: critChance,
+      critMultAfter: critMult,
+    });
   }
 
   if (base <= 0 && occupiedIndices.length > 0) base = 50;

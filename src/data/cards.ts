@@ -493,6 +493,20 @@ export const STAGE1_CARDS: CardDef[] = [
     description: '{b:+1,200} 蓄力，并将当前总蓄力 {b:×2.8}',
     flavor: '把前面攒的所有基数一口气点石成金。',
   },
+  {
+    id: 'fate_dice',
+    name: '命运骰子',
+    suit: 'club',
+    rarity: 'legendary',
+    role: 'mascot',
+    symbol: '🎲',
+    baseDamage: 0,
+    baseCooldown: 0,
+    baseCritChance: 0,
+    baseCritMult: 2,
+    description: '{k:被动}：其他牌结算完成后投掷 {k:2 颗骰子 (1~6)}，总倍率乘以 {m:点数之积}；掷出 {c:豹子} 额外 {m:×2}',
+    flavor: '命运从不讲理——直到两颗六点同时停下。',
+  },
 
   // ==================== Mythic 彩 (5张) ====================
   {

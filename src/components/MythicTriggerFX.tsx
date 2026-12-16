@@ -8,7 +8,37 @@ export interface MythicTriggerEvent {
   cardId: string;
   mimicGoldId?: string;
   mirrorCardId?: string;
+  diceValues?: [number, number];
 }
+
+const DIE_PIPS: Record<number, [number, number][]> = {
+  1: [[5, 5]],
+  2: [[2, 2], [8, 8]],
+  3: [[2, 2], [5, 5], [8, 8]],
+  4: [[2, 2], [8, 2], [2, 8], [8, 8]],
+  5: [[2, 2], [8, 2], [5, 5], [2, 8], [8, 8]],
+  6: [[2, 2], [8, 2], [2, 5], [8, 5], [2, 8], [8, 8]],
+};
+
+const PixelDieFace: React.FC<{ value: number; crimson?: boolean }> = ({ value, crimson = false }) => {
+  const pips = DIE_PIPS[value] ?? DIE_PIPS[1];
+  const bg = crimson ? '#dc2626' : '#f8fafc';
+  const shade = crimson ? '#991b1b' : '#cbd5e1';
+  const pipColor = crimson ? '#ffffff' : value === 1 || value === 4 ? '#dc2626' : '#111827';
+  return (
+    <svg viewBox="0 0 12 12" className="mfx-die-svg" shapeRendering="crispEdges">
+      <rect x="1" y="0" width="10" height="1" fill="#0f172a" />
+      <rect x="0" y="1" width="12" height="10" fill="#0f172a" />
+      <rect x="1" y="11" width="10" height="1" fill="#0f172a" />
+      <rect x="1" y="1" width="10" height="10" fill={bg} />
+      <rect x="1" y="10" width="10" height="1" fill={shade} />
+      <rect x="10" y="1" width="1" height="10" fill={shade} />
+      {pips.map(([px, py], i) => (
+        <rect key={i} x={px} y={py} width="2" height="2" fill={pipColor} />
+      ))}
+    </svg>
+  );
+};
 
 interface MythicTriggerFXProps {
   event: MythicTriggerEvent;
@@ -66,7 +96,7 @@ const CAT_COINS = [
  * Anchored directly to the triggering 3x3 board slot so it inherits table perspective cleanly.
  */
 export const MythicTriggerFX: React.FC<MythicTriggerFXProps> = ({ event, fast = false }) => {
-  const { cardId, mimicGoldId, mirrorCardId } = event;
+  const { cardId, mimicGoldId, mirrorCardId, diceValues } = event;
   const speedClass = fast ? 'mfx-fast' : '';
 
   return (
@@ -325,6 +355,18 @@ export const MythicTriggerFX: React.FC<MythicTriggerFXProps> = ({ event, fast = 
             </svg>
           ))}
         </>
+      )}
+      {/* 7. 命运骰子: Twin pixel dice tumble & land showing the actual rolled faces (golden flash on Doubles!) */}
+      {cardId === 'fate_dice' && diceValues && (
+        <div className={`mfx-dice-stage ${diceValues[0] === diceValues[1] ? 'is-doubles' : ''}`}>
+          {diceValues[0] === diceValues[1] && <div className="mfx-dice-doubles-aura" />}
+          <div className="mfx-die-wrap d1">
+            <PixelDieFace value={diceValues[0]} crimson />
+          </div>
+          <div className="mfx-die-wrap d2">
+            <PixelDieFace value={diceValues[1]} />
+          </div>
+        </div>
       )}
     </div>
   );
