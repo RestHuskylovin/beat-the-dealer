@@ -4415,7 +4415,7 @@ body {
 
 .mfx-cat-paw {
   transform-box: fill-box;
-  transform-origin: 20% 90%;
+  transform-origin: 50% 94%;
   animation: mfxCatPawWave 0.5s ease-in-out forwards;
 }
 

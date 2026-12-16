@@ -330,14 +330,16 @@ export const MythicTriggerFX: React.FC<MythicTriggerFXProps> = ({ event, fast = 
                 <rect x="6" y="12" width="5" height="4" fill="#d97706" />
                 <rect x="7" y="12" width="3" height="4" fill="#fde047" />
                 <rect x="8" y="13" width="1" height="2" fill="#b45309" />
+                {/* Stationary 1.5px shoulder connector staying firmly attached to body */}
+                <rect x="14" y="10.2" width="4" height="2.3" fill="#0f172a" />
+                <rect x="14" y="12.5" width="3" height="1" fill="#0f172a" />
+                <rect x="13" y="11" width="4" height="1.5" fill="#fffbeb" />
               </g>
-              {/* Animated beckoning paw pivoting cleanly from thick 2px shoulder arm */}
+              {/* Only the raised forearm/paw waves while shoulder connector stays still! */}
               <g className="mfx-cat-paw">
                 <rect x="15" y="4" width="2" height="1" fill="#0f172a" />
-                <rect x="14" y="5" width="4" height="8" fill="#0f172a" />
-                <rect x="14" y="13" width="3" height="1" fill="#0f172a" />
-                <rect x="13" y="11" width="4" height="2" fill="#fffbeb" />
-                <rect x="15" y="5" width="2" height="6" fill="#fffbeb" />
+                <rect x="14" y="5" width="4" height="6.5" fill="#0f172a" />
+                <rect x="15" y="5" width="2" height="6.5" fill="#fffbeb" />
                 <rect x="16" y="5" width="1" height="2" fill="#fb7185" />
               </g>
             </svg>
