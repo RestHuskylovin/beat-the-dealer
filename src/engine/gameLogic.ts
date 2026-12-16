@@ -670,17 +670,17 @@ export function buildOnePunchPlan(
         });
         const repeatCount = hasOtherGoldOrMythic ? 2 : 4;
         const goldPool = STAGE1_CARDS.filter((c) => c.rarity === 'legendary');
-        const chosenGold = goldPool[Math.floor(Math.random() * goldPool.length)];
-        if (!chosenGold) return;
+        if (goldPool.length === 0) return;
 
         pushStep(
           'mythic',
-          `🎭 化形×${repeatCount}!`,
+          `🎭 千面×${repeatCount}!`,
           `${prefix}🎭 千面舞者${
             hasOtherGoldOrMythic ? '' : '（纯紫以下阵型觉醒！）'
-          }：随机化形【${chosenGold.name}】并连续触发 ${repeatCount} 次！`
+          }：连续 ${repeatCount} 次随机化形金卡并触发特效！`
         );
         for (let r = 0; r < repeatCount; r++) {
+          const chosenGold = goldPool[Math.floor(Math.random() * goldPool.length)];
           resolveSlot(idx, depth + 1, false, chosenGold.id);
         }
         return;
