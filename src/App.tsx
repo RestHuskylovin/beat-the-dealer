@@ -1436,8 +1436,8 @@ export default function App() {
             <Flame size={15} /> 最高一拳: {formatNumber(save.bestDamage)}
           </div>
           <button
-            className="icon-btn"
-            onClick={() => setSettingsOpen(true)}
+            className={`icon-btn ${settingsOpen ? 'settings-btn-active' : ''}`}
+            onClick={() => setSettingsOpen((o) => !o)}
             title="打开游戏设置"
           >
             <Settings size={14} /> 设置
@@ -2674,84 +2674,92 @@ export default function App() {
         );
       })()}
 
-      {/* Settings Modal (Audio, Reading-Zone Font Size, Save Reset) */}
+      {/* Settings Popover anchored directly below top-right Settings button (smooth fade-in & fade-out!) */}
       {settingsOpen && (
-        <div className="dex-modal-backdrop" onClick={() => setSettingsOpen(false)}>
-          <div className="settings-modal" onClick={(e) => e.stopPropagation()}>
-            <div className="dex-modal-header">
-              <div>
-                <h2 className="dex-modal-title">⚙️ 游戏设置</h2>
-                <div className="dex-modal-sub">音效、阅读文字大小与存档管理</div>
-              </div>
-              <button className="dex-close-btn" onClick={() => setSettingsOpen(false)}>
-                ✕
-              </button>
+        <div
+          className="settings-dismiss-layer"
+          onClick={() => setSettingsOpen(false)}
+          aria-hidden="true"
+        />
+      )}
+      <div
+        className={`settings-popover ${settingsOpen ? 'open' : ''}`}
+        aria-hidden={!settingsOpen}
+      >
+        <div className="settings-popover-arrow" />
+        <div className="settings-popover-head">
+          <span className="settings-popover-title">⚙️ 游戏设置</span>
+          <button
+            className="settings-popover-close"
+            onClick={() => setSettingsOpen(false)}
+            aria-label="关闭设置"
+          >
+            ✕
+          </button>
+        </div>
+
+        <div className="settings-body">
+          <div className="settings-row">
+            <div className="settings-row-info">
+              <div className="settings-row-label">🔊 游戏音效</div>
+              <div className="settings-row-desc">开关出拳、翻牌与连携音效</div>
             </div>
+            <button
+              className={`settings-toggle-btn ${muted ? 'muted' : 'active'}`}
+              onClick={toggleMute}
+            >
+              {muted ? <VolumeX size={14} /> : <Volume2 size={14} />}
+              {muted ? '已静音' : '已开启'}
+            </button>
+          </div>
 
-            <div className="settings-body">
-              <div className="settings-row">
-                <div className="settings-row-info">
-                  <div className="settings-row-label">🔊 游戏音效</div>
-                  <div className="settings-row-desc">控制出拳、翻牌、破盾与连携音效</div>
-                </div>
+          <div className="settings-row settings-row-col">
+            <div className="settings-row-info">
+              <div className="settings-row-label">🔤 阅读文字大小</div>
+              <div className="settings-row-desc">
+                仅放大卡牌详情、台词、日志与抽屉文字
+              </div>
+            </div>
+            <div className="settings-seg-group full-width">
+              {(
+                [
+                  { key: 'normal', label: '标准' },
+                  { key: 'large', label: '偏大' },
+                  { key: 'xlarge', label: '超大' },
+                ] as const
+              ).map((opt) => (
                 <button
-                  className={`settings-toggle-btn ${muted ? 'muted' : 'active'}`}
-                  onClick={toggleMute}
+                  key={opt.key}
+                  className={`settings-seg-btn ${fontScale === opt.key ? 'active' : ''}`}
+                  onClick={() => setFontScale(opt.key)}
                 >
-                  {muted ? <VolumeX size={15} /> : <Volume2 size={15} />}
-                  {muted ? '已静音' : '已开启'}
+                  {opt.label}
                 </button>
-              </div>
-
-              <div className="settings-row">
-                <div className="settings-row-info">
-                  <div className="settings-row-label">🔤 阅读文字大小</div>
-                  <div className="settings-row-desc">
-                    放大卡牌详情、台词、日志、抽屉与图鉴文字（不影响牌桌布局）
-                  </div>
-                </div>
-                <div className="settings-seg-group">
-                  {(
-                    [
-                      { key: 'normal', label: '标准' },
-                      { key: 'large', label: '偏大' },
-                      { key: 'xlarge', label: '超大' },
-                    ] as const
-                  ).map((opt) => (
-                    <button
-                      key={opt.key}
-                      className={`settings-seg-btn ${fontScale === opt.key ? 'active' : ''}`}
-                      onClick={() => setFontScale(opt.key)}
-                    >
-                      {opt.label}
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              <div className="settings-divider" />
-
-              <div className="settings-row">
-                <div className="settings-row-info">
-                  <div className="settings-row-label" style={{ color: '#fda4af' }}>
-                    ⚠️ 重置全部存档
-                  </div>
-                  <div className="settings-row-desc">清空卡牌、卡尘、天赋与图鉴进度并从头开始</div>
-                </div>
-                <button
-                  className="settings-danger-btn"
-                  onClick={() => {
-                    resetProgress();
-                    setSettingsOpen(false);
-                  }}
-                >
-                  <RotateCcw size={14} /> 重置存档
-                </button>
-              </div>
+              ))}
             </div>
           </div>
+
+          <div className="settings-divider" />
+
+          <div className="settings-row">
+            <div className="settings-row-info">
+              <div className="settings-row-label" style={{ color: '#fda4af' }}>
+                ⚠️ 重置全部存档
+              </div>
+              <div className="settings-row-desc">清空进度从头开始</div>
+            </div>
+            <button
+              className="settings-danger-btn"
+              onClick={() => {
+                setSettingsOpen(false);
+                resetProgress();
+              }}
+            >
+              <RotateCcw size={13} /> 重置
+            </button>
+          </div>
         </div>
-      )}
+      </div>
 
       {/* Discreet Bottom-Right Dev/GM Unlock Button */}
       <button
