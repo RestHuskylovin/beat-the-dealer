@@ -106,6 +106,7 @@ export interface CascadeStep {
   kind: 'base' | 'mult' | 'engine' | 'mythic' | 'synergy';
   mythicFxCardId?: string;
   mimicGoldId?: string;
+  mirrorCardId?: string;
   badge: string;
   logText: string;
   baseAfter: number;
@@ -192,12 +193,20 @@ export function buildOnePunchPlan(
       linkedSlots?: number[]
     ) => {
       const isMaskMimic = Boolean(overrideCardId && board[idx] === 'thousand_mask');
+      const isMirrorCopy = Boolean(overrideCardId && board[idx] === 'quantum_mirror');
       steps.push({
         slotIndex: idx,
         linkedSlots,
         kind,
-        mythicFxCardId: def.rarity === 'mythic' ? def.id : isMaskMimic ? 'thousand_mask' : undefined,
+        mythicFxCardId: isMirrorCopy
+          ? 'quantum_mirror'
+          : isMaskMimic
+            ? 'thousand_mask'
+            : def.rarity === 'mythic'
+              ? def.id
+              : undefined,
         mimicGoldId: isMaskMimic ? overrideCardId : undefined,
+        mirrorCardId: isMirrorCopy ? overrideCardId : undefined,
         badge,
         logText,
         baseAfter: base,

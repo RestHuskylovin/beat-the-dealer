@@ -7,6 +7,7 @@ export interface MythicTriggerEvent {
   slotIndex: number;
   cardId: string;
   mimicGoldId?: string;
+  mirrorCardId?: string;
 }
 
 interface MythicTriggerFXProps {
@@ -45,7 +46,7 @@ const NOVA_SPARKS = [
  * Anchored directly to the triggering 3x3 board slot so it inherits table perspective cleanly.
  */
 export const MythicTriggerFX: React.FC<MythicTriggerFXProps> = ({ event, fast = false }) => {
-  const { cardId, mimicGoldId } = event;
+  const { cardId, mimicGoldId, mirrorCardId } = event;
   const speedClass = fast ? 'mfx-fast' : '';
 
   return (
@@ -80,14 +81,17 @@ export const MythicTriggerFX: React.FC<MythicTriggerFXProps> = ({ event, fast = 
         </>
       )}
 
-      {/* 3. 量子魔镜: Leftward cyan-violet quantum scan wave + twin holographic ghosts */}
-      {cardId === 'quantum_mirror' && (
-        <>
-          <div className="mfx-mirror-wave" />
-          <div className="mfx-mirror-ghost g1" />
-          <div className="mfx-mirror-ghost g2" />
-        </>
-      )}
+      {/* 3. 量子魔镜: Initial leftward quantum scan wave, then crisp cyan-violet flicker frame while morphed */}
+      {cardId === 'quantum_mirror' &&
+        (mirrorCardId ? (
+          <div className="mfx-mirror-morph-pulse" />
+        ) : (
+          <>
+            <div className="mfx-mirror-wave" />
+            <div className="mfx-mirror-ghost g1" />
+            <div className="mfx-mirror-ghost g2" />
+          </>
+        ))}
 
       {/* 4. 超暴新星: Full-screen sky-to-card pixel lightning bolt + thunder flash + sparks! */}
       {cardId === 'overcrit_nova' && (

@@ -534,9 +534,10 @@ export default function App() {
             slotIndex: step.slotIndex,
             cardId: step.mythicFxCardId,
             mimicGoldId: step.mimicGoldId,
+            mirrorCardId: step.mirrorCardId,
           };
           setMythicFxList((prev) => {
-            // For Thousand-Face Dancer mimics, cleanly replace the previous mimic icon on the same slot so they never overlap!
+            // Cleanly replace previous mimic/mirror transform on the same slot so icons/morphs never stack!
             const filtered =
               step.mythicFxCardId === 'thousand_mask' && step.mimicGoldId
                 ? prev.filter(
@@ -547,7 +548,16 @@ export default function App() {
                         item.mimicGoldId
                       )
                   )
-                : prev;
+                : step.mythicFxCardId === 'quantum_mirror' && step.mirrorCardId
+                  ? prev.filter(
+                      (item) =>
+                        !(
+                          item.slotIndex === step.slotIndex &&
+                          item.cardId === 'quantum_mirror' &&
+                          item.mirrorCardId
+                        )
+                    )
+                  : prev;
             return [...filtered, newFx];
           });
           const ttl =
@@ -555,8 +565,9 @@ export default function App() {
               ? speedMult === 2
                 ? 360
                 : 580
-              : step.mythicFxCardId === 'thousand_mask' && step.mimicGoldId
-                ? stepDelay + 110
+              : (step.mythicFxCardId === 'thousand_mask' && step.mimicGoldId) ||
+                  (step.mythicFxCardId === 'quantum_mirror' && step.mirrorCardId)
+                ? stepDelay + 120
                 : speedMult === 2
                   ? 280
                   : 460;
@@ -1747,19 +1758,31 @@ export default function App() {
                 const isMaskMimicking = mythicFxList.some(
                   (fx) => fx.slotIndex === idx && fx.cardId === 'thousand_mask' && Boolean(fx.mimicGoldId)
                 );
+                const mirrorFx = mythicFxList.find(
+                  (fx) => fx.slotIndex === idx && fx.cardId === 'quantum_mirror' && Boolean(fx.mirrorCardId)
+                );
+                const displayDef =
+                  mirrorFx?.mirrorCardId && CARD_MAP[mirrorFx.mirrorCardId]
+                    ? CARD_MAP[mirrorFx.mirrorCardId]
+                    : def;
+                const isQuantumMorphed = Boolean(mirrorFx && displayDef);
 
                 return (
                   <div
                     key={idx}
-                    className={`board-slot unlocked ${def ? 'filled pixel-card-frame' : ''} ${
-                      def?.rarity === 'mythic' ? 'mythic-glow' : def?.rarity === 'legendary' ? 'legendary-shimmer' : ''
+                    className={`board-slot unlocked ${displayDef ? 'filled pixel-card-frame' : ''} ${
+                      displayDef?.rarity === 'mythic'
+                        ? 'mythic-glow'
+                        : displayDef?.rarity === 'legendary'
+                          ? 'legendary-shimmer'
+                          : ''
                     } ${isActive ? 'active-step' : ''} ${isLinked ? 'linked-step' : ''} ${
                       isMaskMimicking ? 'mask-mimicking' : ''
-                    }`}
+                    } ${isQuantumMorphed ? 'quantum-morphed' : ''}`}
                     style={
-                      def && rar
+                      displayDef && rar
                         ? {
-                            backgroundImage: `url(assets/cards/frame_${def.rarity}.png)`,
+                            backgroundImage: `url(assets/cards/frame_${displayDef.rarity}.png)`,
                             borderColor: 'transparent',
                           }
                         : undefined
@@ -1792,8 +1815,8 @@ export default function App() {
                         <MythicTriggerFX key={fx.id} event={fx} fast={speedMult === 2} />
                       ))}
 
-                    {def && own && rar ? (
-                      <PokerCardFace def={def} size="md" />
+                    {displayDef && own && rar ? (
+                      <PokerCardFace def={displayDef} size="md" />
                     ) : (
                       <span className="empty-card-outline">#{idx + 1}</span>
                     )}
