@@ -191,8 +191,8 @@ export const MythicHologram: React.FC<MythicHologramProps> = ({ cardId }) => {
             <rect x="2" y="10" width="13" height="7" fill="#0f172a" />
             {/* Raised plump paw outline (leaves x=14 black border intact between face and paw!) */}
             <rect x="15" y="4" width="2" height="1" fill="#0f172a" />
-            <rect x="14" y="5" width="4" height="7" fill="#0f172a" />
-            <rect x="14" y="12" width="3" height="1" fill="#0f172a" />
+            <rect x="14" y="5" width="4" height="8" fill="#0f172a" />
+            <rect x="14" y="13" width="3" height="1" fill="#0f172a" />
 
             {/* Ears (pink inner) */}
             <rect x="4" y="2" width="1" height="2" fill="#fb7185" />
@@ -227,8 +227,8 @@ export const MythicHologram: React.FC<MythicHologramProps> = ({ cardId }) => {
             <rect x="7" y="12" width="3" height="4" fill="#fde047" />
             <rect x="8" y="13" width="1" height="2" fill="#b45309" />
 
-            {/* Raised beckoning paw (uniform 2px plump width, cleanly separated from face by x=14 outline, joined smoothly at shoulder y=11) */}
-            <rect x="14" y="11" width="2" height="1" fill="#fffbeb" />
+            {/* Raised beckoning paw + thick 2px shoulder arm extending cleanly to outer edge (x=13..16, y=11..12) */}
+            <rect x="13" y="11" width="4" height="2" fill="#fffbeb" />
             <rect x="15" y="5" width="2" height="6" fill="#fffbeb" />
             <rect x="16" y="5" width="1" height="2" fill="#fb7185" />
 
