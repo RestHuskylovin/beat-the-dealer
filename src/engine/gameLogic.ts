@@ -104,6 +104,8 @@ export interface CascadeStep {
   slotIndex: number | null;
   linkedSlots?: number[];
   kind: 'base' | 'mult' | 'engine' | 'mythic' | 'synergy';
+  mythicFxCardId?: string;
+  mimicGoldId?: string;
   badge: string;
   logText: string;
   baseAfter: number;
@@ -189,10 +191,13 @@ export function buildOnePunchPlan(
       logText: string,
       linkedSlots?: number[]
     ) => {
+      const isMaskMimic = Boolean(overrideCardId && board[idx] === 'thousand_mask');
       steps.push({
         slotIndex: idx,
         linkedSlots,
         kind,
+        mythicFxCardId: def.rarity === 'mythic' ? def.id : isMaskMimic ? 'thousand_mask' : undefined,
+        mimicGoldId: isMaskMimic ? overrideCardId : undefined,
         badge,
         logText,
         baseAfter: base,
@@ -586,18 +591,22 @@ export function buildOnePunchPlan(
         const factor = Math.pow(perSuit, Math.max(1, distinctSuits.size));
         mult *= factor;
         const canCarnival = triggerCounts[idx] === 1;
+        const damageTargets = canCarnival
+          ? [0, 1, 2, 3, 4, 5, 6, 7, 8].filter(
+              (k) => k !== idx && board[k] && CARD_MAP[board[k]!]?.role === 'damage'
+            )
+          : undefined;
         pushStep(
           'mythic',
           canCarnival ? `🌈 ×${formatNumber(factor)} 输出再亮!` : `🌈 ×${formatNumber(factor)}`,
           canCarnival
             ? `${prefix}🃏 疯狂小丑：${distinctSuits.size} 种花色 → 总倍率 ×${formatNumber(factor)}，并令全场输出卡再亮一轮！`
-            : `${prefix}🃏 疯狂小丑回响 → 总倍率 ×${formatNumber(factor)}！`
+            : `${prefix}🃏 疯狂小丑回响 → 总倍率 ×${formatNumber(factor)}！`,
+          damageTargets
         );
-        if (canCarnival) {
-          for (let k = 0; k < 9; k++) {
-            if (k !== idx && board[k] && CARD_MAP[board[k]!]?.role === 'damage') {
-              resolveSlot(k, depth + 1);
-            }
+        if (canCarnival && damageTargets) {
+          for (const k of damageTargets) {
+            resolveSlot(k, depth + 1);
           }
         }
         return;

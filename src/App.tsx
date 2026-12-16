@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Volume2, VolumeX, RotateCcw, Sparkles, Flame, Layers, Zap, Gift, Lock, ChevronRight } from 'lucide-react';
 import { ImpactEvent, ImpactFX } from './components/ImpactFX';
+import { MythicTriggerEvent, MythicTriggerFX } from './components/MythicTriggerFX';
 import { PixelBoss } from './components/PixelBoss';
 import { PokerCardFace } from './components/PokerCard';
 import { RichDesc } from './components/RichDesc';
@@ -208,6 +209,7 @@ export default function App() {
   const [activeSlot, setActiveSlot] = useState<number | null>(null);
   const [linkedSlots, setLinkedSlots] = useState<number[]>([]);
   const [activeBadge, setActiveBadge] = useState<{ slot: number; text: string } | null>(null);
+  const [mythicTriggerFx, setMythicTriggerFx] = useState<MythicTriggerEvent | null>(null);
   const [synergyLit, setSynergyLit] = useState(false);
   const [cascadeLog, setCascadeLog] = useState<string>('摆好九宫格位置，点击下方「👊 蓄力出拳」逐格点亮轰爆发牌员！');
 
@@ -510,6 +512,7 @@ export default function App() {
     setActiveSlot(null);
     setLinkedSlots([]);
     setActiveBadge(null);
+    setMythicTriggerFx(null);
     setSynergyLit(false);
 
     // Schedule each card light-up step!
@@ -523,6 +526,16 @@ export default function App() {
           setActiveBadge({ slot: step.slotIndex, text: step.badge });
         } else {
           setActiveBadge(null);
+        }
+        if (step.mythicFxCardId && step.slotIndex !== null) {
+          setMythicTriggerFx({
+            id: floatIdRef.current++,
+            slotIndex: step.slotIndex,
+            cardId: step.mythicFxCardId,
+            mimicGoldId: step.mimicGoldId,
+          });
+        } else {
+          setMythicTriggerFx(null);
         }
         setDispBase(step.baseAfter);
         setDispMult(step.multAfter);
@@ -543,6 +556,7 @@ export default function App() {
       setActiveSlot(null);
       setLinkedSlots([]);
       setActiveBadge(null);
+      setMythicTriggerFx(null);
       setSynergyLit(false);
 
       // Compute 5-Tier Escalating Impact Level!
@@ -1624,7 +1638,7 @@ export default function App() {
 
           {/* 3D Perspective Pixel Gambling Table (Flatter Buckshot-style depth!) */}
           <section className="table-perspective-wrap">
-            <div className="poker-table-surface">
+            <div className={`poker-table-surface ${mythicTriggerFx ? 'table-mythic-pulse' : ''}`}>
               <div className="table-felt-inlay" />
               <div className="table-watermark">♠ ♥ ♦ ♣</div>
 
@@ -1739,6 +1753,9 @@ export default function App() {
                   >
                     {activeBadge && activeBadge.slot === idx && (
                       <div className="step-pop-badge">{activeBadge.text}</div>
+                    )}
+                    {mythicTriggerFx && mythicTriggerFx.slotIndex === idx && (
+                      <MythicTriggerFX event={mythicTriggerFx} fast={speedMult === 2} />
                     )}
 
                     {def && own && rar ? (

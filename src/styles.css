@@ -3960,3 +3960,275 @@ body {
   border-color: rgba(251, 191, 36, 0.55);
   transform: scale(1.06);
 }
+
+/* ============================================================================
+   BESPOKE 5-CARD MYTHIC TRIGGER FX (v0.11.0)
+   Fast (~0.32s), crisp pixel-art micro-animations per Mythic card!
+   ============================================================================ */
+.poker-table-surface.table-mythic-pulse {
+  box-shadow:
+    inset 0 0 0 2px rgba(244, 114, 182, 0.65),
+    0 0 28px rgba(192, 132, 252, 0.35),
+    0 18px 36px rgba(0, 0, 0, 0.82);
+}
+
+/* Amplify the Mythic 3D Hologram while its slot is actively triggering! */
+.board-slot.active-step.mythic-glow .holo-float-unit {
+  filter: drop-shadow(0 0 12px rgba(254, 240, 138, 0.95)) drop-shadow(0 0 22px rgba(244, 114, 182, 0.85)) brightness(1.3);
+  transform: translateX(-50%) translateY(-10px) scale(1.24) !important;
+  transition: transform 0.14s ease-out, filter 0.14s ease-out;
+}
+
+.mythic-trigger-fx {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 26;
+  overflow: visible;
+  --mfx-dur: 0.36s;
+}
+
+.mythic-trigger-fx.mfx-fast {
+  --mfx-dur: 0.2s;
+}
+
+/* --- 1. 神之发牌手: Vertical Prismatic God-Pillar + Crown Rings + Slash --- */
+.mfx-god-pillar {
+  position: absolute;
+  left: 50%;
+  bottom: 45%;
+  width: 44px;
+  height: 220px;
+  transform: translateX(-50%) scaleX(0.3);
+  transform-origin: bottom center;
+  background: linear-gradient(
+    0deg,
+    rgba(254, 240, 138, 0.95) 0%,
+    rgba(244, 114, 182, 0.72) 38%,
+    rgba(56, 189, 248, 0.45) 72%,
+    transparent 100%
+  );
+  box-shadow: 0 0 24px rgba(254, 240, 138, 0.75);
+  animation: mfxGodPillar var(--mfx-dur) cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.mfx-god-ring {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 3px solid #fde047;
+  box-shadow: 0 0 14px #f472b6;
+  transform: translate(-50%, -50%) scale(0.4);
+  animation: mfxRingExpand var(--mfx-dur) ease-out forwards;
+}
+
+.mfx-god-ring.r2 {
+  border-color: #38bdf8;
+  animation-delay: 0.05s;
+}
+
+.mfx-god-slash {
+  position: absolute;
+  left: 50%;
+  top: 42%;
+  width: 140px;
+  height: 4px;
+  background: linear-gradient(90deg, transparent, #fde047, #ffffff, #f472b6, transparent);
+  transform: translate(-50%, -50%) rotate(-12deg) scaleX(0.2);
+  animation: mfxGodSlash var(--mfx-dur) ease-out forwards;
+}
+
+/* --- 2. 疯狂小丑: Spinning Neon Diamond + 8 Carnival Pixel Dots --- */
+.mfx-joker-diamond {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 52px;
+  height: 52px;
+  border: 3px solid #f472b6;
+  box-shadow: 0 0 14px #fde047, inset 0 0 12px rgba(56, 189, 248, 0.45);
+  transform: translate(-50%, -50%) rotate(45deg) scale(0.4);
+  animation: mfxJokerSpin var(--mfx-dur) cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.mfx-pixel-dot {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 6px;
+  height: 6px;
+  box-shadow: 0 0 8px currentColor;
+  transform: translate(-50%, -50%);
+  animation: mfxDotBurst var(--mfx-dur) cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* --- 3. 量子魔镜: Leftward Quantum Scan Wave + Twin Holographic Ghosts --- */
+.mfx-mirror-wave {
+  position: absolute;
+  top: 4%;
+  right: 45%;
+  width: 82px;
+  height: 92%;
+  border-radius: 6px;
+  border: 2px solid #38bdf8;
+  background: linear-gradient(270deg, rgba(56, 189, 248, 0.48), rgba(192, 132, 252, 0.2), transparent);
+  box-shadow: 0 0 16px rgba(56, 189, 248, 0.75);
+  animation: mfxMirrorScan var(--mfx-dur) ease-out forwards;
+}
+
+.mfx-mirror-ghost {
+  position: absolute;
+  inset: -2px;
+  border-radius: 7px;
+  border: 2px solid #67e8f9;
+  background: rgba(56, 189, 248, 0.16);
+  box-shadow: 0 0 14px rgba(103, 232, 249, 0.6);
+}
+
+.mfx-mirror-ghost.g1 {
+  animation: mfxGhostLeft var(--mfx-dur) ease-out forwards;
+}
+
+.mfx-mirror-ghost.g2 {
+  border-color: #c084fc;
+  animation: mfxGhostRight var(--mfx-dur) ease-out forwards;
+}
+
+/* --- 4. 超暴新星: Overhead Pixel Lightning Bolt + Electric Ring --- */
+.mfx-nova-bolt {
+  position: absolute;
+  left: 50%;
+  bottom: 32%;
+  width: 48px;
+  height: 96px;
+  transform: translateX(-50%);
+  image-rendering: pixelated;
+  filter: drop-shadow(0 0 10px #fde047) drop-shadow(0 0 18px #c084fc);
+  animation: mfxLightningStrike var(--mfx-dur) steps(4, end) forwards;
+}
+
+.mfx-nova-ring {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 3px dashed #fde047;
+  box-shadow: 0 0 16px #c084fc;
+  transform: translate(-50%, -50%) scale(0.4);
+  animation: mfxRingExpand var(--mfx-dur) ease-out forwards;
+}
+
+/* --- 5. 千面舞者: Prismatic Burst + Floating Mimicked Gold Icon Phantom! --- */
+.mfx-mask-burst-ring {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  border: 3px solid #f472b6;
+  box-shadow: 0 0 16px #fde047;
+  transform: translate(-50%, -50%) scale(0.35);
+  animation: mfxRingExpand var(--mfx-dur) ease-out forwards;
+}
+
+.mfx-mask-burst-ring.r2 {
+  border-color: #38bdf8;
+  animation-delay: 0.05s;
+}
+
+.mfx-mask-mimic {
+  position: absolute;
+  left: 50%;
+  top: -22px;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  animation: mfxMaskMimicPop var(--mfx-dur) cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.mfx-mask-aura {
+  position: absolute;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(254, 240, 138, 0.85) 0%, rgba(244, 114, 182, 0.35) 55%, transparent 72%);
+}
+
+.mfx-mask-gold-wrap {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  filter: drop-shadow(0 0 8px rgba(254, 240, 138, 0.95));
+}
+
+.mfx-mask-gold-wrap svg {
+  width: 38px;
+  height: 32px;
+  image-rendering: pixelated;
+}
+
+@keyframes mfxGodPillar {
+  0% { opacity: 0; transform: translateX(-50%) scaleX(0.2) scaleY(0.3); }
+  25% { opacity: 1; transform: translateX(-50%) scaleX(1.15) scaleY(1.05); }
+  100% { opacity: 0; transform: translateX(-50%) scaleX(1.6) scaleY(1.15); }
+}
+
+@keyframes mfxGodSlash {
+  0% { opacity: 0; transform: translate(-50%, -50%) rotate(-12deg) scaleX(0.2); }
+  30% { opacity: 1; transform: translate(-50%, -50%) rotate(-12deg) scaleX(1.15); }
+  100% { opacity: 0; transform: translate(-50%, -50%) rotate(-12deg) scaleX(1.6); }
+}
+
+@keyframes mfxRingExpand {
+  0% { opacity: 1; transform: translate(-50%, -50%) scale(0.35); }
+  100% { opacity: 0; transform: translate(-50%, -50%) scale(2.4); }
+}
+
+@keyframes mfxJokerSpin {
+  0% { opacity: 1; transform: translate(-50%, -50%) rotate(45deg) scale(0.45); }
+  100% { opacity: 0; transform: translate(-50%, -50%) rotate(180deg) scale(2.1); }
+}
+
+@keyframes mfxDotBurst {
+  0% { opacity: 1; transform: translate(-50%, -50%) scale(1.2); }
+  100% { opacity: 0; transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(0.25); }
+}
+
+@keyframes mfxMirrorScan {
+  0% { opacity: 0.95; transform: translateX(24px) scaleX(0.5); }
+  45% { opacity: 1; transform: translateX(-28px) scaleX(1.1); }
+  100% { opacity: 0; transform: translateX(-44px) scaleX(1.2); }
+}
+
+@keyframes mfxGhostLeft {
+  0% { opacity: 0.95; transform: translate(0, 0) scale(1); }
+  100% { opacity: 0; transform: translate(-18px, -8px) scale(1.08); }
+}
+
+@keyframes mfxGhostRight {
+  0% { opacity: 0.95; transform: translate(0, 0) scale(1); }
+  100% { opacity: 0; transform: translate(18px, -8px) scale(1.08); }
+}
+
+@keyframes mfxLightningStrike {
+  0% { opacity: 1; transform: translateX(-50%) scaleY(0.5) scaleX(1.25); }
+  25% { opacity: 1; transform: translateX(-50%) scaleY(1.05) scaleX(1); }
+  65% { opacity: 0.9; transform: translateX(-50%) scaleY(1) scaleX(0.9); }
+  100% { opacity: 0; transform: translateX(-50%) scaleY(1.1) scaleX(0.4); }
+}
+
+@keyframes mfxMaskMimicPop {
+  0% { opacity: 0; transform: translateX(-50%) translateY(14px) scale(0.55); }
+  28% { opacity: 1; transform: translateX(-50%) translateY(-8px) scale(1.18); }
+  75% { opacity: 1; transform: translateX(-50%) translateY(-16px) scale(1.04); }
+  100% { opacity: 0; transform: translateX(-50%) translateY(-28px) scale(0.85); }
+}
