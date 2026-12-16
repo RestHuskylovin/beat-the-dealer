@@ -2013,7 +2013,7 @@ export default function App() {
                 <div className="reveal-stage">
                   <div className="reveal-stage-header">
                     <span>
-                      {isRevealing ? '👆 点击任意卡背逐张翻开！（微颤卡背暗藏极品）' : '🎉 开包完成！'}
+                      {isRevealing ? '点击任意卡背逐张翻开！' : '🎉 开包完成！'}
                     </span>
                     {isRevealing && (
                       <button className="icon-btn" onClick={skipRevealAnimation}>
