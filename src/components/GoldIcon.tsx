@@ -10,60 +10,70 @@ interface GoldIconProps {
  */
 export const GoldIcon: React.FC<GoldIconProps> = ({ cardId }) => {
   switch (cardId) {
-    // 皇家同花顺：白银红宝石王冠（零黄色，对比度拉满）
+    // 皇家同花顺：詹姆斯式宽展三尖皇冠（三尖明显分开、深V镂空、零拥挤！）
     case 'royal_flush':
       return (
-        <svg viewBox="0 0 16 14" className="pf-gold-svg" shapeRendering="crispEdges">
-          {/* Dark obsidian outline */}
-          <rect x="1" y="3" width="14" height="10" fill="#111827" />
-          <rect x="6" y="1" width="4" height="3" fill="#111827" />
-          {/* Carve crown valleys */}
-          <rect x="4" y="3" width="2" height="2" fill="none" />
-          <rect x="10" y="3" width="2" height="2" fill="none" />
-          {/* Silver-platinum crown body */}
-          <rect x="2" y="4" width="2" height="6" fill="#e2e8f0" />
-          <rect x="4" y="6" width="2" height="4" fill="#cbd5e1" />
-          <rect x="6" y="2" width="4" height="8" fill="#f8fafc" />
-          <rect x="10" y="6" width="2" height="4" fill="#cbd5e1" />
-          <rect x="12" y="4" width="2" height="6" fill="#e2e8f0" />
-          {/* Royal purple velvet band */}
-          <rect x="2" y="10" width="12" height="2" fill="#6b21a8" />
-          {/* Crimson & sapphire jewels */}
-          <rect x="7" y="5" width="2" height="3" fill="#dc2626" />
-          <rect x="7" y="5" width="1" height="1" fill="#fca5a5" />
-          <rect x="3" y="7" width="2" height="2" fill="#0284c7" />
-          <rect x="11" y="7" width="2" height="2" fill="#0284c7" />
+        <svg viewBox="0 0 18 14" className="pf-gold-svg" shapeRendering="crispEdges">
+          {/* Dark crisp outline following 3 well-separated prongs */}
+          {/* Left prong */}
+          <rect x="0" y="3" width="3" height="2" fill="#111827" />
+          <rect x="1" y="5" width="4" height="5" fill="#111827" />
+          {/* Center tall prong */}
+          <rect x="7" y="0" width="4" height="2" fill="#111827" />
+          <rect x="6" y="2" width="6" height="8" fill="#111827" />
+          {/* Right prong */}
+          <rect x="15" y="3" width="3" height="2" fill="#111827" />
+          <rect x="13" y="5" width="4" height="5" fill="#111827" />
+          {/* Crown base band */}
+          <rect x="2" y="9" width="14" height="4" fill="#111827" />
+
+          {/* Silver-platinum fills (wide clean gaps at x=4..5 and x=12..13!) */}
+          {/* Left wing */}
+          <rect x="1" y="4" width="1" height="1" fill="#ffffff" />
+          <rect x="2" y="5" width="2" height="4" fill="#e2e8f0" />
+          {/* Center spike */}
+          <rect x="8" y="1" width="2" height="2" fill="#ffffff" />
+          <rect x="7" y="3" width="4" height="6" fill="#f8fafc" />
+          {/* Right wing */}
+          <rect x="16" y="4" width="1" height="1" fill="#ffffff" />
+          <rect x="14" y="5" width="2" height="4" fill="#e2e8f0" />
+          {/* Connecting lower bridge & royal purple base */}
+          <rect x="3" y="9" width="12" height="1" fill="#cbd5e1" />
+          <rect x="3" y="10" width="12" height="2" fill="#6b21a8" />
+
+          {/* Center crimson ruby & side sapphire accents */}
+          <rect x="8" y="6" width="2" height="2" fill="#dc2626" />
+          <rect x="4" y="10" width="2" height="1" fill="#38bdf8" />
+          <rect x="12" y="10" width="2" height="1" fill="#38bdf8" />
         </svg>
       );
 
-    // 黄金王牌：高对比猩红象牙白像素大字母 A
+    // 黄金王牌：修长纤细、真正镂空透底的猩红大字母 A
     case 'golden_ace':
       return (
         <svg viewBox="0 0 16 14" className="pf-gold-svg" shapeRendering="crispEdges">
-          {/* Crisp dark outline of bold 'A' */}
+          {/* Outer dark outline of slim A (center triangle x=7..8, y=5..7 is 100% transparent!) */}
           <rect x="6" y="0" width="4" height="2" fill="#111827" />
-          <rect x="4" y="2" width="8" height="2" fill="#111827" />
-          <rect x="3" y="4" width="10" height="3" fill="#111827" />
-          <rect x="2" y="7" width="12" height="4" fill="#111827" />
-          <rect x="1" y="11" width="5" height="3" fill="#111827" />
-          <rect x="10" y="11" width="5" height="3" fill="#111827" />
+          <rect x="5" y="2" width="6" height="2" fill="#111827" />
+          <rect x="4" y="4" width="3" height="4" fill="#111827" />
+          <rect x="9" y="4" width="3" height="4" fill="#111827" />
+          <rect x="3" y="7" width="10" height="4" fill="#111827" />
+          <rect x="2" y="11" width="4" height="3" fill="#111827" />
+          <rect x="10" y="11" width="4" height="3" fill="#111827" />
 
-          {/* Bold crimson A strokes */}
-          <rect x="6" y="1" width="4" height="2" fill="#dc2626" />
-          <rect x="5" y="3" width="2" height="5" fill="#dc2626" />
-          <rect x="9" y="3" width="2" height="5" fill="#b91c1c" />
-          <rect x="4" y="5" width="2" height="4" fill="#dc2626" />
-          <rect x="10" y="5" width="2" height="4" fill="#b91c1c" />
-          <rect x="3" y="8" width="10" height="2" fill="#dc2626" />
-          <rect x="2" y="10" width="3" height="3" fill="#dc2626" />
-          <rect x="11" y="10" width="3" height="3" fill="#b91c1c" />
+          {/* Slim crimson A strokes */}
+          <rect x="7" y="1" width="2" height="2" fill="#dc2626" />
+          <rect x="6" y="3" width="1" height="2" fill="#dc2626" />
+          <rect x="9" y="3" width="1" height="2" fill="#b91c1c" />
+          <rect x="5" y="4" width="1" height="4" fill="#dc2626" />
+          <rect x="10" y="4" width="1" height="4" fill="#b91c1c" />
+          <rect x="4" y="8" width="8" height="2" fill="#dc2626" />
+          <rect x="3" y="10" width="2" height="3" fill="#dc2626" />
+          <rect x="11" y="10" width="2" height="3" fill="#b91c1c" />
 
-          {/* Hollow dark center triangle */}
-          <rect x="7" y="4" width="2" height="3" fill="#111827" />
-
-          {/* Crisp white highlight edge */}
-          <rect x="6" y="1" width="2" height="1" fill="#ffffff" />
-          <rect x="5" y="3" width="1" height="4" fill="#fca5a5" />
+          {/* Crisp white specular highlights */}
+          <rect x="7" y="1" width="1" height="1" fill="#ffffff" />
+          <rect x="5" y="5" width="1" height="2" fill="#fca5a5" />
           <rect x="5" y="8" width="6" height="1" fill="#ffffff" />
         </svg>
       );
