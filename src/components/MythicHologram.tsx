@@ -137,56 +137,42 @@ export const MythicHologram: React.FC<MythicHologramProps> = ({ cardId }) => {
           </svg>
         );
 
-      // 5. 千面舞者：双面虹彩剧场假面（左金白 × 右紫粉 + 发光双眸 + 额心宝石）
+      // 5. 千面舞者：棱彩彩虹像素大问号（0.1秒一眼识别，呼应随机化形！）
       case 'thousand_mask':
         return (
           <svg viewBox="0 0 18 18" className="holo-pixel-svg" shapeRendering="crispEdges">
-            {/* Dark crisp silhouette outline */}
-            <rect x="4" y="2" width="10" height="1" fill="#1e1b4b" />
-            <rect x="2" y="3" width="14" height="2" fill="#1e1b4b" />
-            <rect x="1" y="5" width="16" height="5" fill="#1e1b4b" />
-            <rect x="3" y="10" width="12" height="3" fill="#1e1b4b" />
-            <rect x="5" y="13" width="8" height="2" fill="#1e1b4b" />
-            <rect x="7" y="15" width="4" height="1" fill="#1e1b4b" />
+            {/* Crisp dark outer outline (truly hollow inside the arch!) */}
+            <rect x="5" y="1" width="8" height="1" fill="#1e1b4b" />
+            <rect x="3" y="2" width="12" height="2" fill="#1e1b4b" />
+            <rect x="3" y="4" width="4" height="3" fill="#1e1b4b" />
+            <rect x="11" y="4" width="4" height="4" fill="#1e1b4b" />
+            <rect x="9" y="7" width="5" height="2" fill="#1e1b4b" />
+            <rect x="7" y="8" width="5" height="4" fill="#1e1b4b" />
+            <rect x="7" y="13" width="4" height="4" fill="#1e1b4b" />
 
-            {/* Winged masquerade upper corners */}
-            <rect x="2" y="4" width="3" height="2" fill="#fde047" />
-            <rect x="13" y="4" width="3" height="2" fill="#f472b6" />
-            <rect x="1" y="5" width="2" height="2" fill="#ffffff" />
-            <rect x="15" y="5" width="2" height="2" fill="#c084fc" />
+            {/* Top arc: Neon Pink -> Warm Gold */}
+            <rect x="5" y="2" width="8" height="2" fill="#f472b6" />
+            <rect x="4" y="3" width="2" height="3" fill="#fb7185" />
+            <rect x="12" y="3" width="2" height="4" fill="#fde047" />
 
-            {/* Left half of mask: Warm ivory-gold */}
-            <rect x="4" y="3" width="5" height="9" fill="#fef08a" />
-            <rect x="3" y="5" width="6" height="5" fill="#fef08a" />
-            <rect x="5" y="12" width="4" height="2" fill="#fbbf24" />
-            <rect x="7" y="14" width="2" height="1" fill="#f59e0b" />
-            <rect x="4" y="4" width="2" height="2" fill="#ffffff" />
+            {/* Right curve -> Stem: Lime -> Cyan -> Violet */}
+            <rect x="10" y="7" width="3" height="1" fill="#4ade80" />
+            <rect x="8" y="8" width="3" height="2" fill="#38bdf8" />
+            <rect x="8" y="10" width="2" height="2" fill="#c084fc" />
 
-            {/* Right half of mask: Prismatic magenta-violet */}
-            <rect x="9" y="3" width="5" height="9" fill="#e879f9" />
-            <rect x="9" y="5" width="6" height="5" fill="#e879f9" />
-            <rect x="9" y="12" width="4" height="2" fill="#a855f7" />
-            <rect x="9" y="14" width="2" height="1" fill="#7c3aed" />
-            <rect x="12" y="4" width="2" height="2" fill="#fbcfe8" />
+            {/* Crisp white specular highlights */}
+            <rect x="5" y="2" width="2" height="1" fill="#ffffff" />
+            <rect x="12" y="4" width="1" height="2" fill="#ffffff" />
+            <rect x="8" y="9" width="1" height="1" fill="#ffffff" />
 
-            {/* Center forehead prism gem */}
-            <rect x="8" y="3" width="2" height="3" fill="#38bdf8" />
-            <rect x="8" y="3" width="1" height="1" fill="#ffffff" />
+            {/* Floating prismatic bottom dot */}
+            <rect x="8" y="14" width="2" height="2" fill="#fde047" />
+            <rect x="8" y="14" width="1" height="1" fill="#ffffff" />
 
-            {/* Hollow masquerade eye sockets + glowing cyan/gold eyes */}
-            <rect x="4" y="7" width="4" height="2" fill="#090c14" />
-            <rect x="10" y="7" width="4" height="2" fill="#090c14" />
-            <rect x="5" y="7" width="2" height="1" fill="#38bdf8" />
-            <rect x="11" y="7" width="2" height="1" fill="#fde047" />
-
-            {/* Subtle enigmatic smile slit */}
-            <rect x="7" y="12" width="4" height="1" fill="#1e1b4b" />
-            <rect x="6" y="11" width="1" height="1" fill="#1e1b4b" />
-            <rect x="11" y="11" width="1" height="1" fill="#1e1b4b" />
-
-            {/* Floating sparkle accents */}
-            <rect x="1" y="2" width="1" height="1" fill="#fde047" />
-            <rect x="16" y="2" width="1" height="1" fill="#67e8f9" />
+            {/* Twinkling side sparkles */}
+            <rect x="1" y="4" width="1" height="1" fill="#67e8f9" />
+            <rect x="16" y="10" width="1" height="1" fill="#f472b6" />
+            <rect x="2" y="13" width="1" height="1" fill="#fde047" />
           </svg>
         );
 
