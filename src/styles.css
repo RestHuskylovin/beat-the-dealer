@@ -4855,15 +4855,15 @@ body {
     display: flex;
     flex-direction: column;
     overflow: hidden;
-    padding-bottom: calc(58px + env(safe-area-inset-bottom, 0px));
+    padding-bottom: calc(50px + env(safe-area-inset-bottom, 0px));
   }
 
   /* 1. Compact Mobile Topbar */
   .topbar {
-    height: 46px;
-    min-height: 46px;
-    padding: 0 10px;
-    gap: 6px;
+    height: 40px;
+    min-height: 40px;
+    padding: 0 8px;
+    gap: 5px;
   }
 
   .brand {
@@ -4903,16 +4903,17 @@ body {
     font-size: 11.5px;
   }
 
-  /* 2. Vertical Portrait Game Stage: Main Stage (Boss + 3x3 Table) TOP, Compact Action HUD BOTTOM */
+  /* 2. Vertical Portrait Game Stage: Everything fits cleanly in 1 single screen (zero clipped table!) */
   .game-stage,
   .game-stage.drawer-shifted {
     flex: 1;
     min-height: 0;
     display: flex !important;
     flex-direction: column !important;
+    justify-content: space-between !important;
     grid-template-columns: none !important;
-    padding: 4px 8px 6px !important;
-    gap: 6px !important;
+    padding: 2px 6px 4px !important;
+    gap: 4px !important;
     overflow-y: auto;
     overflow-x: hidden;
     -webkit-overflow-scrolling: touch;
@@ -4927,7 +4928,10 @@ body {
     order: 1;
     flex: 1 1 auto;
     min-height: 0;
-    padding: 4px 4px 2px !important;
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: center !important;
+    padding: 0 2px !important;
     overflow: visible !important;
   }
 
@@ -4937,7 +4941,7 @@ body {
     flex: 0 0 auto;
     display: flex !important;
     flex-direction: column !important;
-    gap: 6px !important;
+    gap: 4px !important;
     padding: 0 !important;
   }
 
@@ -4948,10 +4952,11 @@ body {
   }
 
   .hud-card {
-    padding: 7px 10px !important;
+    padding: 5px 8px !important;
+    border-radius: 8px !important;
   }
 
-  /* Compact single-row Formula Strip */
+  /* Ultra-compact single-row Formula Strip */
   .hud-formula-card .hud-section-title {
     display: none;
   }
@@ -4961,102 +4966,119 @@ body {
   }
 
   .formula-box {
-    padding: 4px 5px !important;
+    padding: 2px 4px !important;
   }
 
   .formula-label {
-    font-size: 10px !important;
+    font-size: 9.5px !important;
+    line-height: 1.1 !important;
   }
 
   .formula-val {
-    font-size: 13.5px !important;
+    font-size: 12.5px !important;
+    line-height: 1.15 !important;
   }
 
   .cascade-log-bar {
-    margin-top: 5px !important;
-    padding: 4px 7px !important;
-    font-size: 11px !important;
-    min-height: 24px !important;
+    margin-top: 3px !important;
+    padding: 2px 6px !important;
+    font-size: 10px !important;
+    min-height: 18px !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
   }
 
   /* Compact Punch Action Bar right above thumb */
   .hud-action-card {
-    padding: 7px 10px !important;
+    padding: 5px 8px !important;
   }
 
   .hud-punch-counter {
     margin-top: 0 !important;
-    padding: 4px 8px !important;
+    padding: 3px 7px !important;
+    font-size: 11px !important;
+  }
+
+  .punch-pip {
+    width: 18px !important;
+    height: 18px !important;
+    font-size: 11px !important;
   }
 
   .hud-action-card .fight-controls {
-    margin-top: 6px !important;
-    gap: 8px !important;
+    margin-top: 4px !important;
+    gap: 6px !important;
   }
 
   .hud-action-card .fight-btn {
-    padding: 10px 12px !important;
-    font-size: 15px !important;
+    padding: 8px 10px !important;
+    font-size: 14px !important;
   }
 
   .hud-action-card .speed-btn {
-    padding: 10px 12px !important;
-    font-size: 13px !important;
+    padding: 8px 10px !important;
+    font-size: 12.5px !important;
   }
 
-  /* 3. Compact Boss & Perspective Table for Phone Portrait */
+  /* 3. Compact Boss & Perspective Table — 100% visible with zero clipping! */
   .spectator-crowd-layer {
-    transform: scale(0.72);
+    transform: scale(0.58);
     transform-origin: center bottom;
-    opacity: 0.78;
+    opacity: 0.7;
   }
 
   .dealer-across {
-    padding-top: 2px !important;
-    gap: 4px !important;
+    padding-top: 0 !important;
+    gap: 2px !important;
   }
 
   .dealer-hud-plate {
     width: 100% !important;
     max-width: 100% !important;
-    padding: 5px 9px !important;
+    padding: 4px 8px !important;
   }
 
   .dealer-name-line .boss-name {
-    font-size: 13.5px !important;
+    font-size: 12.5px !important;
   }
 
   .dealer-name-line .boss-title {
-    font-size: 10.5px !important;
+    font-size: 10px !important;
+  }
+
+  .hp-bar-labels {
+    font-size: 10px !important;
   }
 
   .dealer-center-stage {
-    gap: 6px !important;
-    min-height: 82px !important;
+    gap: 4px !important;
+    min-height: 62px !important;
   }
 
   .pixel-boss-stage {
-    transform: scale(0.72);
+    transform: scale(0.56);
     transform-origin: center bottom;
-    margin: -14px -16px -10px !important;
+    margin: -24px -22px -14px !important;
   }
 
   .dealer-speech-bubble {
-    font-size: 11.5px !important;
-    padding: 5px 9px !important;
-    max-width: 195px !important;
+    font-size: 10.5px !important;
+    padding: 4px 7px !important;
+    max-width: 185px !important;
   }
 
   .table-perspective-wrap {
-    margin-top: 2px !important;
+    margin-top: 0 !important;
     perspective: 700px !important;
   }
 
   .poker-table-surface {
     width: 100% !important;
-    max-width: 390px !important;
-    padding: 8px 10px 10px !important;
-    transform: rotateX(14deg) !important;
+    max-width: 310px !important;
+    padding: 6px 8px 8px !important;
+    transform: rotateX(10deg) !important;
+    margin: 0 auto !important;
   }
 
   /* Hide far-side decorative dealer chips/emblem on mobile so 3x3 board fits comfortably */
@@ -5066,34 +5088,50 @@ body {
   }
 
   .table-top-label {
-    font-size: 10.5px !important;
-    margin-bottom: 5px !important;
+    font-size: 9.5px !important;
+    margin-bottom: 4px !important;
   }
 
   .player-board-wrap .board-grid {
-    gap: 7px !important;
-    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
-    max-width: 280px !important;
+    gap: 6px 8px !important;
+    grid-template-columns: repeat(3, 58px) !important;
+    justify-content: center !important;
+    max-width: 220px !important;
     margin: 0 auto !important;
   }
 
   .player-board-wrap .board-slot {
-    width: 100% !important;
-    height: auto !important;
-    aspect-ratio: 4 / 5 !important;
+    width: 58px !important;
+    height: 72px !important;
+    aspect-ratio: auto !important;
     touch-action: none !important;
   }
 
-  /* Keep Mythic holograms crisp & properly scaled on mobile board */
+  /* Crisp scaled card faces & Mythic holograms for compact 58x72 mobile board slots */
+  .player-board-wrap .poker-face-md .pf-tl { top: 6px; left: 7px; }
+  .player-board-wrap .poker-face-md .pf-br { bottom: 6px; right: 7px; }
+  .player-board-wrap .poker-face-md .pf-rank { font-size: 10px; }
+  .player-board-wrap .poker-face-md .pf-suit-mini { width: 8px; height: 8px; }
+  .player-board-wrap .poker-face-md .pf-suit-hero { width: 20px; height: 20px; }
+  .player-board-wrap .pf-gold-svg { width: 22px; height: 19px; }
+  .player-board-wrap .pf-suit-gold { width: 14px; height: 14px; }
+  .player-board-wrap .pf-suit-mythic { width: 14px; height: 14px; }
+  .player-board-wrap .pf-mythic-suit { bottom: 7px; }
+
   .poker-table-surface .holo-float-unit {
-    width: 44px !important;
-    height: 46px !important;
-    bottom: 52% !important;
+    width: 36px !important;
+    height: 38px !important;
+    bottom: 50% !important;
   }
 
   .poker-table-surface .holo-light-cone {
-    width: 48px !important;
-    height: 40px !important;
+    width: 40px !important;
+    height: 32px !important;
+  }
+
+  .poker-table-surface .holo-emitter-ring {
+    width: 32px !important;
+    height: 14px !important;
   }
 
   /* 4. Transform Right-Edge Dock into Fixed Mobile Bottom Nav Bar + Bottom Sheet Drawer! */
@@ -5104,7 +5142,7 @@ body {
     right: 0 !important;
     bottom: 0 !important;
     width: 100vw !important;
-    height: calc(56px + env(safe-area-inset-bottom, 0px)) !important;
+    height: calc(50px + env(safe-area-inset-bottom, 0px)) !important;
     transform: none !important;
     border-left: none !important;
     border-top: none !important;
@@ -5224,8 +5262,8 @@ body {
     top: auto !important;
     transform: none !important;
     width: 100vw !important;
-    height: calc(56px + env(safe-area-inset-bottom, 0px)) !important;
-    padding: 5px 10px calc(5px + env(safe-area-inset-bottom, 0px)) !important;
+    height: calc(50px + env(safe-area-inset-bottom, 0px)) !important;
+    padding: 4px 10px calc(4px + env(safe-area-inset-bottom, 0px)) !important;
     flex-direction: row !important;
     justify-content: space-around !important;
     align-items: center !important;
@@ -5241,7 +5279,7 @@ body {
 
   .right-edge-dock .edge-tab {
     flex: 1 !important;
-    height: 42px !important;
+    height: 38px !important;
     width: auto !important;
     flex-direction: row !important;
     justify-content: center !important;
