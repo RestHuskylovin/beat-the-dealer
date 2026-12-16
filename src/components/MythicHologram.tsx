@@ -180,64 +180,62 @@ export const MythicHologram: React.FC<MythicHologramProps> = ({ cardId }) => {
           </svg>
         );
 
-      // 6. 招财猫：白身红项圈金铃铛 + 清晰分离的举爪招财像素猫 + 金币小判
+      // 6. 招财猫：白身红项圈金铃铛 + 举爪招财像素猫（黑描边清晰分隔脸与胖爪，肩部自然衔接）
       case 'lucky_cat':
         return (
-          <svg viewBox="0 0 20 18" className="holo-pixel-svg" shapeRendering="crispEdges">
-            {/* Crisp 1px dark silhouette outline (head & body on x=2..12, clean gap at x=13!) */}
+          <svg viewBox="0 0 19 18" className="holo-pixel-svg" shapeRendering="crispEdges">
+            {/* Crisp 1px dark silhouette outline (exact cute v0.12.0 body + paw shifted 1px out) */}
             <rect x="3" y="1" width="3" height="3" fill="#0f172a" />
-            <rect x="9" y="1" width="3" height="3" fill="#0f172a" />
-            <rect x="2" y="3" width="11" height="7" fill="#0f172a" />
-            <rect x="2" y="10" width="11" height="7" fill="#0f172a" />
-            {/* Shoulder joint connecting body to paw below head level (y=11..14) */}
-            <rect x="12" y="11" width="4" height="3" fill="#0f172a" />
-            {/* Separate raised beckoning paw on x=14..18 (clear gap at x=13 next to head!) */}
-            <rect x="15" y="3" width="3" height="1" fill="#0f172a" />
-            <rect x="14" y="4" width="5" height="8" fill="#0f172a" />
+            <rect x="11" y="1" width="3" height="3" fill="#0f172a" />
+            <rect x="2" y="3" width="13" height="7" fill="#0f172a" />
+            <rect x="2" y="10" width="13" height="7" fill="#0f172a" />
+            {/* Raised plump paw outline (leaves x=14 black border intact between face and paw!) */}
+            <rect x="15" y="4" width="2" height="1" fill="#0f172a" />
+            <rect x="14" y="5" width="4" height="7" fill="#0f172a" />
+            <rect x="14" y="12" width="3" height="1" fill="#0f172a" />
 
             {/* Ears (pink inner) */}
             <rect x="4" y="2" width="1" height="2" fill="#fb7185" />
-            <rect x="10" y="2" width="1" height="2" fill="#fb7185" />
+            <rect x="12" y="2" width="1" height="2" fill="#fb7185" />
 
-            {/* Plump cream cat head & body */}
-            <rect x="3" y="4" width="9" height="6" fill="#fffbeb" />
-            <rect x="3" y="11" width="9" height="5" fill="#fef3c7" />
-            <rect x="4" y="11" width="7" height="4" fill="#fffbeb" />
+            {/* Plump cream cat head & body (100% original cute proportions & face) */}
+            <rect x="3" y="4" width="11" height="6" fill="#fffbeb" />
+            <rect x="3" y="11" width="11" height="5" fill="#fef3c7" />
+            <rect x="4" y="11" width="9" height="4" fill="#fffbeb" />
 
             {/* Golden forehead charm stripe */}
-            <rect x="6" y="4" width="3" height="1" fill="#f59e0b" />
-            <rect x="7" y="5" width="1" height="1" fill="#fbbf24" />
+            <rect x="7" y="4" width="3" height="1" fill="#f59e0b" />
+            <rect x="8" y="5" width="1" height="1" fill="#fbbf24" />
 
             {/* Happy crescent eyes & rosy cheeks */}
-            <rect x="4" y="6" width="2" height="1" fill="#0f172a" />
-            <rect x="9" y="6" width="2" height="1" fill="#0f172a" />
-            <rect x="3" y="7" width="1" height="1" fill="#fda4af" />
-            <rect x="11" y="7" width="1" height="1" fill="#fda4af" />
+            <rect x="5" y="6" width="2" height="1" fill="#0f172a" />
+            <rect x="10" y="6" width="2" height="1" fill="#0f172a" />
+            <rect x="4" y="7" width="1" height="1" fill="#fda4af" />
+            <rect x="12" y="7" width="1" height="1" fill="#fda4af" />
             {/* Cute pink nose & smile */}
-            <rect x="7" y="7" width="1" height="1" fill="#f43f5e" />
-            <rect x="6" y="8" width="3" height="1" fill="#f43f5e" />
-            <rect x="7" y="8" width="1" height="1" fill="#fffbeb" />
+            <rect x="8" y="7" width="1" height="1" fill="#f43f5e" />
+            <rect x="7" y="8" width="3" height="1" fill="#f43f5e" />
+            <rect x="8" y="8" width="1" height="1" fill="#fffbeb" />
 
             {/* Bright red lucky collar + gleaming gold bell */}
-            <rect x="3" y="10" width="9" height="1" fill="#ef4444" />
-            <rect x="6" y="10" width="3" height="2" fill="#f59e0b" />
-            <rect x="7" y="10" width="1" height="2" fill="#fef08a" />
+            <rect x="3" y="10" width="11" height="1" fill="#ef4444" />
+            <rect x="7" y="10" width="3" height="2" fill="#f59e0b" />
+            <rect x="8" y="10" width="1" height="2" fill="#fef08a" />
 
             {/* Golden koban coin held on belly */}
-            <rect x="5" y="12" width="5" height="4" fill="#d97706" />
-            <rect x="6" y="12" width="3" height="4" fill="#fde047" />
-            <rect x="7" y="13" width="1" height="2" fill="#b45309" />
+            <rect x="6" y="12" width="5" height="4" fill="#d97706" />
+            <rect x="7" y="12" width="3" height="4" fill="#fde047" />
+            <rect x="8" y="13" width="1" height="2" fill="#b45309" />
 
-            {/* Shoulder connector & raised beckoning paw with pink pad */}
-            <rect x="12" y="12" width="3" height="1" fill="#fffbeb" />
-            <rect x="15" y="4" width="3" height="8" fill="#fffbeb" />
+            {/* Raised beckoning paw (uniform 2px plump width, cleanly separated from face by x=14 outline, joined smoothly at shoulder y=11) */}
+            <rect x="14" y="11" width="2" height="1" fill="#fffbeb" />
+            <rect x="15" y="5" width="2" height="6" fill="#fffbeb" />
             <rect x="16" y="5" width="1" height="2" fill="#fb7185" />
-            <rect x="15" y="4" width="1" height="1" fill="#ffffff" />
 
             {/* Lucky sparkles */}
-            <rect x="0" y="2" width="1" height="1" fill="#fde047" />
-            <rect x="19" y="2" width="1" height="1" fill="#67e8f9" />
-            <rect x="0" y="13" width="1" height="1" fill="#f472b6" />
+            <rect x="1" y="2" width="1" height="1" fill="#fde047" />
+            <rect x="17" y="2" width="1" height="1" fill="#67e8f9" />
+            <rect x="1" y="12" width="1" height="1" fill="#f472b6" />
           </svg>
         );
 
