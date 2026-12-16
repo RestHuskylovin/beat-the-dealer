@@ -78,44 +78,60 @@ export const GoldIcon: React.FC<GoldIconProps> = ({ cardId }) => {
         </svg>
       );
 
-    // 大帝：大理石白柱 + 皇家紫檐 + 猩红徽记
+    // 大帝：高对比十字帝王权杖（白银十字 + 红宝石核心 + 皇家紫握环）
     case 'center_emperor':
       return (
-        <svg viewBox="0 0 16 14" className="pf-gold-svg" shapeRendering="crispEdges">
-          <rect x="5" y="0" width="6" height="2" fill="#111827" />
-          <rect x="2" y="2" width="12" height="4" fill="#111827" />
-          <rect x="2" y="6" width="12" height="5" fill="#111827" />
-          <rect x="1" y="11" width="14" height="3" fill="#111827" />
-          {/* Royal purple roof */}
-          <rect x="6" y="1" width="4" height="1" fill="#9333ea" />
-          <rect x="3" y="2" width="10" height="3" fill="#581c87" />
-          <rect x="4" y="3" width="8" height="1" fill="#c084fc" />
-          {/* Marble white pillars */}
-          <rect x="3" y="6" width="2" height="5" fill="#f8fafc" />
-          <rect x="7" y="6" width="2" height="5" fill="#e2e8f0" />
-          <rect x="11" y="6" width="2" height="5" fill="#f8fafc" />
-          {/* Crimson emperor seal in center */}
-          <rect x="7" y="7" width="2" height="2" fill="#dc2626" />
-          {/* Silver stone base */}
-          <rect x="2" y="12" width="12" height="1" fill="#cbd5e1" />
+        <svg viewBox="0 0 16 16" className="pf-gold-svg" shapeRendering="crispEdges">
+          {/* Dark crisp outline of Cross Scepter */}
+          <rect x="6" y="0" width="4" height="4" fill="#111827" />
+          <rect x="2" y="3" width="12" height="4" fill="#111827" />
+          <rect x="5" y="7" width="6" height="3" fill="#111827" />
+          <rect x="6" y="10" width="4" height="6" fill="#111827" />
+
+          {/* Bright silver-white Imperial Cross top */}
+          <rect x="7" y="1" width="2" height="6" fill="#f8fafc" />
+          <rect x="3" y="4" width="10" height="2" fill="#f8fafc" />
+          {/* Crimson ruby gem at cross center */}
+          <rect x="7" y="4" width="2" height="2" fill="#dc2626" />
+          <rect x="7" y="4" width="1" height="1" fill="#fca5a5" />
+
+          {/* Royal purple collar orb */}
+          <rect x="6" y="8" width="4" height="1" fill="#9333ea" />
+          <rect x="7" y="7" width="2" height="3" fill="#6b21a8" />
+
+          {/* Steel-silver scepter shaft & pommel */}
+          <rect x="7" y="10" width="2" height="5" fill="#cbd5e1" />
+          <rect x="7" y="10" width="1" height="4" fill="#f8fafc" />
+          <rect x="7" y="14" width="2" height="1" fill="#dc2626" />
         </svg>
       );
 
-    // 红黑伯爵：红黑珐琅圣杯 + 银质杯座
+    // 红黑伯爵：超清晰左红右黑蝴蝶领结
     case 'blood_baron':
       return (
-        <svg viewBox="0 0 16 14" className="pf-gold-svg" shapeRendering="crispEdges">
-          <rect x="3" y="1" width="10" height="8" fill="#111827" />
-          <rect x="6" y="9" width="4" height="2" fill="#111827" />
-          <rect x="3" y="11" width="10" height="3" fill="#111827" />
-          {/* Split crimson / obsidian cup */}
-          <rect x="4" y="2" width="4" height="6" fill="#dc2626" />
-          <rect x="5" y="3" width="1" height="3" fill="#fca5a5" />
-          <rect x="8" y="2" width="4" height="6" fill="#1f2937" />
-          <rect x="10" y="3" width="1" height="3" fill="#64748b" />
-          {/* Silver stem & base */}
-          <rect x="7" y="9" width="2" height="2" fill="#cbd5e1" />
-          <rect x="4" y="12" width="8" height="1" fill="#e2e8f0" />
+        <svg viewBox="0 0 18 14" className="pf-gold-svg" shapeRendering="crispEdges">
+          {/* Crisp dark bowtie silhouette */}
+          <rect x="1" y="2" width="3" height="10" fill="#111827" />
+          <rect x="4" y="3" width="3" height="8" fill="#111827" />
+          <rect x="7" y="4" width="4" height="6" fill="#111827" />
+          <rect x="11" y="3" width="3" height="8" fill="#111827" />
+          <rect x="14" y="2" width="3" height="10" fill="#111827" />
+
+          {/* Left wing: Bright Crimson */}
+          <rect x="2" y="3" width="2" height="8" fill="#dc2626" />
+          <rect x="4" y="4" width="3" height="6" fill="#b91c1c" />
+          <rect x="2" y="4" width="1" height="3" fill="#fca5a5" />
+          <rect x="5" y="6" width="2" height="2" fill="#dc2626" />
+
+          {/* Right wing: Deep Obsidian Black with silver sheen */}
+          <rect x="14" y="3" width="2" height="8" fill="#1f2937" />
+          <rect x="11" y="4" width="3" height="6" fill="#334155" />
+          <rect x="15" y="4" width="1" height="3" fill="#94a3b8" />
+          <rect x="11" y="6" width="2" height="2" fill="#1f2937" />
+
+          {/* Center silver-white bowtie knot */}
+          <rect x="8" y="5" width="2" height="4" fill="#f8fafc" />
+          <rect x="8" y="7" width="2" height="2" fill="#cbd5e1" />
         </svg>
       );
 
