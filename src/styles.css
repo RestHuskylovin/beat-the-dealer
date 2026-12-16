@@ -4845,3 +4845,487 @@ body {
 .app-shell.font-scale-xlarge .defeat-stats {
   font-size: 16px;
 }
+
+/* ============================================================================
+   MOBILE PORTRAIT RESPONSIVE LAYOUT (<= 820px ONLY — 100% ZERO DESKTOP IMPACT!)
+   Desktop (> 820px) completely skips this entire block.
+   ============================================================================ */
+@media (max-width: 820px) {
+  html,
+  body,
+  #root {
+    height: 100dvh;
+    overflow: hidden;
+  }
+
+  .app-shell.casino-room {
+    height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    padding-bottom: calc(58px + env(safe-area-inset-bottom, 0px));
+  }
+
+  /* 1. Compact Mobile Topbar */
+  .topbar {
+    height: 46px;
+    min-height: 46px;
+    padding: 0 10px;
+    gap: 6px;
+  }
+
+  .brand {
+    gap: 5px;
+    min-width: 0;
+  }
+
+  .brand-title {
+    font-size: 13.5px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .stage-pill {
+    display: none;
+  }
+
+  .top-stats {
+    gap: 5px;
+    flex-shrink: 0;
+  }
+
+  .top-stats .stat-chip {
+    padding: 4px 7px;
+    font-size: 11px;
+    gap: 3px;
+  }
+
+  /* Hide "最高一拳" chip on very narrow phones so topbar never wraps */
+  .top-stats > .stat-chip:nth-of-type(2) {
+    display: none;
+  }
+
+  .top-stats .icon-btn {
+    padding: 4px 8px;
+    font-size: 11.5px;
+  }
+
+  /* 2. Vertical Portrait Game Stage: Main Stage (Boss + 3x3 Table) TOP, Compact Action HUD BOTTOM */
+  .game-stage,
+  .game-stage.drawer-shifted {
+    flex: 1;
+    min-height: 0;
+    display: flex !important;
+    flex-direction: column !important;
+    grid-template-columns: none !important;
+    padding: 4px 8px 6px !important;
+    gap: 6px !important;
+    overflow-y: auto;
+    overflow-x: hidden;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .battle-stage.first-person-room {
+    order: 1;
+    flex: 1 1 auto;
+    min-height: 0;
+    padding: 4px 4px 2px !important;
+    overflow: visible !important;
+  }
+
+  .hud-sidebar {
+    order: 2;
+    width: 100% !important;
+    flex: 0 0 auto;
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 6px !important;
+    padding: 0 !important;
+  }
+
+  /* Hide verbose stepper & synergy boxes on phone to keep Boss + Table + Punch Button in one clean screen */
+  .hud-stepper-card,
+  .hud-synergy {
+    display: none !important;
+  }
+
+  .hud-card {
+    padding: 7px 10px !important;
+  }
+
+  /* Compact single-row Formula Strip */
+  .hud-formula-card .hud-section-title {
+    display: none;
+  }
+
+  .formula-row {
+    gap: 4px !important;
+  }
+
+  .formula-box {
+    padding: 4px 5px !important;
+  }
+
+  .formula-label {
+    font-size: 10px !important;
+  }
+
+  .formula-val {
+    font-size: 13.5px !important;
+  }
+
+  .cascade-log-bar {
+    margin-top: 5px !important;
+    padding: 4px 7px !important;
+    font-size: 11px !important;
+    min-height: 24px !important;
+  }
+
+  /* Compact Punch Action Bar right above thumb */
+  .hud-action-card {
+    padding: 7px 10px !important;
+  }
+
+  .hud-punch-counter {
+    margin-top: 0 !important;
+    padding: 4px 8px !important;
+  }
+
+  .hud-action-card .fight-controls {
+    margin-top: 6px !important;
+    gap: 8px !important;
+  }
+
+  .hud-action-card .fight-btn {
+    padding: 10px 12px !important;
+    font-size: 15px !important;
+  }
+
+  .hud-action-card .speed-btn {
+    padding: 10px 12px !important;
+    font-size: 13px !important;
+  }
+
+  /* 3. Compact Boss & Perspective Table for Phone Portrait */
+  .spectator-crowd-layer {
+    transform: scale(0.72);
+    transform-origin: center bottom;
+    opacity: 0.78;
+  }
+
+  .dealer-across {
+    padding-top: 2px !important;
+    gap: 4px !important;
+  }
+
+  .dealer-hud-plate {
+    width: 100% !important;
+    max-width: 100% !important;
+    padding: 5px 9px !important;
+  }
+
+  .dealer-name-line .boss-name {
+    font-size: 13.5px !important;
+  }
+
+  .dealer-name-line .boss-title {
+    font-size: 10.5px !important;
+  }
+
+  .dealer-center-stage {
+    gap: 6px !important;
+    min-height: 82px !important;
+  }
+
+  .pixel-boss-stage {
+    transform: scale(0.72);
+    transform-origin: center bottom;
+    margin: -14px -16px -10px !important;
+  }
+
+  .dealer-speech-bubble {
+    font-size: 11.5px !important;
+    padding: 5px 9px !important;
+    max-width: 195px !important;
+  }
+
+  .table-perspective-wrap {
+    margin-top: 2px !important;
+    perspective: 700px !important;
+  }
+
+  .poker-table-surface {
+    width: 100% !important;
+    max-width: 390px !important;
+    padding: 8px 10px 10px !important;
+    transform: rotateX(14deg) !important;
+  }
+
+  /* Hide far-side decorative dealer chips/emblem on mobile so 3x3 board fits comfortably */
+  .table-dealer-zone,
+  .table-midline {
+    display: none !important;
+  }
+
+  .table-top-label {
+    font-size: 10.5px !important;
+    margin-bottom: 5px !important;
+  }
+
+  .player-board-wrap .board-grid {
+    gap: 7px !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    max-width: 280px !important;
+    margin: 0 auto !important;
+  }
+
+  .player-board-wrap .board-slot {
+    width: 100% !important;
+    height: auto !important;
+    aspect-ratio: 4 / 5 !important;
+  }
+
+  /* Keep Mythic holograms crisp & properly scaled on mobile board */
+  .poker-table-surface .holo-float-unit {
+    width: 44px !important;
+    height: 46px !important;
+    bottom: 52% !important;
+  }
+
+  .poker-table-surface .holo-light-cone {
+    width: 48px !important;
+    height: 40px !important;
+  }
+
+  /* 4. Transform Right-Edge Dock into Fixed Mobile Bottom Nav Bar + Bottom Sheet Drawer! */
+  .side-drawer {
+    position: fixed !important;
+    top: auto !important;
+    left: 0 !important;
+    right: 0 !important;
+    bottom: 0 !important;
+    width: 100vw !important;
+    height: calc(56px + env(safe-area-inset-bottom, 0px)) !important;
+    transform: none !important;
+    border-left: none !important;
+    border-top: none !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    z-index: 160 !important;
+  }
+
+  .side-drawer .side-drawer-body {
+    display: none !important;
+  }
+
+  .side-drawer.open {
+    height: 82dvh !important;
+    background: linear-gradient(180deg, rgba(13, 18, 32, 0.98), rgba(7, 10, 19, 0.99)) !important;
+    border-top: 2px solid rgba(148, 163, 184, 0.35) !important;
+    border-radius: 16px 16px 0 0 !important;
+    box-shadow: 0 -18px 46px rgba(0, 0, 0, 0.85) !important;
+  }
+
+  .side-drawer.open .side-drawer-body {
+    display: flex !important;
+    height: 100% !important;
+  }
+
+  /* Keep the 3 Tab Buttons pinned to the bottom of the screen when drawer is closed! */
+  .right-edge-dock {
+    position: relative !important;
+    left: auto !important;
+    right: auto !important;
+    bottom: auto !important;
+    top: auto !important;
+    transform: none !important;
+    width: 100vw !important;
+    height: calc(56px + env(safe-area-inset-bottom, 0px)) !important;
+    padding: 5px 10px calc(5px + env(safe-area-inset-bottom, 0px)) !important;
+    flex-direction: row !important;
+    justify-content: space-around !important;
+    align-items: center !important;
+    gap: 8px !important;
+    background: linear-gradient(180deg, rgba(15, 23, 42, 0.96), rgba(7, 10, 19, 0.99)) !important;
+    border-top: 1.5px solid rgba(148, 163, 184, 0.28) !important;
+  }
+
+  /* Hide bottom bar while drawer is open so drawer has full bottom space */
+  .side-drawer.open .right-edge-dock {
+    display: none !important;
+  }
+
+  .right-edge-dock .edge-tab {
+    flex: 1 !important;
+    height: 42px !important;
+    width: auto !important;
+    flex-direction: row !important;
+    justify-content: center !important;
+    gap: 6px !important;
+    border-radius: 10px !important;
+    border: 1.5px solid rgba(148, 163, 184, 0.25) !important;
+    padding: 0 10px !important;
+  }
+
+  .right-edge-dock .edge-tab-label {
+    writing-mode: horizontal-tb !important;
+    font-size: 13px !important;
+    letter-spacing: 0 !important;
+  }
+
+  .right-edge-dock .edge-badge {
+    position: static !important;
+    transform: none !important;
+  }
+
+  .side-drawer-body {
+    padding: 10px 12px calc(16px + env(safe-area-inset-bottom, 0px)) !important;
+  }
+
+  /* Pack cards & Binder grid tuned for phone width */
+  .pack-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    gap: 6px !important;
+  }
+
+  .pack-card {
+    padding: 8px 6px !important;
+  }
+
+  .reveal-cards-row {
+    grid-template-columns: repeat(3, 84px) !important;
+    gap: 10px !important;
+  }
+
+  .reveal-cards-row .flip-card {
+    width: 84px !important;
+    height: 105px !important;
+  }
+
+  .pull-results {
+    grid-template-columns: repeat(4, 68px) !important;
+    gap: 8px !important;
+  }
+
+  .pull-item.pure-poker-pull {
+    width: 68px !important;
+    height: 85px !important;
+  }
+
+  .collection-grid.poker-binder-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+    gap: 8px !important;
+  }
+
+  .bulk-showcase-cards {
+    flex-wrap: wrap !important;
+    justify-content: center !important;
+    gap: 12px !important;
+  }
+
+  .floating-card-wrap .flip-card {
+    width: 96px !important;
+    height: 120px !important;
+  }
+
+  /* 5. Mobile Touch Card Inspector Sheet (clean floating bar with description + Swap/Remove buttons!) */
+  .mobile-inspect-sheet {
+    position: fixed;
+    left: 10px;
+    right: 10px;
+    bottom: calc(64px + env(safe-area-inset-bottom, 0px));
+    z-index: 240;
+    background: linear-gradient(160deg, rgba(15, 23, 42, 0.98), rgba(9, 13, 24, 0.99));
+    border: 2px solid #38bdf8;
+    border-radius: 12px;
+    padding: 11px 13px;
+    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.85);
+    color: #f8fafc;
+    animation: mobileSheetUp 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  @keyframes mobileSheetUp {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .mobile-inspect-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .mobile-inspect-title-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .mobile-inspect-desc {
+    margin-top: 6px;
+    font-size: 13.5px;
+    line-height: 1.5;
+    color: #e2e8f0;
+  }
+
+  .mobile-inspect-foot {
+    margin-top: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .mobile-inspect-flavor {
+    font-size: 11.5px;
+    color: #94a3b8;
+    font-style: italic;
+    flex: 1;
+  }
+
+  .mobile-inspect-actions {
+    display: flex;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+
+  .mobile-inspect-btn {
+    padding: 6px 12px;
+    border-radius: 7px;
+    font-size: 12.5px;
+    font-weight: 800;
+    border: none;
+    cursor: pointer;
+  }
+
+  .mobile-inspect-btn.swap {
+    background: linear-gradient(135deg, #0284c7, #7c3aed);
+    color: #ffffff;
+  }
+
+  .mobile-inspect-btn.remove {
+    background: rgba(225, 29, 72, 0.28);
+    border: 1px solid rgba(244, 63, 94, 0.55);
+    color: #fecdd3;
+  }
+
+  /* Dex Modal & Dev button tucked nicely on mobile */
+  .dex-modal-card {
+    width: 96vw !important;
+    max-height: 86dvh !important;
+    padding: 12px !important;
+  }
+
+  .dex-card-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+    gap: 8px !important;
+  }
+
+  .dev-unlock-btn {
+    bottom: calc(64px + env(safe-area-inset-bottom, 0px)) !important;
+    right: 8px !important;
+  }
+}

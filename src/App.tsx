@@ -214,6 +214,13 @@ export default function App() {
     x: number;
     y: number;
   } | null>(null);
+  const [isMobile, setIsMobile] = useState<boolean>(() =>
+    typeof window !== 'undefined' ? window.matchMedia('(max-width: 820px)').matches : false
+  );
+  const [mobileInspect, setMobileInspect] = useState<{
+    cardId: string;
+    slotIdx?: number;
+  } | null>(null);
 
   // One-Punch Cascade State
   const [isPunching, setIsPunching] = useState(false);
@@ -272,6 +279,15 @@ export default function App() {
       // ignore
     }
   }, [save]);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const mq = window.matchMedia('(max-width: 820px)');
+    const onChange = (e: MediaQueryListEvent) => setIsMobile(e.matches);
+    setIsMobile(mq.matches);
+    mq.addEventListener('change', onChange);
+    return () => mq.removeEventListener('change', onChange);
+  }, []);
 
   useEffect(() => {
     try {
@@ -889,16 +905,23 @@ export default function App() {
     if (isPunching || !unlockedSlots.has(slotIdx)) return;
     if (selectedCardId) {
       placeCardOnSlot(slotIdx, selectedCardId);
+      setMobileInspect(null);
       return;
     }
     const existing = save.board[slotIdx];
     if (existing) {
+      // On mobile (no hover!), tapping a card on the board opens the touch inspector instead of blindly removing it
+      if (isMobile) {
+        setMobileInspect({ cardId: existing, slotIdx });
+        return;
+      }
       setSave((prev) => {
         const nextBoard = [...prev.board];
         nextBoard[slotIdx] = null;
         return { ...prev, board: nextBoard };
       });
     } else {
+      setMobileInspect(null);
       setActiveTab('collection');
       setDrawerOpen(true);
     }
@@ -2251,7 +2274,12 @@ export default function App() {
                           if (isPunching) return;
                           if (selectedCardId) {
                             placeCardOnSlot(idx, selectedCardId);
+                            setMobileInspect(null);
                           } else if (cid) {
+                            if (isMobile) {
+                              setMobileInspect({ cardId: cid, slotIdx: idx });
+                              return;
+                            }
                             setSave((prev) => {
                               const nextBoard = [...prev.board];
                               nextBoard[idx] = null;
@@ -2316,7 +2344,11 @@ export default function App() {
                         }}
                         onClick={() => {
                           if (!own || isPunching) return;
-                          setSelectedCardId(isSelected ? null : def.id);
+                          const nextSel = isSelected ? null : def.id;
+                          setSelectedCardId(nextSel);
+                          if (isMobile) {
+                            setMobileInspect(nextSel ? { cardId: def.id } : null);
+                          }
                         }}
                         onMouseEnter={(e) => {
                           if (own) {
@@ -2597,6 +2629,9 @@ export default function App() {
                                       setHoveredCard({ cardId: def.id, x: rect.right, y: rect.top });
                                     }}
                                     onMouseLeave={() => setHoveredCard(null)}
+                                    onClick={() => {
+                                      if (isMobile) setMobileInspect({ cardId: def.id });
+                                    }}
                                   >
                                     <PokerCardFace def={def} size="md" />
                                   </div>
@@ -2770,8 +2805,66 @@ export default function App() {
         🔧
       </button>
 
-      {/* Instant Floating Card Tooltip */}
-      {hoveredCard && CARD_MAP[hoveredCard.cardId] && (() => {
+      {/* Mobile Touch Card Inspector Sheet (ONLY shown on mobile <= 820px; desktop uses Hover Tooltip untouched!) */}
+      {isMobile && mobileInspect && CARD_MAP[mobileInspect.cardId] && (() => {
+        const def = CARD_MAP[mobileInspect.cardId];
+        const rar = RARITY_META[def.rarity];
+        const slotIdx = mobileInspect.slotIdx;
+        return (
+          <div className="mobile-inspect-sheet" style={{ borderColor: rar.color }}>
+            <div className="mobile-inspect-head">
+              <div className="mobile-inspect-title-row">
+                <strong style={{ color: rar.color, fontSize: 15 }}>{def.name}</strong>
+                <span className="role-tag">
+                  {rar.name} · {ROLE_LABEL[def.role]}
+                </span>
+              </div>
+              <button
+                className="settings-popover-close"
+                onClick={() => setMobileInspect(null)}
+                aria-label="关闭详情"
+              >
+                ✕
+              </button>
+            </div>
+            <div className="mobile-inspect-desc">
+              <RichDesc text={def.description} />
+            </div>
+            <div className="mobile-inspect-foot">
+              <span className="mobile-inspect-flavor">{def.flavor}</span>
+              {slotIdx !== undefined && !isPunching && (
+                <div className="mobile-inspect-actions">
+                  <button
+                    className="mobile-inspect-btn swap"
+                    onClick={() => {
+                      setSelectedCardId(def.id);
+                      setMobileInspect(null);
+                    }}
+                  >
+                    换位
+                  </button>
+                  <button
+                    className="mobile-inspect-btn remove"
+                    onClick={() => {
+                      setSave((prev) => {
+                        const nextBoard = [...prev.board];
+                        nextBoard[slotIdx] = null;
+                        return { ...prev, board: nextBoard };
+                      });
+                      setMobileInspect(null);
+                    }}
+                  >
+                    下阵
+                  </button>
+                </div>
+              )}
+            </div>
+          </div>
+        );
+      })()}
+
+      {/* Instant Floating Card Tooltip (Desktop Hover ONLY) */}
+      {!isMobile && hoveredCard && CARD_MAP[hoveredCard.cardId] && (() => {
         const def = CARD_MAP[hoveredCard.cardId];
         const own = save.owned[hoveredCard.cardId];
         const rar = RARITY_META[def.rarity];
