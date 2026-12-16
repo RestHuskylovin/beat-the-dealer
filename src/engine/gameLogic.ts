@@ -702,12 +702,17 @@ export function buildOnePunchPlan(
     if (board[i]) resolveSlot(i, 0);
   }
 
-  // Pass 2: Talent "连环重拳回响"
+  // Pass 2: Talent "连环重拳回响" (each card can be echoed at most ONCE per punch!)
   const echoLv = talents.punch_echo ?? 0;
   if (echoLv > 0 && occupiedIndices.length > 0) {
-    for (let e = 0; e < echoLv; e++) {
-      const randIdx = occupiedIndices[Math.floor(Math.random() * occupiedIndices.length)];
-      resolveSlot(randIdx, 1, true);
+    const echoPool = [...occupiedIndices];
+    for (let i = echoPool.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [echoPool[i], echoPool[j]] = [echoPool[j], echoPool[i]];
+    }
+    const echoCount = Math.min(echoLv, echoPool.length);
+    for (let e = 0; e < echoCount; e++) {
+      resolveSlot(echoPool[e], 1, true);
     }
   }
 

@@ -22,7 +22,7 @@ export const TALENTS: TalentDef[] = [
   {
     id: 'punch_echo',
     name: '连环重拳回响',
-    desc: '每次出拳额外随机点亮 1 张已上阵卡牌再结算一次（最高 +4 次连击！）',
+    desc: '每次出拳额外随机点亮 1 张不同的已上阵卡牌再结算一次（最高 +4 张，同卡不重复）',
     maxLevel: 4,
     baseCost: 70,
     costScale: 3.2,
