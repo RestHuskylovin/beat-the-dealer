@@ -167,7 +167,7 @@ export function buildOnePunchPlan(
     }
   }
 
-  const MAX_STEPS = 48;
+  const MAX_STEPS = 64;
 
   const resolveSlot = (idx: number, depth = 0, isEcho = false, overrideCardId?: string) => {
     if (steps.length >= MAX_STEPS || depth > 2) return;
@@ -662,26 +662,26 @@ export function buildOnePunchPlan(
         );
         return;
       }
-      case 'void_dealer': {
-        const add = 8000 * lvScale;
-        base += add;
-        if (emptyCount > 0) {
-          const factor = 1 + emptyCount * 2.2 * (1 + (lv - 1) * 0.16);
-          mult *= factor;
-          pushStep(
-            'mythic',
-            `🌌 ${emptyCount}空×${factor.toFixed(1)}`,
-            `${prefix}🌌 虚空荷官：${emptyCount} 个已解锁空位 → 总倍率 ×${factor.toFixed(1)}！`
-          );
-        } else {
-          const factor = 7 * (1 + (lv - 1) * 0.14);
-          mult *= factor;
-          base *= 1.8;
-          pushStep(
-            'mythic',
-            `🌌 满编×${factor.toFixed(1)} 基×1.8`,
-            `${prefix}🌌 虚空荷官满编共鸣 → 总倍率 ×${factor.toFixed(1)}、基础蓄力 ×1.8！`
-          );
+      case 'thousand_mask': {
+        const hasOtherGoldOrMythic = board.some((otherCid, otherIdx) => {
+          if (otherIdx === idx || !otherCid) return false;
+          const otherDef = CARD_MAP[otherCid];
+          return otherDef?.rarity === 'legendary' || otherDef?.rarity === 'mythic';
+        });
+        const repeatCount = hasOtherGoldOrMythic ? 2 : 4;
+        const goldPool = STAGE1_CARDS.filter((c) => c.rarity === 'legendary');
+        const chosenGold = goldPool[Math.floor(Math.random() * goldPool.length)];
+        if (!chosenGold) return;
+
+        pushStep(
+          'mythic',
+          `🎭 化形×${repeatCount}!`,
+          `${prefix}🎭 千面舞者${
+            hasOtherGoldOrMythic ? '' : '（纯紫以下阵型觉醒！）'
+          }：随机化形【${chosenGold.name}】并连续触发 ${repeatCount} 次！`
+        );
+        for (let r = 0; r < repeatCount; r++) {
+          resolveSlot(idx, depth + 1, false, chosenGold.id);
         }
         return;
       }

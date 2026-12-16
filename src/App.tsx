@@ -79,15 +79,23 @@ function loadSave(): SaveState {
     const raw = localStorage.getItem(SAVE_KEY);
     if (!raw) return INITIAL_SAVE;
     const parsed = JSON.parse(raw) as Partial<SaveState>;
-    const owned =
+    const rawOwned =
       parsed.owned && Object.keys(parsed.owned).length > 0 ? parsed.owned : INITIAL_SAVE.owned;
-    const dexSet = new Set<string>([
-      ...(parsed.unlockedDex ?? []),
-      ...Object.keys(owned),
-    ]);
+    const owned: Record<string, OwnedCard> = {};
+    for (const [k, v] of Object.entries(rawOwned)) {
+      if (CARD_MAP[k]) owned[k] = v;
+    }
+    if (Object.keys(owned).length === 0) Object.assign(owned, INITIAL_SAVE.owned);
+    const dexSet = new Set<string>(
+      [...(parsed.unlockedDex ?? []), ...Object.keys(owned)].filter((id) => Boolean(CARD_MAP[id]))
+    );
     const maxP = 3 + (parsed.talents?.extra_punches ?? 0);
     const loadedStageIdx = parsed.bossStageIdx ?? 0;
     const loadedMaxStage = Math.max(parsed.maxStageIdxReached ?? 0, loadedStageIdx);
+    const cleanBoard =
+      Array.isArray(parsed.board) && parsed.board.length === 9
+        ? parsed.board.map((cid) => (cid && CARD_MAP[cid] ? cid : null))
+        : INITIAL_SAVE.board;
     return {
       ...INITIAL_SAVE,
       ...parsed,
@@ -97,7 +105,7 @@ function loadSave(): SaveState {
       unlockedDex: Array.from(dexSet),
       punchesLeft:
         typeof parsed.punchesLeft === 'number' ? Math.min(maxP, Math.max(0, parsed.punchesLeft)) : maxP,
-      board: Array.isArray(parsed.board) && parsed.board.length === 9 ? parsed.board : INITIAL_SAVE.board,
+      board: cleanBoard,
     };
   } catch {
     return INITIAL_SAVE;
