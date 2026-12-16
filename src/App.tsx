@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Volume2, VolumeX, RotateCcw, Sparkles, Flame, Layers, Zap, Gift, Lock, ChevronRight } from 'lucide-react';
+import { Volume2, VolumeX, RotateCcw, Sparkles, Flame, Layers, Zap, Gift, Lock, ChevronRight, Settings } from 'lucide-react';
 import { ImpactEvent, ImpactFX } from './components/ImpactFX';
 import { MythicTriggerEvent, MythicTriggerFX } from './components/MythicTriggerFX';
 import { PixelBoss } from './components/PixelBoss';
@@ -195,6 +195,16 @@ export default function App() {
   const [dexModalOpen, setDexModalOpen] = useState(false);
   const [dexModalTab, setDexModalTab] = useState<'cards' | 'milestones'>('cards');
   const [dexUnlockToast, setDexUnlockToast] = useState<string | null>(null);
+  const [settingsOpen, setSettingsOpen] = useState(false);
+  const [fontScale, setFontScale] = useState<'normal' | 'large' | 'xlarge'>(() => {
+    try {
+      const saved = localStorage.getItem('beat_the_dealer_font_scale');
+      if (saved === 'large' || saved === 'xlarge') return saved;
+    } catch {
+      // ignore
+    }
+    return 'normal';
+  });
   const [selectedCardId, setSelectedCardId] = useState<string | null>(null);
   const [muted, setMuted] = useState(false);
   const [speedMult, setSpeedMult] = useState<1 | 2>(1);
@@ -264,10 +274,20 @@ export default function App() {
   }, [save]);
 
   useEffect(() => {
+    try {
+      localStorage.setItem('beat_the_dealer_font_scale', fontScale);
+    } catch {
+      // ignore
+    }
+  }, [fontScale]);
+
+  useEffect(() => {
     const warm = () => soundFX.warmUp();
     const onKeyDown = (e: KeyboardEvent) => {
       soundFX.warmUp();
       if (e.key === 'Escape') {
+        setSettingsOpen(false);
+        setDexModalOpen(false);
         setDrawerOpen(false);
         setSelectedCardId(null);
       }
@@ -1384,7 +1404,7 @@ export default function App() {
   const hpPct = Math.min(100, (lastPunchDamage / bossGoal) * 100);
 
   return (
-    <div className="app-shell casino-room">
+    <div className={`app-shell casino-room font-scale-${fontScale}`}>
       {/* Overhead Hanging Lamp Spotlight & Room Vignette */}
       <div className={`room-spotlight ${arenaShakeTier > 0 ? 'lamp-sway' : ''}`} />
       <div className="room-vignette" />
@@ -1415,12 +1435,12 @@ export default function App() {
           <div className="stat-chip" style={{ color: '#fb7185' }}>
             <Flame size={15} /> 最高一拳: {formatNumber(save.bestDamage)}
           </div>
-          <button className="icon-btn" onClick={toggleMute}>
-            {muted ? <VolumeX size={14} /> : <Volume2 size={14} />}
-            {muted ? '静音' : '音效'}
-          </button>
-          <button className="icon-btn" onClick={resetProgress}>
-            <RotateCcw size={14} /> 重置
+          <button
+            className="icon-btn"
+            onClick={() => setSettingsOpen(true)}
+            title="打开游戏设置"
+          >
+            <Settings size={14} /> 设置
           </button>
         </div>
       </header>
@@ -2654,7 +2674,86 @@ export default function App() {
         );
       })()}
 
-      {/* Discreet Bottom-Right Dev/GM Unlock Button (password: 123456) */}
+      {/* Settings Modal (Audio, Reading-Zone Font Size, Save Reset) */}
+      {settingsOpen && (
+        <div className="dex-modal-backdrop" onClick={() => setSettingsOpen(false)}>
+          <div className="settings-modal" onClick={(e) => e.stopPropagation()}>
+            <div className="dex-modal-header">
+              <div>
+                <h2 className="dex-modal-title">⚙️ 游戏设置</h2>
+                <div className="dex-modal-sub">音效、阅读文字大小与存档管理</div>
+              </div>
+              <button className="dex-close-btn" onClick={() => setSettingsOpen(false)}>
+                ✕
+              </button>
+            </div>
+
+            <div className="settings-body">
+              <div className="settings-row">
+                <div className="settings-row-info">
+                  <div className="settings-row-label">🔊 游戏音效</div>
+                  <div className="settings-row-desc">控制出拳、翻牌、破盾与连携音效</div>
+                </div>
+                <button
+                  className={`settings-toggle-btn ${muted ? 'muted' : 'active'}`}
+                  onClick={toggleMute}
+                >
+                  {muted ? <VolumeX size={15} /> : <Volume2 size={15} />}
+                  {muted ? '已静音' : '已开启'}
+                </button>
+              </div>
+
+              <div className="settings-row">
+                <div className="settings-row-info">
+                  <div className="settings-row-label">🔤 阅读文字大小</div>
+                  <div className="settings-row-desc">
+                    放大卡牌详情、台词、日志、抽屉与图鉴文字（不影响牌桌布局）
+                  </div>
+                </div>
+                <div className="settings-seg-group">
+                  {(
+                    [
+                      { key: 'normal', label: '标准' },
+                      { key: 'large', label: '偏大' },
+                      { key: 'xlarge', label: '超大' },
+                    ] as const
+                  ).map((opt) => (
+                    <button
+                      key={opt.key}
+                      className={`settings-seg-btn ${fontScale === opt.key ? 'active' : ''}`}
+                      onClick={() => setFontScale(opt.key)}
+                    >
+                      {opt.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div className="settings-divider" />
+
+              <div className="settings-row">
+                <div className="settings-row-info">
+                  <div className="settings-row-label" style={{ color: '#fda4af' }}>
+                    ⚠️ 重置全部存档
+                  </div>
+                  <div className="settings-row-desc">清空卡牌、卡尘、天赋与图鉴进度并从头开始</div>
+                </div>
+                <button
+                  className="settings-danger-btn"
+                  onClick={() => {
+                    resetProgress();
+                    setSettingsOpen(false);
+                  }}
+                >
+                  <RotateCcw size={14} /> 重置存档
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Discreet Bottom-Right Dev/GM Unlock Button */}
       <button
         className="dev-unlock-btn"
         onClick={triggerDevUnlockAll}
@@ -2668,8 +2767,10 @@ export default function App() {
         const def = CARD_MAP[hoveredCard.cardId];
         const own = save.owned[hoveredCard.cardId];
         const rar = RARITY_META[def.rarity];
-        const tipLeft = Math.min(window.innerWidth - 268, hoveredCard.x + 16);
-        const tipTop = Math.max(12, Math.min(window.innerHeight - 190, hoveredCard.y - 14));
+        const tipW = fontScale === 'xlarge' ? 324 : fontScale === 'large' ? 290 : 268;
+        const tipH = fontScale === 'xlarge' ? 240 : fontScale === 'large' ? 215 : 190;
+        const tipLeft = Math.min(window.innerWidth - tipW, hoveredCard.x + 16);
+        const tipTop = Math.max(12, Math.min(window.innerHeight - tipH, hoveredCard.y - 14));
         return (
           <div
             className="card-tooltip"
