@@ -1,4 +1,5 @@
 import React from 'react';
+import { createPortal } from 'react-dom';
 import { GoldIcon } from './GoldIcon';
 
 export interface MythicTriggerEvent {
@@ -25,16 +26,22 @@ const JOKER_BURST_DOTS = [
 ];
 
 const NOVA_SPARKS = [
-  { dx: -42, dy: -26, color: '#fde047' },
-  { dx: 42, dy: -22, color: '#c084fc' },
-  { dx: -36, dy: 28, color: '#38bdf8' },
-  { dx: 38, dy: 26, color: '#fde047' },
-  { dx: 0, dy: -54, color: '#ffffff' },
-  { dx: 0, dy: 42, color: '#f472b6' },
+  { dx: -95, dy: -52, color: '#fde047', sz: 7 },
+  { dx: 98, dy: -46, color: '#c084fc', sz: 6 },
+  { dx: -108, dy: 12, color: '#ffffff', sz: 6 },
+  { dx: 106, dy: 18, color: '#38bdf8', sz: 7 },
+  { dx: -76, dy: 64, color: '#fde047', sz: 6 },
+  { dx: 82, dy: 62, color: '#f472b6', sz: 7 },
+  { dx: -44, dy: -82, color: '#ffffff', sz: 5 },
+  { dx: 48, dy: -78, color: '#fde047', sz: 6 },
+  { dx: -52, dy: 42, color: '#c084fc', sz: 5 },
+  { dx: 54, dy: 44, color: '#ffffff', sz: 5 },
+  { dx: -18, dy: 76, color: '#38bdf8', sz: 6 },
+  { dx: 22, dy: 78, color: '#fde047', sz: 5 },
 ];
 
 /**
- * Dedicated 0.35s bespoke pixel trigger FX for each of the 5 Mythic cards!
+ * Dedicated bespoke pixel trigger FX for each of the 5 Mythic cards!
  * Anchored directly to the triggering 3x3 board slot so it inherits table perspective cleanly.
  */
 export const MythicTriggerFX: React.FC<MythicTriggerFXProps> = ({ event, fast = false }) => {
@@ -82,34 +89,167 @@ export const MythicTriggerFX: React.FC<MythicTriggerFXProps> = ({ event, fast = 
         </>
       )}
 
-      {/* 4. 超暴新星: Sharp purple-gold pixel lightning bolt from overhead + electric sparks */}
+      {/* 4. 超暴新星: Full-screen sky-to-card pixel lightning bolt + spreading glowing table cracks! */}
       {cardId === 'overcrit_nova' && (
         <>
+          {/* Brief crisp full-screen thunder flash via body portal (zero clipping!) */}
+          {typeof document !== 'undefined' &&
+            createPortal(<div key={`nflash-${event.id}`} className="mfx-nova-sky-flash" />, document.body)}
+
+          {/* Spreading Pixel Table Cracks radiating outward across the poker felt then fading out */}
           <svg
-            viewBox="0 0 24 44"
-            className="mfx-nova-bolt"
+            viewBox="0 0 140 110"
+            className="mfx-nova-cracks"
             shapeRendering="crispEdges"
           >
-            <rect x="13" y="0" width="5" height="6" fill="#c084fc" />
-            <rect x="14" y="0" width="3" height="6" fill="#ffffff" />
-            <rect x="9" y="6" width="6" height="6" fill="#c084fc" />
-            <rect x="10" y="6" width="4" height="6" fill="#fde047" />
-            <rect x="5" y="12" width="12" height="5" fill="#c084fc" />
-            <rect x="7" y="12" width="8" height="5" fill="#ffffff" />
-            <rect x="10" y="17" width="7" height="6" fill="#fde047" />
-            <rect x="11" y="17" width="4" height="6" fill="#ffffff" />
-            <rect x="7" y="23" width="8" height="6" fill="#c084fc" />
-            <rect x="9" y="23" width="4" height="6" fill="#fde047" />
-            <rect x="9" y="29" width="5" height="8" fill="#ffffff" />
-            <rect x="10" y="37" width="3" height="7" fill="#fde047" />
+            {/* Dark charred crater core */}
+            <rect x="64" y="49" width="12" height="12" fill="#05070d" />
+            <rect x="62" y="51" width="16" height="8" fill="#05070d" />
+
+            {/* Branch 1: Upper-Left jagged fissure */}
+            <rect x="56" y="46" width="8" height="3" fill="#05070d" />
+            <rect x="46" y="40" width="11" height="3" fill="#05070d" />
+            <rect x="34" y="34" width="13" height="2" fill="#05070d" />
+            <rect x="22" y="26" width="13" height="2" fill="#05070d" />
+            <rect x="11" y="21" width="12" height="2" fill="#05070d" />
+            <rect x="38" y="27" width="3" height="7" fill="#05070d" />
+            <rect x="34" y="22" width="5" height="5" fill="#05070d" />
+            {/* Electric glow inside Branch 1 */}
+            <rect x="57" y="47" width="7" height="1" fill="#fde047" />
+            <rect x="47" y="41" width="10" height="1" fill="#c084fc" />
+            <rect x="35" y="34" width="11" height="1" fill="#fde047" />
+            <rect x="23" y="26" width="11" height="1" fill="#c084fc" />
+            <rect x="13" y="21" width="9" height="1" fill="#38bdf8" />
+
+            {/* Branch 2: Upper-Right jagged fissure */}
+            <rect x="76" y="46" width="9" height="3" fill="#05070d" />
+            <rect x="84" y="39" width="12" height="3" fill="#05070d" />
+            <rect x="95" y="32" width="13" height="2" fill="#05070d" />
+            <rect x="107" y="24" width="14" height="2" fill="#05070d" />
+            <rect x="119" y="18" width="11" height="2" fill="#05070d" />
+            <rect x="96" y="24" width="3" height="8" fill="#05070d" />
+            {/* Electric glow inside Branch 2 */}
+            <rect x="76" y="47" width="8" height="1" fill="#fde047" />
+            <rect x="85" y="40" width="10" height="1" fill="#c084fc" />
+            <rect x="96" y="32" width="11" height="1" fill="#fde047" />
+            <rect x="108" y="24" width="12" height="1" fill="#38bdf8" />
+
+            {/* Branch 3: Far-Left horizontal split */}
+            <rect x="48" y="54" width="14" height="3" fill="#05070d" />
+            <rect x="32" y="56" width="17" height="2" fill="#05070d" />
+            <rect x="16" y="53" width="17" height="2" fill="#05070d" />
+            <rect x="4" y="55" width="13" height="2" fill="#05070d" />
+            <rect x="26" y="58" width="3" height="8" fill="#05070d" />
+            {/* Glow */}
+            <rect x="49" y="55" width="12" height="1" fill="#fde047" />
+            <rect x="33" y="56" width="15" height="1" fill="#c084fc" />
+            <rect x="17" y="53" width="15" height="1" fill="#38bdf8" />
+
+            {/* Branch 4: Far-Right horizontal split */}
+            <rect x="78" y="54" width="14" height="3" fill="#05070d" />
+            <rect x="91" y="57" width="17" height="2" fill="#05070d" />
+            <rect x="107" y="54" width="17" height="2" fill="#05070d" />
+            <rect x="123" y="56" width="13" height="2" fill="#05070d" />
+            <rect x="109" y="56" width="3" height="9" fill="#05070d" />
+            {/* Glow */}
+            <rect x="79" y="55" width="12" height="1" fill="#fde047" />
+            <rect x="92" y="57" width="15" height="1" fill="#c084fc" />
+            <rect x="108" y="54" width="15" height="1" fill="#38bdf8" />
+
+            {/* Branch 5: Lower-Left jagged fissure */}
+            <rect x="57" y="61" width="8" height="3" fill="#05070d" />
+            <rect x="48" y="64" width="10" height="3" fill="#05070d" />
+            <rect x="37" y="71" width="12" height="3" fill="#05070d" />
+            <rect x="25" y="79" width="13" height="2" fill="#05070d" />
+            <rect x="14" y="88" width="12" height="2" fill="#05070d" />
+            <rect x="44" y="74" width="3" height="10" fill="#05070d" />
+            {/* Glow */}
+            <rect x="58" y="62" width="6" height="1" fill="#fde047" />
+            <rect x="49" y="65" width="8" height="1" fill="#c084fc" />
+            <rect x="38" y="72" width="10" height="1" fill="#fde047" />
+            <rect x="26" y="79" width="11" height="1" fill="#c084fc" />
+
+            {/* Branch 6: Lower-Right jagged fissure */}
+            <rect x="75" y="61" width="9" height="3" fill="#05070d" />
+            <rect x="83" y="65" width="11" height="3" fill="#05070d" />
+            <rect x="93" y="73" width="12" height="3" fill="#05070d" />
+            <rect x="104" y="82" width="13" height="2" fill="#05070d" />
+            <rect x="116" y="90" width="12" height="2" fill="#05070d" />
+            <rect x="90" y="76" width="3" height="11" fill="#05070d" />
+            {/* Glow */}
+            <rect x="76" y="62" width="7" height="1" fill="#fde047" />
+            <rect x="84" y="66" width="9" height="1" fill="#c084fc" />
+            <rect x="94" y="74" width="10" height="1" fill="#fde047" />
+            <rect x="105" y="82" width="11" height="1" fill="#38bdf8" />
+
+            {/* White-hot impact center */}
+            <rect x="66" y="51" width="8" height="8" fill="#c084fc" />
+            <rect x="68" y="53" width="4" height="4" fill="#ffffff" />
           </svg>
+
+          {/* Giant Sky-to-Card Pixel Lightning Bolt extending all the way past the top of the screen! */}
+          <svg
+            viewBox="0 0 64 260"
+            preserveAspectRatio="none"
+            className="mfx-nova-sky-bolt"
+            shapeRendering="crispEdges"
+          >
+            {/* Outer violet plasma halo */}
+            <rect x="28" y="0" width="10" height="34" fill="#a855f7" opacity="0.85" />
+            <rect x="22" y="30" width="14" height="32" fill="#a855f7" opacity="0.85" />
+            <rect x="30" y="58" width="14" height="34" fill="#a855f7" opacity="0.85" />
+            <rect x="20" y="88" width="16" height="34" fill="#a855f7" opacity="0.85" />
+            <rect x="28" y="118" width="14" height="36" fill="#a855f7" opacity="0.85" />
+            <rect x="22" y="150" width="15" height="34" fill="#a855f7" opacity="0.85" />
+            <rect x="28" y="180" width="13" height="38" fill="#a855f7" opacity="0.85" />
+            <rect x="26" y="214" width="12" height="46" fill="#a855f7" opacity="0.85" />
+
+            {/* Side forked lightning branches */}
+            <rect x="14" y="42" width="10" height="4" fill="#c084fc" />
+            <rect x="8" y="46" width="8" height="4" fill="#fde047" />
+            <rect x="4" y="50" width="5" height="3" fill="#ffffff" />
+
+            <rect x="42" y="74" width="10" height="4" fill="#c084fc" />
+            <rect x="50" y="78" width="8" height="4" fill="#fde047" />
+            <rect x="56" y="82" width="5" height="3" fill="#ffffff" />
+
+            <rect x="12" y="138" width="12" height="4" fill="#38bdf8" />
+            <rect x="6" y="142" width="8" height="4" fill="#fde047" />
+
+            <rect x="40" y="168" width="11" height="4" fill="#c084fc" />
+            <rect x="48" y="172" width="8" height="4" fill="#38bdf8" />
+
+            {/* Mid bright gold electric core */}
+            <rect x="30" y="0" width="6" height="32" fill="#fde047" />
+            <rect x="25" y="30" width="8" height="30" fill="#fde047" />
+            <rect x="32" y="58" width="8" height="32" fill="#fde047" />
+            <rect x="24" y="88" width="10" height="32" fill="#fde047" />
+            <rect x="30" y="118" width="8" height="34" fill="#fde047" />
+            <rect x="25" y="150" width="9" height="32" fill="#fde047" />
+            <rect x="30" y="180" width="7" height="36" fill="#fde047" />
+            <rect x="29" y="214" width="6" height="46" fill="#fde047" />
+
+            {/* Blinding white inner bolt spine */}
+            <rect x="32" y="0" width="2" height="32" fill="#ffffff" />
+            <rect x="28" y="30" width="3" height="30" fill="#ffffff" />
+            <rect x="35" y="58" width="3" height="32" fill="#ffffff" />
+            <rect x="27" y="88" width="4" height="32" fill="#ffffff" />
+            <rect x="33" y="118" width="3" height="34" fill="#ffffff" />
+            <rect x="28" y="150" width="3" height="32" fill="#ffffff" />
+            <rect x="32" y="180" width="3" height="36" fill="#ffffff" />
+            <rect x="31" y="214" width="2" height="46" fill="#ffffff" />
+          </svg>
+
+          {/* Expanding electric shock ring + wide-scattering pixel sparks */}
           <div className="mfx-nova-ring" />
           {NOVA_SPARKS.map((s, idx) => (
             <span
               key={idx}
-              className="mfx-pixel-dot"
+              className="mfx-pixel-dot mfx-nova-spark"
               style={
                 {
+                  width: s.sz,
+                  height: s.sz,
                   backgroundColor: s.color,
                   '--dx': `${s.dx}px`,
                   '--dy': `${s.dy}px`,
