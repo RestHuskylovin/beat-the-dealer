@@ -535,15 +535,31 @@ export default function App() {
             cardId: step.mythicFxCardId,
             mimicGoldId: step.mimicGoldId,
           };
-          setMythicFxList((prev) => [...prev, newFx]);
+          setMythicFxList((prev) => {
+            // For Thousand-Face Dancer mimics, cleanly replace the previous mimic icon on the same slot so they never overlap!
+            const filtered =
+              step.mythicFxCardId === 'thousand_mask' && step.mimicGoldId
+                ? prev.filter(
+                    (item) =>
+                      !(
+                        item.slotIndex === step.slotIndex &&
+                        item.cardId === 'thousand_mask' &&
+                        item.mimicGoldId
+                      )
+                  )
+                : prev;
+            return [...filtered, newFx];
+          });
           const ttl =
             step.mythicFxCardId === 'overcrit_nova'
               ? speedMult === 2
                 ? 360
                 : 580
-              : speedMult === 2
-                ? 280
-                : 460;
+              : step.mythicFxCardId === 'thousand_mask' && step.mimicGoldId
+                ? stepDelay + 110
+                : speedMult === 2
+                  ? 280
+                  : 460;
           const clrTid = window.setTimeout(() => {
             setMythicFxList((prev) => prev.filter((item) => item.id !== fxId));
           }, ttl);
@@ -1728,13 +1744,18 @@ export default function App() {
                 const rar = def ? RARITY_META[def.rarity] : null;
                 const isActive = activeSlot === idx;
                 const isLinked = linkedSlots.includes(idx);
+                const isMaskMimicking = mythicFxList.some(
+                  (fx) => fx.slotIndex === idx && fx.cardId === 'thousand_mask' && Boolean(fx.mimicGoldId)
+                );
 
                 return (
                   <div
                     key={idx}
                     className={`board-slot unlocked ${def ? 'filled pixel-card-frame' : ''} ${
                       def?.rarity === 'mythic' ? 'mythic-glow' : def?.rarity === 'legendary' ? 'legendary-shimmer' : ''
-                    } ${isActive ? 'active-step' : ''} ${isLinked ? 'linked-step' : ''}`}
+                    } ${isActive ? 'active-step' : ''} ${isLinked ? 'linked-step' : ''} ${
+                      isMaskMimicking ? 'mask-mimicking' : ''
+                    }`}
                     style={
                       def && rar
                         ? {
