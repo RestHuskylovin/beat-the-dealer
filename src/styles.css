@@ -3087,11 +3087,20 @@ body {
   height: 0;
 }
 
-.impact-screen-flash {
+/* True full-viewport portal container for screen flash, B&W frame, RGB tear & speedlines (zero border clipping!) */
+.impact-fullscreen-portal {
   position: fixed;
   inset: 0;
   pointer-events: none;
-  z-index: 34;
+  z-index: 90;
+  overflow: hidden;
+}
+
+.impact-screen-flash {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
   animation: impactFlashOut 0.42s ease-out forwards;
 }
 
@@ -3102,10 +3111,10 @@ body {
 
 /* T5 Black-and-White Manga Impact Frame (130ms dramatic freeze flash!) */
 .impact-comic-bw-frame {
-  position: fixed;
+  position: absolute;
   inset: 0;
-  z-index: 95;
-  background: radial-gradient(circle at 50% 30%, #ffffff 0%, #ffffff 28%, #000000 70%);
+  z-index: 5;
+  background: radial-gradient(circle at 50% 28%, #ffffff 0%, #ffffff 30%, #000000 75%);
   mix-blend-mode: difference;
   animation: comicBwFlash 0.16s steps(2, end) forwards;
 }
@@ -3118,10 +3127,10 @@ body {
 
 /* T4 & T5 RGB Chromatic Split Flash */
 .impact-rgb-flash {
-  position: fixed;
-  inset: 0;
+  position: absolute;
+  inset: -4%;
   pointer-events: none;
-  z-index: 36;
+  z-index: 3;
   opacity: 0;
 }
 
@@ -3147,8 +3156,9 @@ body {
 
 /* T3+ Radial Manga Speed-Lines */
 .impact-speedlines {
-  position: fixed;
-  inset: -10%;
+  position: absolute;
+  inset: -20%;
+  z-index: 2;
   background: repeating-conic-gradient(
     from 0deg at 50% 30%,
     rgba(255, 255, 255, 0.16) 0deg 2deg,

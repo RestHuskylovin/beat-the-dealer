@@ -1,4 +1,5 @@
 import React, { useMemo } from 'react';
+import { createPortal } from 'react-dom';
 
 export interface ImpactEvent {
   id: number;
@@ -63,9 +64,9 @@ export const ImpactFX: React.FC<ImpactFXProps> = ({ event }) => {
   const { tier, brokeSeal } = event;
   const col = TIER_COLORS[tier];
 
-  return (
-    <div key={event.id} className={`impact-fx-root impact-tier-${tier}`} aria-hidden="true">
-      {/* T5 Signature: 130ms Black-and-White Manga "One-Punch" Impact Frame! */}
+  const fullscreenOverlay = (
+    <div key={`fs-${event.id}`} className={`impact-fullscreen-portal impact-tier-${tier}`} aria-hidden="true">
+      {/* T5 Signature: 130ms Black-and-White Manga "One-Punch" Impact Frame (true 100vw x 100vh!) */}
       {tier === 5 && <div className="impact-comic-bw-frame" />}
 
       {/* T4 & T5 RGB Chromatic Aberration Tear Flash */}
@@ -85,13 +86,19 @@ export const ImpactFX: React.FC<ImpactFXProps> = ({ event }) => {
         style={{
           background:
             tier === 5
-              ? 'radial-gradient(circle at 50% 24%, rgba(255,255,255,0.92), rgba(244,114,182,0.45) 38%, rgba(56,189,248,0.25) 65%, transparent 80%)'
-              : `radial-gradient(circle at 50% 24%, ${col.primary}aa, ${col.secondary}44 45%, transparent 72%)`,
+              ? 'radial-gradient(circle at 50% 24%, rgba(255,255,255,0.92), rgba(244,114,182,0.45) 38%, rgba(56,189,248,0.25) 65%, transparent 82%)'
+              : `radial-gradient(circle at 50% 24%, ${col.primary}aa, ${col.secondary}44 45%, transparent 74%)`,
         }}
       />
+    </div>
+  );
 
-      {/* Centered Impact Origin right on the Boss's chest across the table */}
-      <div className="impact-origin">
+  return (
+    <>
+      {typeof document !== 'undefined' && createPortal(fullscreenOverlay, document.body)}
+      <div key={event.id} className={`impact-fx-root impact-tier-${tier}`} aria-hidden="true">
+        {/* Centered Impact Origin right on the Boss's chest across the table */}
+        <div className="impact-origin">
         {/* Expanding Shockwave Rings */}
         <div
           className="impact-ring ring-1"
@@ -202,7 +209,8 @@ export const ImpactFX: React.FC<ImpactFXProps> = ({ event }) => {
               }
             />
           ))}
+        </div>
       </div>
-    </div>
+    </>
   );
 };
