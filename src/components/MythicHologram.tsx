@@ -137,27 +137,30 @@ export const MythicHologram: React.FC<MythicHologramProps> = ({ cardId }) => {
           </svg>
         );
 
-      // 5. 千面舞者：棱彩彩虹像素大问号（0.1秒一眼识别，呼应随机化形！）
+      // 5. 千面舞者：全黑边封闭棱彩像素大问号（竖干底宽与下方圆点 100% 等宽对齐！）
       case 'thousand_mask':
         return (
           <svg viewBox="0 0 18 18" className="holo-pixel-svg" shapeRendering="crispEdges">
-            {/* Crisp dark outer outline (truly hollow inside the arch!) */}
-            <rect x="5" y="1" width="8" height="1" fill="#1e1b4b" />
-            <rect x="3" y="2" width="12" height="2" fill="#1e1b4b" />
-            <rect x="3" y="4" width="4" height="3" fill="#1e1b4b" />
-            <rect x="11" y="4" width="4" height="4" fill="#1e1b4b" />
-            <rect x="9" y="7" width="5" height="2" fill="#1e1b4b" />
-            <rect x="7" y="8" width="5" height="4" fill="#1e1b4b" />
-            <rect x="7" y="13" width="4" height="4" fill="#1e1b4b" />
+            {/* Complete 1px dark outline sealing the entire upper hook & stem (hollow arch at x=7..10, y=5) */}
+            <rect x="4" y="1" width="10" height="1" fill="#1e1b4b" />
+            <rect x="3" y="2" width="12" height="3" fill="#1e1b4b" />
+            <rect x="3" y="5" width="4" height="2" fill="#1e1b4b" />
+            <rect x="11" y="5" width="4" height="1" fill="#1e1b4b" />
+            <rect x="9" y="6" width="6" height="1" fill="#1e1b4b" />
+            <rect x="8" y="7" width="6" height="1" fill="#1e1b4b" />
+            <rect x="7" y="8" width="6" height="1" fill="#1e1b4b" />
+            <rect x="7" y="9" width="5" height="1" fill="#1e1b4b" />
+            {/* Stem bottom & seal (exact width 4px: x=7..10, matching the dot below!) */}
+            <rect x="7" y="10" width="4" height="3" fill="#1e1b4b" />
 
-            {/* Top arc: Neon Pink -> Warm Gold */}
-            <rect x="5" y="2" width="8" height="2" fill="#f472b6" />
-            <rect x="4" y="3" width="2" height="3" fill="#fb7185" />
-            <rect x="12" y="3" width="2" height="4" fill="#fde047" />
-
-            {/* Right curve -> Stem: Lime -> Cyan -> Violet */}
-            <rect x="10" y="7" width="3" height="1" fill="#4ade80" />
-            <rect x="8" y="8" width="3" height="2" fill="#38bdf8" />
+            {/* Rainbow fill inside upper question mark */}
+            <rect x="4" y="2" width="10" height="2" fill="#f472b6" />
+            <rect x="4" y="4" width="2" height="2" fill="#fb7185" />
+            <rect x="12" y="3" width="2" height="3" fill="#fde047" />
+            <rect x="10" y="6" width="4" height="1" fill="#fde047" />
+            <rect x="9" y="7" width="4" height="1" fill="#4ade80" />
+            <rect x="8" y="8" width="4" height="1" fill="#38bdf8" />
+            <rect x="8" y="9" width="2" height="1" fill="#38bdf8" />
             <rect x="8" y="10" width="2" height="2" fill="#c084fc" />
 
             {/* Crisp white specular highlights */}
@@ -165,9 +168,10 @@ export const MythicHologram: React.FC<MythicHologramProps> = ({ cardId }) => {
             <rect x="12" y="4" width="1" height="2" fill="#ffffff" />
             <rect x="8" y="9" width="1" height="1" fill="#ffffff" />
 
-            {/* Floating prismatic bottom dot */}
-            <rect x="8" y="14" width="2" height="2" fill="#fde047" />
-            <rect x="8" y="14" width="1" height="1" fill="#ffffff" />
+            {/* Bottom dot: exact same 4px outline (x=7..10) & 2px fill (x=8..9) as stem bottom! */}
+            <rect x="7" y="14" width="4" height="4" fill="#1e1b4b" />
+            <rect x="8" y="15" width="2" height="2" fill="#fde047" />
+            <rect x="8" y="15" width="1" height="1" fill="#ffffff" />
 
             {/* Twinkling side sparkles */}
             <rect x="1" y="4" width="1" height="1" fill="#67e8f9" />
