@@ -98,11 +98,13 @@ const CAT_COINS = [
 export const MythicTriggerFX: React.FC<MythicTriggerFXProps> = ({ event, fast = false }) => {
   const { cardId, mimicGoldId, mirrorCardId, diceValues } = event;
   const speedClass = fast ? 'mfx-fast' : '';
+  // When Quantum Mirror morphs into a Mythic card, also play that copied Mythic card's bespoke FX!
+  const effectiveCardId = cardId === 'quantum_mirror' && mirrorCardId ? mirrorCardId : cardId;
 
   return (
     <div key={event.id} className={`mythic-trigger-fx ${speedClass}`} aria-hidden="true">
       {/* 1. 皇冠: Radiant golden-prismatic shimmer & twinkling pixel sparkles right on the crown! */}
-      {cardId === 'pack_god_hand' && (
+      {effectiveCardId === 'pack_god_hand' && (
         <div className="mfx-crown-shine-stage">
           <div className="mfx-crown-radiance" />
           {CROWN_SPARKLES.map((sp, idx) => (
@@ -128,7 +130,7 @@ export const MythicTriggerFX: React.FC<MythicTriggerFXProps> = ({ event, fast = 
       )}
 
       {/* 2. 疯狂小丑: Pixel jester head pops up from card, puts on the floating hat, shakes head playfully, then ducks back! */}
-      {cardId === 'crazy_joker' && (
+      {effectiveCardId === 'crazy_joker' && (
         <>
           <div className="mfx-joker-popup-stage">
             <div className="mfx-joker-rig">
@@ -210,20 +212,10 @@ export const MythicTriggerFX: React.FC<MythicTriggerFXProps> = ({ event, fast = 
         </>
       )}
 
-      {/* 3. 量子魔镜: Initial leftward quantum scan wave, then crisp cyan-violet flicker frame while morphed (supports deep-copying Thousand-Face Dancer!) */}
+      {/* 3. 量子魔镜: Initial leftward quantum scan wave, then crisp cyan-violet flicker frame while morphed */}
       {cardId === 'quantum_mirror' &&
         (mirrorCardId ? (
-          <>
-            <div className="mfx-mirror-morph-pulse" />
-            {mimicGoldId && (
-              <div className="mfx-mask-mimic">
-                <div className="mfx-mask-aura" />
-                <div className="mfx-mask-gold-wrap">
-                  <GoldIcon cardId={mimicGoldId} />
-                </div>
-              </div>
-            )}
-          </>
+          <div className="mfx-mirror-morph-pulse" />
         ) : (
           <>
             <div className="mfx-mirror-wave" />
@@ -233,7 +225,7 @@ export const MythicTriggerFX: React.FC<MythicTriggerFXProps> = ({ event, fast = 
         ))}
 
       {/* 4. 超暴新星: Full-screen sky-to-card pixel lightning bolt + thunder flash + sparks! */}
-      {cardId === 'overcrit_nova' && (
+      {effectiveCardId === 'overcrit_nova' && (
         <>
           {/* Brief crisp full-screen thunder flash via body portal (zero clipping!) */}
           {typeof document !== 'undefined' &&
@@ -313,7 +305,7 @@ export const MythicTriggerFX: React.FC<MythicTriggerFXProps> = ({ event, fast = 
       )}
 
       {/* 5. 千面舞者: Prismatic spin ring OR flashing phantom Gold card icon per mimic! */}
-      {cardId === 'thousand_mask' &&
+      {effectiveCardId === 'thousand_mask' &&
         (mimicGoldId ? (
           <div className="mfx-mask-mimic">
             <div className="mfx-mask-aura" />

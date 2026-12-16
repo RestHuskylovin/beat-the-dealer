@@ -4942,84 +4942,85 @@ body {
     flex: 0 0 auto;
     display: flex !important;
     flex-direction: column !important;
-    gap: 4px !important;
+    gap: 3px !important;
     padding: 0 !important;
   }
 
-  /* Hide verbose stepper & synergy boxes on phone to keep Boss + Table + Punch Button in one clean screen */
+  /* Hide verbose stepper, synergy, cascade log & banner on phone so HUD stays ultra-thin and NEVER blocks the table! */
   .hud-stepper-card,
-  .hud-synergy {
+  .hud-synergy,
+  .cascade-log-bar,
+  .hud-action-card .toast-banner {
     display: none !important;
   }
 
   .hud-card {
-    padding: 5px 8px !important;
-    border-radius: 8px !important;
+    padding: 3px 6px !important;
+    border-radius: 7px !important;
   }
 
-  /* Ultra-compact single-row Formula Strip */
+  /* Ultra-thin single-row Formula Strip (~28px total!) */
   .hud-formula-card .hud-section-title {
     display: none;
   }
 
   .formula-row {
-    gap: 4px !important;
+    gap: 3px !important;
+  }
+
+  .formula-op {
+    font-size: 11px !important;
   }
 
   .formula-box {
-    padding: 2px 4px !important;
+    padding: 2px 3px !important;
+    display: flex !important;
+    align-items: baseline !important;
+    justify-content: center !important;
+    gap: 3px !important;
   }
 
   .formula-label {
-    font-size: 9.5px !important;
-    line-height: 1.1 !important;
+    font-size: 9px !important;
+    line-height: 1 !important;
+    margin: 0 !important;
   }
 
   .formula-val {
-    font-size: 12.5px !important;
-    line-height: 1.15 !important;
+    font-size: 11.5px !important;
+    line-height: 1.1 !important;
   }
 
-  .cascade-log-bar {
-    margin-top: 3px !important;
-    padding: 2px 6px !important;
-    font-size: 10px !important;
-    min-height: 18px !important;
-    white-space: nowrap !important;
-    overflow: hidden !important;
-    text-overflow: ellipsis !important;
-  }
-
-  /* Compact Punch Action Bar right above thumb */
+  /* Ultra-compact Punch Action Bar (~58px total!) */
   .hud-action-card {
-    padding: 5px 8px !important;
+    padding: 4px 6px !important;
   }
 
   .hud-punch-counter {
     margin-top: 0 !important;
-    padding: 3px 7px !important;
-    font-size: 11px !important;
+    padding: 2px 6px !important;
+    font-size: 10px !important;
   }
 
   .punch-pip {
-    width: 18px !important;
-    height: 18px !important;
-    font-size: 11px !important;
+    width: 15px !important;
+    height: 15px !important;
+    font-size: 10px !important;
   }
 
   .hud-action-card .fight-controls {
-    margin-top: 4px !important;
-    gap: 6px !important;
+    margin-top: 3px !important;
+    gap: 5px !important;
   }
 
   .hud-action-card .fight-btn {
-    padding: 8px 10px !important;
-    font-size: 14px !important;
+    padding: 6px 8px !important;
+    font-size: 13px !important;
   }
 
   .hud-action-card .speed-btn {
-    padding: 8px 10px !important;
-    font-size: 12.5px !important;
+    padding: 6px 9px !important;
+    font-size: 11.5px !important;
   }
 
   /* 3. Compact Boss & Perspective Table — 100% visible with zero clipping! */

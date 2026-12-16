@@ -1901,7 +1901,9 @@ export default function App() {
                 const isMaskMimicking = mythicFxList.some(
                   (fx) =>
                     fx.slotIndex === idx &&
-                    (Boolean(fx.mimicGoldId) || fx.cardId === 'crazy_joker')
+                    (Boolean(fx.mimicGoldId) ||
+                      fx.cardId === 'crazy_joker' ||
+                      fx.mirrorCardId === 'crazy_joker')
                 );
                 const isCatTriggering = mythicFxList.some(
                   (fx) => fx.slotIndex === idx && fx.cardId === 'lucky_cat'
