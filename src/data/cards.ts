@@ -595,7 +595,11 @@ export const BOSS_STAGES: BossStage[] = [
     title: '第一道封印 · 街头巷尾',
     hpGoal: 1_500,
     avatar: '🕶️',
-    tauntIdle: '“就凭这几张白卡？限定你几拳打碎我的盾！”',
+    tauntIdle: [
+      '“看来我们这里来了个新人。”',
+      '“想进酒馆得先在我这验票！”',
+      '“就你这几张破牌还想赢我？”',
+    ],
     tauntHit: '“等等，你这格子怎么一个接一个亮起来了？！”',
     tauntBroken: '“呜哇——这一拳直接把我卡包全打飞了！”',
   },

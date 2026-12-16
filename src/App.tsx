@@ -416,6 +416,17 @@ export default function App() {
   const synergy = useMemo(() => evaluatePokerSynergy(save.board), [save.board]);
 
   const currentBoss = BOSS_STAGES[Math.min(save.bossStageIdx, BOSS_STAGES.length - 1)];
+  const bossSpeechLine = useMemo(() => {
+    const raw = bossBrokenThisRun
+      ? currentBoss.tauntBroken
+      : isPunching
+        ? currentBoss.tauntHit
+        : currentBoss.tauntIdle;
+    if (Array.isArray(raw)) {
+      return raw[Math.floor(Math.random() * raw.length)] ?? '';
+    }
+    return raw;
+  }, [currentBoss, bossBrokenThisRun, isPunching, bossEnterTick, save.punchesLeft]);
   const isEndless = save.bossStageIdx >= BOSS_STAGES.length;
   const bossGoal = isEndless
     ? Math.floor(
@@ -1679,11 +1690,7 @@ export default function App() {
                 />
               </div>
               <div className="dealer-speech-bubble">
-                {bossBrokenThisRun
-                  ? currentBoss.tauntBroken
-                  : isPunching
-                    ? currentBoss.tauntHit
-                    : currentBoss.tauntIdle}
+                {bossSpeechLine}
               </div>
             </div>
           </section>

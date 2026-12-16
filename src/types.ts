@@ -57,9 +57,9 @@ export interface BossStage {
   title: string;
   hpGoal: number;
   avatar: string;
-  tauntIdle: string;
-  tauntHit: string;
-  tauntBroken: string;
+  tauntIdle: string | string[];
+  tauntHit: string | string[];
+  tauntBroken: string | string[];
 }
 
 export interface PokerSynergy {
