@@ -3881,3 +3881,45 @@ body {
 .bulk-showcase-backdrop {
   background: rgba(3, 5, 11, 0.94) !important;
 }
+
+/* Lock showcase action container height & morph single button smoothly (zero layout jump!) */
+.bulk-showcase-actions {
+  height: 46px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.showcase-action-btn {
+  height: 42px;
+  min-width: 216px;
+  padding: 0 22px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(23, 30, 50, 0.92);
+  color: #e2e8f0;
+  font-size: 13.5px;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  cursor: pointer;
+  transition: background 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease, color 0.25s ease;
+}
+
+.showcase-action-btn:hover {
+  border-color: rgba(255, 255, 255, 0.32);
+  background: rgba(34, 44, 72, 0.96);
+}
+
+.showcase-action-btn.ready {
+  background: linear-gradient(135deg, #f59e0b, #fb7185);
+  border-color: rgba(254, 240, 138, 0.65);
+  color: #ffffff;
+  box-shadow: 0 6px 20px rgba(245, 158, 11, 0.38);
+}
+
+.showcase-action-btn.ready:hover {
+  filter: brightness(1.08);
+}

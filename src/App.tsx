@@ -1069,7 +1069,10 @@ export default function App() {
           );
         }, flipTime);
         packTimersRef.current.push(flipTid);
-        cursorMs = flipTime + (targetTier >= 4 ? 820 : 560);
+        cursorMs =
+          cardIdx === featured.length - 1
+            ? flipTime + 240
+            : flipTime + (targetTier >= 4 ? 820 : 560);
       });
 
       const doneTid = window.setTimeout(() => {
@@ -1085,22 +1088,29 @@ export default function App() {
     packTimersRef.current.forEach((id) => window.clearTimeout(id));
     packTimersRef.current = [];
     if (bulkShowcase) {
-      let best: Rarity = 'epic';
-      bulkShowcase.cards.forEach((c) => {
-        if (RARITY_ORDER[c.result.rarity] > RARITY_ORDER[best]) best = c.result.rarity;
-      });
-      soundFX.playCardFlip(best);
+      const unflipped = bulkShowcase.cards.filter((c) => c.phase !== 'flipped');
+      if (unflipped.length > 0) {
+        let best: Rarity = 'epic';
+        unflipped.forEach((c) => {
+          if (RARITY_ORDER[c.result.rarity] > RARITY_ORDER[best]) best = c.result.rarity;
+        });
+        soundFX.playCardFlip(best);
+      }
     }
     setBulkShowcase((prev) =>
       prev
         ? {
             ...prev,
             done: true,
-            cards: prev.cards.map((c) => ({
-              ...c,
-              phase: 'flipped',
-              currentTierIdx: RARITY_LIST.indexOf(c.result.rarity),
-            })),
+            cards: prev.cards.map((c) =>
+              c.phase === 'flipped'
+                ? c
+                : {
+                    ...c,
+                    phase: 'flipped',
+                    currentTierIdx: RARITY_LIST.indexOf(c.result.rarity),
+                  }
+            ),
           }
         : null
     );
@@ -2315,19 +2325,12 @@ export default function App() {
           </div>
 
           <div className="bulk-showcase-actions" onClick={(e) => e.stopPropagation()}>
-            {!bulkShowcase.done ? (
-              <button className="icon-btn" style={{ padding: '9px 18px', fontSize: 13 }} onClick={skipBulkShowcase}>
-                ⏭ 立刻全翻
-              </button>
-            ) : (
-              <button
-                className="pack-btn primary"
-                style={{ padding: '10px 24px', fontSize: 14 }}
-                onClick={() => setBulkShowcase(null)}
-              >
-                ✨ 收下极品，查看完整汇总
-              </button>
-            )}
+            <button
+              className={`showcase-action-btn ${bulkShowcase.done ? 'ready' : ''}`}
+              onClick={() => (bulkShowcase.done ? setBulkShowcase(null) : skipBulkShowcase())}
+            >
+              {bulkShowcase.done ? '✨ 收下极品，查看完整汇总' : '⏭ 立刻全翻'}
+            </button>
           </div>
         </div>
       )}
