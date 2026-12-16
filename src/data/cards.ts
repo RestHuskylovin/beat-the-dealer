@@ -579,7 +579,7 @@ export const STAGE1_CARDS: CardDef[] = [
     baseCooldown: 1,
     baseCritChance: 0,
     baseCritMult: 2,
-    description: '随机触发 1 张{k:金卡}特效，重复 {m:2 次}；若牌阵上的其余卡牌均为{k:紫色及以下}，改为重复 {m:4 次}',
+    description: '随机触发 1 张{k:非吉祥物金卡}特效，重复 {m:2 次}；若牌阵上的其余卡牌均为{k:紫色及以下}，改为重复 {m:4 次}',
     flavor: '千张面具之下，藏着整座赌场的王牌。',
   },
   {

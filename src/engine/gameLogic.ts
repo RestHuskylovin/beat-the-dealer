@@ -249,7 +249,7 @@ export function buildOnePunchPlan(
     overrideCardId?: string,
     viaMaskMimic = false
   ) => {
-    if (steps.length >= MAX_STEPS || depth > 2) return;
+    if (steps.length >= MAX_STEPS || depth > 5) return;
     const cid = overrideCardId ?? board[idx];
     if (!cid) return;
     const def = CARD_MAP[cid];
