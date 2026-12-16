@@ -15,6 +15,15 @@ interface MythicTriggerFXProps {
   fast?: boolean;
 }
 
+const CROWN_SPARKLES = [
+  { x: 14, y: 18, size: 16, delay: 0.0, color: '#ffffff' },
+  { x: 50, y: 6, size: 20, delay: 0.05, color: '#fef08a' },
+  { x: 86, y: 18, size: 16, delay: 0.1, color: '#ffffff' },
+  { x: 26, y: 46, size: 13, delay: 0.14, color: '#f472b6' },
+  { x: 74, y: 44, size: 13, delay: 0.08, color: '#67e8f9' },
+  { x: 50, y: 34, size: 18, delay: 0.18, color: '#ffffff' },
+];
+
 const JOKER_BURST_DOTS = [
   { dx: -44, dy: -36, color: '#f43f5e' },
   { dx: 44, dy: -34, color: '#fde047' },
@@ -51,14 +60,30 @@ export const MythicTriggerFX: React.FC<MythicTriggerFXProps> = ({ event, fast = 
 
   return (
     <div key={event.id} className={`mythic-trigger-fx ${speedClass}`} aria-hidden="true">
-      {/* 1. 神之发牌手: Vertical prismatic god-pillar + dual expanding crown rings */}
+      {/* 1. 皇冠: Radiant golden-prismatic shimmer & twinkling pixel sparkles right on the crown! */}
       {cardId === 'pack_god_hand' && (
-        <>
-          <div className="mfx-god-pillar" />
-          <div className="mfx-god-ring r1" />
-          <div className="mfx-god-ring r2" />
-          <div className="mfx-god-slash" />
-        </>
+        <div className="mfx-crown-shine-stage">
+          <div className="mfx-crown-radiance" />
+          {CROWN_SPARKLES.map((sp, idx) => (
+            <svg
+              key={idx}
+              viewBox="0 0 9 9"
+              className="mfx-crown-sparkle"
+              shapeRendering="crispEdges"
+              style={{
+                left: `${sp.x}%`,
+                top: `${sp.y}%`,
+                width: sp.size,
+                height: sp.size,
+                animationDelay: `${sp.delay}s`,
+              }}
+            >
+              <rect x="4" y="0" width="1" height="9" fill={sp.color} />
+              <rect x="0" y="4" width="9" height="1" fill={sp.color} />
+              <rect x="3" y="3" width="3" height="3" fill="#ffffff" />
+            </svg>
+          ))}
+        </div>
       )}
 
       {/* 2. 疯狂小丑: Neon carnival burst dots + spinning diamond shockwave */}

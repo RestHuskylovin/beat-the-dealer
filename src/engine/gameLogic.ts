@@ -637,15 +637,15 @@ export function buildOnePunchPlan(
           critChance += 0.35;
           pushStep(
             'mythic',
-            `🌈 倍率^${exp.toFixed(2)}!`,
-            `${prefix}🌈 神之发牌手：+${formatNumber(add)} 基数，总倍率拉升至 ${exp.toFixed(2)} 次方！`
+            `👑 倍率^${exp.toFixed(2)}!`,
+            `${prefix}皇冠：+${formatNumber(add)} 基数，总倍率拉升至 ${exp.toFixed(2)} 次方！`
           );
         } else {
           mult *= 3.5;
           pushStep(
             'mythic',
-            `🌈 +${formatNumber(add)} ×3.5`,
-            `${prefix}🌈 神之发牌手连携：+${formatNumber(add)} 基数，总倍率 ×3.5！`
+            `👑 +${formatNumber(add)} ×3.5`,
+            `${prefix}皇冠连携：+${formatNumber(add)} 基数，总倍率 ×3.5！`
           );
         }
         return;

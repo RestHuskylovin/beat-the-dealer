@@ -513,7 +513,7 @@ export const STAGE1_CARDS: CardDef[] = [
   },
   {
     id: 'pack_god_hand',
-    name: '神之发牌手',
+    name: '皇冠',
     suit: 'club',
     rarity: 'mythic',
     role: 'damage',

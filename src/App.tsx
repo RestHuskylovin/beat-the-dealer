@@ -561,10 +561,10 @@ export default function App() {
             return [...filtered, newFx];
           });
           const ttl =
-            step.mythicFxCardId === 'overcrit_nova'
+            step.mythicFxCardId === 'overcrit_nova' || step.mythicFxCardId === 'pack_god_hand'
               ? speedMult === 2
-                ? 360
-                : 580
+                ? 380
+                : 640
               : (step.mythicFxCardId === 'thousand_mask' && step.mimicGoldId) ||
                   (step.mythicFxCardId === 'quantum_mirror' && step.mirrorCardId)
                 ? stepDelay + 120
