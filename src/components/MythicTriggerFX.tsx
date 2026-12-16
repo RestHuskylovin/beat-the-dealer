@@ -335,12 +335,22 @@ export const MythicTriggerFX: React.FC<MythicTriggerFXProps> = ({ event, fast = 
                 <rect x="14" y="12.5" width="3" height="1" fill="#0f172a" />
                 <rect x="13" y="11" width="4" height="1.5" fill="#fffbeb" />
               </g>
-              {/* Forearm/paw anchored deep into shoulder elbow (y=5..12.5) so it never disconnects while waving! */}
-              <g className="mfx-cat-paw">
+              {/* Frame 1 (Paw UP): Crisp pixel-art raised paw — zero rotation gap! */}
+              <g className="mfx-cat-paw-up">
                 <rect x="15" y="4" width="2" height="1" fill="#0f172a" />
-                <rect x="14" y="5" width="4" height="7.5" fill="#0f172a" />
-                <rect x="15" y="5" width="2" height="7.2" fill="#fffbeb" />
+                <rect x="14" y="5" width="4" height="6.5" fill="#0f172a" />
+                <rect x="15" y="5" width="2" height="7" fill="#fffbeb" />
                 <rect x="16" y="5" width="1" height="2" fill="#fb7185" />
+              </g>
+              {/* Frame 2 (Paw DOWN / Beckon): Classic Maneki-neko forward-downward paw wave — 100% seamless! */}
+              <g className="mfx-cat-paw-down">
+                <rect x="15" y="7" width="2" height="1" fill="#0f172a" />
+                <rect x="14" y="8" width="4" height="5.5" fill="#0f172a" />
+                <rect x="15" y="8" width="2" height="4.5" fill="#fffbeb" />
+                <rect x="16" y="9" width="1" height="2" fill="#fb7185" />
+                {/* Motion streak pixels above bent paw */}
+                <rect x="15" y="5" width="1" height="1" fill="#fde047" />
+                <rect x="17" y="6" width="1" height="1" fill="#ffffff" />
               </g>
             </svg>
           </div>
