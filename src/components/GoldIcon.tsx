@@ -10,38 +10,53 @@ interface GoldIconProps {
  */
 export const GoldIcon: React.FC<GoldIconProps> = ({ cardId }) => {
   switch (cardId) {
-    // 皇家同花顺：20x16 复古像素冰蓝巨钻（与左轮/筹码/权杖统一像素颗粒！）
+    // 皇家同花顺：20x16 复古像素冰蓝巨钻（全周完整 1px 黑边严密封闭，比例端正稳重！）
     case 'royal_flush':
       return (
         <svg viewBox="0 0 20 16" className="pf-gold-svg" shapeRendering="crispEdges">
-          {/* Crisp dark outer outline */}
-          <rect x="5" y="1" width="10" height="1" fill="#111827" />
-          <rect x="3" y="2" width="14" height="2" fill="#111827" />
-          <rect x="1" y="4" width="18" height="3" fill="#111827" />
-          <rect x="3" y="7" width="14" height="2" fill="#111827" />
-          <rect x="5" y="9" width="10" height="2" fill="#111827" />
-          <rect x="7" y="11" width="6" height="2" fill="#111827" />
+          {/* Complete, symmetric 1px dark outline around every single edge & tip */}
+          <rect x="4" y="1" width="12" height="1" fill="#111827" />
+          <rect x="3" y="2" width="14" height="1" fill="#111827" />
+          <rect x="2" y="3" width="16" height="1" fill="#111827" />
+          <rect x="1" y="4" width="18" height="2" fill="#111827" />
+          <rect x="2" y="6" width="16" height="1" fill="#111827" />
+          <rect x="3" y="7" width="14" height="1" fill="#111827" />
+          <rect x="4" y="8" width="12" height="1" fill="#111827" />
+          <rect x="5" y="9" width="10" height="1" fill="#111827" />
+          <rect x="6" y="10" width="8" height="1" fill="#111827" />
+          <rect x="7" y="11" width="6" height="1" fill="#111827" />
+          <rect x="8" y="12" width="4" height="1" fill="#111827" />
           <rect x="9" y="13" width="2" height="1" fill="#111827" />
 
-          {/* Top crown facets */}
-          <rect x="5" y="2" width="10" height="2" fill="#e0f2fe" />
-          <rect x="7" y="2" width="6" height="2" fill="#ffffff" />
-          <rect x="3" y="4" width="14" height="2" fill="#38bdf8" />
-          <rect x="6" y="4" width="8" height="2" fill="#bae6fd" />
-          <rect x="8" y="4" width="4" height="2" fill="#ffffff" />
+          {/* Upper crown facets (ice-white & sky blue) */}
+          <rect x="4" y="2" width="12" height="1" fill="#e0f2fe" />
+          <rect x="7" y="2" width="6" height="1" fill="#ffffff" />
+          <rect x="3" y="3" width="14" height="1" fill="#7dd3fc" />
+          <rect x="6" y="3" width="8" height="1" fill="#ffffff" />
+          <rect x="2" y="4" width="16" height="1" fill="#38bdf8" />
+          <rect x="5" y="4" width="10" height="1" fill="#bae6fd" />
+          <rect x="8" y="4" width="4" height="1" fill="#ffffff" />
 
-          {/* Lower pavilion facets */}
-          <rect x="3" y="6" width="14" height="1" fill="#0284c7" />
-          <rect x="4" y="7" width="12" height="2" fill="#0369a1" />
-          <rect x="6" y="9" width="8" height="2" fill="#0284c7" />
-          <rect x="8" y="11" width="4" height="2" fill="#38bdf8" />
+          {/* Lower pavilion facets (rich sapphire blue tapering cleanly to tip) */}
+          <rect x="2" y="5" width="16" height="1" fill="#0284c7" />
+          <rect x="3" y="6" width="14" height="1" fill="#0369a1" />
+          <rect x="4" y="7" width="12" height="1" fill="#0284c7" />
+          <rect x="5" y="8" width="10" height="1" fill="#0369a1" />
+          <rect x="6" y="9" width="8" height="1" fill="#0284c7" />
+          <rect x="7" y="10" width="6" height="1" fill="#0369a1" />
+          <rect x="8" y="11" width="4" height="1" fill="#0284c7" />
+          <rect x="9" y="12" width="2" height="1" fill="#38bdf8" />
 
-          {/* Specular facet highlights & deep shadow */}
-          <rect x="7" y="6" width="6" height="1" fill="#7dd3fc" />
-          <rect x="8" y="7" width="4" height="2" fill="#38bdf8" />
+          {/* Center bright facet cone & right-side deep shadow */}
+          <rect x="7" y="5" width="6" height="1" fill="#7dd3fc" />
+          <rect x="7" y="6" width="6" height="1" fill="#38bdf8" />
+          <rect x="8" y="7" width="4" height="1" fill="#7dd3fc" />
+          <rect x="8" y="8" width="4" height="1" fill="#38bdf8" />
           <rect x="9" y="9" width="2" height="2" fill="#bae6fd" />
-          <rect x="13" y="7" width="3" height="2" fill="#075985" />
-          <rect x="11" y="9" width="3" height="2" fill="#075985" />
+          <rect x="13" y="6" width="4" height="1" fill="#075985" />
+          <rect x="12" y="7" width="4" height="1" fill="#075985" />
+          <rect x="12" y="8" width="3" height="1" fill="#075985" />
+          <rect x="11" y="9" width="3" height="1" fill="#075985" />
 
           {/* Pixel glint */}
           <rect x="1" y="1" width="1" height="1" fill="#ffffff" />
