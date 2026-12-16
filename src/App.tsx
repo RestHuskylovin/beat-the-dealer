@@ -1756,7 +1756,7 @@ export default function App() {
                 const isActive = activeSlot === idx;
                 const isLinked = linkedSlots.includes(idx);
                 const isMaskMimicking = mythicFxList.some(
-                  (fx) => fx.slotIndex === idx && fx.cardId === 'thousand_mask' && Boolean(fx.mimicGoldId)
+                  (fx) => fx.slotIndex === idx && Boolean(fx.mimicGoldId)
                 );
                 const mirrorFx = mythicFxList.find(
                   (fx) => fx.slotIndex === idx && fx.cardId === 'quantum_mirror' && Boolean(fx.mirrorCardId)

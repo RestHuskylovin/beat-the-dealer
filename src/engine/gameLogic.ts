@@ -172,7 +172,13 @@ export function buildOnePunchPlan(
 
   const MAX_STEPS = 64;
 
-  const resolveSlot = (idx: number, depth = 0, isEcho = false, overrideCardId?: string) => {
+  const resolveSlot = (
+    idx: number,
+    depth = 0,
+    isEcho = false,
+    overrideCardId?: string,
+    viaMaskMimic = false
+  ) => {
     if (steps.length >= MAX_STEPS || depth > 2) return;
     const cid = overrideCardId ?? board[idx];
     if (!cid) return;
@@ -192,8 +198,9 @@ export function buildOnePunchPlan(
       logText: string,
       linkedSlots?: number[]
     ) => {
-      const isMaskMimic = Boolean(overrideCardId && board[idx] === 'thousand_mask');
-      const isMirrorCopy = Boolean(overrideCardId && board[idx] === 'quantum_mirror');
+      const isMaskMimic = viaMaskMimic && Boolean(overrideCardId);
+      const isMirrorSlot = board[idx] === 'quantum_mirror';
+      const isMirrorCopy = Boolean(overrideCardId && isMirrorSlot);
       steps.push({
         slotIndex: idx,
         linkedSlots,
@@ -206,7 +213,8 @@ export function buildOnePunchPlan(
               ? def.id
               : undefined,
         mimicGoldId: isMaskMimic ? overrideCardId : undefined,
-        mirrorCardId: isMirrorCopy ? overrideCardId : undefined,
+        // If Quantum Mirror is deep-copying Thousand-Face Dancer, keep the morphed card face as 'thousand_mask'!
+        mirrorCardId: isMirrorCopy ? (isMaskMimic ? 'thousand_mask' : overrideCardId) : undefined,
         badge,
         logText,
         baseAfter: base,
@@ -699,7 +707,7 @@ export function buildOnePunchPlan(
         );
         for (let r = 0; r < repeatCount; r++) {
           const chosenGold = goldPool[Math.floor(Math.random() * goldPool.length)];
-          resolveSlot(idx, depth + 1, false, chosenGold.id);
+          resolveSlot(idx, depth + 1, false, chosenGold.id, true);
         }
         return;
       }

@@ -81,10 +81,20 @@ export const MythicTriggerFX: React.FC<MythicTriggerFXProps> = ({ event, fast = 
         </>
       )}
 
-      {/* 3. 量子魔镜: Initial leftward quantum scan wave, then crisp cyan-violet flicker frame while morphed */}
+      {/* 3. 量子魔镜: Initial leftward quantum scan wave, then crisp cyan-violet flicker frame while morphed (supports deep-copying Thousand-Face Dancer!) */}
       {cardId === 'quantum_mirror' &&
         (mirrorCardId ? (
-          <div className="mfx-mirror-morph-pulse" />
+          <>
+            <div className="mfx-mirror-morph-pulse" />
+            {mimicGoldId && (
+              <div className="mfx-mask-mimic">
+                <div className="mfx-mask-aura" />
+                <div className="mfx-mask-gold-wrap">
+                  <GoldIcon cardId={mimicGoldId} />
+                </div>
+              </div>
+            )}
+          </>
         ) : (
           <>
             <div className="mfx-mirror-wave" />
