@@ -86,10 +86,73 @@ export const MythicTriggerFX: React.FC<MythicTriggerFXProps> = ({ event, fast = 
         </div>
       )}
 
-      {/* 2. 疯狂小丑: Neon carnival burst dots + spinning diamond shockwave */}
+      {/* 2. 疯狂小丑: Pixel jester head pops up from card, puts on the floating hat, shakes head playfully, then ducks back! */}
       {cardId === 'crazy_joker' && (
         <>
-          <div className="mfx-joker-diamond" />
+          <div className="mfx-joker-popup-stage">
+            <div className="mfx-joker-rig">
+              <svg viewBox="0 0 18 28" className="mfx-joker-svg" shapeRendering="crispEdges">
+                {/* Lower Layer: Mischievous Pixel Jester Head rising up into the hat! */}
+                <g className="mfx-joker-head-layer">
+                  {/* Head dark outline */}
+                  <rect x="4" y="13" width="10" height="10" fill="#0f172a" />
+                  <rect x="3" y="15" width="12" height="6" fill="#0f172a" />
+                  {/* Ruff collar outline */}
+                  <rect x="2" y="23" width="14" height="4" fill="#0f172a" />
+
+                  {/* Pale jester face */}
+                  <rect x="4" y="14" width="10" height="8" fill="#f8fafc" />
+                  <rect x="5" y="22" width="8" height="1" fill="#e2e8f0" />
+
+                  {/* Dramatic clown eye makeup (crimson left / cyan right) + sharp eyes */}
+                  <rect x="5" y="15" width="3" height="3" fill="#f43f5e" />
+                  <rect x="6" y="16" width="1" height="1" fill="#0f172a" />
+                  <rect x="10" y="15" width="3" height="3" fill="#38bdf8" />
+                  <rect x="11" y="16" width="1" height="1" fill="#0f172a" />
+
+                  {/* Bright red clown nose */}
+                  <rect x="8" y="17" width="2" height="2" fill="#e11d48" />
+                  <rect x="8" y="17" width="1" height="1" fill="#fda4af" />
+
+                  {/* Wide mischievous grinning mouth */}
+                  <rect x="5" y="19" width="1" height="1" fill="#dc2626" />
+                  <rect x="12" y="19" width="1" height="1" fill="#dc2626" />
+                  <rect x="6" y="20" width="6" height="2" fill="#dc2626" />
+                  <rect x="7" y="20" width="4" height="1" fill="#ffffff" />
+
+                  {/* Classic ruffled jester collar */}
+                  <rect x="3" y="24" width="3" height="2" fill="#f472b6" />
+                  <rect x="6" y="24" width="3" height="2" fill="#fde047" />
+                  <rect x="9" y="24" width="3" height="2" fill="#38bdf8" />
+                  <rect x="12" y="24" width="3" height="2" fill="#c084fc" />
+                </g>
+
+                {/* Upper Layer: Exact matching 3-horn neon jester hat lifted slightly as head wears it! */}
+                <g className="mfx-joker-hat-layer">
+                  <rect x="1" y="5" width="3" height="3" fill="#0f172a" />
+                  <rect x="7" y="1" width="4" height="3" fill="#0f172a" />
+                  <rect x="14" y="5" width="3" height="3" fill="#0f172a" />
+                  <rect x="3" y="7" width="12" height="8" fill="#0f172a" />
+                  {/* Left horn */}
+                  <rect x="2" y="6" width="2" height="2" fill="#fde047" />
+                  <rect x="3" y="7" width="3" height="4" fill="#f43f5e" />
+                  <rect x="4" y="9" width="3" height="4" fill="#f472b6" />
+                  {/* Center horn */}
+                  <rect x="8" y="2" width="2" height="2" fill="#fde047" />
+                  <rect x="7" y="4" width="4" height="7" fill="#a855f7" />
+                  <rect x="8" y="4" width="2" height="5" fill="#c084fc" />
+                  {/* Right horn */}
+                  <rect x="14" y="6" width="2" height="2" fill="#fde047" />
+                  <rect x="12" y="7" width="3" height="4" fill="#0ea5e9" />
+                  <rect x="11" y="9" width="3" height="4" fill="#38bdf8" />
+                  {/* Jester headband */}
+                  <rect x="4" y="12" width="10" height="2" fill="#fef08a" />
+                  <rect x="6" y="12" width="2" height="2" fill="#f43f5e" />
+                  <rect x="10" y="12" width="2" height="2" fill="#38bdf8" />
+                </g>
+              </svg>
+            </div>
+          </div>
           {JOKER_BURST_DOTS.map((d, idx) => (
             <span
               key={idx}

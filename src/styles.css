@@ -4037,17 +4037,53 @@ body {
   animation: mfxCrownTwinkle var(--mfx-dur) ease-out forwards;
 }
 
-/* --- 2. 疯狂小丑: Spinning Neon Diamond + 8 Carnival Pixel Dots --- */
-.mfx-joker-diamond {
+/* --- 2. 疯狂小丑: Jester Head Pops Up Wearing the Hat & Shakes Head! --- */
+.mfx-joker-popup-stage {
   position: absolute;
   left: 50%;
-  top: 50%;
-  width: 52px;
-  height: 52px;
-  border: 3px solid #f472b6;
-  box-shadow: 0 0 14px #fde047, inset 0 0 12px rgba(56, 189, 248, 0.45);
-  transform: translate(-50%, -50%) rotate(45deg) scale(0.4);
-  animation: mfxJokerSpin var(--mfx-dur) cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  bottom: 24%;
+  width: 60px;
+  height: 92px;
+  transform: translateX(-50%) rotateX(-27deg);
+  transform-origin: bottom center;
+  z-index: 28;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.mfx-joker-rig {
+  width: 100%;
+  height: 100%;
+  transform-origin: 50% 72%;
+  filter: drop-shadow(0 0 10px rgba(244, 114, 182, 0.85)) drop-shadow(0 0 16px rgba(254, 240, 138, 0.55));
+  animation: mfxJokerHeadShake 0.7s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.mfx-fast .mfx-joker-rig {
+  animation-duration: 0.42s;
+}
+
+.mfx-joker-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+}
+
+.mfx-joker-head-layer {
+  animation: mfxJokerHeadPop 0.7s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.mfx-fast .mfx-joker-head-layer {
+  animation-duration: 0.42s;
+}
+
+.mfx-joker-hat-layer {
+  animation: mfxJokerHatLift 0.7s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.mfx-fast .mfx-joker-hat-layer {
+  animation-duration: 0.42s;
 }
 
 .mfx-pixel-dot {
@@ -4252,9 +4288,27 @@ body {
   100% { opacity: 0; transform: translate(-50%, -50%) scale(2.4); }
 }
 
-@keyframes mfxJokerSpin {
-  0% { opacity: 1; transform: translate(-50%, -50%) rotate(45deg) scale(0.45); }
-  100% { opacity: 0; transform: translate(-50%, -50%) rotate(180deg) scale(2.1); }
+@keyframes mfxJokerHeadPop {
+  0% { opacity: 0; transform: translateY(15px); }
+  16% { opacity: 1; transform: translateY(0px); }
+  80% { opacity: 1; transform: translateY(0px); }
+  100% { opacity: 0; transform: translateY(15px); }
+}
+
+@keyframes mfxJokerHatLift {
+  0% { transform: translateY(3px); }
+  16% { transform: translateY(-2px); }
+  26% { transform: translateY(0px); }
+  80% { transform: translateY(0px); }
+  100% { transform: translateY(3px); }
+}
+
+@keyframes mfxJokerHeadShake {
+  0%, 16% { transform: rotate(0deg) scale(1); }
+  32% { transform: rotate(-16deg) scale(1.1); }
+  50% { transform: rotate(16deg) scale(1.1); }
+  66% { transform: rotate(-9deg) scale(1.05); }
+  78%, 100% { transform: rotate(0deg) scale(1); }
 }
 
 @keyframes mfxDotBurst {

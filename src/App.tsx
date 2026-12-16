@@ -561,16 +561,20 @@ export default function App() {
             return [...filtered, newFx];
           });
           const ttl =
-            step.mythicFxCardId === 'overcrit_nova' || step.mythicFxCardId === 'pack_god_hand'
+            step.mythicFxCardId === 'crazy_joker'
               ? speedMult === 2
-                ? 380
-                : 640
-              : (step.mythicFxCardId === 'thousand_mask' && step.mimicGoldId) ||
-                  (step.mythicFxCardId === 'quantum_mirror' && step.mirrorCardId)
-                ? stepDelay + 120
-                : speedMult === 2
-                  ? 280
-                  : 460;
+                ? 440
+                : 720
+              : step.mythicFxCardId === 'overcrit_nova' || step.mythicFxCardId === 'pack_god_hand'
+                ? speedMult === 2
+                  ? 380
+                  : 640
+                : (step.mythicFxCardId === 'thousand_mask' && step.mimicGoldId) ||
+                    (step.mythicFxCardId === 'quantum_mirror' && step.mirrorCardId)
+                  ? stepDelay + 120
+                  : speedMult === 2
+                    ? 280
+                    : 460;
           const clrTid = window.setTimeout(() => {
             setMythicFxList((prev) => prev.filter((item) => item.id !== fxId));
           }, ttl);
@@ -1756,7 +1760,9 @@ export default function App() {
                 const isActive = activeSlot === idx;
                 const isLinked = linkedSlots.includes(idx);
                 const isMaskMimicking = mythicFxList.some(
-                  (fx) => fx.slotIndex === idx && Boolean(fx.mimicGoldId)
+                  (fx) =>
+                    fx.slotIndex === idx &&
+                    (Boolean(fx.mimicGoldId) || fx.cardId === 'crazy_joker')
                 );
                 const mirrorFx = mythicFxList.find(
                   (fx) => fx.slotIndex === idx && fx.cardId === 'quantum_mirror' && Boolean(fx.mirrorCardId)
