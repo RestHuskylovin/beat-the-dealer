@@ -3933,3 +3933,30 @@ body {
 .showcase-action-btn.ready:hover {
   filter: brightness(1.08);
 }
+
+/* Discreet bottom-right dev testing trigger */
+.dev-unlock-btn {
+  position: fixed;
+  right: 10px;
+  bottom: 10px;
+  z-index: 30;
+  width: 28px;
+  height: 28px;
+  border-radius: 7px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(11, 16, 28, 0.65);
+  color: #94a3b8;
+  font-size: 13px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  opacity: 0.26;
+  transition: opacity 0.18s ease, transform 0.15s ease, border-color 0.15s ease;
+}
+
+.dev-unlock-btn:hover {
+  opacity: 0.95;
+  border-color: rgba(251, 191, 36, 0.55);
+  transform: scale(1.06);
+}

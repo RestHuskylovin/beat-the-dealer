@@ -1218,6 +1218,34 @@ export default function App() {
     }));
   };
 
+  const triggerDevUnlockAll = () => {
+    const pwd = window.prompt('请输入开发者测试密码：');
+    if (pwd !== '123456') {
+      if (pwd !== null) setLastBattleBanner('❌ 测试密码错误');
+      return;
+    }
+    const allOwned: Record<string, OwnedCard> = {};
+    const allDex: string[] = [];
+    for (const c of STAGE1_CARDS) {
+      allOwned[c.id] = { cardId: c.id, level: 1, copies: 0, totalPulled: 1 };
+      allDex.push(c.id);
+    }
+    setSave((prev) => ({
+      ...prev,
+      owned: allOwned,
+      unlockedDex: allDex,
+      dust: prev.dust + 50_000,
+      packs: {
+        basic: prev.packs.basic + 10,
+        gold: prev.packs.gold + 10,
+        mythic: prev.packs.mythic + 10,
+      },
+      maxStageIdxReached: Math.max(prev.maxStageIdxReached ?? 0, 7),
+    }));
+    setLastBattleBanner('🔧 测试模式已激活：全 38 张卡牌与图鉴已解锁，并附赠 +50K 卡尘及各卡包 ×10！');
+    soundFX.playUpgrade();
+  };
+
   const resetProgress = () => {
     if (!window.confirm('确定重置存档从头开始体验吗？')) return;
     timersRef.current.forEach((id) => window.clearTimeout(id));
@@ -2518,6 +2546,15 @@ export default function App() {
           </div>
         );
       })()}
+
+      {/* Discreet Bottom-Right Dev/GM Unlock Button (password: 123456) */}
+      <button
+        className="dev-unlock-btn"
+        onClick={triggerDevUnlockAll}
+        title="开发者测试入口"
+      >
+        🔧
+      </button>
 
       {/* Instant Floating Card Tooltip */}
       {hoveredCard && CARD_MAP[hoveredCard.cardId] && (() => {
