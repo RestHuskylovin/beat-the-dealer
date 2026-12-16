@@ -537,7 +537,7 @@ export const STAGE1_CARDS: CardDef[] = [
     baseCooldown: 1,
     baseCritChance: 0,
     baseCritMult: 2,
-    description: '{k:复制左侧} 任意牌（非魔镜）并连发 {k:2 次}',
+    description: '{k:复制左侧} 任意牌（非魔镜）并连发 {k:2 次}；若左侧为 {k:吉祥物} 则直接化形为该牌',
     flavor: '一张彩卡不够？那就来两张。',
   },
   {
@@ -567,6 +567,20 @@ export const STAGE1_CARDS: CardDef[] = [
     baseCritMult: 2,
     description: '若其余上阵牌最高品质为 {k:紫色及以下}，连续 {m:4 次} 每次随机触发 1 张 {k:金卡} 特效；否则触发 {m:2 次}',
     flavor: '千张面具之下，藏着整座赌场的王牌。',
+  },
+  {
+    id: 'lucky_cat',
+    name: '招财猫',
+    suit: 'diamond',
+    rarity: 'mythic',
+    role: 'mascot',
+    symbol: '🐱',
+    baseDamage: 0,
+    baseCooldown: 0,
+    baseCritChance: 0,
+    baseCritMult: 2,
+    description: '{k:被动}：本次出拳中，其他卡牌每累计跳动 {k:3 次}，随机令 {b:基础蓄力}、{m:倍率} 或 {c:爆伤} 之一 {m:翻倍 (×2)}',
+    flavor: '左招财，右进宝，牌跳得越欢它挥得越起劲！',
   },
 ];
 

@@ -2,7 +2,7 @@ export type Rarity = 'common' | 'uncommon' | 'rare' | 'epic' | 'legendary' | 'my
 
 export type Suit = 'spade' | 'heart' | 'diamond' | 'club' | 'joker';
 
-export type CardRole = 'damage' | 'buff' | 'engine' | 'mythic';
+export type CardRole = 'damage' | 'buff' | 'engine' | 'mascot' | 'mythic';
 
 export type PackTier = 'basic' | 'gold' | 'mythic';
 

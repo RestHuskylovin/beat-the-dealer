@@ -50,6 +50,17 @@ const NOVA_SPARKS = [
   { dx: 22, dy: 78, color: '#fde047', sz: 5 },
 ];
 
+const CAT_COINS = [
+  { dx: -44, dy: -46, delay: 0.0 },
+  { dx: 46, dy: -48, delay: 0.03 },
+  { dx: -54, dy: -12, delay: 0.06 },
+  { dx: 56, dy: -10, delay: 0.04 },
+  { dx: -26, dy: -62, delay: 0.08 },
+  { dx: 28, dy: -60, delay: 0.02 },
+  { dx: -36, dy: 24, delay: 0.07 },
+  { dx: 38, dy: 22, delay: 0.05 },
+];
+
 /**
  * Dedicated bespoke pixel trigger FX for each of the 5 Mythic cards!
  * Anchored directly to the triggering 3x3 board slot so it inherits table perspective cleanly.
@@ -286,6 +297,72 @@ export const MythicTriggerFX: React.FC<MythicTriggerFXProps> = ({ event, fast = 
             <div className="mfx-mask-burst-ring r2" />
           </>
         ))}
+
+      {/* 6. 招财猫: Beckoning paw waves energetically + golden lucky aura + burst of pixel coins! */}
+      {cardId === 'lucky_cat' && (
+        <>
+          <div className="mfx-cat-aura" />
+          <div className="mfx-cat-wave-stage">
+            <svg viewBox="0 0 18 18" className="mfx-cat-svg" shapeRendering="crispEdges">
+              {/* Cat body without right paw */}
+              <g className="mfx-cat-body">
+                <rect x="3" y="1" width="3" height="3" fill="#0f172a" />
+                <rect x="11" y="1" width="3" height="3" fill="#0f172a" />
+                <rect x="2" y="3" width="13" height="7" fill="#0f172a" />
+                <rect x="2" y="10" width="13" height="7" fill="#0f172a" />
+                <rect x="4" y="2" width="1" height="2" fill="#fb7185" />
+                <rect x="12" y="2" width="1" height="2" fill="#fb7185" />
+                <rect x="3" y="4" width="11" height="6" fill="#fffbeb" />
+                <rect x="3" y="11" width="11" height="5" fill="#fef3c7" />
+                <rect x="4" y="11" width="9" height="4" fill="#fffbeb" />
+                <rect x="7" y="4" width="3" height="1" fill="#f59e0b" />
+                <rect x="8" y="5" width="1" height="1" fill="#fbbf24" />
+                <rect x="5" y="6" width="2" height="1" fill="#0f172a" />
+                <rect x="10" y="6" width="2" height="1" fill="#0f172a" />
+                <rect x="4" y="7" width="1" height="1" fill="#fda4af" />
+                <rect x="12" y="7" width="1" height="1" fill="#fda4af" />
+                <rect x="8" y="7" width="1" height="1" fill="#f43f5e" />
+                <rect x="7" y="8" width="3" height="1" fill="#f43f5e" />
+                <rect x="8" y="8" width="1" height="1" fill="#fffbeb" />
+                <rect x="3" y="10" width="11" height="1" fill="#ef4444" />
+                <rect x="7" y="10" width="3" height="2" fill="#f59e0b" />
+                <rect x="8" y="10" width="1" height="2" fill="#fef08a" />
+                <rect x="6" y="12" width="5" height="4" fill="#d97706" />
+                <rect x="7" y="12" width="3" height="4" fill="#fde047" />
+                <rect x="8" y="13" width="1" height="2" fill="#b45309" />
+              </g>
+              {/* Animated beckoning paw pivoting from shoulder */}
+              <g className="mfx-cat-paw">
+                <rect x="14" y="4" width="3" height="7" fill="#0f172a" />
+                <rect x="14" y="5" width="2" height="5" fill="#fffbeb" />
+                <rect x="15" y="5" width="1" height="2" fill="#fb7185" />
+              </g>
+            </svg>
+          </div>
+          {CAT_COINS.map((c, idx) => (
+            <svg
+              key={idx}
+              viewBox="0 0 8 8"
+              className="mfx-cat-coin"
+              shapeRendering="crispEdges"
+              style={
+                {
+                  animationDelay: `${c.delay}s`,
+                  '--dx': `${c.dx}px`,
+                  '--dy': `${c.dy}px`,
+                } as React.CSSProperties
+              }
+            >
+              <rect x="2" y="0" width="4" height="8" fill="#92400e" />
+              <rect x="0" y="2" width="8" height="4" fill="#92400e" />
+              <rect x="1" y="1" width="6" height="6" fill="#f59e0b" />
+              <rect x="2" y="1" width="4" height="6" fill="#fde047" />
+              <rect x="3" y="3" width="2" height="2" fill="#b45309" />
+              <rect x="2" y="2" width="1" height="1" fill="#ffffff" />
+            </svg>
+          ))}
+        </>
+      )}
     </div>
   );
 };

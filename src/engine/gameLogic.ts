@@ -127,7 +127,7 @@ export interface PunchPlan {
 const CORNERS = new Set([0, 2, 6, 8]);
 
 /**
- * Precomputes the exact slot-by-slot Balatro-style cascade for all 38 cards!
+ * Precomputes the exact slot-by-slot Balatro-style cascade for all 39 cards!
  */
 export function buildOnePunchPlan(
   board: (string | null)[],
@@ -170,7 +170,67 @@ export function buildOnePunchPlan(
     }
   }
 
-  const MAX_STEPS = 64;
+  const MAX_STEPS = 96;
+
+  // Detect all passive Mascot (Lucky Cat) actors on board, including Quantum Mirrors directly to the right of a Lucky Cat!
+  const luckyCatActors: { slotIndex: number; isMirror: boolean }[] = [];
+  const morphedMascotMirrorSlots = new Set<number>();
+  for (let i = 0; i < 9; i++) {
+    const cid = board[i];
+    if (cid === 'lucky_cat') {
+      luckyCatActors.push({ slotIndex: i, isMirror: false });
+    } else if (cid === 'quantum_mirror' && i % 3 > 0 && board[i - 1] === 'lucky_cat') {
+      luckyCatActors.push({ slotIndex: i, isMirror: true });
+      morphedMascotMirrorSlots.add(i);
+    }
+  }
+  let activeBounceCount = 0;
+
+  const isNonTriggerableRole = (cid: string | null) => {
+    if (!cid) return true;
+    const role = CARD_MAP[cid]?.role;
+    return role === 'engine' || role === 'mascot';
+  };
+
+  const triggerLuckyCatsIfReady = () => {
+    if (luckyCatActors.length === 0 || activeBounceCount === 0 || activeBounceCount % 3 !== 0) return;
+    for (const actor of luckyCatActors) {
+      if (steps.length >= MAX_STEPS) break;
+      const pick = Math.floor(Math.random() * 3); // 0: base x2, 1: mult x2, 2: critMult x2
+      let badge = '';
+      let logLabel = '';
+      let stepKind: CascadeStep['kind'] = 'mythic';
+      if (pick === 0) {
+        if (base <= 0) base = 50;
+        base *= 2;
+        badge = '🐱 蓄力 ×2!';
+        logLabel = '基础蓄力翻倍 (×2)';
+        stepKind = 'base';
+      } else if (pick === 1) {
+        mult *= 2;
+        badge = '🐱 倍率 ×2!';
+        logLabel = '总倍率翻倍 (×2)';
+        stepKind = 'mythic';
+      } else {
+        critMult *= 2;
+        badge = '🐱 爆伤 ×2!';
+        logLabel = '爆伤翻倍 (×2)';
+        stepKind = 'mythic';
+      }
+      steps.push({
+        slotIndex: actor.slotIndex,
+        kind: stepKind,
+        mythicFxCardId: 'lucky_cat',
+        mirrorCardId: actor.isMirror ? 'lucky_cat' : undefined,
+        badge,
+        logText: `${actor.isMirror ? '🪞 化形·' : ''}🐱 招财猫挥爪（累计第 ${activeBounceCount} 跳）→ ${logLabel}！`,
+        baseAfter: base,
+        multAfter: mult,
+        critChanceAfter: critChance,
+        critMultAfter: critMult,
+      });
+    }
+  };
 
   const resolveSlot = (
     idx: number,
@@ -196,7 +256,8 @@ export function buildOnePunchPlan(
       kind: CascadeStep['kind'],
       badge: string,
       logText: string,
-      linkedSlots?: number[]
+      linkedSlots?: number[],
+      countAsBounce = true
     ) => {
       const isMaskMimic = viaMaskMimic && Boolean(overrideCardId);
       const isMirrorSlot = board[idx] === 'quantum_mirror';
@@ -222,6 +283,10 @@ export function buildOnePunchPlan(
         critChanceAfter: critChance,
         critMultAfter: critMult,
       });
+      if (countAsBounce) {
+        activeBounceCount += 1;
+        triggerLuckyCatsIfReady();
+      }
     };
 
     switch (def.id) {
@@ -337,7 +402,7 @@ export function buildOnePunchPlan(
       case 'diamond_6': {
         const col = idx % 3;
         const leftIdx = col > 0 ? idx - 1 : -1;
-        const hasTarget = leftIdx !== -1 && board[leftIdx] !== null && CARD_MAP[board[leftIdx]!]?.role !== 'engine';
+        const hasTarget = leftIdx !== -1 && !isNonTriggerableRole(board[leftIdx]);
         pushStep(
           'engine',
           hasTarget ? '左卡再亮!' : '左侧空',
@@ -375,7 +440,7 @@ export function buildOnePunchPlan(
       case 'diamond_j': {
         const col = idx % 3;
         const rightIdx = col < 2 ? idx + 1 : -1;
-        const hasTarget = rightIdx !== -1 && board[rightIdx] !== null && CARD_MAP[board[rightIdx]!]?.role !== 'engine';
+        const hasTarget = rightIdx !== -1 && !isNonTriggerableRole(board[rightIdx]);
         const factor = 1.5 * (1 + (lv - 1) * 0.1);
         mult *= factor;
         pushStep(
@@ -443,9 +508,7 @@ export function buildOnePunchPlan(
 
       // ---------- EPIC (7) ----------
       case 'diamond_10': {
-        const targets = getLeftRightNeighbors(idx).filter(
-          (n) => board[n] !== null && CARD_MAP[board[n]!]?.role !== 'engine'
-        );
+        const targets = getLeftRightNeighbors(idx).filter((n) => !isNonTriggerableRole(board[n]));
         pushStep(
           'engine',
           `左右再亮!`,
@@ -456,9 +519,7 @@ export function buildOnePunchPlan(
         return;
       }
       case 'diamond_q': {
-        const targets = getUpDownNeighbors(idx).filter(
-          (n) => board[n] !== null && CARD_MAP[board[n]!]?.role !== 'engine'
-        );
+        const targets = getUpDownNeighbors(idx).filter((n) => !isNonTriggerableRole(board[n]));
         pushStep(
           'engine',
           `上下再亮!`,
@@ -574,7 +635,7 @@ export function buildOnePunchPlan(
       }
       case 'revolver_six': {
         const candidates = occupiedIndices.filter(
-          (i) => i !== idx && board[i] && CARD_MAP[board[i]!]?.role !== 'engine' && CARD_MAP[board[i]!]?.id !== 'quantum_mirror'
+          (i) => i !== idx && !isNonTriggerableRole(board[i]) && board[i] !== 'quantum_mirror'
         );
         pushStep(
           'engine',
@@ -666,6 +727,10 @@ export function buildOnePunchPlan(
           pushStep('mythic', '🪞 不可套娃', `${prefix}🪞 量子魔镜无法复制另一张量子魔镜`);
           return;
         }
+        // If left card is a passive Mascot (e.g. Lucky Cat), already morphed in Pass 0 — skip active 2x cast!
+        if (CARD_MAP[leftId]?.role === 'mascot') {
+          return;
+        }
         pushStep(
           'mythic',
           `🪞 复制×2!`,
@@ -711,18 +776,45 @@ export function buildOnePunchPlan(
         }
         return;
       }
+      case 'lucky_cat': {
+        // Passive Mascot: never takes an active turn; triggers automatically every 3 bounces of other cards!
+        return;
+      }
     }
   };
+
+  // Pass 0: Any Quantum Mirror sitting to the right of a Mascot morphs into it right at punch start!
+  for (const actor of luckyCatActors) {
+    if (actor.isMirror && steps.length < MAX_STEPS) {
+      const leftIdx = actor.slotIndex - 1;
+      steps.push({
+        slotIndex: actor.slotIndex,
+        linkedSlots: [leftIdx],
+        kind: 'mythic',
+        mythicFxCardId: 'quantum_mirror',
+        mirrorCardId: 'lucky_cat',
+        badge: '🪞 化形招财猫!',
+        logText: '🪞 量子魔镜复制左侧吉祥物【招财猫】，本轮直接化形为招财猫！',
+        baseAfter: base,
+        multAfter: mult,
+        critChanceAfter: critChance,
+        critMultAfter: critMult,
+      });
+    }
+  }
 
   // Pass 1: Scan 3x3 board from slot 0 -> 8
   for (let i = 0; i < 9; i++) {
     if (board[i]) resolveSlot(i, 0);
   }
 
-  // Pass 2: Talent "连环重拳回响" (each card can be echoed at most ONCE per punch!)
+  // Pass 2: Talent "连环重拳回响" (each active card can be echoed at most ONCE per punch; skips passive mascots!)
   const echoLv = talents.punch_echo ?? 0;
-  if (echoLv > 0 && occupiedIndices.length > 0) {
-    const echoPool = [...occupiedIndices];
+  const echoCandidates = occupiedIndices.filter(
+    (i) => CARD_MAP[board[i]!]?.role !== 'mascot' && !morphedMascotMirrorSlots.has(i)
+  );
+  if (echoLv > 0 && echoCandidates.length > 0) {
+    const echoPool = [...echoCandidates];
     for (let i = echoPool.length - 1; i > 0; i--) {
       const j = Math.floor(Math.random() * (i + 1));
       [echoPool[i], echoPool[j]] = [echoPool[j], echoPool[i]];

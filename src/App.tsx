@@ -167,6 +167,7 @@ const ROLE_LABEL = {
   damage: '蓄力',
   buff: '乘区',
   engine: '引擎',
+  mascot: '吉祥物',
   mythic: '彩卡',
 } as const;
 
@@ -210,6 +211,7 @@ export default function App() {
   const [linkedSlots, setLinkedSlots] = useState<number[]>([]);
   const [activeBadge, setActiveBadge] = useState<{ slot: number; text: string } | null>(null);
   const [mythicFxList, setMythicFxList] = useState<MythicTriggerEvent[]>([]);
+  const [morphedMascots, setMorphedMascots] = useState<Record<number, string>>({});
   const [synergyLit, setSynergyLit] = useState(false);
   const [cascadeLog, setCascadeLog] = useState<string>('摆好九宫格位置，点击下方「👊 蓄力出拳」逐格点亮轰爆发牌员！');
 
@@ -513,6 +515,7 @@ export default function App() {
     setLinkedSlots([]);
     setActiveBadge(null);
     setMythicFxList([]);
+    setMorphedMascots({});
     setSynergyLit(false);
 
     // Schedule each card light-up step!
@@ -526,6 +529,9 @@ export default function App() {
           setActiveBadge({ slot: step.slotIndex, text: step.badge });
         } else {
           setActiveBadge(null);
+        }
+        if (step.mirrorCardId && step.slotIndex !== null && CARD_MAP[step.mirrorCardId]?.role === 'mascot') {
+          setMorphedMascots((prev) => ({ ...prev, [step.slotIndex!]: step.mirrorCardId! }));
         }
         if (step.mythicFxCardId && step.slotIndex !== null) {
           const fxId = floatIdRef.current++;
@@ -557,7 +563,11 @@ export default function App() {
                           item.mirrorCardId
                         )
                     )
-                  : prev;
+                  : step.mythicFxCardId === 'lucky_cat'
+                    ? prev.filter(
+                        (item) => !(item.slotIndex === step.slotIndex && item.cardId === 'lucky_cat')
+                      )
+                    : prev;
             return [...filtered, newFx];
           });
           const ttl =
@@ -565,16 +575,20 @@ export default function App() {
               ? speedMult === 2
                 ? 440
                 : 720
-              : step.mythicFxCardId === 'overcrit_nova' || step.mythicFxCardId === 'pack_god_hand'
+              : step.mythicFxCardId === 'lucky_cat'
                 ? speedMult === 2
-                  ? 380
-                  : 640
-                : (step.mythicFxCardId === 'thousand_mask' && step.mimicGoldId) ||
-                    (step.mythicFxCardId === 'quantum_mirror' && step.mirrorCardId)
-                  ? stepDelay + 120
-                  : speedMult === 2
-                    ? 280
-                    : 460;
+                  ? 320
+                  : 520
+                : step.mythicFxCardId === 'overcrit_nova' || step.mythicFxCardId === 'pack_god_hand'
+                  ? speedMult === 2
+                    ? 380
+                    : 640
+                  : (step.mythicFxCardId === 'thousand_mask' && step.mimicGoldId) ||
+                      (step.mythicFxCardId === 'quantum_mirror' && step.mirrorCardId)
+                    ? stepDelay + 120
+                    : speedMult === 2
+                      ? 280
+                      : 460;
           const clrTid = window.setTimeout(() => {
             setMythicFxList((prev) => prev.filter((item) => item.id !== fxId));
           }, ttl);
@@ -599,6 +613,7 @@ export default function App() {
       setActiveSlot(null);
       setLinkedSlots([]);
       setActiveBadge(null);
+      setMorphedMascots({});
       setSynergyLit(false);
 
       // Compute 5-Tier Escalating Impact Level!
@@ -1293,7 +1308,7 @@ export default function App() {
       },
       maxStageIdxReached: Math.max(prev.maxStageIdxReached ?? 0, 7),
     }));
-    setLastBattleBanner('🔧 测试模式已激活：全 38 张卡牌与图鉴已解锁，并附赠 +50K 卡尘及各卡包 ×10！');
+    setLastBattleBanner(`🔧 测试模式已激活：全 ${STAGE1_CARDS.length} 张卡牌与图鉴已解锁，并附赠 +50K 卡尘及各卡包 ×10！`);
     soundFX.playUpgrade();
   };
 
@@ -1757,16 +1772,18 @@ export default function App() {
                 const isMaskMimicking = mythicFxList.some(
                   (fx) =>
                     fx.slotIndex === idx &&
-                    (Boolean(fx.mimicGoldId) || fx.cardId === 'crazy_joker')
+                    (Boolean(fx.mimicGoldId) || fx.cardId === 'crazy_joker' || fx.cardId === 'lucky_cat')
                 );
                 const mirrorFx = mythicFxList.find(
                   (fx) => fx.slotIndex === idx && fx.cardId === 'quantum_mirror' && Boolean(fx.mirrorCardId)
                 );
+                const morphedMascotId = morphedMascots[idx];
+                const effectiveMirrorId = mirrorFx?.mirrorCardId ?? morphedMascotId;
                 const displayDef =
-                  mirrorFx?.mirrorCardId && CARD_MAP[mirrorFx.mirrorCardId]
-                    ? CARD_MAP[mirrorFx.mirrorCardId]
+                  effectiveMirrorId && CARD_MAP[effectiveMirrorId]
+                    ? CARD_MAP[effectiveMirrorId]
                     : def;
-                const isQuantumMorphed = Boolean(mirrorFx && displayDef);
+                const isQuantumMorphed = Boolean(effectiveMirrorId && displayDef);
 
                 return (
                   <div
