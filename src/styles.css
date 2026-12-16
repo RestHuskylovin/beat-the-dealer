@@ -1846,9 +1846,6 @@ body {
   grid-template-columns: repeat(3, 1fr);
   gap: 8px;
   margin-top: 10px;
-  max-height: 290px;
-  overflow-y: auto;
-  padding-right: 4px;
 }
 
 .pull-item {
@@ -1869,9 +1866,6 @@ body {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
   gap: 9px;
-  max-height: 490px;
-  overflow-y: auto;
-  padding-right: 4px;
 }
 
 .coll-card {
@@ -1978,9 +1972,7 @@ body {
 .talent-list {
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  max-height: 490px;
-  overflow-y: auto;
+  gap: 9px;
 }
 
 .talent-item {
