@@ -298,46 +298,10 @@ export const MythicTriggerFX: React.FC<MythicTriggerFXProps> = ({ event, fast = 
           </>
         ))}
 
-      {/* 6. 招财猫: Clean unified Lucky Cat happy hop + golden lucky aura + burst of pixel coins! */}
+      {/* 6. 招财猫: Golden lucky aura + burst of pixel coins (original floating hologram hops directly with zero swap/flicker!) */}
       {cardId === 'lucky_cat' && (
         <>
           <div className="mfx-cat-aura" />
-          <div className="mfx-cat-wave-stage">
-            <svg viewBox="0 0 19 18" className="mfx-cat-svg" shapeRendering="crispEdges">
-              {/* Unified crisp Lucky Cat silhouette (100% seamless, zero disconnected joints!) */}
-              <rect x="3" y="1" width="3" height="3" fill="#0f172a" />
-              <rect x="11" y="1" width="3" height="3" fill="#0f172a" />
-              <rect x="2" y="3" width="13" height="7" fill="#0f172a" />
-              <rect x="2" y="10" width="13" height="7" fill="#0f172a" />
-              <rect x="15" y="4" width="2" height="1" fill="#0f172a" />
-              <rect x="14" y="5" width="4" height="7.5" fill="#0f172a" />
-              <rect x="14" y="12.5" width="3" height="1" fill="#0f172a" />
-
-              <rect x="4" y="2" width="1" height="2" fill="#fb7185" />
-              <rect x="12" y="2" width="1" height="2" fill="#fb7185" />
-              <rect x="3" y="4" width="11" height="6" fill="#fffbeb" />
-              <rect x="3" y="11" width="11" height="5" fill="#fef3c7" />
-              <rect x="4" y="11" width="9" height="4" fill="#fffbeb" />
-              <rect x="7" y="4" width="3" height="1" fill="#f59e0b" />
-              <rect x="8" y="5" width="1" height="1" fill="#fbbf24" />
-              <rect x="5" y="6" width="2" height="1" fill="#0f172a" />
-              <rect x="10" y="6" width="2" height="1" fill="#0f172a" />
-              <rect x="4" y="7" width="1" height="1" fill="#fda4af" />
-              <rect x="12" y="7" width="1" height="1" fill="#fda4af" />
-              <rect x="8" y="7" width="1" height="1" fill="#f43f5e" />
-              <rect x="7" y="8" width="3" height="1" fill="#f43f5e" />
-              <rect x="8" y="8" width="1" height="1" fill="#fffbeb" />
-              <rect x="3" y="10" width="11" height="1" fill="#ef4444" />
-              <rect x="7" y="10" width="3" height="2" fill="#f59e0b" />
-              <rect x="8" y="10" width="1" height="2" fill="#fef08a" />
-              <rect x="6" y="12" width="5" height="4" fill="#d97706" />
-              <rect x="7" y="12" width="3" height="4" fill="#fde047" />
-              <rect x="8" y="13" width="1" height="2" fill="#b45309" />
-              <rect x="13" y="11" width="4" height="1.5" fill="#fffbeb" />
-              <rect x="15" y="5" width="2" height="6" fill="#fffbeb" />
-              <rect x="16" y="5" width="1" height="2" fill="#fb7185" />
-            </svg>
-          </div>
           {CAT_COINS.map((c, idx) => (
             <svg
               key={idx}

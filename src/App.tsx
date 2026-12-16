@@ -1772,7 +1772,10 @@ export default function App() {
                 const isMaskMimicking = mythicFxList.some(
                   (fx) =>
                     fx.slotIndex === idx &&
-                    (Boolean(fx.mimicGoldId) || fx.cardId === 'crazy_joker' || fx.cardId === 'lucky_cat')
+                    (Boolean(fx.mimicGoldId) || fx.cardId === 'crazy_joker')
+                );
+                const isCatTriggering = mythicFxList.some(
+                  (fx) => fx.slotIndex === idx && fx.cardId === 'lucky_cat'
                 );
                 const mirrorFx = mythicFxList.find(
                   (fx) => fx.slotIndex === idx && fx.cardId === 'quantum_mirror' && Boolean(fx.mirrorCardId)
@@ -1796,7 +1799,7 @@ export default function App() {
                           : ''
                     } ${isActive ? 'active-step' : ''} ${isLinked ? 'linked-step' : ''} ${
                       isMaskMimicking ? 'mask-mimicking' : ''
-                    } ${isQuantumMorphed ? 'quantum-morphed' : ''}`}
+                    } ${isCatTriggering ? 'cat-triggering' : ''} ${isQuantumMorphed ? 'quantum-morphed' : ''}`}
                     style={
                       displayDef && rar
                         ? {

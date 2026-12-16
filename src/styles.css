@@ -3986,9 +3986,15 @@ body {
 }
 
 /* Amplify the Mythic 3D Hologram while its slot is actively triggering! */
-.board-slot.active-step.mythic-glow:not(.mask-mimicking) .holo-float-unit {
+.board-slot.active-step.mythic-glow:not(.mask-mimicking):not(.cat-triggering) .holo-float-unit {
   filter: drop-shadow(0 0 12px rgba(254, 240, 138, 0.95)) drop-shadow(0 0 22px rgba(244, 114, 182, 0.85)) brightness(1.3);
   transform: translateX(-50%) translateY(-10px) scale(1.24) !important;
+}
+
+/* Lucky Cat directly animates its own original floating hologram — 100% zero swap, zero flicker! */
+.board-slot.cat-triggering .holo-float-unit {
+  animation: mfxCatHoloHop 0.48s cubic-bezier(0.22, 1, 0.36, 1) forwards !important;
+  filter: drop-shadow(0 0 12px rgba(253, 224, 71, 0.95)) drop-shadow(0 0 20px rgba(239, 68, 68, 0.65)) brightness(1.18);
 }
 
 .mythic-trigger-fx {
@@ -4385,32 +4391,6 @@ body {
   animation-duration: 0.3s;
 }
 
-.mfx-cat-wave-stage {
-  position: absolute;
-  left: 50%;
-  bottom: 50%;
-  width: 62px;
-  height: 58px;
-  transform: translateX(-50%) rotateX(-27deg);
-  transform-origin: bottom center;
-  z-index: 2;
-  pointer-events: none;
-  filter: drop-shadow(0 0 10px rgba(253, 224, 71, 0.95)) drop-shadow(0 0 18px rgba(239, 68, 68, 0.6));
-  animation: mfxCatHop 0.5s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-}
-
-.mfx-fast .mfx-cat-wave-stage {
-  animation-duration: 0.3s;
-}
-
-.mfx-cat-svg {
-  display: block;
-  width: 100%;
-  height: 100%;
-  image-rendering: pixelated;
-  overflow: visible;
-}
-
 .mfx-cat-coin {
   position: absolute;
   left: 50%;
@@ -4433,12 +4413,12 @@ body {
   100% { opacity: 0; transform: translateX(-50%) scale(1.42); }
 }
 
-@keyframes mfxCatHop {
-  0% { transform: translateX(-50%) rotateX(-27deg) translateY(0px) rotate(0deg) scale(1); }
-  25% { transform: translateX(-50%) rotateX(-27deg) translateY(-10px) rotate(-6deg) scale(1.16); }
-  55% { transform: translateX(-50%) rotateX(-27deg) translateY(-5px) rotate(6deg) scale(1.1); }
-  80% { transform: translateX(-50%) rotateX(-27deg) translateY(-7px) rotate(-3deg) scale(1.06); }
-  100% { transform: translateX(-50%) rotateX(-27deg) translateY(0px) rotate(0deg) scale(1); }
+@keyframes mfxCatHoloHop {
+  0% { transform: translateX(-50%) rotateX(-27deg) translateY(0px) translateZ(14px) rotate(0deg) scale(1); }
+  28% { transform: translateX(-50%) rotateX(-27deg) translateY(-11px) translateZ(20px) rotate(-6deg) scale(1.18); }
+  58% { transform: translateX(-50%) rotateX(-27deg) translateY(-5px) translateZ(18px) rotate(6deg) scale(1.1); }
+  82% { transform: translateX(-50%) rotateX(-27deg) translateY(-3px) translateZ(16px) rotate(-2deg) scale(1.04); }
+  100% { transform: translateX(-50%) rotateX(-27deg) translateY(0px) translateZ(14px) rotate(0deg) scale(1); }
 }
 
 @keyframes mfxCatCoinFly {
