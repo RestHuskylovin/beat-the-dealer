@@ -3997,6 +3997,8 @@ body {
   pointer-events: none;
   z-index: 26;
   overflow: visible;
+  transform-style: preserve-3d;
+  transform: translateZ(26px);
   --mfx-dur: 0.36s;
 }
 
@@ -4046,7 +4048,7 @@ body {
   bottom: 24%;
   width: 60px;
   height: 92px;
-  transform: translateX(-50%) rotateX(-27deg);
+  transform: translateX(-50%) rotateX(-27deg) translateZ(8px);
   transform-origin: bottom center;
   z-index: 28;
   pointer-events: none;
@@ -4254,12 +4256,14 @@ body {
   width: 72px;
   height: 72px;
   border-radius: 50%;
+  transform: translateZ(-4px);
   background: radial-gradient(circle, rgba(254, 240, 138, 0.82) 0%, rgba(244, 114, 182, 0.36) 52%, transparent 72%);
 }
 
 .mfx-mask-gold-wrap {
   position: relative;
   z-index: 2;
+  transform: translateZ(4px);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -4367,7 +4371,7 @@ body {
   width: 78px;
   height: 78px;
   border-radius: 50%;
-  transform: translateX(-50%) rotateX(-27deg);
+  transform: translateX(-50%) rotateX(-27deg) translateZ(-4px);
   background: radial-gradient(
     circle,
     rgba(254, 240, 138, 0.85) 0%,
@@ -4387,9 +4391,9 @@ body {
   position: absolute;
   left: 50%;
   bottom: 50%;
-  width: 58px;
-  height: 62px;
-  transform: translateX(-50%) rotateX(-27deg);
+  width: 62px;
+  height: 58px;
+  transform: translateX(-50%) rotateX(-27deg) translateZ(8px);
   transform-origin: bottom center;
   z-index: 28;
   pointer-events: none;
@@ -4411,7 +4415,7 @@ body {
 
 .mfx-cat-paw {
   transform-box: fill-box;
-  transform-origin: 30% 90%;
+  transform-origin: 20% 90%;
   animation: mfxCatPawWave 0.5s ease-in-out forwards;
 }
 
@@ -4436,29 +4440,29 @@ body {
 }
 
 @keyframes mfxCatAuraPulse {
-  0% { opacity: 0; transform: translateX(-50%) rotateX(-27deg) scale(0.4); }
-  25% { opacity: 1; transform: translateX(-50%) rotateX(-27deg) scale(1.18); }
-  100% { opacity: 0; transform: translateX(-50%) rotateX(-27deg) scale(1.45); }
+  0% { opacity: 0; transform: translateX(-50%) rotateX(-27deg) translateZ(-4px) scale(0.4); }
+  25% { opacity: 1; transform: translateX(-50%) rotateX(-27deg) translateZ(-4px) scale(1.18); }
+  100% { opacity: 0; transform: translateX(-50%) rotateX(-27deg) translateZ(-4px) scale(1.45); }
 }
 
 @keyframes mfxCatHop {
-  0% { transform: translateX(-50%) rotateX(-27deg) translateY(0px) scale(1); }
-  25% { transform: translateX(-50%) rotateX(-27deg) translateY(-10px) scale(1.16); }
-  55% { transform: translateX(-50%) rotateX(-27deg) translateY(-4px) scale(1.08); }
-  80% { transform: translateX(-50%) rotateX(-27deg) translateY(-7px) scale(1.1); }
-  100% { transform: translateX(-50%) rotateX(-27deg) translateY(0px) scale(1); }
+  0% { transform: translateX(-50%) rotateX(-27deg) translateZ(8px) translateY(0px) scale(1); }
+  25% { transform: translateX(-50%) rotateX(-27deg) translateZ(8px) translateY(-10px) scale(1.16); }
+  55% { transform: translateX(-50%) rotateX(-27deg) translateZ(8px) translateY(-4px) scale(1.08); }
+  80% { transform: translateX(-50%) rotateX(-27deg) translateZ(8px) translateY(-7px) scale(1.1); }
+  100% { transform: translateX(-50%) rotateX(-27deg) translateZ(8px) translateY(0px) scale(1); }
 }
 
 @keyframes mfxCatPawWave {
   0% { transform: rotate(0deg); }
-  22% { transform: rotate(34deg) translateY(1px); }
-  46% { transform: rotate(-16deg) translateY(-1px); }
-  70% { transform: rotate(32deg) translateY(1px); }
+  22% { transform: rotate(28deg) translateY(1px); }
+  46% { transform: rotate(-14deg) translateY(-1px); }
+  70% { transform: rotate(26deg) translateY(1px); }
   100% { transform: rotate(0deg); }
 }
 
 @keyframes mfxCatCoinFly {
-  0% { opacity: 1; transform: translate(-50%, -50%) scale(0.6) rotate(0deg); }
-  35% { opacity: 1; transform: translate(calc(-50% + var(--dx) * 0.65), calc(-50% + var(--dy) * 0.65)) scale(1.15) rotate(120deg); }
-  100% { opacity: 0; transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(0.55) rotate(260deg); }
+  0% { opacity: 1; transform: translate(-50%, -50%) translateZ(12px) scale(0.6) rotate(0deg); }
+  35% { opacity: 1; transform: translate(calc(-50% + var(--dx) * 0.65), calc(-50% + var(--dy) * 0.65)) translateZ(12px) scale(1.15) rotate(120deg); }
+  100% { opacity: 0; transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) translateZ(12px) scale(0.55) rotate(260deg); }
 }
