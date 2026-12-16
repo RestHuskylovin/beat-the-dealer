@@ -335,11 +335,11 @@ export const MythicTriggerFX: React.FC<MythicTriggerFXProps> = ({ event, fast = 
                 <rect x="14" y="12.5" width="3" height="1" fill="#0f172a" />
                 <rect x="13" y="11" width="4" height="1.5" fill="#fffbeb" />
               </g>
-              {/* Only the raised forearm/paw waves while shoulder connector stays still! */}
+              {/* Forearm/paw anchored deep into shoulder elbow (y=5..12.5) so it never disconnects while waving! */}
               <g className="mfx-cat-paw">
                 <rect x="15" y="4" width="2" height="1" fill="#0f172a" />
-                <rect x="14" y="5" width="4" height="6.5" fill="#0f172a" />
-                <rect x="15" y="5" width="2" height="6.5" fill="#fffbeb" />
+                <rect x="14" y="5" width="4" height="7.5" fill="#0f172a" />
+                <rect x="15" y="5" width="2" height="7.2" fill="#fffbeb" />
                 <rect x="16" y="5" width="1" height="2" fill="#fb7185" />
               </g>
             </svg>
