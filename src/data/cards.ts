@@ -179,7 +179,7 @@ export const STAGE1_CARDS: CardDef[] = [
     baseCritChance: 0,
     baseCritMult: 2,
     engineType: 'haste_adj',
-    description: '令 {k:左侧} 非引擎牌额外 {k:再点亮 1 次}',
+    description: '令 {k:左侧} 非引擎/吉祥物牌额外 {k:再点亮 1 次}',
     flavor: '平民连携的第一块拼图。',
   },
 
@@ -227,7 +227,7 @@ export const STAGE1_CARDS: CardDef[] = [
     baseCritChance: 0,
     baseCritMult: 2,
     engineType: 'haste_adj',
-    description: '总倍率 {m:×1.50}，令 {k:右侧} 非引擎牌 {k:再点亮 1 次}',
+    description: '总倍率 {m:×1.50}，令 {k:右侧} 非引擎/吉祥物牌 {k:再点亮 1 次}',
     flavor: '精准右推，稳步加速。',
   },
   {
@@ -314,7 +314,7 @@ export const STAGE1_CARDS: CardDef[] = [
     baseCritChance: 0,
     baseCritMult: 2,
     engineType: 'retrigger_lr',
-    description: '令 {k:左右相邻} 非引擎牌各 {k:再点亮 1 次}',
+    description: '令 {k:左右相邻} 非引擎/吉祥物牌各 {k:再点亮 1 次}',
     flavor: '左一巴掌，右一巴掌。',
   },
   {
@@ -329,7 +329,7 @@ export const STAGE1_CARDS: CardDef[] = [
     baseCritChance: 0,
     baseCritMult: 2,
     engineType: 'retrigger_lr',
-    description: '令 {k:上下相邻} 非引擎牌各 {k:再点亮 1 次}',
+    description: '令 {k:上下相邻} 非引擎/吉祥物牌各 {k:再点亮 1 次}',
     flavor: '与方块 10 构成横竖双连发。',
   },
   {
@@ -476,7 +476,7 @@ export const STAGE1_CARDS: CardDef[] = [
     baseCritChance: 0,
     baseCritMult: 2,
     engineType: 'retrigger_all_dmg',
-    description: '随机令场上其他非引擎牌 {k:连亮 4 次}',
+    description: '随机令场上其他非引擎/吉祥物牌 {k:连亮 4 次}',
     flavor: '四发连射，发发致命。',
   },
   {
