@@ -438,7 +438,7 @@ export const STAGE1_CARDS: CardDef[] = [
   },
   {
     id: 'center_emperor',
-    name: '中央大帝',
+    name: '大帝',
     suit: 'spade',
     rarity: 'legendary',
     role: 'buff',

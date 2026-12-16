@@ -2648,7 +2648,7 @@ export default function App() {
           >
             <div className="tooltip-header">
               <span className="tooltip-title" style={{ color: rar.color }}>
-                {def.symbol} {def.name}
+                {def.name}
               </span>
               <span className="role-tag">
                 {rar.name} · {ROLE_LABEL[def.role]}
