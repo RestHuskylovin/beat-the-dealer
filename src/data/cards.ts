@@ -476,7 +476,7 @@ export const STAGE1_CARDS: CardDef[] = [
     baseCritChance: 0,
     baseCritMult: 2,
     engineType: 'retrigger_all_dmg',
-    description: '随机令场上其他非引擎/吉祥物牌 {k:连亮 4 次}',
+    description: '随机点亮场上 1 张非引擎/吉祥物牌，重复 {k:4 次}',
     flavor: '四发连射，发发致命。',
   },
   {
@@ -579,7 +579,7 @@ export const STAGE1_CARDS: CardDef[] = [
     baseCooldown: 1,
     baseCritChance: 0,
     baseCritMult: 2,
-    description: '若其余上阵牌最高品质为 {k:紫色及以下}，连续 {m:4 次} 每次随机触发 1 张 {k:金卡} 特效；否则触发 {m:2 次}',
+    description: '随机触发 1 张{k:金卡}特效，重复 {m:2 次}；若牌阵上的其余卡牌均为{k:紫色及以下}，改为重复 {m:4 次}',
     flavor: '千张面具之下，藏着整座赌场的王牌。',
   },
   {
