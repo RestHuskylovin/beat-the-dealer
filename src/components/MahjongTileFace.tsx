@@ -8,56 +8,144 @@ interface MahjongTileFaceProps {
 }
 
 /**
- * Pure 7x7 integer pixel Mahjong Circle (筒子) on the unified 27x36 grid.
- * Zero anti-aliasing, strictly locked to Master Casino-32 Palette.
+ * Bold 6x6 chunky pixel Mahjong Circle (筒子) on the unified 22x28 grid.
+ * Matches the thick, high-weight 16-bit density of Stage 1 Mythic & Gold cards!
  */
-const PixelPin: React.FC<{ x: number; y: number; ring: string; dark: string; core?: string }> = ({
+const PixelPin: React.FC<{ x: number; y: number; ring: string; dark: string }> = ({
   x,
   y,
   ring,
   dark,
-  core,
 }) => (
   <g transform={`translate(${x}, ${y})`}>
-    {/* Outer crisp pixel ring */}
-    <rect x="2" y="0" width="3" height="1" fill={ring} />
-    <rect x="1" y="1" width="5" height="1" fill={ring} />
-    <rect x="0" y="2" width="7" height="3" fill={ring} />
-    <rect x="1" y="5" width="5" height="1" fill={dark} />
-    <rect x="2" y="6" width="3" height="1" fill={dark} />
-    {/* Ivory ring */}
-    <rect x="2" y="1" width="3" height="5" fill={P.ivory} />
-    <rect x="1" y="2" width="5" height="3" fill={P.ivory} />
-    {/* Inner colored ring */}
-    <rect x="2" y="2" width="3" height="3" fill={ring} />
-    {/* Crisp center dot */}
-    <rect x="3" y="3" width="1" height="1" fill={core ?? P.ivory} />
+    <rect x="1" y="0" width="4" height="1" fill={ring} />
+    <rect x="0" y="1" width="6" height="3" fill={ring} />
+    <rect x="0" y="4" width="6" height="1" fill={dark} />
+    <rect x="1" y="5" width="4" height="1" fill={dark} />
+    {/* Crisp ivory ring */}
+    <rect x="1" y="1" width="4" height="4" fill={P.ivory} />
+    {/* Bold 2x2 colored core */}
+    <rect x="2" y="2" width="2" height="2" fill={ring} />
   </g>
 );
 
 /**
- * Pure 5x10 integer pixel Wavy Bamboo Stick (条子) on the unified 27x36 grid.
- * Preserves the exact wavy silhouette & crisp white center core in authentic 16-bit pixel art!
+ * Bold 5x8 chunky pixel Wavy Bamboo Stick (条子) on the unified 21x28 grid.
+ * Keeps the iconic wavy bamboo contour & crisp white center core with thick arcade weight!
  */
 const PixelBamboo: React.FC<{ x: number; y: number }> = ({ x, y }) => (
   <g transform={`translate(${x}, ${y})`}>
-    {/* Dark jade wavy contour (top cap, mid node, bottom cap) */}
+    {/* Dark jade wavy silhouette */}
     <rect x="1" y="0" width="3" height="1" fill={P.greenDark} />
     <rect x="0" y="1" width="5" height="1" fill={P.greenDark} />
-    <rect x="1" y="2" width="3" height="2" fill={P.greenDark} />
-    <rect x="0" y="4" width="5" height="2" fill={P.greenDark} />
-    <rect x="1" y="6" width="3" height="2" fill={P.greenDark} />
-    <rect x="0" y="8" width="5" height="1" fill={P.greenDark} />
-    <rect x="1" y="9" width="3" height="1" fill={P.greenDark} />
-    {/* Jade green body */}
-    <rect x="1" y="1" width="3" height="8" fill={P.green} />
-    <rect x="1" y="1" width="1" height="8" fill={P.greenBright} />
+    <rect x="1" y="2" width="3" height="1" fill={P.greenDark} />
+    <rect x="0" y="3" width="5" height="2" fill={P.greenDark} />
+    <rect x="1" y="5" width="3" height="1" fill={P.greenDark} />
+    <rect x="0" y="6" width="5" height="1" fill={P.greenDark} />
+    <rect x="1" y="7" width="3" height="1" fill={P.greenDark} />
+    {/* Vibrant jade body */}
+    <rect x="1" y="1" width="3" height="6" fill={P.green} />
+    <rect x="1" y="1" width="1" height="6" fill={P.greenBright} />
     {/* Crisp white center core + pale jade middle joint */}
-    <rect x="2" y="2" width="1" height="2" fill={P.white} />
-    <rect x="1" y="4" width="3" height="1" fill={P.greenPale} />
-    <rect x="2" y="6" width="1" height="2" fill={P.white} />
+    <rect x="2" y="2" width="1" height="1" fill={P.white} />
+    <rect x="1" y="3" width="3" height="1" fill={P.greenPale} />
+    <rect x="2" y="5" width="1" height="1" fill={P.white} />
   </g>
 );
+
+/**
+ * Chunky 2px-stroke Arcade Pixel Numerals (一二四五六九) + Crimson 繁體「萬」 on 22x28 grid.
+ */
+const PixelWanTile: React.FC<{ num: string }> = ({ num }) => {
+  const renderNumeral = () => {
+    switch (num) {
+      case '一':
+        return (
+          <>
+            <rect x="4" y="6" width="14" height="2" fill={P.ink} />
+            <rect x="16" y="5" width="2" height="1" fill={P.ink} />
+          </>
+        );
+      case '二':
+        return (
+          <>
+            <rect x="6" y="3" width="10" height="2" fill={P.ink} />
+            <rect x="4" y="8" width="14" height="2" fill={P.ink} />
+          </>
+        );
+      case '四':
+        return (
+          <>
+            <rect x="4" y="3" width="14" height="2" fill={P.ink} />
+            <rect x="4" y="9" width="14" height="2" fill={P.ink} />
+            <rect x="4" y="3" width="2" height="8" fill={P.ink} />
+            <rect x="16" y="3" width="2" height="8" fill={P.ink} />
+            <rect x="8" y="5" width="2" height="3" fill={P.ink} />
+            <rect x="12" y="5" width="2" height="3" fill={P.ink} />
+            <rect x="13" y="7" width="3" height="1" fill={P.ink} />
+          </>
+        );
+      case '五':
+        return (
+          <>
+            <rect x="5" y="2" width="12" height="2" fill={P.ink} />
+            <rect x="6" y="6" width="10" height="2" fill={P.ink} />
+            <rect x="4" y="9" width="14" height="2" fill={P.ink} />
+            <rect x="9" y="3" width="2" height="7" fill={P.ink} />
+            <rect x="14" y="6" width="2" height="4" fill={P.ink} />
+          </>
+        );
+      case '六':
+        return (
+          <>
+            <rect x="10" y="2" width="2" height="2" fill={P.ink} />
+            <rect x="4" y="4" width="14" height="2" fill={P.ink} />
+            <rect x="7" y="7" width="2" height="2" fill={P.ink} />
+            <rect x="5" y="9" width="2" height="2" fill={P.ink} />
+            <rect x="13" y="7" width="2" height="2" fill={P.ink} />
+            <rect x="15" y="9" width="2" height="2" fill={P.ink} />
+          </>
+        );
+      case '九':
+      default:
+        return (
+          <>
+            <rect x="9" y="2" width="2" height="6" fill={P.ink} />
+            <rect x="7" y="7" width="2" height="2" fill={P.ink} />
+            <rect x="5" y="9" width="2" height="2" fill={P.ink} />
+            <rect x="4" y="4" width="11" height="2" fill={P.ink} />
+            <rect x="13" y="5" width="2" height="5" fill={P.ink} />
+            <rect x="14" y="9" width="4" height="2" fill={P.ink} />
+            <rect x="16" y="8" width="2" height="1" fill={P.ink} />
+          </>
+        );
+    }
+  };
+
+  return (
+    <svg viewBox="0 0 22 28" className="mj-tile-svg" shapeRendering="crispEdges">
+      {renderNumeral()}
+      {/* Crimson 繁體「萬」 (bold arcade pixel calligraphy) */}
+      {/* 艹 top */}
+      <rect x="4" y="14" width="14" height="1" fill={P.red} />
+      <rect x="7" y="13" width="2" height="3" fill={P.red} />
+      <rect x="13" y="13" width="2" height="3" fill={P.red} />
+      {/* 田 middle box */}
+      <rect x="5" y="16" width="12" height="1" fill={P.red} />
+      <rect x="5" y="18" width="12" height="1" fill={P.red} />
+      <rect x="5" y="20" width="12" height="1" fill={P.red} />
+      <rect x="5" y="16" width="2" height="5" fill={P.red} />
+      <rect x="15" y="16" width="2" height="5" fill={P.red} />
+      {/* 禸 lower enclosure + center stem */}
+      <rect x="10" y="16" width="2" height="9" fill={P.red} />
+      <rect x="4" y="21" width="2" height="5" fill={P.redDark} />
+      <rect x="16" y="21" width="2" height="5" fill={P.redDark} />
+      <rect x="14" y="25" width="3" height="1" fill={P.redDark} />
+      <rect x="7" y="23" width="8" height="2" fill={P.red} />
+      <rect x="13" y="22" width="2" height="3" fill={P.redDark} />
+    </svg>
+  );
+};
 
 const WAN_NUMERAL: Record<string, string> = {
   mj_wan_1: '一',
@@ -70,316 +158,391 @@ const WAN_NUMERAL: Record<string, string> = {
 
 /**
  * Pure Authentic Chinese Mahjong Tile Artwork —
- * 100% Unified 27x36 Pixel Grid + DotGothic16 Pixel CJK + Master Casino-32 Palette!
+ * Bold 16-bit Arcade Pixel Art locked to Master Casino-32 Palette!
  * Strictly preserves traditional centered layout with ZERO corner text.
  */
 const MahjongArtwork: React.FC<{ def: CardDef }> = ({ def }) => {
-  // ==================== 万子 (Pixel CJK Numeral + Crimson 繁體「萬」) ====================
+  // ==================== 万子 ====================
   if (WAN_NUMERAL[def.id]) {
-    return (
-      <div className="mj-wan-stack">
-        <span className="mj-wan-num">{WAN_NUMERAL[def.id]}</span>
-        <span className="mj-wan-char">萬</span>
-      </div>
-    );
+    return <PixelWanTile num={WAN_NUMERAL[def.id]} />;
   }
 
   switch (def.id) {
-    // ==================== 条子 (Unified 27x36 Pixel Grid) ====================
+    // ==================== 条子 (Bold 21x28 Pixel Grid) ====================
     case 'mj_tiao_1':
-      // 幺鸡 (27x36 Pixel Sparrow perched on diagonal jade bamboo branch)
+      // 幺鸡 (22x28 Bold Arcade Pixel Sparrow perched on diagonal jade bamboo branch)
       return (
-        <svg viewBox="0 0 27 36" className="mj-tile-svg" shapeRendering="crispEdges">
+        <svg viewBox="0 0 22 28" className="mj-tile-svg" shapeRendering="crispEdges">
           {/* Upper-right bamboo twig behind shoulder */}
-          <rect x="19" y="6" width="2" height="2" fill={P.greenDark} />
-          <rect x="18" y="8" width="2" height="2" fill={P.green} />
-          <rect x="17" y="10" width="2" height="2" fill={P.green} />
-          <rect x="15" y="12" width="2" height="2" fill={P.greenDark} />
-          <rect x="19" y="7" width="1" height="1" fill={P.greenBright} />
+          <rect x="16" y="4" width="2" height="2" fill={P.greenDark} />
+          <rect x="15" y="6" width="2" height="2" fill={P.green} />
+          <rect x="14" y="8" width="2" height="2" fill={P.green} />
+          <rect x="16" y="5" width="1" height="1" fill={P.greenBright} />
 
           {/* Lower-left forked bamboo branch & leaves */}
-          <rect x="10" y="21" width="2" height="2" fill={P.greenDark} />
-          <rect x="8" y="23" width="3" height="2" fill={P.green} />
-          <rect x="7" y="25" width="2" height="3" fill={P.green} />
-          <rect x="7" y="28" width="2" height="3" fill={P.greenDark} />
-          <rect x="8" y="31" width="2" height="1" fill={P.green} />
-          {/* Left-up bamboo leaf */}
-          <rect x="4" y="20" width="2" height="2" fill={P.green} />
-          <rect x="5" y="22" width="2" height="2" fill={P.green} />
-          <rect x="6" y="23" width="2" height="2" fill={P.greenBright} />
-          {/* Right bamboo twig */}
-          <rect x="11" y="24" width="3" height="2" fill={P.green} />
-          <rect x="14" y="25" width="2" height="1" fill={P.greenBright} />
+          <rect x="8" y="17" width="2" height="2" fill={P.greenDark} />
+          <rect x="6" y="19" width="3" height="2" fill={P.green} />
+          <rect x="5" y="21" width="2" height="3" fill={P.green} />
+          <rect x="6" y="24" width="2" height="2" fill={P.greenDark} />
+          <rect x="3" y="16" width="2" height="2" fill={P.green} />
+          <rect x="4" y="18" width="2" height="2" fill={P.greenBright} />
+          <rect x="9" y="20" width="4" height="2" fill={P.green} />
 
           {/* Crimson red long diagonal tail pointing bottom-right */}
-          <rect x="13" y="21" width="4" height="2" fill={P.red} />
-          <rect x="15" y="23" width="3" height="2" fill={P.red} />
-          <rect x="16" y="25" width="3" height="2" fill={P.red} />
-          <rect x="18" y="27" width="2" height="2" fill={P.redDark} />
-          <rect x="19" y="29" width="2" height="2" fill={P.red} />
-          <rect x="20" y="31" width="1" height="1" fill={P.redDark} />
-          <rect x="16" y="23" width="1" height="2" fill={P.redBright} />
+          <rect x="11" y="17" width="3" height="2" fill={P.red} />
+          <rect x="12" y="19" width="3" height="2" fill={P.red} />
+          <rect x="14" y="21" width="3" height="2" fill={P.red} />
+          <rect x="15" y="23" width="3" height="2" fill={P.redDark} />
+          <rect x="17" y="25" width="2" height="1" fill={P.redDark} />
+          <rect x="13" y="19" width="1" height="2" fill={P.redBright} />
 
           {/* Cobalt blue outstretched wing to the right */}
-          <rect x="14" y="14" width="6" height="2" fill={P.blue} />
-          <rect x="15" y="16" width="7" height="2" fill={P.blueDark} />
-          <rect x="15" y="18" width="5" height="2" fill={P.blue} />
-          <rect x="16" y="15" width="4" height="1" fill={P.ivory} />
-          <rect x="16" y="18" width="3" height="1" fill={P.blueBright} />
+          <rect x="12" y="11" width="5" height="2" fill={P.blue} />
+          <rect x="13" y="13" width="6" height="2" fill={P.blueDark} />
+          <rect x="13" y="15" width="4" height="2" fill={P.blue} />
+          <rect x="14" y="12" width="3" height="1" fill={P.ivory} />
 
-          {/* Cobalt blue plump chest with vertical ivory feather stripes */}
-          <rect x="9" y="13" width="5" height="1" fill={P.blueDark} />
-          <rect x="8" y="14" width="7" height="6" fill={P.blue} />
-          <rect x="9" y="20" width="6" height="2" fill={P.blueDark} />
-          <rect x="10" y="15" width="1" height="4" fill={P.ivory} />
-          <rect x="12" y="15" width="1" height="4" fill={P.ivory} />
-          <rect x="14" y="16" width="1" height="3" fill={P.ivory} />
-          {/* Blue claws gripping bamboo */}
-          <rect x="9" y="22" width="1" height="1" fill={P.blueDark} />
-          <rect x="11" y="22" width="1" height="1" fill={P.blueDark} />
+          {/* Cobalt blue plump chest with ivory feather stripes */}
+          <rect x="7" y="10" width="5" height="1" fill={P.blueDark} />
+          <rect x="6" y="11" width="7" height="5" fill={P.blue} />
+          <rect x="7" y="16" width="6" height="2" fill={P.blueDark} />
+          <rect x="8" y="12" width="1" height="3" fill={P.ivory} />
+          <rect x="10" y="12" width="1" height="3" fill={P.ivory} />
+          <rect x="12" y="13" width="1" height="2" fill={P.ivory} />
+          {/* Claws gripping bamboo */}
+          <rect x="7" y="18" width="1" height="1" fill={P.blueDark} />
+          <rect x="9" y="18" width="1" height="1" fill={P.blueDark} />
 
           {/* Crimson red head, sweeping crest, sharp beak & eye */}
-          {/* Sweeping crest */}
-          <rect x="10" y="5" width="4" height="1" fill={P.red} />
-          <rect x="9" y="6" width="3" height="2" fill={P.red} />
-          <rect x="11" y="6" width="2" height="1" fill={P.redBright} />
-          {/* Head hood */}
-          <rect x="8" y="8" width="6" height="5" fill={P.red} />
-          <rect x="9" y="13" width="4" height="1" fill={P.redDark} />
-          {/* Pointed beak top-left */}
-          <rect x="5" y="7" width="3" height="1" fill={P.red} />
-          <rect x="6" y="8" width="2" height="2" fill={P.redDark} />
+          <rect x="8" y="3" width="4" height="1" fill={P.red} />
+          <rect x="7" y="4" width="3" height="2" fill={P.red} />
+          <rect x="9" y="4" width="2" height="1" fill={P.redBright} />
+          <rect x="6" y="6" width="6" height="4" fill={P.red} />
+          <rect x="4" y="5" width="2" height="2" fill={P.redDark} />
           {/* Ivory eye patch + red eye dot */}
-          <rect x="9" y="9" width="3" height="3" fill={P.ivory} />
-          <rect x="10" y="10" width="1" height="1" fill={P.red} />
+          <rect x="7" y="7" width="3" height="2" fill={P.ivory} />
+          <rect x="8" y="7" width="1" height="1" fill={P.red} />
         </svg>
       );
 
     case 'mj_tiao_2':
       return (
-        <svg viewBox="0 0 27 36" className="mj-tile-svg" shapeRendering="crispEdges">
-          <PixelBamboo x={11} y={5} />
-          <PixelBamboo x={11} y={21} />
+        <svg viewBox="0 0 21 28" className="mj-tile-svg" shapeRendering="crispEdges">
+          <PixelBamboo x={8} y={4} />
+          <PixelBamboo x={8} y={16} />
         </svg>
       );
 
     case 'mj_tiao_4':
       return (
-        <svg viewBox="0 0 27 36" className="mj-tile-svg" shapeRendering="crispEdges">
-          <PixelBamboo x={6} y={5} />
-          <PixelBamboo x={16} y={5} />
-          <PixelBamboo x={6} y={21} />
-          <PixelBamboo x={16} y={21} />
+        <svg viewBox="0 0 21 28" className="mj-tile-svg" shapeRendering="crispEdges">
+          <PixelBamboo x={4} y={4} />
+          <PixelBamboo x={12} y={4} />
+          <PixelBamboo x={4} y={16} />
+          <PixelBamboo x={12} y={16} />
         </svg>
       );
 
     case 'mj_tiao_5':
       return (
-        <svg viewBox="0 0 27 36" className="mj-tile-svg" shapeRendering="crispEdges">
-          <PixelBamboo x={4} y={4} />
-          <PixelBamboo x={18} y={4} />
-          <PixelBamboo x={11} y={13} />
-          <PixelBamboo x={4} y={22} />
-          <PixelBamboo x={18} y={22} />
+        <svg viewBox="0 0 21 28" className="mj-tile-svg" shapeRendering="crispEdges">
+          <PixelBamboo x={2} y={3} />
+          <PixelBamboo x={14} y={3} />
+          <PixelBamboo x={8} y={10} />
+          <PixelBamboo x={2} y={17} />
+          <PixelBamboo x={14} y={17} />
         </svg>
       );
 
     case 'mj_tiao_7':
       return (
-        <svg viewBox="0 0 27 36" className="mj-tile-svg" shapeRendering="crispEdges">
-          <PixelBamboo x={11} y={2} />
-          <PixelBamboo x={3} y={13} />
-          <PixelBamboo x={11} y={13} />
-          <PixelBamboo x={19} y={13} />
-          <PixelBamboo x={3} y={24} />
-          <PixelBamboo x={11} y={24} />
-          <PixelBamboo x={19} y={24} />
+        <svg viewBox="0 0 21 28" className="mj-tile-svg" shapeRendering="crispEdges">
+          <PixelBamboo x={8} y={1} />
+          <PixelBamboo x={2} y={10} />
+          <PixelBamboo x={8} y={10} />
+          <PixelBamboo x={14} y={10} />
+          <PixelBamboo x={2} y={19} />
+          <PixelBamboo x={8} y={19} />
+          <PixelBamboo x={14} y={19} />
         </svg>
       );
 
     case 'mj_tiao_9':
       return (
-        <svg viewBox="0 0 27 36" className="mj-tile-svg" shapeRendering="crispEdges">
-          {[2, 13, 24].map((y) =>
-            [3, 11, 19].map((x) => <PixelBamboo key={`${x}-${y}`} x={x} y={y} />)
+        <svg viewBox="0 0 21 28" className="mj-tile-svg" shapeRendering="crispEdges">
+          {[1, 10, 19].map((y) =>
+            [2, 8, 14].map((x) => <PixelBamboo key={`${x}-${y}`} x={x} y={y} />)
           )}
         </svg>
       );
 
-    // ==================== 筒子 (Unified 27x36 Pixel Grid) ====================
+    // ==================== 筒子 (Bold 22x28 Pixel Grid) ====================
     case 'mj_tong_1':
-      // 一饼 (27x36 Pixel Flower Wreath + Cobalt Ring + Crimson Carved Medallion)
+      // 一饼 (Bold 22x28 Pixel Green Flower Wreath + Cobalt Ring + Clean Crimson Core — NO 品字!)
       return (
-        <svg viewBox="0 0 27 36" className="mj-tile-svg" shapeRendering="crispEdges">
-          {/* Outer scalloped jade-green flower wreath (radius ~10 centered at 13,18) */}
-          <rect x="9" y="7" width="9" height="1" fill={P.greenDark} />
-          <rect x="6" y="8" width="15" height="1" fill={P.green} />
-          <rect x="5" y="9" width="17" height="2" fill={P.green} />
-          <rect x="4" y="11" width="19" height="2" fill={P.greenDark} />
-          <rect x="3" y="13" width="21" height="10" fill={P.green} />
-          <rect x="4" y="23" width="19" height="2" fill={P.greenDark} />
-          <rect x="5" y="25" width="17" height="2" fill={P.green} />
-          <rect x="6" y="27" width="15" height="1" fill={P.green} />
-          <rect x="9" y="28" width="9" height="1" fill={P.greenDark} />
+        <svg viewBox="0 0 22 28" className="mj-tile-svg" shapeRendering="crispEdges">
+          {/* Outer scalloped jade-green flower wreath (18x18 centered at 11,14) */}
+          <rect x="7" y="5" width="8" height="1" fill={P.greenDark} />
+          <rect x="5" y="6" width="12" height="1" fill={P.green} />
+          <rect x="4" y="7" width="14" height="2" fill={P.green} />
+          <rect x="3" y="9" width="16" height="2" fill={P.greenDark} />
+          <rect x="2" y="11" width="18" height="6" fill={P.green} />
+          <rect x="3" y="17" width="16" height="2" fill={P.greenDark} />
+          <rect x="4" y="19" width="14" height="2" fill={P.green} />
+          <rect x="5" y="21" width="12" height="1" fill={P.green} />
+          <rect x="7" y="22" width="8" height="1" fill={P.greenDark} />
 
-          {/* Crisp pixel petal notches & ivory petal hollows */}
-          <rect x="11" y="7" width="1" height="1" fill={P.ivory} />
-          <rect x="15" y="7" width="1" height="1" fill={P.ivory} />
-          <rect x="11" y="28" width="1" height="1" fill={P.ivory} />
-          <rect x="15" y="28" width="1" height="1" fill={P.ivory} />
-          <rect x="3" y="16" width="1" height="1" fill={P.ivory} />
-          <rect x="3" y="19" width="1" height="1" fill={P.ivory} />
-          <rect x="23" y="16" width="1" height="1" fill={P.ivory} />
-          <rect x="23" y="19" width="1" height="1" fill={P.ivory} />
+          {/* Crisp petal notches */}
+          <rect x="9" y="5" width="1" height="1" fill={P.ivory} />
+          <rect x="12" y="5" width="1" height="1" fill={P.ivory} />
+          <rect x="9" y="22" width="1" height="1" fill={P.ivory} />
+          <rect x="12" y="22" width="1" height="1" fill={P.ivory} />
+          <rect x="2" y="13" width="1" height="2" fill={P.ivory} />
+          <rect x="19" y="13" width="1" height="2" fill={P.ivory} />
 
           {/* Ivory flower ring interior */}
-          <rect x="9" y="9" width="9" height="18" fill={P.ivory} />
-          <rect x="7" y="10" width="13" height="16" fill={P.ivory} />
-          <rect x="6" y="11" width="15" height="14" fill={P.ivory} />
-          <rect x="5" y="13" width="17" height="10" fill={P.ivory} />
+          <rect x="7" y="7" width="8" height="14" fill={P.ivory} />
+          <rect x="5" y="8" width="12" height="12" fill={P.ivory} />
+          <rect x="4" y="10" width="14" height="8" fill={P.ivory} />
 
-          {/* Green petal spokes radiating from blue ring */}
-          <rect x="13" y="8" width="1" height="3" fill={P.green} />
-          <rect x="13" y="25" width="1" height="3" fill={P.green} />
-          <rect x="4" y="17" width="3" height="2" fill={P.green} />
-          <rect x="20" y="17" width="3" height="2" fill={P.green} />
-          <rect x="7" y="11" width="2" height="2" fill={P.green} />
-          <rect x="18" y="11" width="2" height="2" fill={P.green} />
-          <rect x="7" y="23" width="2" height="2" fill={P.green} />
-          <rect x="18" y="23" width="2" height="2" fill={P.green} />
+          {/* Green petal spokes */}
+          <rect x="10" y="6" width="2" height="2" fill={P.green} />
+          <rect x="10" y="20" width="2" height="2" fill={P.green} />
+          <rect x="3" y="13" width="2" height="2" fill={P.green} />
+          <rect x="17" y="13" width="2" height="2" fill={P.green} />
+          <rect x="5" y="9" width="2" height="2" fill={P.green} />
+          <rect x="15" y="9" width="2" height="2" fill={P.green} />
+          <rect x="5" y="17" width="2" height="2" fill={P.green} />
+          <rect x="15" y="17" width="2" height="2" fill={P.green} />
 
           {/* Bold cobalt blue middle ring */}
-          <rect x="10" y="11" width="7" height="14" fill={P.blue} />
-          <rect x="8" y="12" width="11" height="12" fill={P.blue} />
-          <rect x="7" y="14" width="13" height="8" fill={P.blue} />
-          <rect x="10" y="24" width="7" height="1" fill={P.blueDark} />
+          <rect x="8" y="8" width="6" height="12" fill={P.blue} />
+          <rect x="6" y="9" width="10" height="10" fill={P.blue} />
+          <rect x="5" y="11" width="12" height="6" fill={P.blue} />
+          <rect x="8" y="19" width="6" height="1" fill={P.blueDark} />
 
-          {/* Crisp ivory separator ring */}
-          <rect x="10" y="12" width="7" height="12" fill={P.ivory} />
-          <rect x="9" y="13" width="9" height="10" fill={P.ivory} />
-          <rect x="8" y="15" width="11" height="6" fill={P.ivory} />
+          {/* Crisp ivory inner separator */}
+          <rect x="8" y="9" width="6" height="10" fill={P.ivory} />
+          <rect x="7" y="10" width="8" height="8" fill={P.ivory} />
+          <rect x="6" y="12" width="10" height="4" fill={P.ivory} />
 
-          {/* Crimson red center medallion with classic ivory T/dome carving */}
-          <rect x="11" y="13" width="5" height="10" fill={P.red} />
-          <rect x="10" y="14" width="7" height="8" fill={P.red} />
-          <rect x="9" y="15" width="9" height="6" fill={P.red} />
-          {/* Ivory inner carving (top crescent + bottom-left & bottom-right windows) */}
-          <rect x="11" y="14" width="5" height="3" fill={P.ivory} />
-          <rect x="12" y="15" width="3" height="1" fill={P.red} />
-          <rect x="10" y="18" width="3" height="3" fill={P.ivory} />
-          <rect x="14" y="18" width="3" height="3" fill={P.ivory} />
-          <rect x="11" y="19" width="1" height="1" fill={P.red} />
-          <rect x="15" y="19" width="1" height="1" fill={P.red} />
+          {/* Clean bold crimson red center medallion (NO 品字!) */}
+          <rect x="9" y="10" width="4" height="8" fill={P.red} />
+          <rect x="8" y="11" width="6" height="6" fill={P.red} />
+          <rect x="7" y="12" width="8" height="4" fill={P.red} />
+          <rect x="9" y="17" width="4" height="1" fill={P.redDark} />
+          {/* Clean specular ivory core */}
+          <rect x="10" y="13" width="2" height="2" fill={P.ivory} />
         </svg>
       );
 
     case 'mj_tong_3':
       return (
-        <svg viewBox="0 0 27 36" className="mj-tile-svg" shapeRendering="crispEdges">
-          <PixelPin x={2} y={4} ring={P.blue} dark={P.blueDark} />
-          <PixelPin x={10} y={14} ring={P.red} dark={P.redDark} />
-          <PixelPin x={18} y={24} ring={P.green} dark={P.greenDark} />
+        <svg viewBox="0 0 22 28" className="mj-tile-svg" shapeRendering="crispEdges">
+          <PixelPin x={2} y={3} ring={P.blue} dark={P.blueDark} />
+          <PixelPin x={8} y={11} ring={P.red} dark={P.redDark} />
+          <PixelPin x={14} y={19} ring={P.green} dark={P.greenDark} />
         </svg>
       );
 
     case 'mj_tong_4':
       return (
-        <svg viewBox="0 0 27 36" className="mj-tile-svg" shapeRendering="crispEdges">
-          <PixelPin x={5} y={7} ring={P.blue} dark={P.blueDark} />
-          <PixelPin x={15} y={7} ring={P.green} dark={P.greenDark} />
-          <PixelPin x={5} y={22} ring={P.green} dark={P.greenDark} />
-          <PixelPin x={15} y={22} ring={P.blue} dark={P.blueDark} />
+        <svg viewBox="0 0 22 28" className="mj-tile-svg" shapeRendering="crispEdges">
+          <PixelPin x={3} y={5} ring={P.blue} dark={P.blueDark} />
+          <PixelPin x={13} y={5} ring={P.green} dark={P.greenDark} />
+          <PixelPin x={3} y={17} ring={P.green} dark={P.greenDark} />
+          <PixelPin x={13} y={17} ring={P.blue} dark={P.blueDark} />
         </svg>
       );
 
     case 'mj_tong_5':
       return (
-        <svg viewBox="0 0 27 36" className="mj-tile-svg" shapeRendering="crispEdges">
-          <PixelPin x={3} y={5} ring={P.blue} dark={P.blueDark} />
-          <PixelPin x={17} y={5} ring={P.green} dark={P.greenDark} />
-          <PixelPin x={10} y={14} ring={P.red} dark={P.redDark} />
-          <PixelPin x={3} y={24} ring={P.green} dark={P.greenDark} />
-          <PixelPin x={17} y={24} ring={P.blue} dark={P.blueDark} />
+        <svg viewBox="0 0 22 28" className="mj-tile-svg" shapeRendering="crispEdges">
+          <PixelPin x={2} y={3} ring={P.blue} dark={P.blueDark} />
+          <PixelPin x={14} y={3} ring={P.green} dark={P.greenDark} />
+          <PixelPin x={8} y={11} ring={P.red} dark={P.redDark} />
+          <PixelPin x={2} y={19} ring={P.green} dark={P.greenDark} />
+          <PixelPin x={14} y={19} ring={P.blue} dark={P.blueDark} />
         </svg>
       );
 
     case 'mj_tong_7':
       return (
-        <svg viewBox="0 0 27 36" className="mj-tile-svg" shapeRendering="crispEdges">
-          <PixelPin x={2} y={3} ring={P.green} dark={P.greenDark} />
-          <PixelPin x={10} y={6} ring={P.green} dark={P.greenDark} />
-          <PixelPin x={18} y={9} ring={P.green} dark={P.greenDark} />
-          <PixelPin x={5} y={18} ring={P.red} dark={P.redDark} />
-          <PixelPin x={15} y={18} ring={P.red} dark={P.redDark} />
-          <PixelPin x={5} y={27} ring={P.red} dark={P.redDark} />
-          <PixelPin x={15} y={27} ring={P.red} dark={P.redDark} />
+        <svg viewBox="0 0 22 28" className="mj-tile-svg" shapeRendering="crispEdges">
+          <PixelPin x={1} y={2} ring={P.green} dark={P.greenDark} />
+          <PixelPin x={8} y={5} ring={P.green} dark={P.greenDark} />
+          <PixelPin x={15} y={8} ring={P.green} dark={P.greenDark} />
+          <PixelPin x={3} y={14} ring={P.red} dark={P.redDark} />
+          <PixelPin x={13} y={14} ring={P.red} dark={P.redDark} />
+          <PixelPin x={3} y={21} ring={P.red} dark={P.redDark} />
+          <PixelPin x={13} y={21} ring={P.red} dark={P.redDark} />
         </svg>
       );
 
     case 'mj_tong_9':
       return (
-        <svg viewBox="0 0 27 36" className="mj-tile-svg" shapeRendering="crispEdges">
-          {[2, 10, 18].map((x) => (
+        <svg viewBox="0 0 22 28" className="mj-tile-svg" shapeRendering="crispEdges">
+          {[1, 8, 15].map((x) => (
             <g key={x}>
-              <PixelPin x={x} y={4} ring={P.blue} dark={P.blueDark} />
-              <PixelPin x={x} y={14} ring={P.red} dark={P.redDark} />
-              <PixelPin x={x} y={24} ring={P.green} dark={P.greenDark} />
+              <PixelPin x={x} y={2} ring={P.blue} dark={P.blueDark} />
+              <PixelPin x={x} y={11} ring={P.red} dark={P.redDark} />
+              <PixelPin x={x} y={20} ring={P.green} dark={P.greenDark} />
             </g>
           ))}
         </svg>
       );
 
-    // ==================== 风牌 & 三元牌 (Pixel CJK + Unified Palette) ====================
+    // ==================== 风牌 & 三元牌 (Bold 2px-Stroke Arcade Pixel CJK) ====================
     case 'mj_east':
-      return <span className="mj-honor-char" style={{ color: P.ink }}>東</span>;
-    case 'mj_south':
-      return <span className="mj-honor-char" style={{ color: P.ink }}>南</span>;
-    case 'mj_west':
-      return <span className="mj-honor-char" style={{ color: P.ink }}>西</span>;
-    case 'mj_north':
-      return <span className="mj-honor-char" style={{ color: P.ink }}>北</span>;
-    case 'mj_zhong':
-      return <span className="mj-honor-char" style={{ color: P.red }}>中</span>;
-    case 'mj_fa':
-      return <span className="mj-honor-char" style={{ color: P.green }}>發</span>;
-    case 'mj_bai':
-      // 白板 (27x36 Crisp Pixel Cobalt Double Rounded Frame + 45° Beveled Inner Corners)
       return (
-        <svg viewBox="0 0 27 36" className="mj-tile-svg" shapeRendering="crispEdges">
-          {/* Outer rounded cobalt frame (2px thick, chamfered outer corners) */}
-          <rect x="6" y="4" width="15" height="2" fill={P.blue} />
-          <rect x="6" y="30" width="15" height="2" fill={P.blueDark} />
-          <rect x="4" y="6" width="2" height="24" fill={P.blue} />
-          <rect x="21" y="6" width="2" height="24" fill={P.blueDark} />
-          {/* Rounded outer corner connector pixels */}
-          <rect x="5" y="5" width="2" height="2" fill={P.blue} />
-          <rect x="20" y="5" width="2" height="2" fill={P.blue} />
-          <rect x="5" y="29" width="2" height="2" fill={P.blueDark} />
-          <rect x="20" y="29" width="2" height="2" fill={P.blueDark} />
+        <svg viewBox="0 0 22 28" className="mj-tile-svg" shapeRendering="crispEdges">
+          <rect x="4" y="5" width="14" height="2" fill={P.ink} />
+          <rect x="10" y="3" width="2" height="22" fill={P.ink} />
+          {/* 日 middle */}
+          <rect x="5" y="8" width="12" height="2" fill={P.ink} />
+          <rect x="5" y="12" width="12" height="1" fill={P.ink} />
+          <rect x="5" y="15" width="12" height="2" fill={P.ink} />
+          <rect x="5" y="8" width="2" height="9" fill={P.ink} />
+          <rect x="15" y="8" width="2" height="9" fill={P.ink} />
+          {/* Sweeping legs */}
+          <rect x="7" y="18" width="2" height="2" fill={P.ink} />
+          <rect x="5" y="20" width="2" height="2" fill={P.ink} />
+          <rect x="3" y="22" width="2" height="2" fill={P.ink} />
+          <rect x="13" y="18" width="2" height="2" fill={P.ink} />
+          <rect x="15" y="20" width="2" height="2" fill={P.ink} />
+          <rect x="17" y="22" width="2" height="2" fill={P.ink} />
+        </svg>
+      );
 
-          {/* Inner nested cobalt frame (1px thick, crisp 1px ivory channel from outer) */}
-          <rect x="7" y="7" width="13" height="1" fill={P.blue} />
-          <rect x="7" y="28" width="13" height="1" fill={P.blueDark} />
-          <rect x="7" y="7" width="1" height="22" fill={P.blue} />
-          <rect x="19" y="7" width="1" height="22" fill={P.blueDark} />
+    case 'mj_south':
+      return (
+        <svg viewBox="0 0 22 28" className="mj-tile-svg" shapeRendering="crispEdges">
+          <rect x="4" y="5" width="14" height="2" fill={P.ink} />
+          <rect x="10" y="3" width="2" height="7" fill={P.ink} />
+          {/* Outer enclosure */}
+          <rect x="4" y="9" width="14" height="2" fill={P.ink} />
+          <rect x="4" y="9" width="2" height="16" fill={P.ink} />
+          <rect x="16" y="9" width="2" height="16" fill={P.ink} />
+          <rect x="14" y="23" width="3" height="2" fill={P.ink} />
+          {/* Inner 羊/干 */}
+          <rect x="7" y="11" width="2" height="2" fill={P.ink} />
+          <rect x="13" y="11" width="2" height="2" fill={P.ink} />
+          <rect x="7" y="14" width="8" height="2" fill={P.ink} />
+          <rect x="7" y="18" width="8" height="2" fill={P.ink} />
+          <rect x="10" y="14" width="2" height="10" fill={P.ink} />
+        </svg>
+      );
 
-          {/* 4 classic 45-degree beveled inner corner chamfers */}
-          {/* Top-left */}
-          <rect x="10" y="8" width="1" height="1" fill={P.blue} />
-          <rect x="9" y="9" width="1" height="1" fill={P.blue} />
-          <rect x="8" y="10" width="1" height="1" fill={P.blue} />
-          {/* Top-right */}
-          <rect x="16" y="8" width="1" height="1" fill={P.blue} />
-          <rect x="17" y="9" width="1" height="1" fill={P.blue} />
-          <rect x="18" y="10" width="1" height="1" fill={P.blue} />
-          {/* Bottom-left */}
-          <rect x="8" y="25" width="1" height="1" fill={P.blueDark} />
-          <rect x="9" y="26" width="1" height="1" fill={P.blueDark} />
-          <rect x="10" y="27" width="1" height="1" fill={P.blueDark} />
-          {/* Bottom-right */}
-          <rect x="18" y="25" width="1" height="1" fill={P.blueDark} />
-          <rect x="17" y="26" width="1" height="1" fill={P.blueDark} />
-          <rect x="16" y="27" width="1" height="1" fill={P.blueDark} />
+    case 'mj_west':
+      return (
+        <svg viewBox="0 0 22 28" className="mj-tile-svg" shapeRendering="crispEdges">
+          <rect x="3" y="5" width="16" height="2" fill={P.ink} />
+          {/* Outer box */}
+          <rect x="4" y="10" width="14" height="2" fill={P.ink} />
+          <rect x="4" y="21" width="14" height="2" fill={P.ink} />
+          <rect x="4" y="10" width="2" height="13" fill={P.ink} />
+          <rect x="16" y="10" width="2" height="13" fill={P.ink} />
+          {/* Inner legs */}
+          <rect x="8" y="6" width="2" height="10" fill={P.ink} />
+          <rect x="7" y="15" width="2" height="3" fill={P.ink} />
+          <rect x="12" y="6" width="2" height="11" fill={P.ink} />
+          <rect x="13" y="16" width="3" height="2" fill={P.ink} />
+        </svg>
+      );
+
+    case 'mj_north':
+      return (
+        <svg viewBox="0 0 22 28" className="mj-tile-svg" shapeRendering="crispEdges">
+          {/* Left half */}
+          <rect x="8" y="4" width="2" height="19" fill={P.ink} />
+          <rect x="4" y="10" width="5" height="2" fill={P.ink} />
+          <rect x="4" y="19" width="3" height="2" fill={P.ink} />
+          <rect x="6" y="18" width="3" height="2" fill={P.ink} />
+          {/* Right half */}
+          <rect x="12" y="4" width="2" height="19" fill={P.ink} />
+          <rect x="13" y="10" width="5" height="2" fill={P.ink} />
+          <rect x="13" y="21" width="6" height="2" fill={P.ink} />
+          <rect x="17" y="18" width="2" height="4" fill={P.ink} />
+        </svg>
+      );
+
+    case 'mj_zhong':
+      return (
+        <svg viewBox="0 0 22 28" className="mj-tile-svg" shapeRendering="crispEdges">
+          {/* Crimson outer box */}
+          <rect x="4" y="8" width="14" height="2" fill={P.red} />
+          <rect x="4" y="16" width="14" height="2" fill={P.redDark} />
+          <rect x="4" y="8" width="2" height="10" fill={P.red} />
+          <rect x="16" y="8" width="2" height="10" fill={P.redDark} />
+          {/* Bold vertical shaft */}
+          <rect x="10" y="3" width="2" height="22" fill={P.red} />
+          <rect x="11" y="18" width="1" height="7" fill={P.redDark} />
+        </svg>
+      );
+
+    case 'mj_fa':
+      return (
+        <svg viewBox="0 0 22 28" className="mj-tile-svg" shapeRendering="crispEdges">
+          {/* Top 癶 canopy */}
+          <rect x="6" y="4" width="4" height="2" fill={P.green} />
+          <rect x="4" y="6" width="3" height="2" fill={P.green} />
+          <rect x="2" y="8" width="3" height="2" fill={P.greenDark} />
+          <rect x="12" y="4" width="4" height="2" fill={P.green} />
+          <rect x="15" y="6" width="3" height="2" fill={P.green} />
+          <rect x="17" y="8" width="3" height="2" fill={P.greenDark} />
+          <rect x="8" y="7" width="2" height="2" fill={P.green} />
+          <rect x="12" y="7" width="2" height="2" fill={P.green} />
+          {/* Bottom-left 弓 */}
+          <rect x="4" y="11" width="6" height="2" fill={P.green} />
+          <rect x="8" y="12" width="2" height="4" fill={P.green} />
+          <rect x="4" y="15" width="6" height="2" fill={P.green} />
+          <rect x="4" y="16" width="2" height="4" fill={P.green} />
+          <rect x="4" y="19" width="6" height="2" fill={P.green} />
+          <rect x="8" y="20" width="2" height="5" fill={P.greenDark} />
+          <rect x="6" y="23" width="3" height="2" fill={P.greenDark} />
+          {/* Bottom-right 殳 */}
+          <rect x="12" y="11" width="5" height="2" fill={P.green} />
+          <rect x="12" y="12" width="2" height="4" fill={P.green} />
+          <rect x="15" y="12" width="2" height="4" fill={P.green} />
+          <rect x="16" y="15" width="3" height="1" fill={P.greenDark} />
+          <rect x="12" y="17" width="6" height="2" fill={P.green} />
+          <rect x="15" y="18" width="2" height="3" fill={P.green} />
+          <rect x="13" y="20" width="2" height="2" fill={P.greenDark} />
+          <rect x="11" y="22" width="3" height="3" fill={P.greenDark} />
+          <rect x="15" y="22" width="4" height="3" fill={P.greenDark} />
+        </svg>
+      );
+
+    case 'mj_bai':
+      // 白板 (22x28 Bold Cobalt Double Rounded Frame + 45° Beveled Inner Corners)
+      return (
+        <svg viewBox="0 0 22 28" className="mj-tile-svg" shapeRendering="crispEdges">
+          {/* Outer rounded cobalt frame (2px thick) */}
+          <rect x="4" y="2" width="14" height="2" fill={P.blue} />
+          <rect x="4" y="24" width="14" height="2" fill={P.blueDark} />
+          <rect x="2" y="4" width="2" height="20" fill={P.blue} />
+          <rect x="18" y="4" width="2" height="20" fill={P.blueDark} />
+          {/* Outer rounded corner connectors */}
+          <rect x="3" y="3" width="2" height="2" fill={P.blue} />
+          <rect x="17" y="3" width="2" height="2" fill={P.blue} />
+          <rect x="3" y="23" width="2" height="2" fill={P.blueDark} />
+          <rect x="17" y="23" width="2" height="2" fill={P.blueDark} />
+
+          {/* Inner nested frame (1px thick, crisp 1px ivory channel from outer) */}
+          <rect x="5" y="5" width="12" height="1" fill={P.blue} />
+          <rect x="5" y="22" width="12" height="1" fill={P.blueDark} />
+          <rect x="5" y="5" width="1" height="18" fill={P.blue} />
+          <rect x="16" y="5" width="1" height="18" fill={P.blueDark} />
+
+          {/* 4 classic 45-degree beveled inner corners */}
+          <rect x="7" y="6" width="1" height="1" fill={P.blue} />
+          <rect x="6" y="7" width="1" height="1" fill={P.blue} />
+          <rect x="14" y="6" width="1" height="1" fill={P.blue} />
+          <rect x="15" y="7" width="1" height="1" fill={P.blue} />
+          <rect x="6" y="20" width="1" height="1" fill={P.blueDark} />
+          <rect x="7" y="21" width="1" height="1" fill={P.blueDark} />
+          <rect x="15" y="20" width="1" height="1" fill={P.blueDark} />
+          <rect x="14" y="21" width="1" height="1" fill={P.blueDark} />
         </svg>
       );
 

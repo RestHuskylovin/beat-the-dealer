@@ -7349,9 +7349,9 @@ body {
     0 0 14px rgba(52, 211, 153, 0.52) !important;
 }
 
-/* Tactile Ivory Pixel Mahjong Tile Face (Authentic centered artwork, ZERO corner text!) */
+/* Tactile 3D Ivory & Jade-Backed Pixel Mahjong Tile (NO nested inner border fighting the rarity frame!) */
 .mj-tile-face {
-  padding: 5px;
+  padding: 6px 6px 6px 6px;
   display: flex;
   align-items: stretch;
   justify-content: stretch;
@@ -7360,35 +7360,40 @@ body {
 .mj-tile-inner {
   width: 100%;
   height: 100%;
-  border-radius: 3px;
-  background: linear-gradient(180deg, #fbf5e6 0%, #e4d5b7 100%);
-  border: 2px solid #19874c;
-  box-shadow: inset 0 -2px 0 rgba(15, 79, 60, 0.35);
+  border-radius: 2px;
+  background: linear-gradient(180deg, #fffdf5 0%, #fbf5e6 70%, #ebe0c4 100%);
+  /* Chunky 3D jade backing lip at the bottom ONLY — gives weighty Mahjong tile depth without nested side borders! */
+  border-bottom: 5px solid #19874c;
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.92),
+    inset 0 -2px 0 #38b764;
   position: relative;
   display: flex;
   align-items: center;
   justify-content: center;
   overflow: hidden;
-  padding: 2px;
+  padding: 2px 2px 3px 2px;
 }
 
 .mj-tile-face.mj-gold .mj-tile-inner {
   background: linear-gradient(180deg, #fef9c3 0%, #fde68a 100%);
-  border-color: #d97706;
-  box-shadow: inset 0 -2px 0 rgba(180, 83, 9, 0.35);
+  border-bottom-color: #b45309;
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.7), inset 0 -2px 0 #f59e0b;
 }
 
 .mj-tile-face.mj-mythic .mj-tile-inner {
   background: linear-gradient(160deg, #1e1b4b 0%, #0f172a 55%, #134e4a 100%);
-  border-color: #34d399;
-  box-shadow: inset 0 0 12px rgba(52, 211, 153, 0.45);
+  border-bottom-color: #19874c;
+  box-shadow: inset 0 0 12px rgba(56, 183, 100, 0.45);
 }
 
 .mj-tile-svg {
-  width: 94%;
-  height: 94%;
+  width: 96%;
+  height: 96%;
   display: block;
   image-rendering: pixelated;
+  /* Subtle recessed carved-tile (阴刻) relief against the warm ivory surface */
+  filter: drop-shadow(0 1px 0 rgba(255, 255, 255, 0.9));
 }
 
 /* Standard Wan Tile: Crisp Pixel CJK (Top ink numeral + Bottom crimson 萬) */
