@@ -1419,9 +1419,9 @@ body {
 }
 
 .board-slot.active-step {
-  transform: translateZ(16px) scale(1.08) translateY(-4px);
+  transform: translateZ(2px);
   box-shadow: 0 0 26px rgba(251, 191, 36, 0.85), inset 0 0 16px rgba(255, 255, 255, 0.35) !important;
-  z-index: 24;
+  z-index: 10;
   border-color: #fff !important;
 }
 
@@ -4029,7 +4029,6 @@ body {
 /* Amplify the Mythic 3D Hologram while its slot is actively triggering! */
 .board-slot.active-step.mythic-glow:not(.mask-mimicking):not(.cat-triggering) .holo-float-unit {
   filter: drop-shadow(0 0 12px rgba(254, 240, 138, 0.95)) drop-shadow(0 0 22px rgba(244, 114, 182, 0.85)) brightness(1.3);
-  transform: translateX(-50%) translateY(-10px) translateZ(26px) rotateX(-27deg) scale(1.24) !important;
 }
 
 /* Lucky Cat directly animates its own original floating hologram — 100% zero swap, zero flicker! */
