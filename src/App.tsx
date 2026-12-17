@@ -8,6 +8,7 @@ import { PixelIcon, PixelIconName } from './components/PixelIcon';
 import { PokerCardFace } from './components/PokerCard';
 import { RichDesc } from './components/RichDesc';
 import { SpectatorCrowd } from './components/SpectatorCrowd';
+import { TitleHub } from './components/TitleHub';
 import { BOSS_STAGES, CARD_MAP, STAGE1_CARDS } from './data/cards';
 import { computeDexBonuses, getSuitDexProgress } from './data/dexMilestones';
 import { rollStickerChoices, STICKER_MAP, STICKER_REWARD_STAGES } from './data/stickers';
@@ -30,7 +31,7 @@ import { formatNumber, RARITY_META, SUIT_META } from './utils/format';
 import { soundFX } from './utils/sound';
 
 const SAVE_KEY = 'beat_the_dealer_onepunch_v2';
-const APP_VERSION = 'v0.19.1';
+const APP_VERSION = 'v0.20.0';
 
 interface SaveState {
   owned: Record<string, OwnedCard>;
@@ -43,6 +44,7 @@ interface SaveState {
   talents: Record<string, number>;
   bossStageIdx: number;
   maxStageIdxReached: number;
+  stage1Cleared?: boolean;
   punchesLeft: number;
   bestDamage: number;
   runBestDamage: number;
@@ -235,6 +237,7 @@ function getSlotCenterPct(idx: number): { x: string; y: string } {
 }
 
 export default function App() {
+  const [screen, setScreen] = useState<'hub' | 'game'>('hub');
   const [save, setSave] = useState<SaveState>(loadSave);
   const [activeTab, setActiveTab] = useState<'packs' | 'collection' | 'talents'>('packs');
   const [drawerOpen, setDrawerOpen] = useState(false);
@@ -954,7 +957,10 @@ export default function App() {
         const nextWagerChoices = isFinalClear ? [] : rollWagerChoicesForStage(nextIdx);
         const stageTid = window.setTimeout(() => {
           setSelectedNextWagerId(null);
-          if (isFinalClear) setRunCleared(true);
+          if (isFinalClear) {
+            setRunCleared(true);
+            setSave((prev) => ({ ...prev, stage1Cleared: true }));
+          }
           setStageUpEvent({
             clearedName: currentBoss.name,
             nextName: isFinalClear ? '第一关：街头扑克局' : nextBoss.name,
@@ -1710,6 +1716,35 @@ export default function App() {
 
   return (
     <div className={`app-shell casino-room font-scale-${fontScale} ${cardDrag?.active ? 'is-dragging-card' : ''}`}>
+      {screen === 'hub' ? (
+        <TitleHub
+          appVersion={APP_VERSION}
+          stage1Progress={{
+            bossStageIdx: save.bossStageIdx,
+            hasActiveRun: save.bossStageIdx > 0 || save.totalRuns > 0 || Object.keys(save.owned).length > 3,
+            runFailed: save.runFailed,
+            unlockedDexCount: save.unlockedDex.length,
+            totalDexCount: STAGE1_CARDS.length,
+            bestDamage: save.bestDamage,
+            dust: save.dust,
+            cleared: Boolean(save.stage1Cleared),
+          }}
+          onContinueStage1={() => {
+            soundFX.warmUp();
+            if (save.runFailed || runCleared) {
+              startNewRoguelikeRun();
+            }
+            setScreen('game');
+          }}
+          onStartFreshStage1={() => {
+            soundFX.warmUp();
+            startNewRoguelikeRun();
+            setScreen('game');
+          }}
+          onOpenSettings={() => setSettingsOpen((o) => !o)}
+        />
+      ) : (
+        <>
       {/* Overhead Hanging Lamp Spotlight & Room Vignette */}
       <div className={`room-spotlight ${arenaShakeTier > 0 ? 'lamp-sway' : ''}`} />
       <div className="room-vignette" />
@@ -1717,6 +1752,17 @@ export default function App() {
       {/* Top Bar */}
       <header className="topbar">
         <div className="brand">
+          <button
+            className="hub-back-btn"
+            onClick={() => {
+              setDrawerOpen(false);
+              setHoveredCard(null);
+              setScreen('hub');
+            }}
+            title="返回选关大厅（当前牌局自动存档）"
+          >
+            大厅
+          </button>
           <span className="stage-pill">第一关：街头扑克局</span>
           <span className="version-pill">{APP_VERSION}</span>
         </div>
@@ -3303,8 +3349,10 @@ export default function App() {
           </div>
         );
       })()}
+        </>
+      )}
 
-      {/* Settings Popover anchored directly below top-right Settings button (smooth fade-in & fade-out!) */}
+      {/* Settings Popover anchored directly below top-right Settings button (shared across Hub & Game!) */}
       {settingsOpen && (
         <div
           className="settings-dismiss-layer"
@@ -3413,13 +3461,15 @@ export default function App() {
       </div>
 
       {/* Discreet Bottom-Right Dev/GM Unlock Button */}
-      <button
-        className="dev-unlock-btn"
-        onClick={triggerDevUnlockAll}
-        title="开发者测试入口"
-      >
-        🔧
-      </button>
+      {screen === 'game' && (
+        <button
+          className="dev-unlock-btn"
+          onClick={triggerDevUnlockAll}
+          title="开发者测试入口"
+        >
+          🔧
+        </button>
+      )}
 
       {/* Physical Held Card Floating Under Cursor/Finger (Full-opacity real card + velocity tilt + deep shadow!) */}
       {cardDrag?.active && CARD_MAP[cardDrag.cardId] && (() => {
