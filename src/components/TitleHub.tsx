@@ -43,8 +43,8 @@ const VENUES: VenueConfig[] = [
     accent: '#2dd4bf',
     bgGradient: 'radial-gradient(ellipse at 50% 18%, #103b38 0%, #0a1f24 52%, #050a0f 100%)',
     spotlightColor: 'rgba(248, 113, 113, 0.16)',
-    playable: false,
-    cardCountLabel: '筹备中 · 麻将卡池',
+    playable: true,
+    cardCountLabel: '32 张麻将牌',
   },
   {
     id: 'dice',
@@ -361,28 +361,35 @@ function drawPixelStar(ctx: CanvasRenderingContext2D, variant: number) {
   ctx.fillRect(-2, -2, 4, 4);
 }
 
+interface VenueProgressInfo {
+  bossStageIdx: number;
+  hasActiveRun: boolean;
+  runFailed: boolean;
+  unlockedDexCount: number;
+  totalDexCount: number;
+  bestDamage: number;
+  cleared: boolean;
+}
+
 interface TitleHubProps {
   appVersion: string;
-  stage1Progress: {
-    bossStageIdx: number;
-    hasActiveRun: boolean;
-    runFailed: boolean;
-    unlockedDexCount: number;
-    totalDexCount: number;
-    bestDamage: number;
-    dust: number;
-    cleared: boolean;
-  };
+  stage1Progress: VenueProgressInfo & { dust: number };
+  stage2Progress: VenueProgressInfo;
   onContinueStage1: () => void;
   onStartFreshStage1: () => void;
+  onContinueStage2: () => void;
+  onStartFreshStage2: () => void;
   onOpenSettings: () => void;
 }
 
 export const TitleHub: React.FC<TitleHubProps> = ({
   appVersion,
   stage1Progress,
+  stage2Progress,
   onContinueStage1,
   onStartFreshStage1,
+  onContinueStage2,
+  onStartFreshStage2,
   onOpenSettings,
 }) => {
   const [selectedIdx, setSelectedIdx] = useState<number>(0);
@@ -607,14 +614,14 @@ export const TitleHub: React.FC<TitleHubProps> = ({
               <span
                 className={`hub-venue-status-pill ${
                   selectedVenue.playable
-                    ? stage1Progress.cleared
+                    ? (selectedVenue.id === 'mahjong' ? stage2Progress.cleared : stage1Progress.cleared)
                       ? 'cleared'
                       : 'open'
                     : 'locked'
                 }`}
               >
                 {selectedVenue.playable
-                  ? stage1Progress.cleared
+                  ? (selectedVenue.id === 'mahjong' ? stage2Progress.cleared : stage1Progress.cleared)
                     ? '已制霸'
                     : '已开放'
                   : '即将开放'}
@@ -633,13 +640,16 @@ export const TitleHub: React.FC<TitleHubProps> = ({
                 <strong>
                   {selectedVenue.id === 'poker'
                     ? `${stage1Progress.unlockedDexCount} / ${stage1Progress.totalDexCount}`
-                    : '—'}
+                    : selectedVenue.id === 'mahjong'
+                      ? `${stage2Progress.unlockedDexCount} / ${stage2Progress.totalDexCount}`
+                      : '—'}
                 </strong>
               </div>
               <div className="hub-stat-cell">
                 <span className="hub-stat-label">最高一拳</span>
                 <strong>
-                  {selectedVenue.id === 'poker' && stage1Progress.bestDamage > 0
+                  {(selectedVenue.id === 'poker' || selectedVenue.id === 'mahjong') &&
+                  stage1Progress.bestDamage > 0
                     ? formatNumber(stage1Progress.bestDamage)
                     : '—'}
                 </strong>
@@ -647,7 +657,7 @@ export const TitleHub: React.FC<TitleHubProps> = ({
             </div>
 
             <div className="hub-venue-actions">
-              {selectedVenue.playable ? (
+              {selectedVenue.id === 'poker' ? (
                 stage1Progress.hasActiveRun && !stage1Progress.runFailed ? (
                   <>
                     <button className="fight-btn hub-play-btn" onClick={onContinueStage1}>
@@ -660,6 +670,21 @@ export const TitleHub: React.FC<TitleHubProps> = ({
                 ) : (
                   <button className="fight-btn hub-play-btn" onClick={onContinueStage1}>
                     <PixelIcon name="fist" size={17} /> 进入街头扑克局
+                  </button>
+                )
+              ) : selectedVenue.id === 'mahjong' ? (
+                stage2Progress.hasActiveRun && !stage2Progress.runFailed ? (
+                  <>
+                    <button className="fight-btn hub-play-btn" onClick={onContinueStage2}>
+                      <PixelIcon name="fist" size={17} /> 继续雀局（第 {stage2Progress.bossStageIdx + 1} / 8 关）
+                    </button>
+                    <button className="hub-secondary-btn" onClick={onStartFreshStage2}>
+                      重新开局
+                    </button>
+                  </>
+                ) : (
+                  <button className="fight-btn hub-play-btn" onClick={onContinueStage2}>
+                    <PixelIcon name="fist" size={17} /> 进入东方雀神馆
                   </button>
                 )
               ) : (

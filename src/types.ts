@@ -2,6 +2,10 @@ export type Rarity = 'common' | 'uncommon' | 'rare' | 'epic' | 'legendary' | 'my
 
 export type Suit = 'spade' | 'heart' | 'diamond' | 'club' | 'joker';
 
+export type MahjongSuit = 'wan' | 'tiao' | 'tong' | 'zi';
+
+export type VenueKey = 'poker' | 'mahjong';
+
 export type CardRole = 'damage' | 'buff' | 'engine' | 'mascot' | 'mythic';
 
 export type PackTier = 'basic' | 'gold' | 'mythic';
@@ -12,7 +16,13 @@ export type StickerId =
   | 'spotlight_crit'
   | 'wild_suit'
   | 'siphon_right'
-  | 'charge_base';
+  | 'charge_base'
+  | 'mj_dora'
+  | 'mj_dealer'
+  | 'mj_kong'
+  | 'mj_wild'
+  | 'mj_riichi'
+  | 'mj_wind';
 
 export interface StickerDef {
   id: StickerId;
@@ -64,6 +74,8 @@ export interface CardDef {
   id: string;
   name: string;
   suit: Suit;
+  mjSuit?: MahjongSuit;
+  venue?: VenueKey;
   rarity: Rarity;
   role: CardRole;
   symbol: string;

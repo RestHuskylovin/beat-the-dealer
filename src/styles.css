@@ -7316,3 +7316,129 @@ body {
     font-size: 10px;
   }
 }
+
+/* ============================================================================
+   STAGE 2: 东方雀神馆 (MAHJONG HALL THEME & PIXEL MAHJONG TILE FACES — v0.21.0)
+   ============================================================================ */
+.app-shell.venue-mahjong {
+  background: radial-gradient(ellipse at 50% 18%, #0e332f 0%, #071b1c 56%, #040a0e 100%);
+}
+
+.app-shell.venue-mahjong .poker-table-surface {
+  background: radial-gradient(ellipse at 50% 42%, #115e59 0%, #0d4a46 58%, #072f30 100%);
+  border-color: #b45309;
+  box-shadow:
+    inset 0 0 0 2px rgba(251, 191, 36, 0.45),
+    0 18px 36px rgba(0, 0, 0, 0.85);
+}
+
+.app-shell.venue-mahjong .table-felt-inlay {
+  border-color: rgba(253, 224, 71, 0.32);
+}
+
+.app-shell.venue-mahjong .table-watermark {
+  letter-spacing: 14px;
+  font-size: 42px;
+  color: rgba(253, 224, 71, 0.055);
+}
+
+/* Highlighted 3-Tile Meld Slots on Mahjong Board */
+.board-slot.mj-meld-lit {
+  box-shadow:
+    0 0 0 2px #34d399,
+    0 0 14px rgba(52, 211, 153, 0.52) !important;
+}
+
+/* Tactile Ivory Pixel Mahjong Tile Face */
+.mj-tile-face {
+  padding: 5px;
+  display: flex;
+  align-items: stretch;
+  justify-content: stretch;
+}
+
+.mj-tile-inner {
+  width: 100%;
+  height: 100%;
+  border-radius: 4px;
+  background: linear-gradient(180deg, #fffef5 0%, #f5f0dc 100%);
+  border: 1.5px solid #10b981;
+  box-shadow: inset 0 -2px 0 rgba(16, 185, 129, 0.35);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.mj-tile-face.mj-gold .mj-tile-inner {
+  background: linear-gradient(180deg, #fef9c3 0%, #fde68a 100%);
+  border-color: #d97706;
+  box-shadow: inset 0 -2px 0 rgba(180, 83, 9, 0.35);
+}
+
+.mj-tile-face.mj-mythic .mj-tile-inner {
+  background: linear-gradient(160deg, #1e1b4b 0%, #0f172a 55%, #134e4a 100%);
+  border-color: #34d399;
+  box-shadow: inset 0 0 12px rgba(52, 211, 153, 0.45);
+}
+
+.mj-corner-suit {
+  position: absolute;
+  top: 2px;
+  left: 4px;
+  font-size: 9px;
+  font-weight: 900;
+  line-height: 1;
+}
+
+.mj-center-stage {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 1;
+  width: 100%;
+}
+
+.mj-pixel-svg {
+  width: 30px;
+  height: 30px;
+  image-rendering: pixelated;
+  display: block;
+}
+
+.poker-face-lg .mj-pixel-svg {
+  width: 42px;
+  height: 42px;
+}
+
+.mj-center-glyph {
+  font-size: 20px;
+  font-weight: 900;
+  line-height: 1;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.4);
+}
+
+.mj-center-glyph.compact {
+  font-size: 13px;
+  letter-spacing: -0.5px;
+}
+
+.poker-face-lg .mj-center-glyph {
+  font-size: 26px;
+}
+
+.poker-face-lg .mj-center-glyph.compact {
+  font-size: 17px;
+}
+
+.mj-bottom-label {
+  position: absolute;
+  bottom: 2px;
+  right: 4px;
+  font-size: 8px;
+  font-weight: 900;
+  line-height: 1;
+  opacity: 0.85;
+}

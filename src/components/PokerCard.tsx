@@ -1,6 +1,7 @@
 import React from 'react';
 import { CardDef } from '../types';
 import { GoldIcon } from './GoldIcon';
+import { MahjongTileFace } from './MahjongTileFace';
 import { MythicHologram } from './MythicHologram';
 
 interface PokerCardProps {
@@ -33,6 +34,10 @@ function getCardRank(symbol: string): string {
  * - Mythic (Rainbow): NO corners; lower-center suit + floating 3D upright pixel hologram above!
  */
 export const PokerCardFace: React.FC<PokerCardProps> = ({ def, size = 'md' }) => {
+  if (def.venue === 'mahjong') {
+    return <MahjongTileFace def={def} size={size} />;
+  }
+
   if (def.rarity === 'mythic') {
     return (
       <div className={`poker-face-root poker-face-${size} pf-mythic-layout`}>

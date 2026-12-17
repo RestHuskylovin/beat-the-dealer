@@ -11,6 +11,12 @@ import { SpectatorCrowd } from './components/SpectatorCrowd';
 import { TitleHub } from './components/TitleHub';
 import { BOSS_STAGES, CARD_MAP, STAGE1_CARDS } from './data/cards';
 import { computeDexBonuses, getSuitDexProgress } from './data/dexMilestones';
+import {
+  STAGE2_BOSSES,
+  STAGE2_CARDS,
+  STAGE2_STARTER_BOARD,
+  STAGE2_STARTER_OWNED,
+} from './data/mahjong';
 import { rollStickerChoices, STICKER_MAP, STICKER_REWARD_STAGES } from './data/stickers';
 import { getTalentCost, getUnlockedSlotIndices, TALENTS } from './data/talents';
 import {
@@ -22,20 +28,36 @@ import {
 import {
   buildOnePunchPlan,
   computePacksFromDamage,
-  evaluatePokerSynergy,
+  evaluateMahjongMelds,
+  evaluateVenueSynergy,
   getEffectiveBoardForWager,
   rollCardFromPack,
 } from './engine/gameLogic';
-import { FloatingText, OwnedCard, PackTier, PulledResult, Rarity, StickerId, WagerId } from './types';
+import { FloatingText, OwnedCard, PackTier, PulledResult, Rarity, StickerId, VenueKey, WagerId } from './types';
 import { formatNumber, RARITY_META, SUIT_META } from './utils/format';
 import { soundFX } from './utils/sound';
 
 const SAVE_KEY = 'beat_the_dealer_onepunch_v2';
-const APP_VERSION = 'v0.20.1';
+const APP_VERSION = 'v0.21.0';
+
+interface VenueRunSnapshot {
+  owned: Record<string, OwnedCard>;
+  board: (string | null)[];
+  boardStickers: (StickerId | null)[];
+  activeWagerId: WagerId | null;
+  packs: { basic: number; gold: number; mythic: number };
+  bossStageIdx: number;
+  maxStageIdxReached: number;
+  punchesLeft: number;
+  runBestDamage: number;
+  runFailed: boolean;
+}
 
 interface SaveState {
+  activeVenue?: VenueKey;
   owned: Record<string, OwnedCard>;
   unlockedDex: string[];
+  unlockedDex2?: string[];
   board: (string | null)[];
   boardStickers: (StickerId | null)[];
   activeWagerId: WagerId | null;
@@ -45,6 +67,8 @@ interface SaveState {
   bossStageIdx: number;
   maxStageIdxReached: number;
   stage1Cleared?: boolean;
+  stage2Cleared?: boolean;
+  venueRuns?: Partial<Record<VenueKey, VenueRunSnapshot>>;
   punchesLeft: number;
   bestDamage: number;
   runBestDamage: number;
@@ -75,8 +99,10 @@ const STARTER_BOARD: (string | null)[] = [
 const EMPTY_STICKERS: (StickerId | null)[] = Array(9).fill(null);
 
 const INITIAL_SAVE: SaveState = {
+  activeVenue: 'poker',
   owned: { ...STARTER_OWNED },
   unlockedDex: ['spade_2', 'heart_3', 'club_4'],
+  unlockedDex2: ['mj_wan_1', 'mj_tiao_2', 'mj_tong_3'],
   board: [...STARTER_BOARD],
   boardStickers: [...EMPTY_STICKERS],
   activeWagerId: null,
@@ -85,6 +111,9 @@ const INITIAL_SAVE: SaveState = {
   talents: {},
   bossStageIdx: 0,
   maxStageIdxReached: 0,
+  stage1Cleared: false,
+  stage2Cleared: false,
+  venueRuns: {},
   punchesLeft: 3,
   bestDamage: 0,
   runBestDamage: 0,
@@ -543,6 +572,14 @@ export default function App() {
     [save.talents.unlock_slots]
   );
 
+  const activeVenue: VenueKey = save.activeVenue === 'mahjong' ? 'mahjong' : 'poker';
+  const venueCards = activeVenue === 'mahjong' ? STAGE2_CARDS : STAGE1_CARDS;
+  const venueBosses = activeVenue === 'mahjong' ? STAGE2_BOSSES : BOSS_STAGES;
+  const venueUnlockedDex = useMemo(
+    () => (activeVenue === 'mahjong' ? (save.unlockedDex2 ?? ['mj_wan_1', 'mj_tiao_2', 'mj_tong_3']) : save.unlockedDex),
+    [activeVenue, save.unlockedDex, save.unlockedDex2]
+  );
+
   const activeWager = save.activeWagerId ? WAGER_MAP[save.activeWagerId] ?? null : null;
 
   const maxPunches = activeWager?.maxPunchesOverride ?? 3 + (save.talents.extra_punches ?? 0);
@@ -552,12 +589,20 @@ export default function App() {
     [save.board, activeWager?.rule]
   );
 
-  const synergy = useMemo(
-    () => evaluatePokerSynergy(save.board, save.boardStickers, activeWager?.rule),
-    [save.board, save.boardStickers, activeWager?.rule]
+  const mjMeldInfo = useMemo(
+    () =>
+      activeVenue === 'mahjong'
+        ? evaluateMahjongMelds(save.board, save.boardStickers, activeWager?.rule)
+        : null,
+    [activeVenue, save.board, save.boardStickers, activeWager?.rule]
   );
 
-  const currentBoss = BOSS_STAGES[Math.min(save.bossStageIdx, BOSS_STAGES.length - 1)];
+  const synergy = useMemo(
+    () => evaluateVenueSynergy(activeVenue, save.board, save.boardStickers, activeWager?.rule),
+    [activeVenue, save.board, save.boardStickers, activeWager?.rule]
+  );
+
+  const currentBoss = venueBosses[Math.min(save.bossStageIdx, venueBosses.length - 1)];
   const bossSpeechLine = useMemo(() => {
     const raw = bossBrokenThisRun
       ? currentBoss.tauntBroken
@@ -586,8 +631,111 @@ export default function App() {
     timersRef.current.push(tid);
   };
 
-  const dexBonus = useMemo(() => computeDexBonuses(save.unlockedDex), [save.unlockedDex]);
-  const suitDexProgress = useMemo(() => getSuitDexProgress(save.unlockedDex), [save.unlockedDex]);
+  const dexBonus = useMemo(() => computeDexBonuses(venueUnlockedDex), [venueUnlockedDex]);
+  const suitDexProgress = useMemo(() => getSuitDexProgress(venueUnlockedDex), [venueUnlockedDex]);
+
+  const makeFreshRunForVenue = (
+    targetVenue: VenueKey,
+    talents: Record<string, number>,
+    extraBasic: number,
+    extraGold: number
+  ): VenueRunSnapshot => ({
+    owned: targetVenue === 'mahjong' ? { ...STAGE2_STARTER_OWNED } : { ...STARTER_OWNED },
+    board: targetVenue === 'mahjong' ? [...STAGE2_STARTER_BOARD] : [...STARTER_BOARD],
+    boardStickers: [...EMPTY_STICKERS],
+    activeWagerId: null,
+    packs: {
+      basic: 2 + extraBasic,
+      gold: extraGold,
+      mythic: 0,
+    },
+    bossStageIdx: 0,
+    maxStageIdxReached: 0,
+    punchesLeft: 3 + (talents.extra_punches ?? 0),
+    runBestDamage: 0,
+    runFailed: false,
+  });
+
+  const switchToVenue = (targetVenue: VenueKey, forceFresh = false) => {
+    timersRef.current.forEach((id) => window.clearTimeout(id));
+    timersRef.current = [];
+    packTimersRef.current.forEach((id) => window.clearTimeout(id));
+    packTimersRef.current = [];
+    setDefeatEvent(null);
+    setStageUpEvent(null);
+    setIsPunching(false);
+    setBossBrokenThisRun(false);
+    setRunCleared(false);
+    setLastPunchDamage(0);
+    setDispBase(0);
+    setDispMult(1);
+    setRevealCards(null);
+    setBulkShowcase(null);
+    setLastPulls([]);
+    setPullSummary(null);
+    setMultiSellMode(false);
+    setMultiSellIds([]);
+    setStickerPickChoices(null);
+    setPendingSticker(null);
+    setSelectedNextWagerId(null);
+    setSelectedCardId(null);
+    setHoveredCard(null);
+    setDrawerOpen(false);
+
+    setSave((prev) => {
+      const curVenue: VenueKey = prev.activeVenue === 'mahjong' ? 'mahjong' : 'poker';
+      const currentSnapshot: VenueRunSnapshot = {
+        owned: prev.owned,
+        board: prev.board,
+        boardStickers: prev.boardStickers,
+        activeWagerId: prev.activeWagerId,
+        packs: prev.packs,
+        bossStageIdx: prev.bossStageIdx,
+        maxStageIdxReached: prev.maxStageIdxReached,
+        punchesLeft: prev.punchesLeft,
+        runBestDamage: prev.runBestDamage,
+        runFailed: prev.runFailed,
+      };
+      const nextRuns: Partial<Record<VenueKey, VenueRunSnapshot>> = {
+        ...(prev.venueRuns ?? {}),
+        [curVenue]: currentSnapshot,
+      };
+      const targetDex =
+        targetVenue === 'mahjong'
+          ? (prev.unlockedDex2 ?? ['mj_wan_1', 'mj_tiao_2', 'mj_tong_3'])
+          : prev.unlockedDex;
+      const targetDexBonus = computeDexBonuses(targetDex);
+
+      const savedTarget = !forceFresh ? nextRuns[targetVenue] : undefined;
+      const loadedTarget =
+        savedTarget && !savedTarget.runFailed
+          ? savedTarget
+          : makeFreshRunForVenue(
+              targetVenue,
+              prev.talents,
+              targetDexBonus.startBasicPacks,
+              targetDexBonus.startGoldPacks
+            );
+      nextRuns[targetVenue] = loadedTarget;
+
+      return {
+        ...prev,
+        activeVenue: targetVenue,
+        venueRuns: nextRuns,
+        owned: loadedTarget.owned,
+        board: loadedTarget.board,
+        boardStickers: loadedTarget.boardStickers,
+        activeWagerId: loadedTarget.activeWagerId,
+        packs: loadedTarget.packs,
+        bossStageIdx: loadedTarget.bossStageIdx,
+        maxStageIdxReached: loadedTarget.maxStageIdxReached,
+        punchesLeft: loadedTarget.punchesLeft,
+        runBestDamage: loadedTarget.runBestDamage,
+        runFailed: loadedTarget.runFailed,
+      };
+    });
+    setBossEnterTick((t) => t + 1);
+  };
 
   const startNewRoguelikeRun = () => {
     timersRef.current.forEach((id) => window.clearTimeout(id));
@@ -616,22 +764,23 @@ export default function App() {
         ? `（图鉴开局福利：+${dexBonus.startBasicPacks}纸包${dexBonus.startGoldPacks > 0 ? ` +${dexBonus.startGoldPacks}金包` : ''}）`
         : '';
     setLastBattleBanner(`全新一轮挑战开始！卡尘、天赋与图鉴加成已继承${bonusPackMsg}`);
-    setSave((prev) => ({
-      ...prev,
-      owned: { ...STARTER_OWNED },
-      board: [...STARTER_BOARD],
-      boardStickers: [...EMPTY_STICKERS],
-      activeWagerId: null,
-      packs: {
-        basic: 2 + dexBonus.startBasicPacks,
-        gold: dexBonus.startGoldPacks,
-        mythic: 0,
-      },
-      bossStageIdx: 0,
-      punchesLeft: 3 + (prev.talents.extra_punches ?? 0),
-      runBestDamage: 0,
-      runFailed: false,
-    }));
+    setSave((prev) => {
+      const curVenue: VenueKey = prev.activeVenue === 'mahjong' ? 'mahjong' : 'poker';
+      const fresh = makeFreshRunForVenue(
+        curVenue,
+        prev.talents,
+        dexBonus.startBasicPacks,
+        dexBonus.startGoldPacks
+      );
+      return {
+        ...prev,
+        ...fresh,
+        venueRuns: {
+          ...(prev.venueRuns ?? {}),
+          [curVenue]: fresh,
+        },
+      };
+    });
     setBossEnterTick((t) => t + 1);
     soundFX.playUpgrade();
   };
@@ -657,7 +806,9 @@ export default function App() {
       unlockedSlots.size,
       dexBonus,
       save.boardStickers,
-      activeWager?.rule
+      activeWager?.rule,
+      activeVenue,
+      save.punchesLeft === 1
     );
     const stepDelay = speedMult === 2 ? 135 : 290;
 
@@ -947,8 +1098,8 @@ export default function App() {
       // Trigger Stage Clear / Final Stage All-Clear Overlay (no endless mode in Stages 1~4!)
       if (brokeSeal) {
         const nextIdx = save.bossStageIdx + 1;
-        const isFinalClear = nextIdx >= BOSS_STAGES.length;
-        const nextBoss = BOSS_STAGES[Math.min(nextIdx, BOSS_STAGES.length - 1)];
+        const isFinalClear = nextIdx >= venueBosses.length;
+        const nextBoss = venueBosses[Math.min(nextIdx, venueBosses.length - 1)];
 
         const bonusParts: string[] = [];
         if (activeWager && wagerRewards) {
@@ -964,13 +1115,21 @@ export default function App() {
           setSelectedNextWagerId(null);
           if (isFinalClear) {
             setRunCleared(true);
-            setSave((prev) => ({ ...prev, stage1Cleared: true }));
+            setSave((prev) =>
+              activeVenue === 'mahjong'
+                ? { ...prev, stage2Cleared: true }
+                : { ...prev, stage1Cleared: true }
+            );
           }
           setStageUpEvent({
             clearedName: currentBoss.name,
-            nextName: isFinalClear ? '第一关：街头扑克局' : nextBoss.name,
+            nextName: isFinalClear
+              ? activeVenue === 'mahjong'
+                ? '第二关：东方雀神馆'
+                : '第一关：街头扑克局'
+              : nextBoss.name,
             nextAvatar: nextBoss.avatar,
-            nextStageIdx: Math.min(nextIdx, BOSS_STAGES.length - 1),
+            nextStageIdx: Math.min(nextIdx, venueBosses.length - 1),
             nextGoal: isFinalClear ? 0 : nextBoss.hpGoal,
             bonusText: bonusParts.join(' · '),
             isAllClear: isFinalClear,
@@ -1235,7 +1394,7 @@ export default function App() {
     let bestRarity: Rarity = 'common';
 
     for (let i = 0; i < totalCards; i++) {
-      const cid = rollCardFromPack(tier, luckyLv);
+      const cid = rollCardFromPack(tier, luckyLv, activeVenue);
       const def = CARD_MAP[cid];
       if (RARITY_ORDER[def.rarity] > RARITY_ORDER[bestRarity]) {
         bestRarity = def.rarity;
@@ -1268,8 +1427,8 @@ export default function App() {
       }
     }
 
-    const prevDexBonus = computeDexBonuses(save.unlockedDex);
-    const nextDexSet = new Set(save.unlockedDex);
+    const prevDexBonus = computeDexBonuses(venueUnlockedDex);
+    const nextDexSet = new Set(venueUnlockedDex);
     Object.keys(nextOwned).forEach((id) => nextDexSet.add(id));
     const nextDexArr = Array.from(nextDexSet);
     const nextDexBonus = computeDexBonuses(nextDexArr);
@@ -1278,14 +1437,15 @@ export default function App() {
     );
     if (newlyAchieved.length > 0) {
       const names = newlyAchieved.map((m) => `【${m.title}】`).join(' ');
-      setDexUnlockToast(`📚 图鉴里程碑达成：${names} 永久加成已生效！`);
+      setDexUnlockToast(`图鉴里程碑达成：${names} 永久加成已生效！`);
       window.setTimeout(() => setDexUnlockToast(null), 4200);
     }
 
     setSave((prev) => ({
       ...prev,
       owned: nextOwned,
-      unlockedDex: nextDexArr,
+      unlockedDex: activeVenue === 'mahjong' ? prev.unlockedDex : nextDexArr,
+      unlockedDex2: activeVenue === 'mahjong' ? nextDexArr : prev.unlockedDex2,
       dust: prev.dust + dustEarned,
       packs: {
         ...prev.packs,
@@ -1626,14 +1786,15 @@ export default function App() {
   const triggerDevUnlockAll = () => {
     const allOwned: Record<string, OwnedCard> = {};
     const allDex: string[] = [];
-    for (const c of STAGE1_CARDS) {
+    for (const c of venueCards) {
       allOwned[c.id] = { cardId: c.id, level: 1, copies: 0, totalPulled: 1 };
       allDex.push(c.id);
     }
     setSave((prev) => ({
       ...prev,
       owned: allOwned,
-      unlockedDex: allDex,
+      unlockedDex: activeVenue === 'mahjong' ? prev.unlockedDex : allDex,
+      unlockedDex2: activeVenue === 'mahjong' ? allDex : prev.unlockedDex2,
       dust: prev.dust + 50_000,
       packs: {
         basic: prev.packs.basic + 10,
@@ -1642,7 +1803,7 @@ export default function App() {
       },
       maxStageIdxReached: Math.max(prev.maxStageIdxReached ?? 0, 7),
     }));
-    setLastBattleBanner(`🔧 测试模式已激活：全 ${STAGE1_CARDS.length} 张卡牌与图鉴已解锁，并附赠 +50K 卡尘及各卡包 ×10！`);
+    setLastBattleBanner(`测试模式已激活：本馆全 ${venueCards.length} 张卡牌与图鉴已解锁，并附赠 +50K 卡尘及各卡包 ×10！`);
     soundFX.playUpgrade();
   };
 
@@ -1676,13 +1837,13 @@ export default function App() {
 
   const sortedCollection = useMemo(() => {
     const onBoardSet = new Set(save.board.filter((id): id is string => Boolean(id)));
-    return STAGE1_CARDS.filter((c) => !onBoardSet.has(c.id)).sort((a, b) => {
+    return venueCards.filter((c) => !onBoardSet.has(c.id)).sort((a, b) => {
       const aOwned = save.owned[a.id] ? 1 : 0;
       const bOwned = save.owned[b.id] ? 1 : 0;
       if (aOwned !== bOwned) return bOwned - aOwned;
       return RARITY_ORDER[b.rarity] - RARITY_ORDER[a.rarity];
     });
-  }, [save.owned, save.board]);
+  }, [venueCards, save.owned, save.board]);
 
   const equippedCount = useMemo(() => save.board.filter(Boolean).length, [save.board]);
   const standbyCount = useMemo(() => {
@@ -1739,35 +1900,70 @@ export default function App() {
     }, midMs);
   };
 
+  const stage1Run = activeVenue === 'poker' ? save : save.venueRuns?.poker;
+  const stage2Run = activeVenue === 'mahjong' ? save : save.venueRuns?.mahjong;
+
   return (
-    <div className={`app-shell casino-room font-scale-${fontScale} ${cardDrag?.active ? 'is-dragging-card' : ''}`}>
+    <div
+      className={`app-shell casino-room venue-${activeVenue} font-scale-${fontScale} ${
+        cardDrag?.active ? 'is-dragging-card' : ''
+      }`}
+    >
       {screen === 'hub' ? (
         <TitleHub
           appVersion={APP_VERSION}
           stage1Progress={{
-            bossStageIdx: save.bossStageIdx,
-            hasActiveRun: save.bossStageIdx > 0 || save.totalRuns > 0 || Object.keys(save.owned).length > 3,
-            runFailed: save.runFailed,
+            bossStageIdx: stage1Run?.bossStageIdx ?? 0,
+            hasActiveRun: Boolean(
+              stage1Run &&
+                (stage1Run.bossStageIdx > 0 ||
+                  Object.keys(stage1Run.owned).length > 3 ||
+                  (activeVenue === 'poker' && save.totalRuns > 0))
+            ),
+            runFailed: Boolean(stage1Run?.runFailed),
             unlockedDexCount: save.unlockedDex.length,
             totalDexCount: STAGE1_CARDS.length,
             bestDamage: save.bestDamage,
             dust: save.dust,
             cleared: Boolean(save.stage1Cleared),
           }}
+          stage2Progress={{
+            bossStageIdx: stage2Run?.bossStageIdx ?? 0,
+            hasActiveRun: Boolean(
+              stage2Run && (stage2Run.bossStageIdx > 0 || Object.keys(stage2Run.owned).length > 3)
+            ),
+            runFailed: Boolean(stage2Run?.runFailed),
+            unlockedDexCount: (save.unlockedDex2 ?? ['mj_wan_1', 'mj_tiao_2', 'mj_tong_3']).length,
+            totalDexCount: STAGE2_CARDS.length,
+            bestDamage: save.bestDamage,
+            cleared: Boolean(save.stage2Cleared),
+          }}
           onContinueStage1={() => {
             soundFX.warmUp();
             soundFX.playStep(4, 12, 'mult');
             transitionToScreen('game', '第一关 · 街头扑克局', 'STREET POKER TABLE', () => {
-              if (save.runFailed || runCleared) {
-                startNewRoguelikeRun();
-              }
+              switchToVenue('poker', Boolean(stage1Run?.runFailed) || (activeVenue === 'poker' && runCleared));
             });
           }}
           onStartFreshStage1={() => {
             soundFX.warmUp();
             soundFX.playStep(4, 12, 'mult');
             transitionToScreen('game', '第一关 · 街头扑克局', 'NEW RUN · 重新开局', () => {
-              startNewRoguelikeRun();
+              switchToVenue('poker', true);
+            });
+          }}
+          onContinueStage2={() => {
+            soundFX.warmUp();
+            soundFX.playStep(4, 12, 'mult');
+            transitionToScreen('game', '第二关 · 东方雀神馆', 'ORIENTAL MAHJONG HALL', () => {
+              switchToVenue('mahjong', Boolean(stage2Run?.runFailed) || (activeVenue === 'mahjong' && runCleared));
+            });
+          }}
+          onStartFreshStage2={() => {
+            soundFX.warmUp();
+            soundFX.playStep(4, 12, 'mult');
+            transitionToScreen('game', '第二关 · 东方雀神馆', 'NEW RUN · 重新开局', () => {
+              switchToVenue('mahjong', true);
             });
           }}
           onOpenSettings={() => setSettingsOpen((o) => !o)}
@@ -1792,7 +1988,9 @@ export default function App() {
           >
             大厅
           </button>
-          <span className="stage-pill">第一关：街头扑克局</span>
+          <span className="stage-pill">
+            {activeVenue === 'mahjong' ? '第二关：东方雀神馆' : '第一关：街头扑克局'}
+          </span>
           <span className="version-pill">{APP_VERSION}</span>
         </div>
 
@@ -1806,7 +2004,7 @@ export default function App() {
             onClick={() => setDexModalOpen(true)}
             title="点击查看永久图鉴收集里程碑奖励"
           >
-            <PixelIcon name="dex" size={15} /> 图鉴: {save.unlockedDex.length}/{STAGE1_CARDS.length}
+            <PixelIcon name="dex" size={15} /> 图鉴: {venueUnlockedDex.length}/{venueCards.length}
             {dexBonus.achievedCount > 0 && (
               <span className="dex-chip-badge">✓{dexBonus.achievedCount}</span>
             )}
@@ -1991,7 +2189,13 @@ export default function App() {
               <div className="stage-up-card">
                 <div className="stage-up-stamp">
                   <PixelIcon name="crown" size={18} />
-                  <span>{stageUpEvent.isAllClear ? 'ALL CLEAR · 第一关制霸' : 'STAGE CLEAR · 封印击碎'}</span>
+                  <span>
+                    {stageUpEvent.isAllClear
+                      ? activeVenue === 'mahjong'
+                        ? 'ALL CLEAR · 第二关制霸'
+                        : 'ALL CLEAR · 第一关制霸'
+                      : 'STAGE CLEAR · 封印击碎'}
+                  </span>
                   <PixelIcon name="crown" size={18} />
                 </div>
 
@@ -2010,13 +2214,21 @@ export default function App() {
                         <strong>{formatNumber(save.runBestDamage)}</strong>
                       </div>
                       <div className="all-clear-row">
-                        <span>第一关图鉴收集</span>
+                        <span>本馆图鉴收集</span>
                         <strong>
-                          {save.unlockedDex.length} / {STAGE1_CARDS.length}
+                          {venueUnlockedDex.length} / {venueCards.length}
                         </strong>
                       </div>
                       <div className="all-clear-next-hint">
-                        下一场馆：<strong>第二关 · 东方雀神馆（即将开启）</strong>
+                        {activeVenue === 'mahjong' ? (
+                          <>
+                            下一场馆：<strong>第三关 · 霓虹骰盅坊（筹备中）</strong>
+                          </>
+                        ) : (
+                          <>
+                            下一场馆：<strong>第二关 · 东方雀神馆（现已开放！）</strong>
+                          </>
+                        )}
                       </div>
                     </div>
 
@@ -2145,7 +2357,7 @@ export default function App() {
                         setBossEnterTick((t) => t + 1);
                         if (STICKER_REWARD_STAGES.has(clearedStageIdx)) {
                           setDrawerOpen(false);
-                          setStickerPickChoices(rollStickerChoices(3));
+                          setStickerPickChoices(rollStickerChoices(3, activeVenue));
                         }
                       }}
                     >
@@ -2267,7 +2479,9 @@ export default function App() {
           <section className="table-perspective-wrap">
             <div className={`poker-table-surface ${mythicFxList.length > 0 ? 'table-mythic-pulse' : ''}`}>
               <div className="table-felt-inlay" />
-              <div className="table-watermark">♠ ♥ ♦ ♣</div>
+              <div className="table-watermark">
+                {activeVenue === 'mahjong' ? '中 發 白' : '♠ ♥ ♦ ♣'}
+              </div>
 
               {/* Far Side of Table: Dealer's Zone (Chips, Felt Emblem, Pack Stack) */}
               <div className="table-dealer-zone">
@@ -2278,8 +2492,14 @@ export default function App() {
                 </div>
 
                 <div className="table-felt-emblem">
-                  <div className="table-emblem-main">STREET POKER TABLE</div>
-                  <div className="table-emblem-sub">♠ 街头扑克局 · 一拳破盾赌局 ♠</div>
+                  <div className="table-emblem-main">
+                    {activeVenue === 'mahjong' ? 'ORIENTAL MAHJONG HALL' : 'STREET POKER TABLE'}
+                  </div>
+                  <div className="table-emblem-sub">
+                    {activeVenue === 'mahjong'
+                      ? '东方雀神馆 · 横竖成排胡牌赌局'
+                      : '♠ 街头扑克局 · 一拳破盾赌局 ♠'}
+                  </div>
                 </div>
 
                 <button
@@ -2314,7 +2534,7 @@ export default function App() {
                       className="sticker-repick-btn"
                       onClick={() => {
                         setPendingSticker(null);
-                        if (!stickerPickChoices) setStickerPickChoices(rollStickerChoices(3));
+                        if (!stickerPickChoices) setStickerPickChoices(rollStickerChoices(3, activeVenue));
                       }}
                     >
                       重选
@@ -2385,6 +2605,7 @@ export default function App() {
                 const slotStickerDef = slotStickerId ? STICKER_MAP[slotStickerId] : null;
                 const isWagerDisabled = wagerBoardInfo.disabledSlots.has(idx);
                 const isStickerMuted = activeWager?.rule === 'disable_stickers';
+                const isMeldLit = Boolean(mjMeldInfo?.meldSlots.has(idx));
 
                 return (
                   <div
@@ -2404,7 +2625,7 @@ export default function App() {
                       cardDrag?.active && cardDrag.hoverSlot === idx ? 'drag-hover-target' : ''
                     } ${slotStickerDef && !isStickerMuted ? `has-sticker sticker-${slotStickerDef.id}` : ''} ${
                       pendingSticker ? 'sticker-placeable' : ''
-                    } ${isWagerDisabled ? 'wager-disabled-slot' : ''}`}
+                    } ${isWagerDisabled ? 'wager-disabled-slot' : ''} ${isMeldLit ? 'mj-meld-lit' : ''}`}
                     style={
                       {
                         ...(displayDef && rar && !isPickedUp
@@ -3215,16 +3436,18 @@ export default function App() {
 
       {/* Dex Collection Modal: Full 38-Card Gallery + Permanent Milestones */}
       {dexModalOpen && (() => {
-        const unlockedSet = new Set(save.unlockedDex);
+        const unlockedSet = new Set(venueUnlockedDex);
         const rarityGroups: Rarity[] = ['common', 'uncommon', 'rare', 'epic', 'legendary', 'mythic'];
         return (
           <div className="dex-modal-overlay" onClick={() => setDexModalOpen(false)}>
             <div className="dex-modal-card" onClick={(e) => e.stopPropagation()}>
               <div className="dex-modal-header">
                 <div>
-                  <div className="dex-modal-title">📚 卡牌图鉴与永久收集里程碑</div>
+                  <div className="dex-modal-title">
+                    {activeVenue === 'mahjong' ? '东方雀神馆图鉴与里程碑' : '街头扑克局图鉴与里程碑'}
+                  </div>
                   <div className="dex-modal-sub">
-                    已收集 {save.unlockedDex.length} / {STAGE1_CARDS.length} 张 · 所有已达成里程碑跨轮次永久生效
+                    已收集 {venueUnlockedDex.length} / {venueCards.length} 张 · 所有已达成里程碑跨轮次永久生效
                   </div>
                 </div>
                 <button className="icon-btn" onClick={() => setDexModalOpen(false)}>
@@ -3250,20 +3473,20 @@ export default function App() {
                   className={`dex-tab-btn ${dexModalTab === 'cards' ? 'active' : ''}`}
                   onClick={() => setDexModalTab('cards')}
                 >
-                  🃏 全部卡牌 ({save.unlockedDex.length}/{STAGE1_CARDS.length})
+                  全部卡牌 ({venueUnlockedDex.length}/{venueCards.length})
                 </button>
                 <button
                   className={`dex-tab-btn ${dexModalTab === 'milestones' ? 'active' : ''}`}
                   onClick={() => setDexModalTab('milestones')}
                 >
-                  🏆 收集里程碑 ({dexBonus.achievedCount}/{dexBonus.milestones.length})
+                  收集里程碑 ({dexBonus.achievedCount}/{dexBonus.milestones.length})
                 </button>
               </div>
 
               {dexModalTab === 'cards' ? (
                 <div className="dex-gallery-scroll">
                   {rarityGroups.map((rarKey) => {
-                    const groupCards = STAGE1_CARDS.filter((c) => c.rarity === rarKey);
+                    const groupCards = venueCards.filter((c) => c.rarity === rarKey);
                     const unlockedInGroup = groupCards.filter((c) => unlockedSet.has(c.id)).length;
                     const rMeta = RARITY_META[rarKey];
                     return (
