@@ -230,6 +230,8 @@ export default function App() {
     return 'crimson';
   });
   const [selectedCardId, setSelectedCardId] = useState<string | null>(null);
+  const [multiSellMode, setMultiSellMode] = useState(false);
+  const [multiSellIds, setMultiSellIds] = useState<string[]>([]);
   const [muted, setMuted] = useState(false);
   const [speedMult, setSpeedMult] = useState<1 | 2>(1);
   const [hoveredCard, setHoveredCard] = useState<{
@@ -352,6 +354,8 @@ export default function App() {
         setDexModalOpen(false);
         setDrawerOpen(false);
         setSelectedCardId(null);
+        setMultiSellMode(false);
+        setMultiSellIds([]);
       }
     };
     window.addEventListener('mousedown', warm, true);
@@ -550,6 +554,8 @@ export default function App() {
     setBulkShowcase(null);
     setLastPulls([]);
     setPullSummary(null);
+    setMultiSellMode(false);
+    setMultiSellIds([]);
     const bonusPackMsg =
       dexBonus.startBasicPacks > 0 || dexBonus.startGoldPacks > 0
         ? `（📚 图鉴开局福利：+${dexBonus.startBasicPacks}纸包${dexBonus.startGoldPacks > 0 ? ` +${dexBonus.startGoldPacks}金包` : ''}）`
@@ -1474,6 +1480,76 @@ export default function App() {
     });
   };
 
+  const multiSellSummary = useMemo(() => {
+    const onBoardSet = new Set(save.board.filter((id): id is string => Boolean(id)));
+    const validIds = multiSellIds.filter((id) => Boolean(save.owned[id]) && !onBoardSet.has(id));
+    let dust = 0;
+    for (const id of validIds) {
+      dust += getCardSellValue(id);
+    }
+    const maxSelectable = Math.max(0, Object.keys(save.owned).length - 1);
+    return { ids: validIds, dust, maxSelectable };
+  }, [multiSellIds, save.owned, save.board]);
+
+  const toggleMultiSellMode = () => {
+    setMultiSellMode((prev) => {
+      const next = !prev;
+      setMultiSellIds([]);
+      if (next) {
+        setSelectedCardId(null);
+        setMobileInspect(null);
+      }
+      return next;
+    });
+  };
+
+  const toggleMultiSellCard = (cardId: string) => {
+    setMultiSellIds((prev) => {
+      if (prev.includes(cardId)) {
+        return prev.filter((id) => id !== cardId);
+      }
+      if (multiSellSummary.ids.length >= multiSellSummary.maxSelectable) {
+        setLastBattleBanner('⚠️ 至少需要保留 1 张卡牌！');
+        return prev;
+      }
+      return [...prev, cardId];
+    });
+  };
+
+  const confirmMultiSell = () => {
+    const { ids, dust } = multiSellSummary;
+    if (ids.length === 0) return;
+    const highCards = ids
+      .map((id) => CARD_MAP[id])
+      .filter((d) => d && (d.rarity === 'legendary' || d.rarity === 'mythic'));
+    if (highCards.length > 0) {
+      const names = highCards.map((d) => `【${d.name}】`).join('、');
+      if (
+        !window.confirm(
+          `选中的卡牌中包含高稀有度卡牌 ${names}，确定分解这 ${ids.length} 张牌换取 +${formatNumber(dust)} 卡尘吗？`
+        )
+      ) {
+        return;
+      }
+    }
+    soundFX.playUpgrade();
+    const toRemove = new Set(ids);
+    if (selectedCardId && toRemove.has(selectedCardId)) setSelectedCardId(null);
+    setSave((prev) => {
+      const nextOwned = { ...prev.owned };
+      let gained = 0;
+      for (const cid of toRemove) {
+        if (nextOwned[cid]) {
+          gained += getCardSellValue(cid);
+          delete nextOwned[cid];
+        }
+      }
+      return { ...prev, owned: nextOwned, dust: prev.dust + gained };
+    });
+    setMultiSellMode(false);
+    setMultiSellIds([]);
+  };
+
   const buyTalent = (talentId: string) => {
     const def = TALENTS.find((t) => t.id === talentId);
     if (!def) return;
@@ -1533,6 +1609,8 @@ export default function App() {
     setBulkShowcase(null);
     setLastPulls([]);
     setPullSummary(null);
+    setMultiSellMode(false);
+    setMultiSellIds([]);
     setLastBattleBanner(null);
     setLastPunchDamage(0);
     setDispBase(0);
@@ -1571,7 +1649,13 @@ export default function App() {
   const toggleDrawerTab = (tab: 'packs' | 'collection' | 'talents') => {
     if (drawerOpen && activeTab === tab) {
       setDrawerOpen(false);
+      setMultiSellMode(false);
+      setMultiSellIds([]);
     } else {
+      if (tab !== 'collection') {
+        setMultiSellMode(false);
+        setMultiSellIds([]);
+      }
       setActiveTab(tab);
       setDrawerOpen(true);
     }
@@ -2487,23 +2571,60 @@ export default function App() {
                 <div className="coll-toolbar">
                   <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
                     <span style={{ fontSize: 12, fontWeight: 700, color: '#e2e8f0' }}>
-                      待命牌库 ({standbyCount}) · 已上阵 ({equippedCount})
+                      {multiSellMode
+                        ? `多选分解：已选 ${multiSellSummary.ids.length} 张 (+${formatNumber(multiSellSummary.dust)}尘)`
+                        : `待命牌库 (${standbyCount}) · 已上阵 (${equippedCount})`}
                     </span>
                     <span style={{ fontSize: 11, color: '#94a3b8' }}>
-                      {cardDrag?.active && cardDrag.fromSlot !== null
-                        ? '📥 松手即可将卡牌退回牌库'
-                        : '拖牌上阵 / 从牌阵拖回此处下阵'}
+                      {multiSellMode
+                        ? '点击下方待命牌勾选 / 取消勾选'
+                        : cardDrag?.active && cardDrag.fromSlot !== null
+                          ? '📥 松手即可将卡牌退回牌库'
+                          : '拖牌上阵 / 从牌阵拖回此处下阵'}
                     </span>
                   </div>
-                  <button
-                    className={`pack-btn ${bulkLowRarityInfo.ids.length > 0 ? 'primary' : ''}`}
-                    disabled={bulkLowRarityInfo.ids.length === 0}
-                    onClick={sellAllLowRarityCards}
-                    style={{ fontSize: 11, padding: '6px 10px' }}
-                    title="一键卖掉所有未上阵的白/绿/蓝卡换取卡尘（已上阵卡牌受保护）"
-                  >
-                    🔥 一键分解白/绿/蓝 (+{formatNumber(bulkLowRarityInfo.dust)}尘)
-                  </button>
+                  <div className="coll-toolbar-actions">
+                    {multiSellMode ? (
+                      <>
+                        <button
+                          className={`pack-btn ${multiSellSummary.ids.length > 0 ? 'primary' : ''}`}
+                          disabled={multiSellSummary.ids.length === 0}
+                          onClick={confirmMultiSell}
+                          style={{ fontSize: 11, padding: '6px 10px' }}
+                        >
+                          🔥 确认分解 ({multiSellSummary.ids.length})
+                        </button>
+                        <button
+                          className="pack-btn"
+                          onClick={toggleMultiSellMode}
+                          style={{ fontSize: 11, padding: '6px 10px' }}
+                        >
+                          取消
+                        </button>
+                      </>
+                    ) : (
+                      <>
+                        <button
+                          className="pack-btn"
+                          disabled={standbyCount === 0 || Object.keys(save.owned).length <= 1}
+                          onClick={toggleMultiSellMode}
+                          style={{ fontSize: 11, padding: '6px 10px' }}
+                          title="开启多选模式，自由挑选多张待命牌一起分解"
+                        >
+                          ☑️ 多选分解
+                        </button>
+                        <button
+                          className={`pack-btn ${bulkLowRarityInfo.ids.length > 0 ? 'primary' : ''}`}
+                          disabled={bulkLowRarityInfo.ids.length === 0}
+                          onClick={sellAllLowRarityCards}
+                          style={{ fontSize: 11, padding: '6px 10px' }}
+                          title="一键卖掉所有未上阵的白/绿/蓝卡换取卡尘（已上阵卡牌受保护）"
+                        >
+                          🔥 分解白/绿/蓝 (+{formatNumber(bulkLowRarityInfo.dust)}尘)
+                        </button>
+                      </>
+                    )}
+                  </div>
                 </div>
 
                 {standbyCount === 0 && (
@@ -2516,6 +2637,7 @@ export default function App() {
                   {sortedCollection.map((def) => {
                     const own = save.owned[def.id];
                     const isSelected = selectedCardId === def.id;
+                    const isMultiPicked = multiSellMode && multiSellSummary.ids.includes(def.id);
                     const sellVal = own ? getCardSellValue(def.id) : 0;
                     const isPickedUp = Boolean(
                       cardDrag?.active && cardDrag.fromSlot === null && cardDrag.cardId === def.id
@@ -2526,7 +2648,9 @@ export default function App() {
                         <div
                           className={`binder-card ${
                             own && !isPickedUp ? 'owned pixel-card-frame' : isPickedUp ? 'drag-picked-origin' : 'unowned'
-                          } ${isSelected && !isPickedUp ? 'selected' : ''} ${
+                          } ${!multiSellMode && isSelected && !isPickedUp ? 'selected' : ''} ${
+                            isMultiPicked ? 'multi-sell-picked' : ''
+                          } ${
                             own && !isPickedUp && def.rarity === 'mythic'
                               ? 'mythic-glow'
                               : own && !isPickedUp && def.rarity === 'legendary'
@@ -2541,10 +2665,14 @@ export default function App() {
                               : undefined
                           }
                           onPointerDown={(e) => {
-                            if (own) beginPhysicalCardDrag(e, def.id, null);
+                            if (own && !multiSellMode) beginPhysicalCardDrag(e, def.id, null);
                           }}
                           onClick={() => {
                             if (suppressDragClickRef.current || !own || isPunching) return;
+                            if (multiSellMode) {
+                              toggleMultiSellCard(def.id);
+                              return;
+                            }
                             const nextSel = isSelected ? null : def.id;
                             setSelectedCardId(nextSel);
                             if (isMobile) {
@@ -2560,13 +2688,16 @@ export default function App() {
                           onMouseLeave={() => setHoveredCard(null)}
                         >
                           {own && !isPickedUp ? (
-                            <PokerCardFace def={def} size="md" />
+                            <>
+                              {isMultiPicked && <span className="multi-sell-check">✓</span>}
+                              <PokerCardFace def={def} size="md" />
+                            </>
                           ) : isPickedUp ? null : (
                             <span className="binder-locked-q">?</span>
                           )}
                         </div>
 
-                        {own && !isPickedUp && Object.keys(save.owned).length > 1 && (
+                        {own && !isPickedUp && !multiSellMode && Object.keys(save.owned).length > 1 && (
                           <button
                             className="binder-sell-pill"
                             onClick={(e) => {
