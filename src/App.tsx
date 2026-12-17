@@ -30,7 +30,7 @@ import { formatNumber, RARITY_META, SUIT_META } from './utils/format';
 import { soundFX } from './utils/sound';
 
 const SAVE_KEY = 'beat_the_dealer_onepunch_v2';
-const APP_VERSION = 'v0.19.0';
+const APP_VERSION = 'v0.19.1';
 
 interface SaveState {
   owned: Record<string, OwnedCard>;
@@ -108,8 +108,11 @@ function loadSave(): SaveState {
       [...(parsed.unlockedDex ?? []), ...Object.keys(owned)].filter((id) => Boolean(CARD_MAP[id]))
     );
     const maxP = 3 + (parsed.talents?.extra_punches ?? 0);
-    const loadedStageIdx = parsed.bossStageIdx ?? 0;
-    const loadedMaxStage = Math.max(parsed.maxStageIdxReached ?? 0, loadedStageIdx);
+    const loadedStageIdx = Math.min(BOSS_STAGES.length - 1, Math.max(0, parsed.bossStageIdx ?? 0));
+    const loadedMaxStage = Math.min(
+      BOSS_STAGES.length - 1,
+      Math.max(parsed.maxStageIdxReached ?? 0, loadedStageIdx)
+    );
     const cleanBoard =
       Array.isArray(parsed.board) && parsed.board.length === 9
         ? parsed.board.map((cid) => (cid && CARD_MAP[cid] ? cid : null))
@@ -126,6 +129,7 @@ function loadSave(): SaveState {
     return {
       ...INITIAL_SAVE,
       ...parsed,
+      bossStageIdx: loadedStageIdx,
       maxStageIdxReached: loadedMaxStage,
       packs: { ...INITIAL_SAVE.packs, ...(parsed.packs ?? {}) },
       owned,
@@ -317,6 +321,7 @@ export default function App() {
   const [impactEvent, setImpactEvent] = useState<ImpactEvent | null>(null);
   const [arenaShakeTier, setArenaShakeTier] = useState<0 | 1 | 2 | 3 | 4 | 5>(0);
   const [bossBrokenThisRun, setBossBrokenThisRun] = useState(false);
+  const [runCleared, setRunCleared] = useState(false);
   const [floatingTexts, setFloatingTexts] = useState<FloatingText[]>([]);
   const [lastBattleBanner, setLastBattleBanner] = useState<string | null>(null);
   const [lootPillText, setLootPillText] = useState<string | null>(null);
@@ -556,13 +561,7 @@ export default function App() {
     }
     return raw;
   }, [currentBoss, bossBrokenThisRun, isPunching, bossEnterTick, save.punchesLeft]);
-  const isEndless = save.bossStageIdx >= BOSS_STAGES.length;
-  const baseBossGoal = isEndless
-    ? Math.floor(
-        BOSS_STAGES[BOSS_STAGES.length - 1].hpGoal *
-          Math.pow(5, save.bossStageIdx - BOSS_STAGES.length + 1)
-      )
-    : currentBoss.hpGoal;
+  const baseBossGoal = currentBoss.hpGoal;
   const bossGoal = Math.floor(baseBossGoal * (activeWager?.hpMult ?? 1));
 
   const toggleMute = () => {
@@ -591,6 +590,7 @@ export default function App() {
     setStageUpEvent(null);
     setIsPunching(false);
     setBossBrokenThisRun(false);
+    setRunCleared(false);
     setLastPunchDamage(0);
     setDispBase(0);
     setDispMult(1);
@@ -884,9 +884,7 @@ export default function App() {
         const defeatTid = window.setTimeout(() => {
           soundFX.playDefeat();
           setDefeatEvent({
-            bossName: isEndless
-              ? `无尽·卡包之神 Lv.${save.bossStageIdx - BOSS_STAGES.length + 1}`
-              : currentBoss.name,
+            bossName: currentBoss.name,
             stageNum: save.bossStageIdx + 1,
             runBest: nextRunBest,
             convertedPackDust,
@@ -938,17 +936,11 @@ export default function App() {
       }, 1500);
       timersRef.current.push(clearBurstTid);
 
-      // Trigger Stage Clear / Next Boss Promotion Overlay (stays until user clicks!)
+      // Trigger Stage Clear / Final Stage All-Clear Overlay (no endless mode in Stages 1~4!)
       if (brokeSeal) {
         const nextIdx = save.bossStageIdx + 1;
-        const nextIsEndless = nextIdx >= BOSS_STAGES.length;
+        const isFinalClear = nextIdx >= BOSS_STAGES.length;
         const nextBoss = BOSS_STAGES[Math.min(nextIdx, BOSS_STAGES.length - 1)];
-        const nextGoalVal = nextIsEndless
-          ? Math.floor(
-              BOSS_STAGES[BOSS_STAGES.length - 1].hpGoal *
-                Math.pow(5, nextIdx - BOSS_STAGES.length + 1)
-            )
-          : nextBoss.hpGoal;
 
         const bonusParts: string[] = [];
         if (activeWager && wagerRewards) {
@@ -959,21 +951,18 @@ export default function App() {
         if (bonusGold > 0) bonusParts.push(`+${bonusGold} 镀金包`);
         if (bonusMythic > 0) bonusParts.push(`+${bonusMythic} 彩光神包`);
 
-        const nextWagerChoices = rollWagerChoicesForStage(nextIdx);
+        const nextWagerChoices = isFinalClear ? [] : rollWagerChoicesForStage(nextIdx);
         const stageTid = window.setTimeout(() => {
           setSelectedNextWagerId(null);
+          if (isFinalClear) setRunCleared(true);
           setStageUpEvent({
-            clearedName: isEndless
-              ? `无尽·卡包之神 Lv.${save.bossStageIdx - BOSS_STAGES.length + 1}`
-              : currentBoss.name,
-            nextName: nextIsEndless
-              ? `无尽·卡包之神 Lv.${nextIdx - BOSS_STAGES.length + 1}`
-              : nextBoss.name,
+            clearedName: currentBoss.name,
+            nextName: isFinalClear ? '第一关：街头扑克局' : nextBoss.name,
             nextAvatar: nextBoss.avatar,
-            nextStageIdx: nextIdx,
-            nextGoal: nextGoalVal,
+            nextStageIdx: Math.min(nextIdx, BOSS_STAGES.length - 1),
+            nextGoal: isFinalClear ? 0 : nextBoss.hpGoal,
             bonusText: bonusParts.join(' · '),
-            isAllClear: nextIdx === BOSS_STAGES.length,
+            isAllClear: isFinalClear,
             wagerChoices: nextWagerChoices,
           });
           setIsPunching(false);
@@ -1658,6 +1647,7 @@ export default function App() {
     setImpactEvent(null);
     setArenaShakeTier(0);
     setStageUpEvent(null);
+    setRunCleared(false);
     setRevealCards(null);
     setBulkShowcase(null);
     setLastPulls([]);
@@ -1850,13 +1840,14 @@ export default function App() {
             </div>
 
             <div className="fight-controls" style={{ marginTop: 10 }}>
-              {save.runFailed ? (
+              {save.runFailed || runCleared ? (
                 <button
                   className="fight-btn"
                   style={{ marginTop: 0, background: 'linear-gradient(135deg, #7c3aed, #db2777)' }}
                   onClick={startNewRoguelikeRun}
                 >
-                  <PixelIcon name="bolt" size={16} /> 带着强化天赋 · 开启新一轮！
+                  <PixelIcon name="bolt" size={16} />{' '}
+                  {runCleared ? '本关已制霸 · 开启新一轮挑战' : '带着强化天赋 · 开启新一轮！'}
                 </button>
               ) : (
                 <button
@@ -1925,7 +1916,7 @@ export default function App() {
               <div className="stage-up-card">
                 <div className="stage-up-stamp">
                   <PixelIcon name="crown" size={18} />
-                  <span>{stageUpEvent.isAllClear ? 'ALL CLEAR · 终极通关' : 'STAGE CLEAR · 封印击碎'}</span>
+                  <span>{stageUpEvent.isAllClear ? 'ALL CLEAR · 第一关制霸' : 'STAGE CLEAR · 封印击碎'}</span>
                   <PixelIcon name="crown" size={18} />
                 </div>
 
@@ -1936,120 +1927,162 @@ export default function App() {
                   <div className="stage-up-bonus-pill">{stageUpEvent.bonusText}</div>
                 )}
 
-                <div className="stage-up-next-card">
-                  <div className="stage-up-boss-preview">
-                    <PixelBoss
-                      stageIdx={stageUpEvent.nextStageIdx}
-                      isHit={false}
-                      isBroken={false}
-                    />
-                  </div>
-                  <div className="stage-up-next-info">
-                    <div className="stage-up-next-tag">
-                      {stageUpEvent.isAllClear ? 'ENDLESS MODE · 无尽刷分' : 'NEXT DEALER · 下一位发牌员'}
+                {stageUpEvent.isAllClear ? (
+                  <>
+                    <div className="all-clear-summary-box">
+                      <div className="all-clear-row">
+                        <span>本轮最高一拳</span>
+                        <strong>{formatNumber(save.runBestDamage)}</strong>
+                      </div>
+                      <div className="all-clear-row">
+                        <span>第一关图鉴收集</span>
+                        <strong>
+                          {save.unlockedDex.length} / {STAGE1_CARDS.length}
+                        </strong>
+                      </div>
+                      <div className="all-clear-next-hint">
+                        下一场馆：<strong>第二关 · 东方雀神馆（即将开启）</strong>
+                      </div>
                     </div>
-                    <div className="stage-up-next-name">{stageUpEvent.nextName}</div>
-                    <div className="stage-up-next-goal">
-                      护盾目标{' '}
-                      <strong
-                        style={
-                          selectedNextWagerId && WAGER_MAP[selectedNextWagerId].hpMult > 1
-                            ? { color: '#fb7185' }
-                            : undefined
-                        }
+
+                    <div className="all-clear-actions">
+                      <button
+                        className="fight-btn stage-up-go-btn"
+                        onClick={startNewRoguelikeRun}
                       >
-                        {formatNumber(
-                          Math.floor(
-                            stageUpEvent.nextGoal *
-                              (selectedNextWagerId ? WAGER_MAP[selectedNextWagerId].hpMult : 1)
-                          )
-                        )}
-                      </strong>
-                      {selectedNextWagerId && WAGER_MAP[selectedNextWagerId].hpMult > 1 && (
-                        <span className="wager-goal-mult-tag">
-                          ×{WAGER_MAP[selectedNextWagerId].hpMult}
-                        </span>
+                        <PixelIcon name="flame" size={16} /> 开启新一轮挑战（继承卡尘/天赋/图鉴）
+                      </button>
+                      {totalPacks > 0 && (
+                        <button
+                          className="sticker-skip-btn"
+                          style={{ width: '100%' }}
+                          onClick={() => {
+                            setStageUpEvent(null);
+                            setActiveTab('packs');
+                            setDrawerOpen(true);
+                          }}
+                        >
+                          先拆完剩余 {totalPacks} 个卡包再重开
+                        </button>
                       )}
                     </div>
-                  </div>
-                </div>
-
-                {stageUpEvent.wagerChoices.length > 0 && (
-                  <div className="wager-pick-section">
-                    <div className="wager-pick-head">
-                      <span>发牌员对赌协议</span>
-                      <span className="wager-pick-sub">自选签下高风险赌约，破盾赢取额外赏金</span>
+                  </>
+                ) : (
+                  <>
+                    <div className="stage-up-next-card">
+                      <div className="stage-up-boss-preview">
+                        <PixelBoss
+                          stageIdx={stageUpEvent.nextStageIdx}
+                          isHit={false}
+                          isBroken={false}
+                        />
+                      </div>
+                      <div className="stage-up-next-info">
+                        <div className="stage-up-next-tag">NEXT DEALER · 下一位发牌员</div>
+                        <div className="stage-up-next-name">{stageUpEvent.nextName}</div>
+                        <div className="stage-up-next-goal">
+                          护盾目标{' '}
+                          <strong
+                            style={
+                              selectedNextWagerId && WAGER_MAP[selectedNextWagerId].hpMult > 1
+                                ? { color: '#fb7185' }
+                                : undefined
+                            }
+                          >
+                            {formatNumber(
+                              Math.floor(
+                                stageUpEvent.nextGoal *
+                                  (selectedNextWagerId ? WAGER_MAP[selectedNextWagerId].hpMult : 1)
+                              )
+                            )}
+                          </strong>
+                          {selectedNextWagerId && WAGER_MAP[selectedNextWagerId].hpMult > 1 && (
+                            <span className="wager-goal-mult-tag">
+                              ×{WAGER_MAP[selectedNextWagerId].hpMult}
+                            </span>
+                          )}
+                        </div>
+                      </div>
                     </div>
-                    <div className="wager-pick-grid">
-                      <button
-                        type="button"
-                        className={`wager-option-card safe ${selectedNextWagerId === null ? 'selected' : ''}`}
-                        onClick={() => setSelectedNextWagerId(null)}
-                      >
-                        <div className="wager-opt-name">普通开打</div>
-                        <div className="wager-opt-cond">无额外限制，稳健推进</div>
-                        <div className="wager-opt-reward muted">常规掉落</div>
-                      </button>
 
-                      {stageUpEvent.wagerChoices.map((wid) => {
-                        const w = WAGER_MAP[wid];
-                        const isPicked = selectedNextWagerId === wid;
-                        return (
+                    {stageUpEvent.wagerChoices.length > 0 && (
+                      <div className="wager-pick-section">
+                        <div className="wager-pick-head">
+                          <span>发牌员对赌协议</span>
+                          <span className="wager-pick-sub">自选签下高风险赌约，破盾赢取额外赏金</span>
+                        </div>
+                        <div className="wager-pick-grid">
                           <button
                             type="button"
-                            key={wid}
-                            className={`wager-option-card ${isPicked ? 'selected' : ''}`}
-                            style={{ '--wager-color': w.accentColor } as React.CSSProperties}
-                            onClick={() => setSelectedNextWagerId(wid)}
+                            className={`wager-option-card safe ${selectedNextWagerId === null ? 'selected' : ''}`}
+                            onClick={() => setSelectedNextWagerId(null)}
                           >
-                            <div className="wager-opt-name" style={{ color: w.accentColor }}>
-                              {w.name}
-                            </div>
-                            <div className="wager-opt-cond">{w.conditionText}</div>
-                            <div className="wager-opt-reward">
-                              胜奖：{formatWagerRewardText(w, stageUpEvent.nextStageIdx)}
-                            </div>
+                            <div className="wager-opt-name">普通开打</div>
+                            <div className="wager-opt-cond">无额外限制，稳健推进</div>
+                            <div className="wager-opt-reward muted">常规掉落</div>
                           </button>
-                        );
-                      })}
-                    </div>
-                  </div>
-                )}
 
-                <button
-                  className="fight-btn stage-up-go-btn"
-                  onClick={() => {
-                    const clearedStageIdx = save.bossStageIdx;
-                    const chosenWager = selectedNextWagerId ? WAGER_MAP[selectedNextWagerId] : null;
-                    setStageUpEvent(null);
-                    setSelectedNextWagerId(null);
-                    setSave((prev) => {
-                      const nextIdx = prev.bossStageIdx + 1;
-                      const baseP = 3 + (prev.talents.extra_punches ?? 0);
-                      return {
-                        ...prev,
-                        bossStageIdx: nextIdx,
-                        maxStageIdxReached: Math.max(prev.maxStageIdxReached ?? 0, nextIdx),
-                        activeWagerId: chosenWager ? chosenWager.id : null,
-                        punchesLeft: chosenWager?.maxPunchesOverride ?? baseP,
-                      };
-                    });
-                    setBossBrokenThisRun(false);
-                    setLastPunchDamage(0);
-                    setBossEnterTick((t) => t + 1);
-                    if (STICKER_REWARD_STAGES.has(clearedStageIdx)) {
-                      setDrawerOpen(false);
-                      setStickerPickChoices(rollStickerChoices(3));
-                    }
-                  }}
-                >
-                  <PixelIcon name="flame" size={16} />{' '}
-                  {selectedNextWagerId
-                    ? `签下【${WAGER_MAP[selectedNextWagerId].name}】· 迎战下一位`
-                    : STICKER_REWARD_STAGES.has(save.bossStageIdx)
-                      ? '迎战下一位发牌员 · 领取牌桌贴纸'
-                      : '迎战下一位发牌员（出拳回满）'}
-                </button>
+                          {stageUpEvent.wagerChoices.map((wid) => {
+                            const w = WAGER_MAP[wid];
+                            const isPicked = selectedNextWagerId === wid;
+                            return (
+                              <button
+                                type="button"
+                                key={wid}
+                                className={`wager-option-card ${isPicked ? 'selected' : ''}`}
+                                style={{ '--wager-color': w.accentColor } as React.CSSProperties}
+                                onClick={() => setSelectedNextWagerId(wid)}
+                              >
+                                <div className="wager-opt-name" style={{ color: w.accentColor }}>
+                                  {w.name}
+                                </div>
+                                <div className="wager-opt-cond">{w.conditionText}</div>
+                                <div className="wager-opt-reward">
+                                  胜奖：{formatWagerRewardText(w, stageUpEvent.nextStageIdx)}
+                                </div>
+                              </button>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    )}
+
+                    <button
+                      className="fight-btn stage-up-go-btn"
+                      onClick={() => {
+                        const clearedStageIdx = save.bossStageIdx;
+                        const chosenWager = selectedNextWagerId ? WAGER_MAP[selectedNextWagerId] : null;
+                        setStageUpEvent(null);
+                        setSelectedNextWagerId(null);
+                        setSave((prev) => {
+                          const nextIdx = Math.min(BOSS_STAGES.length - 1, prev.bossStageIdx + 1);
+                          const baseP = 3 + (prev.talents.extra_punches ?? 0);
+                          return {
+                            ...prev,
+                            bossStageIdx: nextIdx,
+                            maxStageIdxReached: Math.max(prev.maxStageIdxReached ?? 0, nextIdx),
+                            activeWagerId: chosenWager ? chosenWager.id : null,
+                            punchesLeft: chosenWager?.maxPunchesOverride ?? baseP,
+                          };
+                        });
+                        setBossBrokenThisRun(false);
+                        setLastPunchDamage(0);
+                        setBossEnterTick((t) => t + 1);
+                        if (STICKER_REWARD_STAGES.has(clearedStageIdx)) {
+                          setDrawerOpen(false);
+                          setStickerPickChoices(rollStickerChoices(3));
+                        }
+                      }}
+                    >
+                      <PixelIcon name="flame" size={16} />{' '}
+                      {selectedNextWagerId
+                        ? `签下【${WAGER_MAP[selectedNextWagerId].name}】· 迎战下一位`
+                        : STICKER_REWARD_STAGES.has(save.bossStageIdx)
+                          ? '迎战下一位发牌员 · 领取牌桌贴纸'
+                          : '迎战下一位发牌员（出拳回满）'}
+                    </button>
+                  </>
+                )}
               </div>
             </div>
           )}
@@ -2111,14 +2144,8 @@ export default function App() {
           <section className="dealer-across">
             <div className="dealer-hud-plate">
               <div className="dealer-name-line">
-                <span className="boss-name">
-                  {isEndless
-                    ? `无尽·卡包之神 Lv.${save.bossStageIdx - BOSS_STAGES.length + 1}`
-                    : currentBoss.name}
-                </span>
-                <span className="boss-title">
-                  {isEndless ? '无尽刷分模式' : currentBoss.title}
-                </span>
+                <span className="boss-name">{currentBoss.name}</span>
+                <span className="boss-title">{currentBoss.title}</span>
               </div>
               <div className="dealer-hp-wrap">
                 <div className="hp-bar-track dealer-hp-track">
