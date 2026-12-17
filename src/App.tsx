@@ -38,7 +38,17 @@ import { formatNumber, RARITY_META, SUIT_META } from './utils/format';
 import { soundFX } from './utils/sound';
 
 const SAVE_KEY = 'beat_the_dealer_onepunch_v2';
-const APP_VERSION = 'v0.22.3';
+const APP_VERSION = 'v0.22.4';
+
+function getCardFrameUrl(def: { rarity: Rarity; venue?: VenueKey }): string {
+  if (
+    def.venue === 'mahjong' &&
+    (def.rarity === 'common' || def.rarity === 'uncommon' || def.rarity === 'rare' || def.rarity === 'epic')
+  ) {
+    return `url(assets/mahjong/mj_frame_${def.rarity}.png)`;
+  }
+  return `url(assets/cards/frame_${def.rarity}.png)`;
+}
 
 interface VenueRunSnapshot {
   owned: Record<string, OwnedCard>;
@@ -2644,7 +2654,7 @@ export default function App() {
                       {
                         ...(displayDef && rar && !isPickedUp
                           ? {
-                              backgroundImage: `url(assets/cards/frame_${displayDef.rarity}.png)`,
+                              backgroundImage: getCardFrameUrl(displayDef),
                               borderColor: 'transparent',
                             }
                           : undefined),
@@ -2933,7 +2943,7 @@ export default function App() {
                                 rc.result.rarity === 'mythic' ? 'mythic-glow' : rc.result.rarity === 'legendary' ? 'legendary-shimmer' : ''
                               }`}
                               style={{
-                                backgroundImage: `url(assets/cards/frame_${rc.result.rarity}.png)`,
+                                backgroundImage: getCardFrameUrl(def),
                                 borderColor: 'transparent',
                               }}
                               onMouseEnter={(e) => {
@@ -2978,7 +2988,7 @@ export default function App() {
                             key={i}
                             className={`pull-item pure-poker-pull pixel-card-frame ${p.rarity === 'mythic' ? 'mythic-glow' : p.rarity === 'legendary' ? 'legendary-shimmer' : ''}`}
                             style={{
-                              backgroundImage: `url(assets/cards/frame_${p.rarity}.png)`,
+                              backgroundImage: getCardFrameUrl(def),
                               borderColor: 'transparent',
                               cursor: 'pointer',
                             }}
@@ -3067,7 +3077,7 @@ export default function App() {
                           {
                             ...(def && rar && !isPickedUp
                               ? {
-                                  backgroundImage: `url(assets/cards/frame_${def.rarity}.png)`,
+                                  backgroundImage: getCardFrameUrl(def),
                                   borderColor: 'transparent',
                                 }
                               : undefined),
@@ -3238,7 +3248,7 @@ export default function App() {
                           style={
                             own && !isPickedUp
                               ? {
-                                  backgroundImage: `url(assets/cards/frame_${def.rarity}.png)`,
+                                  backgroundImage: getCardFrameUrl(def),
                                 }
                               : undefined
                           }
@@ -3399,7 +3409,7 @@ export default function App() {
                           rc.result.rarity === 'mythic' ? 'mythic-glow' : rc.result.rarity === 'legendary' ? 'legendary-shimmer' : ''
                         }`}
                         style={{
-                          backgroundImage: `url(assets/cards/frame_${rc.result.rarity}.png)`,
+                          backgroundImage: getCardFrameUrl(def),
                           borderColor: 'transparent',
                           boxShadow: `0 0 28px ${finalRar.color}`,
                         }}
@@ -3529,7 +3539,7 @@ export default function App() {
                                           : ''
                                     }`}
                                     style={{
-                                      backgroundImage: `url(assets/cards/frame_${def.rarity}.png)`,
+                                      backgroundImage: getCardFrameUrl(def),
                                     }}
                                     onMouseEnter={(e) => {
                                       const rect = e.currentTarget.getBoundingClientRect();
@@ -3749,7 +3759,7 @@ export default function App() {
               left: cardDrag.x,
               top: cardDrag.y,
               transform: `translate(-50%, -55%) scale(1.12) rotate(${cardDrag.tilt.toFixed(1)}deg)`,
-              backgroundImage: `url(assets/cards/frame_${def.rarity}.png)`,
+              backgroundImage: getCardFrameUrl(def),
             }}
           >
             <PokerCardFace def={def} size="md" />

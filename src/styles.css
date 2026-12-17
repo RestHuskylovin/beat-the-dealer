@@ -7349,11 +7349,12 @@ body {
     0 0 14px rgba(52, 211, 153, 0.52) !important;
 }
 
-/* Pure Transparent 36x48 Pixel Mahjong Sprite sitting 1:1 inside the shared 48x64 rarity card frame */
+/* Pure Transparent 36x48 Pixel Mahjong Sprite centered on the 3D Jade-Topped 48x64 Mahjong Tile Frame */
 .mj-tile-face {
   display: flex;
   align-items: center;
   justify-content: center;
+  padding-top: 6%;
 }
 
 .mj-tile-sprite {
