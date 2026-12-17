@@ -1,5 +1,6 @@
 import React from 'react';
 import { createPortal } from 'react-dom';
+import { SlotSymbol } from '../engine/gameLogic';
 import { GoldIcon } from './GoldIcon';
 
 export interface MythicTriggerEvent {
@@ -9,7 +10,70 @@ export interface MythicTriggerEvent {
   mimicGoldId?: string;
   mirrorCardId?: string;
   diceValues?: [number, number];
+  slotSymbols?: [SlotSymbol, SlotSymbol, SlotSymbol];
 }
+
+const PixelSlotReelIcon: React.FC<{ symbol: SlotSymbol }> = ({ symbol }) => {
+  switch (symbol) {
+    case 'cherry':
+      return (
+        <svg viewBox="0 0 12 12" className="mfx-reel-svg" shapeRendering="crispEdges">
+          <rect x="5" y="1" width="3" height="1" fill="#22c55e" />
+          <rect x="4" y="2" width="1" height="4" fill="#16a34a" />
+          <rect x="7" y="2" width="1" height="5" fill="#16a34a" />
+          <rect x="2" y="6" width="4" height="4" fill="#0f172a" />
+          <rect x="3" y="7" width="2" height="2" fill="#ef4444" />
+          <rect x="3" y="7" width="1" height="1" fill="#fca5a5" />
+          <rect x="6" y="7" width="4" height="4" fill="#0f172a" />
+          <rect x="7" y="8" width="2" height="2" fill="#dc2626" />
+          <rect x="7" y="8" width="1" height="1" fill="#fca5a5" />
+        </svg>
+      );
+    case 'bell':
+      return (
+        <svg viewBox="0 0 12 12" className="mfx-reel-svg" shapeRendering="crispEdges">
+          <rect x="5" y="1" width="2" height="2" fill="#0f172a" />
+          <rect x="3" y="2" width="6" height="6" fill="#0f172a" />
+          <rect x="2" y="7" width="8" height="3" fill="#0f172a" />
+          <rect x="5" y="10" width="2" height="1" fill="#0f172a" />
+          <rect x="4" y="3" width="4" height="5" fill="#f59e0b" />
+          <rect x="3" y="8" width="6" height="1" fill="#fde047" />
+          <rect x="5" y="3" width="2" height="4" fill="#fef08a" />
+          <rect x="5" y="9" width="2" height="1" fill="#b45309" />
+        </svg>
+      );
+    case 'diamond':
+      return (
+        <svg viewBox="0 0 12 12" className="mfx-reel-svg" shapeRendering="crispEdges">
+          <rect x="3" y="2" width="6" height="1" fill="#0f172a" />
+          <rect x="1" y="3" width="10" height="3" fill="#0f172a" />
+          <rect x="2" y="6" width="8" height="2" fill="#0f172a" />
+          <rect x="4" y="8" width="4" height="2" fill="#0f172a" />
+          <rect x="5" y="10" width="2" height="1" fill="#0f172a" />
+          <rect x="3" y="3" width="6" height="2" fill="#7dd3fc" />
+          <rect x="5" y="3" width="2" height="2" fill="#ffffff" />
+          <rect x="2" y="5" width="8" height="1" fill="#38bdf8" />
+          <rect x="3" y="6" width="6" height="2" fill="#0284c7" />
+          <rect x="5" y="8" width="2" height="2" fill="#38bdf8" />
+        </svg>
+      );
+    case 'seven':
+    default:
+      return (
+        <svg viewBox="0 0 12 12" className="mfx-reel-svg" shapeRendering="crispEdges">
+          <rect x="1" y="1" width="10" height="4" fill="#0f172a" />
+          <rect x="6" y="5" width="4" height="2" fill="#0f172a" />
+          <rect x="5" y="7" width="4" height="2" fill="#0f172a" />
+          <rect x="4" y="9" width="4" height="2" fill="#0f172a" />
+          <rect x="2" y="2" width="8" height="2" fill="#ef4444" />
+          <rect x="2" y="2" width="7" height="1" fill="#fde047" />
+          <rect x="7" y="4" width="2" height="2" fill="#dc2626" />
+          <rect x="6" y="6" width="2" height="2" fill="#ef4444" />
+          <rect x="5" y="8" width="2" height="2" fill="#dc2626" />
+        </svg>
+      );
+  }
+};
 
 const DIE_PIPS: Record<number, [number, number][]> = {
   1: [[5, 5]],
@@ -96,7 +160,7 @@ const CAT_COINS = [
  * Anchored directly to the triggering 3x3 board slot so it inherits table perspective cleanly.
  */
 export const MythicTriggerFX: React.FC<MythicTriggerFXProps> = ({ event, fast = false }) => {
-  const { cardId, mimicGoldId, mirrorCardId, diceValues } = event;
+  const { cardId, mimicGoldId, mirrorCardId, diceValues, slotSymbols } = event;
   const speedClass = fast ? 'mfx-fast' : '';
   // When Quantum Mirror morphs into a Mythic card, also play that copied Mythic card's bespoke FX!
   const effectiveCardId = cardId === 'quantum_mirror' && mirrorCardId ? mirrorCardId : cardId;
@@ -360,6 +424,27 @@ export const MythicTriggerFX: React.FC<MythicTriggerFXProps> = ({ event, fast = 
           </div>
         </div>
       )}
+      {/* 8. 老虎机: 3-reel sequential pixel slot stop animation (golden rainbow jackpot burst on triples!) */}
+      {effectiveCardId === 'slot_machine' && slotSymbols && (() => {
+        const isJackpot = slotSymbols[0] === slotSymbols[1] && slotSymbols[1] === slotSymbols[2];
+        const is777 = isJackpot && slotSymbols[0] === 'seven';
+        return (
+          <div className={`mfx-slot-stage ${isJackpot ? 'is-jackpot' : ''} ${is777 ? 'is-777' : ''}`}>
+            {isJackpot && <div className="mfx-slot-jackpot-aura" />}
+            <div className="mfx-slot-cabinet">
+              {slotSymbols.map((sym, rIdx) => (
+                <div
+                  key={rIdx}
+                  className="mfx-slot-reel"
+                  style={{ animationDelay: `${rIdx * (fast ? 0.05 : 0.09)}s` }}
+                >
+                  <PixelSlotReelIcon symbol={sym} />
+                </div>
+              ))}
+            </div>
+          </div>
+        );
+      })()}
     </div>
   );
 };

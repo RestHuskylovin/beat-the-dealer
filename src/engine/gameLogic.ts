@@ -100,6 +100,8 @@ export function copiesNeededForNextLevel(_level: number): number {
   return 0;
 }
 
+export type SlotSymbol = 'cherry' | 'bell' | 'diamond' | 'seven';
+
 export interface CascadeStep {
   slotIndex: number | null;
   linkedSlots?: number[];
@@ -108,6 +110,7 @@ export interface CascadeStep {
   mimicGoldId?: string;
   mirrorCardId?: string;
   diceValues?: [number, number];
+  slotSymbols?: [SlotSymbol, SlotSymbol, SlotSymbol];
   badge: string;
   logText: string;
   baseAfter: number;
@@ -267,7 +270,8 @@ export function buildOnePunchPlan(
       badge: string,
       logText: string,
       linkedSlots?: number[],
-      countAsBounce = true
+      countAsBounce = true,
+      slotSymbols?: [SlotSymbol, SlotSymbol, SlotSymbol]
     ) => {
       const isMaskMimic = viaMaskMimic && Boolean(overrideCardId);
       const isMirrorSlot = board[idx] === 'quantum_mirror';
@@ -286,6 +290,7 @@ export function buildOnePunchPlan(
         mimicGoldId: isMaskMimic ? overrideCardId : undefined,
         // If Quantum Mirror is deep-copying Thousand-Face Dancer, keep the morphed card face as 'thousand_mask'!
         mirrorCardId: isMirrorCopy ? (isMaskMimic ? 'thousand_mask' : overrideCardId) : undefined,
+        slotSymbols,
         badge,
         logText,
         baseAfter: base,
@@ -789,6 +794,122 @@ export function buildOnePunchPlan(
       case 'lucky_cat':
       case 'fate_dice': {
         // Passive Mascots: never take an active turn in Pass 1!
+        return;
+      }
+      case 'slot_machine': {
+        const pool: SlotSymbol[] = ['cherry', 'bell', 'diamond', 'seven'];
+        const roll = (): SlotSymbol => pool[Math.floor(Math.random() * pool.length)];
+        const reels: [SlotSymbol, SlotSymbol, SlotSymbol] = [roll(), roll(), roll()];
+        const counts: Record<SlotSymbol, number> = { cherry: 0, bell: 0, diamond: 0, seven: 0 };
+        for (const s of reels) counts[s]++;
+
+        const symEmoji: Record<SlotSymbol, string> = {
+          cherry: '🍒',
+          bell: '🔔',
+          diamond: '💎',
+          seven: '7️⃣',
+        };
+        const reelStr = `${symEmoji[reels[0]]}${symEmoji[reels[1]]}${symEmoji[reels[2]]}`;
+
+        const triple = (Object.keys(counts) as SlotSymbol[]).find((k) => counts[k] === 3);
+        const pair = (Object.keys(counts) as SlotSymbol[]).find((k) => counts[k] === 2);
+
+        if (triple === 'seven') {
+          if (base <= 0) base = 50;
+          base *= 10;
+          mult *= 10;
+          critMult *= 10;
+          pushStep(
+            'mythic',
+            '🎰 777 超级大满贯! 全×10!',
+            `${prefix}🎰 老虎机摇出【7️⃣7️⃣7️⃣】超级大满贯！！蓄力×10、倍率×10、爆伤×10！`,
+            undefined,
+            true,
+            reels
+          );
+        } else if (triple === 'cherry') {
+          if (base <= 0) base = 50;
+          base *= 15;
+          pushStep(
+            'base',
+            '🎰 🍒🍒🍒 蓄力×15!',
+            `${prefix}🎰 老虎机摇出【${reelStr}】头奖 → 基础蓄力 ×15！`,
+            undefined,
+            true,
+            reels
+          );
+        } else if (triple === 'bell') {
+          mult *= 35;
+          pushStep(
+            'mythic',
+            '🎰 🔔🔔🔔 倍率×35!',
+            `${prefix}🎰 老虎机摇出【${reelStr}】头奖 → 总倍率 ×35！`,
+            undefined,
+            true,
+            reels
+          );
+        } else if (triple === 'diamond') {
+          critMult *= 25;
+          pushStep(
+            'mythic',
+            '🎰 💎💎💎 爆伤×25!',
+            `${prefix}🎰 老虎机摇出【${reelStr}】头奖 → 爆伤 ×25！`,
+            undefined,
+            true,
+            reels
+          );
+        } else if (pair === 'seven') {
+          mult *= 10;
+          pushStep(
+            'mythic',
+            '🎰 双7 倍率×10!',
+            `${prefix}🎰 老虎机摇出【${reelStr}】双七小奖 → 总倍率 ×10！`,
+            undefined,
+            true,
+            reels
+          );
+        } else if (pair === 'bell') {
+          mult *= 6;
+          pushStep(
+            'mult',
+            '🎰 双🔔 倍率×6!',
+            `${prefix}🎰 老虎机摇出【${reelStr}】双铃小奖 → 总倍率 ×6！`,
+            undefined,
+            true,
+            reels
+          );
+        } else if (pair === 'diamond') {
+          critMult *= 4;
+          pushStep(
+            'mult',
+            '🎰 双💎 爆伤×4!',
+            `${prefix}🎰 老虎机摇出【${reelStr}】双钻小奖 → 爆伤 ×4！`,
+            undefined,
+            true,
+            reels
+          );
+        } else if (pair === 'cherry') {
+          if (base <= 0) base = 50;
+          base *= 3;
+          pushStep(
+            'base',
+            '🎰 双🍒 蓄力×3!',
+            `${prefix}🎰 老虎机摇出【${reelStr}】双樱桃小奖 → 基础蓄力 ×3！`,
+            undefined,
+            true,
+            reels
+          );
+        } else {
+          mult *= 3;
+          pushStep(
+            'mult',
+            '🎰 安慰奖 倍率×3',
+            `${prefix}🎰 老虎机摇出【${reelStr}】安慰奖 → 总倍率 ×3！`,
+            undefined,
+            true,
+            reels
+          );
+        }
         return;
       }
     }

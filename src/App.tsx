@@ -599,6 +599,7 @@ export default function App() {
             mimicGoldId: step.mimicGoldId,
             mirrorCardId: step.mirrorCardId,
             diceValues: step.diceValues,
+            slotSymbols: step.slotSymbols,
           };
           setMythicFxList((prev) => {
             // Cleanly replace previous mimic/mirror transform on the same slot so icons/morphs never stack!
@@ -637,10 +638,12 @@ export default function App() {
                 ? speedMult === 2
                   ? 320
                   : 520
-                : step.mythicFxCardId === 'fate_dice'
+                : step.mythicFxCardId === 'fate_dice' ||
+                    step.mythicFxCardId === 'slot_machine' ||
+                    step.mirrorCardId === 'slot_machine'
                   ? speedMult === 2
                     ? 460
-                    : 740
+                    : 760
                   : step.mythicFxCardId === 'overcrit_nova' || step.mythicFxCardId === 'pack_god_hand'
                   ? speedMult === 2
                     ? 380

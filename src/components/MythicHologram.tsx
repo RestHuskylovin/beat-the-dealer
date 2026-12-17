@@ -239,6 +239,63 @@ export const MythicHologram: React.FC<MythicHologramProps> = ({ cardId }) => {
           </svg>
         );
 
+      // 7. 老虎机：复古霓虹红金 777 像素老虎机 + 右侧红球拉杆
+      case 'slot_machine':
+        return (
+          <svg viewBox="0 0 19 18" className="holo-pixel-svg" shapeRendering="crispEdges">
+            {/* Crisp 1px dark silhouette outline */}
+            <rect x="4" y="1" width="9" height="2" fill="#0f172a" />
+            <rect x="2" y="3" width="13" height="14" fill="#0f172a" />
+            {/* Right-side lever arm & red handle ball outline */}
+            <rect x="15" y="9" width="3" height="3" fill="#0f172a" />
+            <rect x="16" y="4" width="2" height="6" fill="#0f172a" />
+            <rect x="15" y="2" width="4" height="3" fill="#0f172a" />
+
+            {/* Top glowing neon marquee dome */}
+            <rect x="5" y="2" width="7" height="2" fill="#fbbf24" />
+            <rect x="6" y="2" width="5" height="1" fill="#fef08a" />
+            <rect x="8" y="2" width="1" height="1" fill="#ffffff" />
+
+            {/* Crimson-gold casino cabinet body */}
+            <rect x="3" y="4" width="11" height="12" fill="#dc2626" />
+            <rect x="3" y="4" width="11" height="1" fill="#f87171" />
+            <rect x="3" y="15" width="11" height="1" fill="#991b1b" />
+            {/* Gold cabinet trim */}
+            <rect x="3" y="5" width="1" height="10" fill="#fbbf24" />
+            <rect x="13" y="5" width="1" height="10" fill="#f59e0b" />
+
+            {/* White 3-reel window with crisp dividers & red 7-7-7 pips */}
+            <rect x="4" y="6" width="9" height="5" fill="#1e293b" />
+            <rect x="4" y="7" width="9" height="3" fill="#f8fafc" />
+            <rect x="7" y="6" width="1" height="5" fill="#94a3b8" />
+            <rect x="10" y="6" width="1" height="5" fill="#94a3b8" />
+            {/* Three glowing red 7s inside reels */}
+            <rect x="5" y="7" width="2" height="1" fill="#ef4444" />
+            <rect x="6" y="8" width="1" height="2" fill="#dc2626" />
+            <rect x="8" y="7" width="2" height="1" fill="#ef4444" />
+            <rect x="9" y="8" width="1" height="2" fill="#dc2626" />
+            <rect x="11" y="7" width="2" height="1" fill="#ef4444" />
+            <rect x="12" y="8" width="1" height="2" fill="#dc2626" />
+
+            {/* Lower neon control buttons & golden coin payout tray */}
+            <rect x="5" y="12" width="2" height="1" fill="#38bdf8" />
+            <rect x="8" y="12" width="2" height="1" fill="#fde047" />
+            <rect x="11" y="12" width="1" height="1" fill="#4ade80" />
+            <rect x="5" y="14" width="7" height="2" fill="#1e293b" />
+            <rect x="6" y="14" width="5" height="1" fill="#fde047" />
+
+            {/* Metallic lever arm & shiny red ball handle */}
+            <rect x="15" y="10" width="2" height="1" fill="#cbd5e1" />
+            <rect x="16" y="5" width="1" height="5" fill="#e2e8f0" />
+            <rect x="16" y="3" width="2" height="2" fill="#f43f5e" />
+            <rect x="16" y="3" width="1" height="1" fill="#fda4af" />
+
+            {/* Sparkles */}
+            <rect x="1" y="2" width="1" height="1" fill="#fde047" />
+            <rect x="1" y="11" width="1" height="1" fill="#38bdf8" />
+          </svg>
+        );
+
       default:
         return null;
     }
