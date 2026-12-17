@@ -765,7 +765,7 @@ export default function App() {
 
       setCascadeLog(
         plan.isCrit
-          ? `会心核爆一拳！${formatNumber(plan.finalBase)} × ${formatNumber(plan.finalMult)} × 暴击${plan.finalCritMult.toFixed(1)} = ${formatNumber(plan.finalDamage)}！！`
+          ? `会心核爆一拳！${formatNumber(plan.finalBase)} × ${formatNumber(plan.finalMult)} × 暴击${plan.finalCritMult >= 100 ? formatNumber(plan.finalCritMult) : plan.finalCritMult.toFixed(1)} = ${formatNumber(plan.finalDamage)}！！`
           : `重拳命中！${formatNumber(plan.finalBase)} × ${formatNumber(plan.finalMult)} = ${formatNumber(plan.finalDamage)}！`
       );
 
@@ -1726,37 +1726,45 @@ export default function App() {
           </div>
 
           {/* Balatro-style Live Formula Scoreboard */}
-          <div className="hud-card hud-formula-card">
-            <div className="hud-section-title">
-              <span>本拳实时结算</span>
-              <span style={{ color: '#94a3b8' }}>基础 × 倍率 × 暴击</span>
-            </div>
-            <div className="hud-formula-stack">
-              <div className={`formula-box base ${formulaBump === 'base' ? 'bump' : ''}`}>
-                <div className="formula-label">基础蓄力</div>
-                <div className="formula-val" style={{ color: '#38bdf8' }}>
-                  {formatNumber(dispBase)}
+          {(() => {
+            const baseStr = formatNumber(dispBase);
+            const multStr = `×${formatNumber(dispMult)}`;
+            const critStr = `×${dispCritMult >= 100 ? formatNumber(dispCritMult) : dispCritMult.toFixed(1)}`;
+            const sizeCls = (s: string) => (s.length >= 9 ? 'val-xs' : s.length >= 7 ? 'val-sm' : '');
+            return (
+              <div className="hud-card hud-formula-card">
+                <div className="hud-section-title">
+                  <span>本拳实时结算</span>
+                  <span style={{ color: '#94a3b8' }}>基础 × 倍率 × 暴击</span>
                 </div>
-              </div>
-              <div className="hud-formula-row-bottom">
-                <div className={`formula-box mult ${formulaBump === 'mult' ? 'bump' : ''}`}>
-                  <div className="formula-label">总倍率</div>
-                  <div className="formula-val" style={{ color: '#fb7185' }}>
-                    ×{formatNumber(dispMult)}
+                <div className="hud-formula-stack">
+                  <div className={`formula-box base ${formulaBump === 'base' ? 'bump' : ''}`}>
+                    <div className="formula-label">基础蓄力</div>
+                    <div className={`formula-val ${sizeCls(baseStr)}`} style={{ color: '#38bdf8' }}>
+                      {baseStr}
+                    </div>
+                  </div>
+                  <div className="hud-formula-row-bottom">
+                    <div className={`formula-box mult ${formulaBump === 'mult' ? 'bump' : ''}`}>
+                      <div className="formula-label">总倍率</div>
+                      <div className={`formula-val ${sizeCls(multStr)}`} style={{ color: '#fb7185' }}>
+                        {multStr}
+                      </div>
+                    </div>
+                    <span className="formula-op">×</span>
+                    <div className={`formula-box crit ${formulaBump === 'crit' ? 'bump' : ''}`}>
+                      <div className="formula-label">暴击 ({Math.round(dispCritChance * 100)}%)</div>
+                      <div className={`formula-val ${sizeCls(critStr)}`} style={{ color: '#fbbf24' }}>
+                        {critStr}
+                      </div>
+                    </div>
                   </div>
                 </div>
-                <span className="formula-op">×</span>
-                <div className={`formula-box crit ${formulaBump === 'crit' ? 'bump' : ''}`}>
-                  <div className="formula-label">暴击 ({Math.round(dispCritChance * 100)}%)</div>
-                  <div className="formula-val" style={{ color: '#fbbf24' }}>
-                    ×{dispCritMult.toFixed(1)}
-                  </div>
-                </div>
-              </div>
-            </div>
 
-            <div className="cascade-log hud-cascade-log">{cascadeLog}</div>
-          </div>
+                <div className="cascade-log hud-cascade-log">{cascadeLog}</div>
+              </div>
+            );
+          })()}
 
           {/* Active Poker Synergy */}
           <div className={`synergy-bar hud-synergy ${synergyLit ? 'synergy-lit' : ''}`}>

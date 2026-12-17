@@ -195,26 +195,48 @@ body {
   display: flex;
   flex-direction: column;
   gap: 5px;
+  width: 100%;
+  min-width: 0;
 }
 
 .hud-formula-row-bottom {
   display: flex;
-  align-items: center;
+  align-items: stretch;
   gap: 4px;
+  width: 100%;
+  min-width: 0;
 }
 
 .hud-sidebar .formula-box {
-  padding: 4px 6px;
+  padding: 4px 4px;
   border-radius: 7px;
+  min-width: 0;
+  overflow: hidden;
 }
 
 .hud-sidebar .formula-label {
   font-size: 9.5px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .hud-sidebar .formula-val {
   font-size: 16px;
   margin-top: 1px;
+  max-width: 100%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  line-height: 1.2;
+}
+
+.hud-sidebar .formula-val.val-sm {
+  font-size: 12.5px;
+}
+
+.hud-sidebar .formula-val.val-xs {
+  font-size: 10.5px;
 }
 
 .hud-cascade-log {
@@ -228,6 +250,8 @@ body {
   padding: 4px 6px;
   border-radius: 6px;
   background: rgba(4, 7, 14, 0.78);
+  word-break: break-word;
+  overflow-wrap: anywhere;
   border: 1px solid rgba(255, 255, 255, 0.06);
 }
 
@@ -1319,6 +1343,8 @@ body {
 
 .formula-box {
   flex: 1;
+  min-width: 0;
+  overflow: hidden;
   text-align: center;
   padding: 6px 8px;
   border-radius: 9px;
@@ -1342,6 +1368,8 @@ body {
 }
 
 .formula-op {
+  flex-shrink: 0;
+  align-self: center;
   font-size: 16px;
   font-weight: 900;
   color: #64748b;
@@ -5112,6 +5140,14 @@ body {
   .formula-val {
     font-size: 11px !important;
     line-height: 1.1 !important;
+  }
+
+  .formula-val.val-sm {
+    font-size: 9.5px !important;
+  }
+
+  .formula-val.val-xs {
+    font-size: 8.5px !important;
   }
 
   .hud-punch-counter {
