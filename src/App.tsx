@@ -255,6 +255,7 @@ export default function App() {
     tilt: number;
     active: boolean;
     hoverSlot: number | null;
+    hoverBinder: boolean;
   } | null>(null);
   const lastDragXRef = useRef(0);
   const suppressDragClickRef = useRef(false);
@@ -954,6 +955,7 @@ export default function App() {
       tilt: 0,
       active: false,
       hoverSlot: fromSlot,
+      hoverBinder: false,
     });
   };
 
@@ -974,6 +976,8 @@ export default function App() {
       const el = document.elementFromPoint(e.clientX, e.clientY);
       const slotEl = el?.closest('[data-drop-slot]') as HTMLElement | null;
       const hoverSlot = slotEl ? Number(slotEl.dataset.dropSlot) : null;
+      const binderEl = el?.closest('[data-drop-binder]') as HTMLElement | null;
+      const hoverBinder = Boolean(binderEl && cardDrag.fromSlot !== null && hoverSlot === null);
       setCardDrag((prev) =>
         prev
           ? {
@@ -983,6 +987,7 @@ export default function App() {
               y: e.clientY,
               tilt: prev.tilt * 0.55 + nextTilt * 0.45,
               hoverSlot: Number.isInteger(hoverSlot) ? hoverSlot : null,
+              hoverBinder,
             }
           : null
       );
@@ -998,6 +1003,15 @@ export default function App() {
             placeCardOnSlot(cardDrag.hoverSlot, cardDrag.cardId);
             soundFX.playStep(2, 12, 'base');
           }
+          setMobileInspect(null);
+        } else if (cardDrag.hoverBinder && cardDrag.fromSlot !== null) {
+          const removeIdx = cardDrag.fromSlot;
+          setSave((prev) => {
+            const nextBoard = [...prev.board];
+            nextBoard[removeIdx] = null;
+            return { ...prev, board: nextBoard };
+          });
+          soundFX.playStep(0, 12, 'base');
           setMobileInspect(null);
         }
       }
@@ -1527,13 +1541,20 @@ export default function App() {
   };
 
   const sortedCollection = useMemo(() => {
-    return [...STAGE1_CARDS].sort((a, b) => {
+    const onBoardSet = new Set(save.board.filter((id): id is string => Boolean(id)));
+    return STAGE1_CARDS.filter((c) => !onBoardSet.has(c.id)).sort((a, b) => {
       const aOwned = save.owned[a.id] ? 1 : 0;
       const bOwned = save.owned[b.id] ? 1 : 0;
       if (aOwned !== bOwned) return bOwned - aOwned;
       return RARITY_ORDER[b.rarity] - RARITY_ORDER[a.rarity];
     });
-  }, [save.owned]);
+  }, [save.owned, save.board]);
+
+  const equippedCount = useMemo(() => save.board.filter(Boolean).length, [save.board]);
+  const standbyCount = useMemo(() => {
+    const onBoardSet = new Set(save.board.filter((id): id is string => Boolean(id)));
+    return Object.keys(save.owned).filter((id) => !onBoardSet.has(id)).length;
+  }, [save.owned, save.board]);
 
   const totalPacks = save.packs.basic + save.packs.gold + save.packs.mythic;
   const highestStageIdx = Math.max(save.maxStageIdxReached ?? 0, save.bossStageIdx);
@@ -2457,82 +2478,110 @@ export default function App() {
                 </div>
               </div>
 
-              <div className="coll-toolbar">
-                <span style={{ fontSize: 12, color: '#94a3b8' }}>
-                  点牌选中 / 直接拖进上方格子
-                </span>
-                <button
-                  className={`pack-btn ${bulkLowRarityInfo.ids.length > 0 ? 'primary' : ''}`}
-                  disabled={bulkLowRarityInfo.ids.length === 0}
-                  onClick={sellAllLowRarityCards}
-                  style={{ fontSize: 11, padding: '6px 10px' }}
-                  title="一键卖掉所有未上阵的白/绿/蓝卡换取卡尘（已上阵卡牌受保护）"
-                >
-                  🔥 一键分解白/绿/蓝 (+{formatNumber(bulkLowRarityInfo.dust)}尘)
-                </button>
-              </div>
-              <div className="collection-grid poker-binder-grid">
-                {sortedCollection.map((def) => {
-                  const own = save.owned[def.id];
-                  const onBoard = save.board.includes(def.id);
-                  const isSelected = selectedCardId === def.id;
-                  const sellVal = own ? getCardSellValue(def.id) : 0;
+              <div
+                data-drop-binder="true"
+                className={`binder-drop-zone ${
+                  cardDrag?.active && cardDrag.fromSlot !== null ? 'accepting-return' : ''
+                } ${cardDrag?.hoverBinder ? 'drag-binder-drop-active' : ''}`}
+              >
+                <div className="coll-toolbar">
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+                    <span style={{ fontSize: 12, fontWeight: 700, color: '#e2e8f0' }}>
+                      待命牌库 ({standbyCount}) · 已上阵 ({equippedCount})
+                    </span>
+                    <span style={{ fontSize: 11, color: '#94a3b8' }}>
+                      {cardDrag?.active && cardDrag.fromSlot !== null
+                        ? '📥 松手即可将卡牌退回牌库'
+                        : '拖牌上阵 / 从牌阵拖回此处下阵'}
+                    </span>
+                  </div>
+                  <button
+                    className={`pack-btn ${bulkLowRarityInfo.ids.length > 0 ? 'primary' : ''}`}
+                    disabled={bulkLowRarityInfo.ids.length === 0}
+                    onClick={sellAllLowRarityCards}
+                    style={{ fontSize: 11, padding: '6px 10px' }}
+                    title="一键卖掉所有未上阵的白/绿/蓝卡换取卡尘（已上阵卡牌受保护）"
+                  >
+                    🔥 一键分解白/绿/蓝 (+{formatNumber(bulkLowRarityInfo.dust)}尘)
+                  </button>
+                </div>
 
-                  return (
-                    <div key={def.id} className="binder-cell">
-                      <div
-                        className={`binder-card ${own ? 'owned pixel-card-frame' : 'unowned'} ${isSelected ? 'selected' : ''} ${onBoard ? 'on-board' : ''} ${own && def.rarity === 'mythic' ? 'mythic-glow' : own && def.rarity === 'legendary' ? 'legendary-shimmer' : ''}`}
-                        style={
-                          own
-                            ? {
-                                backgroundImage: `url(assets/cards/frame_${def.rarity}.png)`,
-                              }
-                            : undefined
-                        }
-                        onPointerDown={(e) => {
-                          if (own) beginPhysicalCardDrag(e, def.id, null);
-                        }}
-                        onClick={() => {
-                          if (suppressDragClickRef.current || !own || isPunching) return;
-                          const nextSel = isSelected ? null : def.id;
-                          setSelectedCardId(nextSel);
-                          if (isMobile) {
-                            setMobileInspect(nextSel ? { cardId: def.id } : null);
+                {standbyCount === 0 && (
+                  <div className="binder-all-equipped-banner">
+                    当前拥有的卡牌已全部上阵！可将牌阵中的卡牌拖回此处下阵
+                  </div>
+                )}
+
+                <div className="collection-grid poker-binder-grid">
+                  {sortedCollection.map((def) => {
+                    const own = save.owned[def.id];
+                    const isSelected = selectedCardId === def.id;
+                    const sellVal = own ? getCardSellValue(def.id) : 0;
+                    const isPickedUp = Boolean(
+                      cardDrag?.active && cardDrag.fromSlot === null && cardDrag.cardId === def.id
+                    );
+
+                    return (
+                      <div key={def.id} className="binder-cell">
+                        <div
+                          className={`binder-card ${
+                            own && !isPickedUp ? 'owned pixel-card-frame' : isPickedUp ? 'drag-picked-origin' : 'unowned'
+                          } ${isSelected && !isPickedUp ? 'selected' : ''} ${
+                            own && !isPickedUp && def.rarity === 'mythic'
+                              ? 'mythic-glow'
+                              : own && !isPickedUp && def.rarity === 'legendary'
+                                ? 'legendary-shimmer'
+                                : ''
+                          }`}
+                          style={
+                            own && !isPickedUp
+                              ? {
+                                  backgroundImage: `url(assets/cards/frame_${def.rarity}.png)`,
+                                }
+                              : undefined
                           }
-                        }}
-                        onMouseEnter={(e) => {
-                          if (own && !cardDrag?.active) {
-                            const rect = e.currentTarget.getBoundingClientRect();
-                            setHoveredCard({ cardId: def.id, x: rect.left - 275, y: rect.top });
-                          }
-                        }}
-                        onMouseLeave={() => setHoveredCard(null)}
-                      >
-                        {own ? (
-                          <>
-                            {onBoard && <span className="card-corner-pill equipped">✓</span>}
+                          onPointerDown={(e) => {
+                            if (own) beginPhysicalCardDrag(e, def.id, null);
+                          }}
+                          onClick={() => {
+                            if (suppressDragClickRef.current || !own || isPunching) return;
+                            const nextSel = isSelected ? null : def.id;
+                            setSelectedCardId(nextSel);
+                            if (isMobile) {
+                              setMobileInspect(nextSel ? { cardId: def.id } : null);
+                            }
+                          }}
+                          onMouseEnter={(e) => {
+                            if (own && !cardDrag?.active) {
+                              const rect = e.currentTarget.getBoundingClientRect();
+                              setHoveredCard({ cardId: def.id, x: rect.left - 275, y: rect.top });
+                            }
+                          }}
+                          onMouseLeave={() => setHoveredCard(null)}
+                        >
+                          {own && !isPickedUp ? (
                             <PokerCardFace def={def} size="md" />
-                          </>
-                        ) : (
-                          <span className="binder-locked-q">?</span>
+                          ) : isPickedUp ? null : (
+                            <span className="binder-locked-q">?</span>
+                          )}
+                        </div>
+
+                        {own && !isPickedUp && Object.keys(save.owned).length > 1 && (
+                          <button
+                            className="binder-sell-pill"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              sellWholeCard(def.id);
+                            }}
+                            title={`出售【${def.name}】换取 +${formatNumber(sellVal)} 卡尘`}
+                          >
+                            +{formatNumber(sellVal)}尘
+                          </button>
                         )}
                       </div>
-
-                      {own && !onBoard && Object.keys(save.owned).length > 1 && (
-                        <button
-                          className="binder-sell-pill"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            sellWholeCard(def.id);
-                          }}
-                          title={`出售【${def.name}】换取 +${formatNumber(sellVal)} 卡尘`}
-                        >
-                          +{formatNumber(sellVal)}尘
-                        </button>
-                      )}
-                    </div>
-                  );
-                })}
+                    );
+                  })}
+                </div>
               </div>
             </div>
           )}
