@@ -73,44 +73,118 @@ const MahjongArtwork: React.FC<{ def: CardDef }> = ({ def }) => {
   switch (def.id) {
     // ==================== 条子 ====================
     case 'mj_tiao_1':
-      // 幺鸡 (Authentic Chinese Mahjong 1-Sou Peacock / Jade Bird!)
+      // 幺鸡 (Authentic Chinese Mahjong 1-Sou sparrow perched on jade bamboo branch)
       return (
-        <svg viewBox="0 0 32 40" className="mj-tile-svg">
-          {/* Crest feathers on crown */}
-          <path d="M 15 4 Q 12 2 10 5 Q 13 6 15 7 Z" fill="#dc2626" />
-          <path d="M 16 3 Q 15 1 13 4 Q 15 5 16 6 Z" fill="#15803d" />
-          {/* Head & sharp red beak */}
-          <circle cx="16.5" cy="8.5" r="3.4" fill="#15803d" />
-          <path d="M 19.4 7.6 L 23.5 8.8 L 19.2 10 Z" fill="#dc2626" />
-          <circle cx="17.6" cy="8" r="0.85" fill="#ffffff" />
-          <circle cx="17.8" cy="8" r="0.45" fill="#0f172a" />
-          {/* Graceful curved neck & plump emerald chest */}
+        <svg viewBox="0 0 64 80" className="mj-tile-svg">
+          {/* Upper-right bamboo twig extending behind the bird */}
           <path
-            d="M 14.2 11 C 10.5 13 9.5 19.5 14 23.5 C 18.5 24 22 20 20.5 15 C 19.6 12.5 18 11.2 17.5 11 Z"
-            fill="#16a34a"
+            d="M 33 34 Q 40 26 47 16"
+            fill="none"
+            stroke="#15803d"
+            strokeWidth="3.6"
+            strokeLinecap="round"
           />
-          {/* Crimson breast plumage */}
           <path
-            d="M 15.8 13 C 18.8 13.5 20.2 17.2 18.2 21 C 15.8 21.5 14.5 18.5 15.8 13 Z"
-            fill="#dc2626"
+            d="M 34 33 Q 40.5 25.5 46.5 17"
+            fill="none"
+            stroke="#dcfce7"
+            strokeWidth="1.0"
+            strokeLinecap="round"
           />
-          {/* Wing detail with white feather strokes */}
+          <ellipse cx="47.5" cy="15.5" rx="2.8" ry="1.6" transform="rotate(-48 47.5 15.5)" fill="#15803d" />
+
+          {/* Lower-left forked bamboo branch & graceful leaves */}
           <path
-            d="M 11.2 14.5 C 9.2 17 10.2 21.5 14 22.8 C 15.2 20.2 14.6 16.5 11.2 14.5 Z"
-            fill="#065f46"
+            d="M 27 46 Q 21 51 17 60 Q 16 65 21 70 Q 19 63 22 57 Q 25 52 29 48 Z"
+            fill="#15803d"
           />
-          <path d="M 11.2 16.5 Q 12.4 18.5 13.5 20.5" stroke="#fefce8" strokeWidth="0.9" fill="none" strokeLinecap="round" />
-          {/* Iconic fanned 3-plume peacock tail */}
-          <path d="M 12.5 23 L 6.5 34.5 Q 9.8 35.8 12.5 33.2 L 15 24 Z" fill="#15803d" />
-          <path d="M 15 23.5 L 13.2 36 Q 16 37.2 18.8 36 L 17 23.5 Z" fill="#0284c7" />
-          <path d="M 19.5 23 L 25.5 34.5 Q 22.2 35.8 19.5 33.2 L 17 24 Z" fill="#15803d" />
-          {/* Red & gold tail eye-spots */}
-          <circle cx="10.2" cy="32.2" r="1.4" fill="#dc2626" />
-          <circle cx="16" cy="33.8" r="1.5" fill="#fde047" />
-          <circle cx="16" cy="33.8" r="0.7" fill="#dc2626" />
-          <circle cx="21.8" cy="32.2" r="1.4" fill="#dc2626" />
-          {/* Delicate red bird feet */}
-          <path d="M 13.5 23.5 L 12 27.5 M 18.5 23.5 L 20 27.5" stroke="#dc2626" strokeWidth="1.2" strokeLinecap="round" />
+          <path
+            d="M 21 55 Q 14 53 10 44 Q 14 49 21 51 Z"
+            fill="#15803d"
+          />
+          <path
+            d="M 25 53 Q 31 56 37 54 Q 32 58 24 57 Z"
+            fill="#15803d"
+          />
+          {/* Subtle ivory leaf veins */}
+          <path
+            d="M 24 50 Q 19 57 19.5 66"
+            fill="none"
+            stroke="#fefce8"
+            strokeWidth="0.9"
+            strokeLinecap="round"
+          />
+          <path
+            d="M 20 53 Q 15 51 12 47"
+            fill="none"
+            stroke="#fefce8"
+            strokeWidth="0.7"
+            strokeLinecap="round"
+          />
+
+          {/* Crimson red long pointed tail extending diagonally down-right */}
+          <path
+            d="M 32 45 L 40 48 L 49 68 L 36 53 Z"
+            fill="#cc1d24"
+          />
+          <path
+            d="M 36 48 L 45 62"
+            fill="none"
+            stroke="#fefce8"
+            strokeWidth="0.85"
+            strokeLinecap="round"
+          />
+
+          {/* Deep cobalt blue outstretched wing to the right */}
+          <path
+            d="M 32 31 C 39 30 46 33 52 37 L 43 40 L 47 43 L 34 42 Z"
+            fill="#123c9c"
+          />
+          <path
+            d="M 35 34 L 46 37 M 35 38 L 44 41"
+            fill="none"
+            stroke="#fefce8"
+            strokeWidth="1.0"
+            strokeLinecap="round"
+          />
+
+          {/* Deep cobalt blue plump chest/body with carved ivory feather stripes */}
+          <path
+            d="M 23 28 C 17 34 18 45 27 47 C 35 48 39 42 36 33 C 34 29 30 27 23 28 Z"
+            fill="#123c9c"
+          />
+          <path
+            d="M 23 32 Q 21 38 24 44 M 26.5 31.5 Q 25 38 27.5 45 M 30 32 Q 29 38.5 31 45 M 33.5 33.5 Q 33 39 34 44"
+            fill="none"
+            stroke="#fefce8"
+            strokeWidth="1.15"
+            strokeLinecap="round"
+          />
+          {/* Blue claws gripping the bamboo */}
+          <path
+            d="M 23 46 L 21 49.5 M 26 47 L 25 50.5 M 29 47 L 28.5 50"
+            fill="none"
+            stroke="#123c9c"
+            strokeWidth="1.8"
+            strokeLinecap="round"
+          />
+
+          {/* Crimson red head, sweeping crest, sharp beak & eye */}
+          <path
+            d="M 24 18 C 22 13 26 10 33 13 C 31 15 29 15 28 18 Z"
+            fill="#cc1d24"
+          />
+          <path
+            d="M 20 26 C 20 19 25 17 30.5 19.5 C 33 21 33.5 25.5 31.5 28.5 L 22 28.5 Z"
+            fill="#cc1d24"
+          />
+          <path
+            d="M 21.5 19.5 L 14 16.5 L 20.2 22.8 Z"
+            fill="#cc1d24"
+          />
+          {/* Crisp ivory cheek/eye ring + crimson eye dot */}
+          <circle cx="25.8" cy="23.8" r="3.4" fill="#fefce8" />
+          <circle cx="25.5" cy="23.8" r="1.75" fill="#cc1d24" />
         </svg>
       );
 
@@ -169,13 +243,36 @@ const MahjongArtwork: React.FC<{ def: CardDef }> = ({ def }) => {
 
     // ==================== 筒子 (Plump, generous circles with clear separation!) ====================
     case 'mj_tong_1':
+      // 一筒 (Authentic Chinese Mahjong 1-Pin: 16-petal green flower wreath + cobalt ring + crimson carved medallion)
       return (
-        <svg viewBox="0 0 26 32" className="mj-tile-svg">
-          <circle cx="13" cy="16" r="10.8" fill="#15803d" />
-          <circle cx="13" cy="16" r="8.6" fill="#fefce8" />
-          <circle cx="13" cy="16" r="7.2" fill="none" stroke="#0284c7" strokeWidth="1.7" strokeDasharray="2.5 1.5" />
-          <circle cx="13" cy="16" r="4.5" fill="#dc2626" />
-          <circle cx="13" cy="16" r="1.8" fill="#fefce8" />
+        <svg viewBox="0 0 64 76" className="mj-tile-svg">
+          {/* 16 scalloped jade-green outer flower petals */}
+          <g transform="translate(32, 38)">
+            {Array.from({ length: 16 }, (_, i) => (
+              <path
+                key={i}
+                d="M -2.5 -13.5 L -3.6 -20.6 Q -3.6 -24.8 0 -24.8 Q 3.6 -24.8 3.6 -20.6 L 2.5 -13.5 Z"
+                fill="#fefce8"
+                stroke="#0d6e3a"
+                strokeWidth="2.1"
+                strokeLinejoin="round"
+                transform={`rotate(${i * 22.5})`}
+              />
+            ))}
+          </g>
+          {/* Bold cobalt blue middle ring */}
+          <circle cx="32" cy="38" r="14.4" fill="#1240a0" />
+          <circle cx="32" cy="38" r="11.5" fill="#fefce8" />
+          {/* Crimson red inner medallion with classic ivory carved T/dome motif */}
+          <circle cx="32" cy="38" r="10.1" fill="#cc1d24" />
+          <circle cx="32" cy="38" r="7.7" fill="#fefce8" />
+          {/* Horizontal crimson divider & lower vertical divider */}
+          <rect x="23.4" y="36.6" width="17.2" height="2.3" fill="#cc1d24" />
+          <rect x="30.85" y="37.5" width="2.3" height="9.2" fill="#cc1d24" />
+          {/* Inner crimson accents inside top arch & bottom two quadrants */}
+          <rect x="27.8" y="33.5" width="8.4" height="1.9" rx="0.95" fill="#cc1d24" />
+          <circle cx="28.1" cy="41.6" r="1.45" fill="#cc1d24" />
+          <circle cx="35.9" cy="41.6" r="1.45" fill="#cc1d24" />
         </svg>
       );
 
@@ -249,37 +346,41 @@ const MahjongArtwork: React.FC<{ def: CardDef }> = ({ def }) => {
     case 'mj_fa':
       return <span className="mj-honor-char" style={{ color: '#15803d' }}>發</span>;
     case 'mj_bai':
-      // 白板: Smooth rounded traditional ornate blue double-frame (high-res crisp vector!)
+      // 白板 (Authentic Chinese Mahjong White Dragon: crisp cobalt double rounded frame + beveled inner corners)
       return (
-        <svg viewBox="0 0 28 36" className="mj-tile-svg">
+        <svg viewBox="0 0 48 64" className="mj-tile-svg">
+          {/* Outer bold rounded frame */}
           <rect
-            x="4.2"
-            y="4.2"
-            width="19.6"
-            height="27.6"
-            rx="4.2"
-            ry="4.2"
+            x="7"
+            y="7"
+            width="34"
+            height="50"
+            rx="5.5"
+            ry="5.5"
             fill="none"
-            stroke="#1e40af"
-            strokeWidth="2.1"
+            stroke="#123c9c"
+            strokeWidth="3.0"
           />
+          {/* Inner closely nested rounded frame */}
           <rect
-            x="7.2"
-            y="7.2"
-            width="13.6"
-            height="21.6"
+            x="12"
+            y="12"
+            width="24"
+            height="40"
             rx="2.6"
             ry="2.6"
             fill="none"
-            stroke="#3b82f6"
-            strokeWidth="1.15"
-            strokeDasharray="3.2 1.4"
+            stroke="#123c9c"
+            strokeWidth="2.0"
           />
-          {/* Refined rounded corner floral accents */}
-          <circle cx="7.2" cy="7.2" r="1.2" fill="#1e40af" />
-          <circle cx="20.8" cy="7.2" r="1.2" fill="#1e40af" />
-          <circle cx="7.2" cy="28.8" r="1.2" fill="#1e40af" />
-          <circle cx="20.8" cy="28.8" r="1.2" fill="#1e40af" />
+          {/* 4 classic 45-degree beveled inner corner chamfers */}
+          <path
+            d="M 12 18.5 L 18.5 12 M 29.5 12 L 36 18.5 M 12 45.5 L 18.5 52 M 29.5 52 L 36 45.5"
+            fill="none"
+            stroke="#123c9c"
+            strokeWidth="2.0"
+            strokeLinecap="round"
+          />
         </svg>
       );
 
