@@ -6,6 +6,24 @@ export type CardRole = 'damage' | 'buff' | 'engine' | 'mascot' | 'mythic';
 
 export type PackTier = 'basic' | 'gold' | 'mythic';
 
+export type StickerId =
+  | 'double_cast'
+  | 'mult_boost'
+  | 'spotlight_crit'
+  | 'wild_suit'
+  | 'siphon_right'
+  | 'charge_base';
+
+export interface StickerDef {
+  id: StickerId;
+  name: string;
+  badge: string;
+  shortTag: string;
+  color: string;
+  desc: string;
+  flavor: string;
+}
+
 export interface CardDef {
   id: string;
   name: string;

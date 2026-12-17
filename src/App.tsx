@@ -10,6 +10,7 @@ import { RichDesc } from './components/RichDesc';
 import { SpectatorCrowd } from './components/SpectatorCrowd';
 import { BOSS_STAGES, CARD_MAP, STAGE1_CARDS } from './data/cards';
 import { computeDexBonuses, getSuitDexProgress } from './data/dexMilestones';
+import { rollStickerChoices, STICKER_MAP, STICKER_REWARD_STAGES } from './data/stickers';
 import { getTalentCost, getUnlockedSlotIndices, TALENTS } from './data/talents';
 import {
   buildOnePunchPlan,
@@ -17,7 +18,7 @@ import {
   evaluatePokerSynergy,
   rollCardFromPack,
 } from './engine/gameLogic';
-import { FloatingText, OwnedCard, PackTier, PulledResult, Rarity } from './types';
+import { FloatingText, OwnedCard, PackTier, PulledResult, Rarity, StickerId } from './types';
 import { formatNumber, RARITY_META, SUIT_META } from './utils/format';
 import { soundFX } from './utils/sound';
 
@@ -27,6 +28,7 @@ interface SaveState {
   owned: Record<string, OwnedCard>;
   unlockedDex: string[];
   board: (string | null)[];
+  boardStickers: (StickerId | null)[];
   packs: { basic: number; gold: number; mythic: number };
   dust: number;
   talents: Record<string, number>;
@@ -59,10 +61,13 @@ const STARTER_BOARD: (string | null)[] = [
   null,
 ];
 
+const EMPTY_STICKERS: (StickerId | null)[] = Array(9).fill(null);
+
 const INITIAL_SAVE: SaveState = {
   owned: { ...STARTER_OWNED },
   unlockedDex: ['spade_2', 'heart_3', 'club_4'],
   board: [...STARTER_BOARD],
+  boardStickers: [...EMPTY_STICKERS],
   packs: { basic: 2, gold: 0, mythic: 0 },
   dust: 10,
   talents: {},
@@ -99,6 +104,10 @@ function loadSave(): SaveState {
       Array.isArray(parsed.board) && parsed.board.length === 9
         ? parsed.board.map((cid) => (cid && CARD_MAP[cid] ? cid : null))
         : INITIAL_SAVE.board;
+    const cleanStickers: (StickerId | null)[] =
+      Array.isArray(parsed.boardStickers) && parsed.boardStickers.length === 9
+        ? parsed.boardStickers.map((sid) => (sid && STICKER_MAP[sid as StickerId] ? (sid as StickerId) : null))
+        : [...EMPTY_STICKERS];
     return {
       ...INITIAL_SAVE,
       ...parsed,
@@ -109,6 +118,7 @@ function loadSave(): SaveState {
       punchesLeft:
         typeof parsed.punchesLeft === 'number' ? Math.min(maxP, Math.max(0, parsed.punchesLeft)) : maxP,
       board: cleanBoard,
+      boardStickers: cleanStickers,
     };
   } catch {
     return INITIAL_SAVE;
@@ -235,11 +245,14 @@ export default function App() {
   const [muted, setMuted] = useState(false);
   const [speedMult, setSpeedMult] = useState<1 | 2>(1);
   const [hoveredCard, setHoveredCard] = useState<{
-    cardId: string;
+    cardId?: string;
+    stickerId?: StickerId;
     slotIdx?: number;
     x: number;
     y: number;
   } | null>(null);
+  const [stickerPickChoices, setStickerPickChoices] = useState<StickerId[] | null>(null);
+  const [pendingSticker, setPendingSticker] = useState<StickerId | null>(null);
   const [isMobile, setIsMobile] = useState<boolean>(() =>
     typeof window !== 'undefined' ? window.matchMedia('(max-width: 820px)').matches : false
   );
@@ -499,7 +512,10 @@ export default function App() {
 
   const maxPunches = 3 + (save.talents.extra_punches ?? 0);
 
-  const synergy = useMemo(() => evaluatePokerSynergy(save.board), [save.board]);
+  const synergy = useMemo(
+    () => evaluatePokerSynergy(save.board, save.boardStickers),
+    [save.board, save.boardStickers]
+  );
 
   const currentBoss = BOSS_STAGES[Math.min(save.bossStageIdx, BOSS_STAGES.length - 1)];
   const bossSpeechLine = useMemo(() => {
@@ -556,6 +572,8 @@ export default function App() {
     setPullSummary(null);
     setMultiSellMode(false);
     setMultiSellIds([]);
+    setStickerPickChoices(null);
+    setPendingSticker(null);
     const bonusPackMsg =
       dexBonus.startBasicPacks > 0 || dexBonus.startGoldPacks > 0
         ? `（📚 图鉴开局福利：+${dexBonus.startBasicPacks}纸包${dexBonus.startGoldPacks > 0 ? ` +${dexBonus.startGoldPacks}金包` : ''}）`
@@ -565,6 +583,7 @@ export default function App() {
       ...prev,
       owned: { ...STARTER_OWNED },
       board: [...STARTER_BOARD],
+      boardStickers: [...EMPTY_STICKERS],
       packs: {
         basic: 2 + dexBonus.startBasicPacks,
         gold: dexBonus.startGoldPacks,
@@ -598,7 +617,8 @@ export default function App() {
       save.owned,
       save.talents,
       unlockedSlots.size,
-      dexBonus
+      dexBonus,
+      save.boardStickers
     );
     const stepDelay = speedMult === 2 ? 135 : 290;
 
@@ -945,7 +965,7 @@ export default function App() {
     cardId: string,
     fromSlot: number | null
   ) => {
-    if (isPunching) return;
+    if (isPunching || pendingSticker) return;
     // Only primary mouse button or touch
     if (e.pointerType === 'mouse' && e.button !== 0) return;
     // On mobile binder scrolling, let users scroll the card list normally (board & mini-board always support drag!)
@@ -1051,9 +1071,27 @@ export default function App() {
     setSelectedCardId(null);
   };
 
+  const applyPendingStickerToSlot = (slotIdx: number) => {
+    if (!pendingSticker || !unlockedSlots.has(slotIdx)) return;
+    const def = STICKER_MAP[pendingSticker];
+    setSave((prev) => {
+      const nextStickers = [...prev.boardStickers];
+      nextStickers[slotIdx] = pendingSticker;
+      return { ...prev, boardStickers: nextStickers };
+    });
+    soundFX.playUpgrade();
+    setPendingSticker(null);
+    setStickerPickChoices(null);
+    setLastBattleBanner(`已将【${def.name}】贴纸贴到 #${slotIdx + 1} 号格！`);
+  };
+
   const handleSlotClick = (slotIdx: number) => {
     if (suppressDragClickRef.current) return;
     if (isPunching || !unlockedSlots.has(slotIdx)) return;
+    if (pendingSticker) {
+      applyPendingStickerToSlot(slotIdx);
+      return;
+    }
     if (selectedCardId) {
       placeCardOnSlot(slotIdx, selectedCardId);
       setMobileInspect(null);
@@ -1611,6 +1649,8 @@ export default function App() {
     setPullSummary(null);
     setMultiSellMode(false);
     setMultiSellIds([]);
+    setStickerPickChoices(null);
+    setPendingSticker(null);
     setLastBattleBanner(null);
     setLastPunchDamage(0);
     setDispBase(0);
@@ -1807,7 +1847,14 @@ export default function App() {
                   className="fight-btn"
                   style={{ marginTop: 0 }}
                   onClick={triggerOnePunch}
-                  disabled={isPunching || bossBrokenThisRun || Boolean(stageUpEvent) || save.punchesLeft <= 0}
+                  disabled={
+                    isPunching ||
+                    bossBrokenThisRun ||
+                    Boolean(stageUpEvent) ||
+                    Boolean(stickerPickChoices) ||
+                    Boolean(pendingSticker) ||
+                    save.punchesLeft <= 0
+                  }
                 >
                   {bossBrokenThisRun || stageUpEvent ? (
                     <>
@@ -1895,6 +1942,7 @@ export default function App() {
                 <button
                   className="fight-btn stage-up-go-btn"
                   onClick={() => {
+                    const clearedStageIdx = save.bossStageIdx;
                     setStageUpEvent(null);
                     setSave((prev) => {
                       const nextIdx = prev.bossStageIdx + 1;
@@ -1908,9 +1956,16 @@ export default function App() {
                     setBossBrokenThisRun(false);
                     setLastPunchDamage(0);
                     setBossEnterTick((t) => t + 1);
+                    if (STICKER_REWARD_STAGES.has(clearedStageIdx)) {
+                      setDrawerOpen(false);
+                      setStickerPickChoices(rollStickerChoices(3));
+                    }
                   }}
                 >
-                  <PixelIcon name="flame" size={16} /> 迎战下一位发牌员（出拳回满）
+                  <PixelIcon name="flame" size={16} />{' '}
+                  {STICKER_REWARD_STAGES.has(save.bossStageIdx)
+                    ? '迎战下一位发牌员 · 领取牌桌贴纸'
+                    : '迎战下一位发牌员（出拳回满）'}
                 </button>
               </div>
             </div>
@@ -2048,6 +2103,26 @@ export default function App() {
                   <span>我的棋盘</span>
                 </div>
 
+                {pendingSticker && STICKER_MAP[pendingSticker] && (
+                  <div className="sticker-place-banner">
+                    <span>
+                      点击已解锁格子贴上{' '}
+                      <strong style={{ color: STICKER_MAP[pendingSticker].color }}>
+                        【{STICKER_MAP[pendingSticker].name}】
+                      </strong>
+                    </span>
+                    <button
+                      className="sticker-repick-btn"
+                      onClick={() => {
+                        setPendingSticker(null);
+                        if (!stickerPickChoices) setStickerPickChoices(rollStickerChoices(3));
+                      }}
+                    >
+                      重选
+                    </button>
+                  </div>
+                )}
+
                 <div className="board-wrap player-board-wrap">
               {activeSlot !== null && linkedSlots.length > 0 && (
                 <svg className="board-laser-svg">
@@ -2107,6 +2182,8 @@ export default function App() {
                 const isQuantumMorphed = Boolean(effectiveMirrorId && displayDef);
 
                 const isPickedUp = Boolean(cardDrag?.active && cardDrag.fromSlot === idx);
+                const slotStickerId = save.boardStickers[idx];
+                const slotStickerDef = slotStickerId ? STICKER_MAP[slotStickerId] : null;
 
                 return (
                   <div
@@ -2124,23 +2201,34 @@ export default function App() {
                       isPickedUp ? 'drag-picked-origin' : ''
                     } ${
                       cardDrag?.active && cardDrag.hoverSlot === idx ? 'drag-hover-target' : ''
+                    } ${slotStickerDef ? `has-sticker sticker-${slotStickerDef.id}` : ''} ${
+                      pendingSticker ? 'sticker-placeable' : ''
                     }`}
                     style={
-                      displayDef && rar && !isPickedUp
-                        ? {
-                            backgroundImage: `url(assets/cards/frame_${displayDef.rarity}.png)`,
-                            borderColor: 'transparent',
-                          }
-                        : undefined
+                      {
+                        ...(displayDef && rar && !isPickedUp
+                          ? {
+                              backgroundImage: `url(assets/cards/frame_${displayDef.rarity}.png)`,
+                              borderColor: 'transparent',
+                            }
+                          : undefined),
+                        ...(slotStickerDef ? { '--sticker-color': slotStickerDef.color } : undefined),
+                      } as React.CSSProperties
                     }
                     onPointerDown={(e) => {
                       if (cid) beginPhysicalCardDrag(e, cid, idx);
                     }}
                     onClick={() => handleSlotClick(idx)}
                     onMouseEnter={(e) => {
-                      if (cid && !cardDrag?.active) {
+                      if ((cid || slotStickerId) && !cardDrag?.active) {
                         const rect = e.currentTarget.getBoundingClientRect();
-                        setHoveredCard({ cardId: cid, slotIdx: idx, x: rect.right, y: rect.top });
+                        setHoveredCard({
+                          cardId: cid ?? undefined,
+                          stickerId: slotStickerId ?? undefined,
+                          slotIdx: idx,
+                          x: rect.right,
+                          y: rect.top,
+                        });
                       }
                     }}
                     onMouseLeave={() => setHoveredCard(null)}
@@ -2155,7 +2243,26 @@ export default function App() {
                       ))}
 
                     {displayDef && own && rar && !isPickedUp ? (
-                      <PokerCardFace def={displayDef} size="md" />
+                      <>
+                        <PokerCardFace def={displayDef} size="md" />
+                        {slotStickerDef && (
+                          <span
+                            className="slot-sticker-tag"
+                            style={{
+                              borderColor: slotStickerDef.color,
+                              color: slotStickerDef.color,
+                            }}
+                          >
+                            {slotStickerDef.badge}
+                          </span>
+                        )}
+                      </>
+                    ) : slotStickerDef ? (
+                      <div className="empty-sticker-emblem" style={{ color: slotStickerDef.color }}>
+                        <span className="empty-sticker-badge">{slotStickerDef.badge}</span>
+                        <span className="empty-sticker-name">{slotStickerDef.shortTag}</span>
+                        <span className="empty-sticker-num">#{idx + 1}</span>
+                      </div>
                     ) : (
                       <span className="empty-card-outline">#{idx + 1}</span>
                     )}
@@ -2507,6 +2614,8 @@ export default function App() {
                     const def = cid ? CARD_MAP[cid] : null;
                     const rar = def ? RARITY_META[def.rarity] : null;
                     const isPickedUp = Boolean(cardDrag?.active && cardDrag.fromSlot === idx);
+                    const miniStickerId = save.boardStickers[idx];
+                    const miniStickerDef = miniStickerId ? STICKER_MAP[miniStickerId] : null;
                     return (
                       <div
                         key={idx}
@@ -2517,20 +2626,27 @@ export default function App() {
                           isPickedUp ? 'drag-picked-origin' : ''
                         } ${
                           cardDrag?.active && cardDrag.hoverSlot === idx ? 'drag-hover-target' : ''
-                        }`}
+                        } ${miniStickerDef ? `has-sticker sticker-${miniStickerDef.id}` : ''}`}
                         style={
-                          def && rar && !isPickedUp
-                            ? {
-                                backgroundImage: `url(assets/cards/frame_${def.rarity}.png)`,
-                                borderColor: 'transparent',
-                              }
-                            : undefined
+                          {
+                            ...(def && rar && !isPickedUp
+                              ? {
+                                  backgroundImage: `url(assets/cards/frame_${def.rarity}.png)`,
+                                  borderColor: 'transparent',
+                                }
+                              : undefined),
+                            ...(miniStickerDef ? { '--sticker-color': miniStickerDef.color } : undefined),
+                          } as React.CSSProperties
                         }
                         onPointerDown={(e) => {
                           if (cid) beginPhysicalCardDrag(e, cid, idx);
                         }}
                         onClick={() => {
                           if (suppressDragClickRef.current || isPunching) return;
+                          if (pendingSticker) {
+                            applyPendingStickerToSlot(idx);
+                            return;
+                          }
                           if (selectedCardId) {
                             placeCardOnSlot(idx, selectedCardId);
                             setMobileInspect(null);
@@ -2547,15 +2663,39 @@ export default function App() {
                           }
                         }}
                         onMouseEnter={(e) => {
-                          if (cid && !cardDrag?.active) {
+                          if ((cid || miniStickerId) && !cardDrag?.active) {
                             const rect = e.currentTarget.getBoundingClientRect();
-                            setHoveredCard({ cardId: cid, slotIdx: idx, x: rect.left - 280, y: rect.top });
+                            setHoveredCard({
+                              cardId: cid ?? undefined,
+                              stickerId: miniStickerId ?? undefined,
+                              slotIdx: idx,
+                              x: rect.left - 280,
+                              y: rect.top,
+                            });
                           }
                         }}
                         onMouseLeave={() => setHoveredCard(null)}
                       >
                         {def && rar && !isPickedUp ? (
-                          <PokerCardFace def={def} size="md" />
+                          <>
+                            <PokerCardFace def={def} size="md" />
+                            {miniStickerDef && (
+                              <span
+                                className="slot-sticker-tag mini"
+                                style={{
+                                  borderColor: miniStickerDef.color,
+                                  color: miniStickerDef.color,
+                                }}
+                              >
+                                {miniStickerDef.badge}
+                              </span>
+                            )}
+                          </>
+                        ) : miniStickerDef ? (
+                          <div className="empty-sticker-emblem mini" style={{ color: miniStickerDef.color }}>
+                            <span className="empty-sticker-badge">{miniStickerDef.badge}</span>
+                            <span className="empty-sticker-name">{miniStickerDef.shortTag}</span>
+                          </div>
                         ) : (
                           <span className="mini-slot-empty">#{idx + 1}</span>
                         )}
@@ -3201,6 +3341,22 @@ export default function App() {
             <div className="mobile-inspect-desc">
               <RichDesc text={def.description} />
             </div>
+            {slotIdx !== undefined && save.boardStickers[slotIdx] && (() => {
+              const sdef = STICKER_MAP[save.boardStickers[slotIdx]!];
+              return (
+                <div className="tooltip-sticker-box with-divider" style={{ marginBottom: 6 }}>
+                  <div className="tooltip-sticker-head">
+                    <span className="tooltip-sticker-pill" style={{ borderColor: sdef.color, color: sdef.color }}>
+                      {sdef.badge}
+                    </span>
+                    <strong style={{ color: sdef.color }}>牌桌贴纸 · {sdef.name}</strong>
+                  </div>
+                  <div className="tooltip-sticker-desc">
+                    <RichDesc text={sdef.desc} />
+                  </div>
+                </div>
+              );
+            })()}
             <div className="mobile-inspect-foot">
               <span className="mobile-inspect-flavor">{def.flavor}</span>
               {slotIdx !== undefined && !isPunching && (
@@ -3234,13 +3390,67 @@ export default function App() {
         );
       })()}
 
-      {/* Instant Floating Card Tooltip (Desktop Hover ONLY) */}
-      {!isMobile && hoveredCard && CARD_MAP[hoveredCard.cardId] && (() => {
-        const def = CARD_MAP[hoveredCard.cardId];
-        const own = save.owned[hoveredCard.cardId];
-        const rar = RARITY_META[def.rarity];
+      {/* 3-Pick Roguelike Board Sticker Modal (Awarded after clearing Stages 1, 3, 5, 7!) */}
+      {stickerPickChoices && !pendingSticker && (
+        <div className="sticker-modal-overlay">
+          <div className="sticker-modal-card">
+            <div className="sticker-modal-stamp">BOARD MOD · 改装九宫格贴纸</div>
+            <div className="sticker-modal-sub">
+              挑选 1 张牌桌贴纸，贴到任意已解锁的九宫格中（本轮生效，可覆盖旧贴纸）
+            </div>
+            <div className="sticker-choices-grid">
+              {stickerPickChoices.map((sid) => {
+                const sdef = STICKER_MAP[sid];
+                return (
+                  <button
+                    key={sid}
+                    className="sticker-choice-card"
+                    style={{ '--sticker-color': sdef.color } as React.CSSProperties}
+                    onClick={() => {
+                      soundFX.playStep(3, 12, 'mult');
+                      setPendingSticker(sid);
+                    }}
+                  >
+                    <div className="sticker-choice-badge" style={{ borderColor: sdef.color, color: sdef.color }}>
+                      {sdef.badge}
+                    </div>
+                    <div className="sticker-choice-body">
+                      <div className="sticker-choice-name" style={{ color: sdef.color }}>
+                        {sdef.name}
+                      </div>
+                      <div className="sticker-choice-desc">
+                        <RichDesc text={sdef.desc} />
+                      </div>
+                      <div className="sticker-choice-flavor">“{sdef.flavor}”</div>
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+            <button
+              className="sticker-skip-btn"
+              onClick={() => {
+                soundFX.playUpgrade();
+                setSave((prev) => ({ ...prev, dust: prev.dust + 30 }));
+                setStickerPickChoices(null);
+                setPendingSticker(null);
+                setLastBattleBanner('已跳过贴纸改装，获得 +30 卡尘！');
+              }}
+            >
+              跳过改装（换取 +30 卡尘）
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* Instant Floating Card / Sticker Tooltip (Desktop Hover ONLY) */}
+      {!isMobile && hoveredCard && (hoveredCard.cardId || hoveredCard.stickerId) && (() => {
+        const def = hoveredCard.cardId ? CARD_MAP[hoveredCard.cardId] : null;
+        const rar = def ? RARITY_META[def.rarity] : null;
+        const sdef = hoveredCard.stickerId ? STICKER_MAP[hoveredCard.stickerId] : null;
+        if (!def && !sdef) return null;
         const tipW = fontScale === 'xlarge' ? 324 : fontScale === 'large' ? 290 : 268;
-        const tipH = fontScale === 'xlarge' ? 240 : fontScale === 'large' ? 215 : 190;
+        const tipH = fontScale === 'xlarge' ? 260 : fontScale === 'large' ? 235 : 210;
         const tipLeft = Math.min(window.innerWidth - tipW, hoveredCard.x + 16);
         const tipTop = Math.max(12, Math.min(window.innerHeight - tipH, hoveredCard.y - 14));
         return (
@@ -3249,29 +3459,47 @@ export default function App() {
             style={{
               left: tipLeft,
               top: tipTop,
-              borderColor: rar.color,
+              borderColor: rar ? rar.color : sdef!.color,
             }}
           >
-            <div className="tooltip-header">
-              <span className="tooltip-title" style={{ color: rar.color }}>
-                {def.name}
-              </span>
-              <span className="role-tag">
-                {rar.name} · {ROLE_LABEL[def.role]}
-              </span>
-            </div>
-            <div className="tooltip-desc">
-              <RichDesc text={def.description} />
-            </div>
-            <div className="tooltip-meta">
-              <span>花色：{SUIT_META[def.suit].icon} {SUIT_META[def.suit].name}</span>
-              <span>
-                {typeof hoveredCard.slotIdx === 'number'
-                  ? `槽位 #${hoveredCard.slotIdx + 1}`
-                  : `分解价值：${rar.dust} 尘`}
-              </span>
-            </div>
-            <div className="tooltip-flavor">“{def.flavor}”</div>
+            {def && rar ? (
+              <>
+                <div className="tooltip-header">
+                  <span className="tooltip-title" style={{ color: rar.color }}>
+                    {def.name}
+                  </span>
+                  <span className="role-tag">
+                    {rar.name} · {ROLE_LABEL[def.role]}
+                  </span>
+                </div>
+                <div className="tooltip-desc">
+                  <RichDesc text={def.description} />
+                </div>
+                <div className="tooltip-meta">
+                  <span>花色：{SUIT_META[def.suit].icon} {SUIT_META[def.suit].name}</span>
+                  <span>
+                    {typeof hoveredCard.slotIdx === 'number'
+                      ? `槽位 #${hoveredCard.slotIdx + 1}`
+                      : `分解价值：${rar.dust} 尘`}
+                  </span>
+                </div>
+                <div className="tooltip-flavor">“{def.flavor}”</div>
+              </>
+            ) : null}
+
+            {sdef && (
+              <div className={`tooltip-sticker-box ${def ? 'with-divider' : ''}`}>
+                <div className="tooltip-sticker-head">
+                  <span className="tooltip-sticker-pill" style={{ borderColor: sdef.color, color: sdef.color }}>
+                    {sdef.badge}
+                  </span>
+                  <strong style={{ color: sdef.color }}>牌桌贴纸 · {sdef.name}</strong>
+                </div>
+                <div className="tooltip-sticker-desc">
+                  <RichDesc text={sdef.desc} />
+                </div>
+              </div>
+            )}
           </div>
         );
       })()}

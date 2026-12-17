@@ -6157,3 +6157,347 @@ body {
     height: 85px;
   }
 }
+
+/* ============================================================================
+   ROGUELIKE 3x3 BOARD STICKER SYSTEM (v0.18.0)
+   ============================================================================ */
+.board-slot.has-sticker:not(.filled),
+.mini-slot.has-sticker:not(.filled) {
+  border: 2px solid var(--sticker-color, #fbbf24) !important;
+  background: color-mix(in srgb, var(--sticker-color, #fbbf24) 14%, rgba(6, 18, 16, 0.72)) !important;
+  box-shadow:
+    inset 0 0 14px color-mix(in srgb, var(--sticker-color, #fbbf24) 36%, transparent),
+    0 0 10px color-mix(in srgb, var(--sticker-color, #fbbf24) 30%, transparent) !important;
+}
+
+.board-slot.has-sticker.filled,
+.mini-slot.has-sticker.filled {
+  box-shadow:
+    0 0 0 2px var(--sticker-color, #fbbf24),
+    0 0 12px color-mix(in srgb, var(--sticker-color, #fbbf24) 45%, transparent) !important;
+}
+
+.board-slot.sticker-placeable {
+  animation: stickerSlotPulse 0.95s ease-in-out infinite;
+  cursor: pointer !important;
+}
+
+@keyframes stickerSlotPulse {
+  0%, 100% {
+    box-shadow: 0 0 0 2px #fde047, 0 0 14px rgba(253, 224, 71, 0.6);
+  }
+  50% {
+    box-shadow: 0 0 0 3.5px #38bdf8, 0 0 22px rgba(56, 189, 248, 0.85);
+  }
+}
+
+.slot-sticker-tag {
+  position: absolute;
+  left: -4px;
+  bottom: -4px;
+  min-width: 20px;
+  height: 16px;
+  padding: 0 4px;
+  border-radius: 3px;
+  border: 1.5px solid #fbbf24;
+  background: #090d18;
+  font-size: 9px;
+  font-weight: 900;
+  line-height: 13px;
+  text-align: center;
+  z-index: 18;
+  pointer-events: none;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.85);
+}
+
+.slot-sticker-tag.mini {
+  min-width: 17px;
+  height: 14px;
+  font-size: 8px;
+  line-height: 11px;
+  left: -3px;
+  bottom: -3px;
+}
+
+.empty-sticker-emblem {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  pointer-events: none;
+  text-align: center;
+}
+
+.empty-sticker-badge {
+  font-size: 16px;
+  font-weight: 900;
+  line-height: 1;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.85);
+}
+
+.empty-sticker-name {
+  font-size: 10px;
+  font-weight: 800;
+  opacity: 0.92;
+}
+
+.empty-sticker-num {
+  font-size: 8.5px;
+  color: rgba(226, 232, 240, 0.55);
+}
+
+.empty-sticker-emblem.mini .empty-sticker-badge {
+  font-size: 13px;
+}
+
+.empty-sticker-emblem.mini .empty-sticker-name {
+  font-size: 8.5px;
+}
+
+/* Placement Prompt Banner above 3x3 Board */
+.sticker-place-banner {
+  position: relative;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+  padding: 5px 8px;
+  border-radius: 4px;
+  background: rgba(10, 16, 30, 0.94);
+  border: 2px solid #fde047;
+  font-size: 10.5px;
+  font-weight: 700;
+  color: #f8fafc;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.7);
+}
+
+.sticker-repick-btn {
+  padding: 2px 7px;
+  border-radius: 3px;
+  border: 1.5px solid rgba(148, 163, 184, 0.55);
+  background: rgba(30, 41, 59, 0.9);
+  color: #e2e8f0;
+  font-size: 10px;
+  font-weight: 800;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.sticker-repick-btn:hover {
+  border-color: #fde047;
+  color: #fde047;
+}
+
+/* 3-Pick Sticker Modal */
+.sticker-modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 260;
+  background: rgba(4, 7, 15, 0.84);
+  backdrop-filter: blur(5px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  animation: stageOverlayIn 0.22s ease-out;
+}
+
+.sticker-modal-card {
+  width: 100%;
+  max-width: 680px;
+  padding: 22px 22px 18px;
+  background: #0d1324;
+  border: 3px solid #fbbf24;
+  border-radius: 4px;
+  box-shadow: 0 18px 46px rgba(0, 0, 0, 0.88), 0 0 24px rgba(251, 191, 36, 0.25);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.sticker-modal-stamp {
+  font-size: 18px;
+  font-weight: 900;
+  letter-spacing: 1.5px;
+  color: #fde047;
+  text-align: center;
+  margin-bottom: 6px;
+}
+
+.sticker-modal-sub {
+  font-size: 12.5px;
+  color: #cbd5e1;
+  text-align: center;
+  margin-bottom: 18px;
+}
+
+.sticker-choices-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  width: 100%;
+  margin-bottom: 16px;
+}
+
+.sticker-choice-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 16px 12px;
+  background: #111930;
+  border: 2.5px solid rgba(148, 163, 184, 0.35);
+  border-radius: 4px;
+  cursor: pointer;
+  color: #f8fafc;
+  transition: border-color 0.14s ease, box-shadow 0.14s ease, background-color 0.14s ease;
+}
+
+.sticker-choice-card:hover {
+  border-color: var(--sticker-color, #fbbf24);
+  background: #16213e;
+  box-shadow: 0 0 18px color-mix(in srgb, var(--sticker-color, #fbbf24) 42%, transparent);
+}
+
+.sticker-choice-badge {
+  min-width: 52px;
+  height: 40px;
+  padding: 0 10px;
+  border-radius: 4px;
+  border: 2.5px solid #fbbf24;
+  background: rgba(6, 10, 20, 0.85);
+  font-size: 18px;
+  font-weight: 900;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 10px;
+}
+
+.sticker-choice-body {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  flex: 1;
+  min-width: 0;
+}
+
+.sticker-choice-name {
+  font-size: 15px;
+  font-weight: 900;
+  margin-bottom: 8px;
+}
+
+.sticker-choice-desc {
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: #e2e8f0;
+  margin-bottom: 10px;
+  flex: 1;
+}
+
+.sticker-choice-flavor {
+  font-size: 11px;
+  color: #94a3b8;
+  font-style: italic;
+}
+
+.sticker-skip-btn {
+  padding: 7px 16px;
+  border-radius: 4px;
+  border: 2px solid rgba(148, 163, 184, 0.35);
+  background: rgba(15, 23, 42, 0.85);
+  color: #cbd5e1;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.sticker-skip-btn:hover {
+  border-color: #c084fc;
+  color: #e9d5ff;
+}
+
+/* Tooltip Sticker Appendix */
+.tooltip-sticker-box.with-divider {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px dashed rgba(148, 163, 184, 0.32);
+}
+
+.tooltip-sticker-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  margin-bottom: 4px;
+}
+
+.tooltip-sticker-pill {
+  padding: 0 4px;
+  border: 1.5px solid #fbbf24;
+  border-radius: 3px;
+  background: #090d18;
+  font-size: 10px;
+  font-weight: 900;
+}
+
+.tooltip-sticker-desc {
+  font-size: 11.5px;
+  color: #e2e8f0;
+  line-height: 1.45;
+}
+
+@media (max-width: 820px) {
+  .sticker-modal-card {
+    padding: 16px 12px 14px;
+    max-height: 88dvh;
+    overflow-y: auto;
+  }
+
+  .sticker-modal-stamp {
+    font-size: 15px;
+  }
+
+  .sticker-choices-grid {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+
+  .sticker-choice-card {
+    padding: 10px 12px;
+    flex-direction: row;
+    text-align: left;
+    gap: 10px;
+    align-items: center;
+  }
+
+  .sticker-choice-badge {
+    min-width: 44px;
+    height: 36px;
+    font-size: 14px;
+    margin-bottom: 0;
+    flex-shrink: 0;
+  }
+
+  .sticker-choice-body {
+    align-items: flex-start;
+  }
+
+  .sticker-choice-name {
+    font-size: 13.5px;
+    margin-bottom: 2px;
+  }
+
+  .sticker-choice-desc {
+    font-size: 11.5px;
+    margin-bottom: 0;
+  }
+
+  .sticker-choice-flavor {
+    display: none;
+  }
+}

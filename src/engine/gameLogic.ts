@@ -1,6 +1,6 @@
 import { CARD_MAP, STAGE1_CARDS } from '../data/cards';
 import { DexBonusSummary } from '../data/dexMilestones';
-import { OwnedCard, PackTier, PokerSynergy, Rarity, Suit } from '../types';
+import { OwnedCard, PackTier, PokerSynergy, Rarity, StickerId, Suit } from '../types';
 import { formatNumber } from '../utils/format';
 
 export function getOrthogonalNeighbors(index: number): number[] {
@@ -57,17 +57,25 @@ export function getSameRowColIndices(index: number): number[] {
   return res;
 }
 
-export function evaluatePokerSynergy(board: (string | null)[]): PokerSynergy {
+export function evaluatePokerSynergy(
+  board: (string | null)[],
+  boardStickers?: (StickerId | null)[]
+): PokerSynergy {
   const suits: Record<Suit, number> = { spade: 0, heart: 0, diamond: 0, club: 0, joker: 0 };
+  const coreSuits: Suit[] = ['spade', 'heart', 'diamond', 'club'];
   let total = 0;
-  for (const cid of board) {
+  for (let i = 0; i < board.length; i++) {
+    const cid = board[i];
     if (!cid) continue;
     const def = CARD_MAP[cid];
     if (!def) continue;
-    suits[def.suit]++;
+    if (boardStickers?.[i] === 'wild_suit') {
+      for (const s of coreSuits) suits[s]++;
+    } else {
+      suits[def.suit]++;
+    }
     total++;
   }
-  const coreSuits: Suit[] = ['spade', 'heart', 'diamond', 'club'];
   const counts = coreSuits.map((s) => suits[s]).sort((a, b) => b - a);
   const distinctCore = coreSuits.filter((s) => suits[s] > 0).length;
 
@@ -138,7 +146,8 @@ export function buildOnePunchPlan(
   owned: Record<string, OwnedCard>,
   talents: Record<string, number>,
   unlockedSlotCount = 3,
-  dexBonus?: DexBonusSummary
+  dexBonus?: DexBonusSummary,
+  boardStickers?: (StickerId | null)[]
 ): PunchPlan {
   const steps: CascadeStep[] = [];
   let base = dexBonus?.flatBaseBonus ?? 0;
@@ -299,6 +308,48 @@ export function buildOnePunchPlan(
         critMultAfter: critMult,
       });
       if (countAsBounce) {
+        const slotSticker = boardStickers?.[idx];
+        if (slotSticker && steps.length < MAX_STEPS) {
+          if (slotSticker === 'mult_boost') {
+            mult *= 2;
+            steps.push({
+              slotIndex: idx,
+              kind: 'mult',
+              badge: '倍增格 ×2',
+              logText: `贴纸【倍增格】触发 → 总倍率额外 ×2！`,
+              baseAfter: base,
+              multAfter: mult,
+              critChanceAfter: critChance,
+              critMultAfter: critMult,
+            });
+          } else if (slotSticker === 'spotlight_crit') {
+            critChance += 0.25;
+            critMult += 1.5;
+            steps.push({
+              slotIndex: idx,
+              kind: 'mult',
+              badge: '聚光 暴+25%',
+              logText: `贴纸【聚光灯格】触发 → 暴击率 +25%、暴击倍率 +1.5！`,
+              baseAfter: base,
+              multAfter: mult,
+              critChanceAfter: critChance,
+              critMultAfter: critMult,
+            });
+          } else if (slotSticker === 'charge_base') {
+            if (base <= 0) base = 50;
+            base *= 1.5;
+            steps.push({
+              slotIndex: idx,
+              kind: 'base',
+              badge: '充能 蓄×1.5',
+              logText: `贴纸【充能格】触发 → 基础蓄力 ×1.5！`,
+              baseAfter: base,
+              multAfter: mult,
+              critChanceAfter: critChance,
+              critMultAfter: critMult,
+            });
+          }
+        }
         activeBounceCount += 1;
         triggerLuckyCatsIfReady();
       }
@@ -937,7 +988,34 @@ export function buildOnePunchPlan(
 
   // Pass 1: Scan 3x3 board from slot 0 -> 8
   for (let i = 0; i < 9; i++) {
-    if (board[i]) resolveSlot(i, 0);
+    const cid = board[i];
+    if (!cid) continue;
+    resolveSlot(i, 0);
+
+    // Native-pass board sticker triggers (Double Cast / Siphon Right — never recurse infinitely!)
+    const sticker = boardStickers?.[i];
+    const def = CARD_MAP[cid];
+    if (sticker === 'double_cast' && def && def.role !== 'engine' && def.role !== 'mascot') {
+      resolveSlot(i, 1, false);
+    } else if (sticker === 'siphon_right' && i % 3 < 2) {
+      const rightIdx = i + 1;
+      const rightCid = board[rightIdx];
+      const rightDef = rightCid ? CARD_MAP[rightCid] : null;
+      if (rightDef && rightDef.role !== 'engine' && rightDef.role !== 'mascot' && steps.length < MAX_STEPS) {
+        steps.push({
+          slotIndex: i,
+          linkedSlots: [rightIdx],
+          kind: 'engine',
+          badge: '传导 →',
+          logText: `贴纸【传导格】触发 → 顺带点亮右侧【${rightDef.name}】！`,
+          baseAfter: base,
+          multAfter: mult,
+          critChanceAfter: critChance,
+          critMultAfter: critMult,
+        });
+        resolveSlot(rightIdx, 1, false);
+      }
+    }
   }
 
   // Pass 2: Talent "连环重拳回响" (each active card can be echoed at most ONCE per punch; skips passive mascots!)
@@ -1005,7 +1083,7 @@ export function buildOnePunchPlan(
   }
 
   // Pass 4: Poker Synergy Stage Multiplier
-  const synergy = evaluatePokerSynergy(board);
+  const synergy = evaluatePokerSynergy(board, boardStickers);
   if (synergy.multiplier > 1) {
     mult *= synergy.multiplier;
     steps.push({
