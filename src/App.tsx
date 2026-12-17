@@ -13,23 +13,31 @@ import { computeDexBonuses, getSuitDexProgress } from './data/dexMilestones';
 import { rollStickerChoices, STICKER_MAP, STICKER_REWARD_STAGES } from './data/stickers';
 import { getTalentCost, getUnlockedSlotIndices, TALENTS } from './data/talents';
 import {
+  formatWagerRewardText,
+  getEffectiveWagerRewards,
+  rollWagerChoicesForStage,
+  WAGER_MAP,
+} from './data/wagers';
+import {
   buildOnePunchPlan,
   computePacksFromDamage,
   evaluatePokerSynergy,
+  getEffectiveBoardForWager,
   rollCardFromPack,
 } from './engine/gameLogic';
-import { FloatingText, OwnedCard, PackTier, PulledResult, Rarity, StickerId } from './types';
+import { FloatingText, OwnedCard, PackTier, PulledResult, Rarity, StickerId, WagerId } from './types';
 import { formatNumber, RARITY_META, SUIT_META } from './utils/format';
 import { soundFX } from './utils/sound';
 
 const SAVE_KEY = 'beat_the_dealer_onepunch_v2';
-const APP_VERSION = 'v0.18.7';
+const APP_VERSION = 'v0.19.0';
 
 interface SaveState {
   owned: Record<string, OwnedCard>;
   unlockedDex: string[];
   board: (string | null)[];
   boardStickers: (StickerId | null)[];
+  activeWagerId: WagerId | null;
   packs: { basic: number; gold: number; mythic: number };
   dust: number;
   talents: Record<string, number>;
@@ -69,6 +77,7 @@ const INITIAL_SAVE: SaveState = {
   unlockedDex: ['spade_2', 'heart_3', 'club_4'],
   board: [...STARTER_BOARD],
   boardStickers: [...EMPTY_STICKERS],
+  activeWagerId: null,
   packs: { basic: 2, gold: 0, mythic: 0 },
   dust: 10,
   talents: {},
@@ -109,6 +118,11 @@ function loadSave(): SaveState {
       Array.isArray(parsed.boardStickers) && parsed.boardStickers.length === 9
         ? parsed.boardStickers.map((sid) => (sid && STICKER_MAP[sid as StickerId] ? (sid as StickerId) : null))
         : [...EMPTY_STICKERS];
+    const cleanWager: WagerId | null =
+      parsed.activeWagerId && WAGER_MAP[parsed.activeWagerId as WagerId]
+        ? (parsed.activeWagerId as WagerId)
+        : null;
+    const effectiveMaxP = cleanWager ? (WAGER_MAP[cleanWager].maxPunchesOverride ?? maxP) : maxP;
     return {
       ...INITIAL_SAVE,
       ...parsed,
@@ -117,9 +131,12 @@ function loadSave(): SaveState {
       owned,
       unlockedDex: Array.from(dexSet),
       punchesLeft:
-        typeof parsed.punchesLeft === 'number' ? Math.min(maxP, Math.max(0, parsed.punchesLeft)) : maxP,
+        typeof parsed.punchesLeft === 'number'
+          ? Math.min(effectiveMaxP, Math.max(0, parsed.punchesLeft))
+          : effectiveMaxP,
       board: cleanBoard,
       boardStickers: cleanStickers,
+      activeWagerId: cleanWager,
     };
   } catch {
     return INITIAL_SAVE;
@@ -166,6 +183,7 @@ interface StageUpEvent {
   nextGoal: number;
   bonusText: string;
   isAllClear: boolean;
+  wagerChoices: WagerId[];
 }
 
 const TALENT_PIXEL_ICON: Record<string, PixelIconName> = {
@@ -254,6 +272,7 @@ export default function App() {
   } | null>(null);
   const [stickerPickChoices, setStickerPickChoices] = useState<StickerId[] | null>(null);
   const [pendingSticker, setPendingSticker] = useState<StickerId | null>(null);
+  const [selectedNextWagerId, setSelectedNextWagerId] = useState<WagerId | null>(null);
   const [isMobile, setIsMobile] = useState<boolean>(() =>
     typeof window !== 'undefined' ? window.matchMedia('(max-width: 820px)').matches : false
   );
@@ -511,11 +530,18 @@ export default function App() {
     [save.talents.unlock_slots]
   );
 
-  const maxPunches = 3 + (save.talents.extra_punches ?? 0);
+  const activeWager = save.activeWagerId ? WAGER_MAP[save.activeWagerId] ?? null : null;
+
+  const maxPunches = activeWager?.maxPunchesOverride ?? 3 + (save.talents.extra_punches ?? 0);
+
+  const wagerBoardInfo = useMemo(
+    () => getEffectiveBoardForWager(save.board, activeWager?.rule),
+    [save.board, activeWager?.rule]
+  );
 
   const synergy = useMemo(
-    () => evaluatePokerSynergy(save.board, save.boardStickers),
-    [save.board, save.boardStickers]
+    () => evaluatePokerSynergy(save.board, save.boardStickers, activeWager?.rule),
+    [save.board, save.boardStickers, activeWager?.rule]
   );
 
   const currentBoss = BOSS_STAGES[Math.min(save.bossStageIdx, BOSS_STAGES.length - 1)];
@@ -531,12 +557,13 @@ export default function App() {
     return raw;
   }, [currentBoss, bossBrokenThisRun, isPunching, bossEnterTick, save.punchesLeft]);
   const isEndless = save.bossStageIdx >= BOSS_STAGES.length;
-  const bossGoal = isEndless
+  const baseBossGoal = isEndless
     ? Math.floor(
         BOSS_STAGES[BOSS_STAGES.length - 1].hpGoal *
           Math.pow(5, save.bossStageIdx - BOSS_STAGES.length + 1)
       )
     : currentBoss.hpGoal;
+  const bossGoal = Math.floor(baseBossGoal * (activeWager?.hpMult ?? 1));
 
   const toggleMute = () => {
     soundFX.muted = !muted;
@@ -575,16 +602,18 @@ export default function App() {
     setMultiSellIds([]);
     setStickerPickChoices(null);
     setPendingSticker(null);
+    setSelectedNextWagerId(null);
     const bonusPackMsg =
       dexBonus.startBasicPacks > 0 || dexBonus.startGoldPacks > 0
-        ? `（📚 图鉴开局福利：+${dexBonus.startBasicPacks}纸包${dexBonus.startGoldPacks > 0 ? ` +${dexBonus.startGoldPacks}金包` : ''}）`
+        ? `（图鉴开局福利：+${dexBonus.startBasicPacks}纸包${dexBonus.startGoldPacks > 0 ? ` +${dexBonus.startGoldPacks}金包` : ''}）`
         : '';
-    setLastBattleBanner(`🔄 全新一轮挑战开始！卡尘、天赋与图鉴加成已继承${bonusPackMsg}`);
+    setLastBattleBanner(`全新一轮挑战开始！卡尘、天赋与图鉴加成已继承${bonusPackMsg}`);
     setSave((prev) => ({
       ...prev,
       owned: { ...STARTER_OWNED },
       board: [...STARTER_BOARD],
       boardStickers: [...EMPTY_STICKERS],
+      activeWagerId: null,
       packs: {
         basic: 2 + dexBonus.startBasicPacks,
         gold: dexBonus.startGoldPacks,
@@ -619,7 +648,8 @@ export default function App() {
       save.talents,
       unlockedSlots.size,
       dexBonus,
-      save.boardStickers
+      save.boardStickers,
+      activeWager?.rule
     );
     const stepDelay = speedMult === 2 ? 135 : 290;
 
@@ -801,11 +831,14 @@ export default function App() {
       const bonusBasic = (brokeSeal && save.bossStageIdx < 2 ? 1 : 0) + speedBonusPacks;
       const bonusGold = brokeSeal && save.bossStageIdx >= 2 ? 1 : 0;
       const bonusMythic = brokeSeal && save.bossStageIdx >= 5 ? 1 : 0;
+      const wagerRewards =
+        brokeSeal && activeWager ? getEffectiveWagerRewards(activeWager, save.bossStageIdx) : null;
+      const wagerBonusDust = wagerRewards?.dust ?? 0;
       const isDefeat = !brokeSeal && remainingAfter === 0;
 
       const totalBasicDrop = rewardPacks.basic + bonusBasic;
-      const totalGoldDrop = rewardPacks.gold + bonusGold;
-      const totalMythicDrop = rewardPacks.mythic + bonusMythic;
+      const totalGoldDrop = rewardPacks.gold + bonusGold + (wagerRewards?.gold ?? 0);
+      const totalMythicDrop = rewardPacks.mythic + bonusMythic + (wagerRewards?.mythic ?? 0);
 
       if (isDefeat) {
         // 1. Convert all leftover packs + this punch's drops into permanent dust
@@ -871,7 +904,7 @@ export default function App() {
             gold: prev.packs.gold + totalGoldDrop,
             mythic: prev.packs.mythic + totalMythicDrop,
           },
-          dust: prev.dust + speedBonusDust,
+          dust: prev.dust + speedBonusDust + wagerBonusDust,
           punchesLeft: remainingAfter,
           bestDamage: Math.max(prev.bestDamage, plan.finalDamage),
           runBestDamage: Math.max(prev.runBestDamage, plan.finalDamage),
@@ -918,12 +951,17 @@ export default function App() {
           : nextBoss.hpGoal;
 
         const bonusParts: string[] = [];
+        if (activeWager && wagerRewards) {
+          bonusParts.push(`对赌【${activeWager.name}】胜利：${formatWagerRewardText(activeWager, save.bossStageIdx)}`);
+        }
         if (speedBonusPacks > 0) bonusParts.push(`速通赏金 +${speedBonusPacks}纸包 +${speedBonusDust}尘`);
         if (bonusBasic - speedBonusPacks > 0) bonusParts.push(`+${bonusBasic - speedBonusPacks} 纸包`);
-        if (bonusGold > 0) bonusParts.push(`+${bonusGold} ✨镀金包`);
-        if (bonusMythic > 0) bonusParts.push(`+${bonusMythic} 🌈彩光神包`);
+        if (bonusGold > 0) bonusParts.push(`+${bonusGold} 镀金包`);
+        if (bonusMythic > 0) bonusParts.push(`+${bonusMythic} 彩光神包`);
 
+        const nextWagerChoices = rollWagerChoicesForStage(nextIdx);
         const stageTid = window.setTimeout(() => {
+          setSelectedNextWagerId(null);
           setStageUpEvent({
             clearedName: isEndless
               ? `无尽·卡包之神 Lv.${save.bossStageIdx - BOSS_STAGES.length + 1}`
@@ -936,6 +974,7 @@ export default function App() {
             nextGoal: nextGoalVal,
             bonusText: bonusParts.join(' · '),
             isAllClear: nextIdx === BOSS_STAGES.length,
+            wagerChoices: nextWagerChoices,
           });
           setIsPunching(false);
         }, 1350);
@@ -1911,23 +1950,88 @@ export default function App() {
                     </div>
                     <div className="stage-up-next-name">{stageUpEvent.nextName}</div>
                     <div className="stage-up-next-goal">
-                      护盾目标 <strong>{formatNumber(stageUpEvent.nextGoal)}</strong>
+                      护盾目标{' '}
+                      <strong
+                        style={
+                          selectedNextWagerId && WAGER_MAP[selectedNextWagerId].hpMult > 1
+                            ? { color: '#fb7185' }
+                            : undefined
+                        }
+                      >
+                        {formatNumber(
+                          Math.floor(
+                            stageUpEvent.nextGoal *
+                              (selectedNextWagerId ? WAGER_MAP[selectedNextWagerId].hpMult : 1)
+                          )
+                        )}
+                      </strong>
+                      {selectedNextWagerId && WAGER_MAP[selectedNextWagerId].hpMult > 1 && (
+                        <span className="wager-goal-mult-tag">
+                          ×{WAGER_MAP[selectedNextWagerId].hpMult}
+                        </span>
+                      )}
                     </div>
                   </div>
                 </div>
+
+                {stageUpEvent.wagerChoices.length > 0 && (
+                  <div className="wager-pick-section">
+                    <div className="wager-pick-head">
+                      <span>发牌员对赌协议</span>
+                      <span className="wager-pick-sub">自选签下高风险赌约，破盾赢取额外赏金</span>
+                    </div>
+                    <div className="wager-pick-grid">
+                      <button
+                        type="button"
+                        className={`wager-option-card safe ${selectedNextWagerId === null ? 'selected' : ''}`}
+                        onClick={() => setSelectedNextWagerId(null)}
+                      >
+                        <div className="wager-opt-name">普通开打</div>
+                        <div className="wager-opt-cond">无额外限制，稳健推进</div>
+                        <div className="wager-opt-reward muted">常规掉落</div>
+                      </button>
+
+                      {stageUpEvent.wagerChoices.map((wid) => {
+                        const w = WAGER_MAP[wid];
+                        const isPicked = selectedNextWagerId === wid;
+                        return (
+                          <button
+                            type="button"
+                            key={wid}
+                            className={`wager-option-card ${isPicked ? 'selected' : ''}`}
+                            style={{ '--wager-color': w.accentColor } as React.CSSProperties}
+                            onClick={() => setSelectedNextWagerId(wid)}
+                          >
+                            <div className="wager-opt-name" style={{ color: w.accentColor }}>
+                              {w.name}
+                            </div>
+                            <div className="wager-opt-cond">{w.conditionText}</div>
+                            <div className="wager-opt-reward">
+                              胜奖：{formatWagerRewardText(w, stageUpEvent.nextStageIdx)}
+                            </div>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
 
                 <button
                   className="fight-btn stage-up-go-btn"
                   onClick={() => {
                     const clearedStageIdx = save.bossStageIdx;
+                    const chosenWager = selectedNextWagerId ? WAGER_MAP[selectedNextWagerId] : null;
                     setStageUpEvent(null);
+                    setSelectedNextWagerId(null);
                     setSave((prev) => {
                       const nextIdx = prev.bossStageIdx + 1;
+                      const baseP = 3 + (prev.talents.extra_punches ?? 0);
                       return {
                         ...prev,
                         bossStageIdx: nextIdx,
                         maxStageIdxReached: Math.max(prev.maxStageIdxReached ?? 0, nextIdx),
-                        punchesLeft: 3 + (prev.talents.extra_punches ?? 0),
+                        activeWagerId: chosenWager ? chosenWager.id : null,
+                        punchesLeft: chosenWager?.maxPunchesOverride ?? baseP,
                       };
                     });
                     setBossBrokenThisRun(false);
@@ -1940,9 +2044,11 @@ export default function App() {
                   }}
                 >
                   <PixelIcon name="flame" size={16} />{' '}
-                  {STICKER_REWARD_STAGES.has(save.bossStageIdx)
-                    ? '迎战下一位发牌员 · 领取牌桌贴纸'
-                    : '迎战下一位发牌员（出拳回满）'}
+                  {selectedNextWagerId
+                    ? `签下【${WAGER_MAP[selectedNextWagerId].name}】· 迎战下一位`
+                    : STICKER_REWARD_STAGES.has(save.bossStageIdx)
+                      ? '迎战下一位发牌员 · 领取牌桌贴纸'
+                      : '迎战下一位发牌员（出拳回满）'}
                 </button>
               </div>
             </div>
@@ -2025,6 +2131,20 @@ export default function App() {
                   </span>
                 </div>
               </div>
+              {activeWager && (
+                <div
+                  className="active-wager-pill"
+                  style={{ borderColor: activeWager.accentColor }}
+                >
+                  <strong style={{ color: activeWager.accentColor }}>
+                    对赌 · {activeWager.name}
+                  </strong>
+                  <span>{activeWager.conditionText}</span>
+                  <span className="active-wager-prize">
+                    胜奖 {formatWagerRewardText(activeWager, save.bossStageIdx)}
+                  </span>
+                </div>
+              )}
             </div>
 
             <div className="dealer-center-stage">
@@ -2161,6 +2281,8 @@ export default function App() {
                 const isPickedUp = Boolean(cardDrag?.active && cardDrag.fromSlot === idx);
                 const slotStickerId = save.boardStickers[idx];
                 const slotStickerDef = slotStickerId ? STICKER_MAP[slotStickerId] : null;
+                const isWagerDisabled = wagerBoardInfo.disabledSlots.has(idx);
+                const isStickerMuted = activeWager?.rule === 'disable_stickers';
 
                 return (
                   <div
@@ -2178,9 +2300,9 @@ export default function App() {
                       isPickedUp ? 'drag-picked-origin' : ''
                     } ${
                       cardDrag?.active && cardDrag.hoverSlot === idx ? 'drag-hover-target' : ''
-                    } ${slotStickerDef ? `has-sticker sticker-${slotStickerDef.id}` : ''} ${
+                    } ${slotStickerDef && !isStickerMuted ? `has-sticker sticker-${slotStickerDef.id}` : ''} ${
                       pendingSticker ? 'sticker-placeable' : ''
-                    }`}
+                    } ${isWagerDisabled ? 'wager-disabled-slot' : ''}`}
                     style={
                       {
                         ...(displayDef && rar && !isPickedUp
@@ -2222,12 +2344,13 @@ export default function App() {
                     {displayDef && own && rar && !isPickedUp ? (
                       <>
                         <PokerCardFace def={displayDef} size="md" />
+                        {isWagerDisabled && <span className="wager-ban-badge">禁</span>}
                         {slotStickerDef && (
                           <span
-                            className="slot-sticker-tag"
+                            className={`slot-sticker-tag ${isStickerMuted ? 'muted' : ''}`}
                             style={{
-                              borderColor: slotStickerDef.color,
-                              color: slotStickerDef.color,
+                              borderColor: isStickerMuted ? '#64748b' : slotStickerDef.color,
+                              color: isStickerMuted ? '#64748b' : slotStickerDef.color,
                             }}
                           >
                             {slotStickerDef.badge}
@@ -2235,12 +2358,17 @@ export default function App() {
                         )}
                       </>
                     ) : slotStickerDef ? (
-                      <div className="empty-sticker-emblem" style={{ color: slotStickerDef.color }}>
+                      <div
+                        className={`empty-sticker-emblem ${isStickerMuted ? 'muted' : ''}`}
+                        style={{ color: isStickerMuted ? '#64748b' : slotStickerDef.color }}
+                      >
                         <span className="empty-sticker-name">{slotStickerDef.name}</span>
                         <span className="empty-sticker-num">#{idx + 1}</span>
                       </div>
                     ) : (
-                      <span className="empty-card-outline">#{idx + 1}</span>
+                      <span className="empty-card-outline">
+                        {isWagerDisabled ? '禁用' : `#${idx + 1}`}
+                      </span>
                     )}
                   </div>
                 );

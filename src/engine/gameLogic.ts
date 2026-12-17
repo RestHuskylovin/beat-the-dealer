@@ -1,7 +1,39 @@
 import { CARD_MAP, STAGE1_CARDS } from '../data/cards';
 import { DexBonusSummary } from '../data/dexMilestones';
-import { OwnedCard, PackTier, PokerSynergy, Rarity, StickerId, Suit } from '../types';
+import { OwnedCard, PackTier, PokerSynergy, Rarity, StickerId, Suit, WagerRule } from '../types';
 import { formatNumber } from '../utils/format';
+
+/** Computes which board slots are active vs disabled under the current Boss Wager rule. */
+export function getEffectiveBoardForWager(
+  board: (string | null)[],
+  wagerRule?: WagerRule
+): { effectiveBoard: (string | null)[]; disabledSlots: Set<number> } {
+  const disabledSlots = new Set<number>();
+  if (!wagerRule || wagerRule === 'none' || wagerRule === 'no_crit' || wagerRule === 'disable_stickers') {
+    return { effectiveBoard: board, disabledSlots };
+  }
+  let keptCards = 0;
+  const effectiveBoard = board.map((cid, idx) => {
+    if (wagerRule === 'ban_front_row' && idx <= 2) {
+      disabledSlots.add(idx);
+      return null;
+    }
+    if (!cid) return null;
+    if (wagerRule === 'ban_mythic_3x' && CARD_MAP[cid]?.rarity === 'mythic') {
+      disabledSlots.add(idx);
+      return null;
+    }
+    if (wagerRule === 'max_5_cards') {
+      keptCards += 1;
+      if (keptCards > 5) {
+        disabledSlots.add(idx);
+        return null;
+      }
+    }
+    return cid;
+  });
+  return { effectiveBoard, disabledSlots };
+}
 
 export function getOrthogonalNeighbors(index: number): number[] {
   const row = Math.floor(index / 3);
@@ -59,17 +91,20 @@ export function getSameRowColIndices(index: number): number[] {
 
 export function evaluatePokerSynergy(
   board: (string | null)[],
-  boardStickers?: (StickerId | null)[]
+  boardStickers?: (StickerId | null)[],
+  wagerRule?: WagerRule
 ): PokerSynergy {
+  const { effectiveBoard } = getEffectiveBoardForWager(board, wagerRule);
+  const activeStickers = wagerRule === 'disable_stickers' ? undefined : boardStickers;
   const suits: Record<Suit, number> = { spade: 0, heart: 0, diamond: 0, club: 0, joker: 0 };
   const coreSuits: Suit[] = ['spade', 'heart', 'diamond', 'club'];
   let total = 0;
-  for (let i = 0; i < board.length; i++) {
-    const cid = board[i];
+  for (let i = 0; i < effectiveBoard.length; i++) {
+    const cid = effectiveBoard[i];
     if (!cid) continue;
     const def = CARD_MAP[cid];
     if (!def) continue;
-    if (boardStickers?.[i] === 'wild_suit') {
+    if (activeStickers?.[i] === 'wild_suit') {
       for (const s of coreSuits) suits[s]++;
     } else {
       suits[def.suit]++;
@@ -142,17 +177,23 @@ const CORNERS = new Set([0, 2, 6, 8]);
  * Precomputes the exact slot-by-slot Balatro-style cascade for all 39 cards!
  */
 export function buildOnePunchPlan(
-  board: (string | null)[],
+  rawBoard: (string | null)[],
   owned: Record<string, OwnedCard>,
   talents: Record<string, number>,
   unlockedSlotCount = 3,
   dexBonus?: DexBonusSummary,
-  boardStickers?: (StickerId | null)[]
+  rawBoardStickers?: (StickerId | null)[],
+  wagerRule?: WagerRule
 ): PunchPlan {
+  const { effectiveBoard: board } = getEffectiveBoardForWager(rawBoard, wagerRule);
+  const boardStickers = wagerRule === 'disable_stickers' ? undefined : rawBoardStickers;
   const steps: CascadeStep[] = [];
   let base = dexBonus?.flatBaseBonus ?? 0;
   let mult = 1;
-  let critChance = 0.1 + (talents.crit_mastery ?? 0) * 0.1 + (dexBonus?.critChanceBonus ?? 0); // intentionally uncapped for Overcrit Nova!
+  let critChance =
+    wagerRule === 'no_crit'
+      ? 0
+      : 0.1 + (talents.crit_mastery ?? 0) * 0.1 + (dexBonus?.critChanceBonus ?? 0); // intentionally uncapped for Overcrit Nova!
   let critMult = 2.0 + (talents.crit_mastery ?? 0) * 0.6 + (dexBonus?.critMultBonus ?? 0);
   let hasOvercritNova = false;
 
@@ -1063,8 +1104,10 @@ export function buildOnePunchPlan(
 
   if (base <= 0 && occupiedIndices.length > 0) base = 50;
 
-  // Pass 3: Overcrit Nova conversion if critChance > 100%
-  if (hasOvercritNova && critChance > 1.0) {
+  // Pass 3: Overcrit Nova conversion if critChance > 100% (disabled under no_crit wager)
+  if (wagerRule === 'no_crit') {
+    critChance = 0;
+  } else if (hasOvercritNova && critChance > 1.0) {
     const excessSteps = Math.floor((critChance - 1.0) * 10);
     if (excessSteps > 0) {
       const overFactor = Math.pow(1.35, excessSteps);
@@ -1083,7 +1126,7 @@ export function buildOnePunchPlan(
   }
 
   // Pass 4: Poker Synergy Stage Multiplier
-  const synergy = evaluatePokerSynergy(board, boardStickers);
+  const synergy = evaluatePokerSynergy(board, boardStickers, wagerRule);
   if (synergy.multiplier > 1) {
     mult *= synergy.multiplier;
     steps.push({
@@ -1130,7 +1173,22 @@ export function buildOnePunchPlan(
     });
   }
 
-  const isCrit = Math.random() < Math.min(1, critChance);
+  // Pass 6.5: Wager Bonus Multiplier (ban_mythic_3x grants x3 to all non-mythic damage!)
+  if (wagerRule === 'ban_mythic_3x' && occupiedIndices.length > 0) {
+    mult *= 3;
+    steps.push({
+      slotIndex: null,
+      kind: 'mult',
+      badge: '禁查彩卡 ×3',
+      logText: '对赌协议【禁查彩卡】生效 → 非彩卡总倍率 ×3！',
+      baseAfter: base,
+      multAfter: mult,
+      critChanceAfter: critChance,
+      critMultAfter: critMult,
+    });
+  }
+
+  const isCrit = wagerRule === 'no_crit' ? false : Math.random() < Math.min(1, critChance);
   const finalCritMult = isCrit ? critMult : 1;
   const finalDamage = Math.floor(base * mult * finalCritMult);
 

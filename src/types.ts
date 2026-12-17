@@ -24,6 +24,42 @@ export interface StickerDef {
   flavor: string;
 }
 
+export type WagerId =
+  | 's5_one_punch'
+  | 's5_double_shield'
+  | 's5_ban_front'
+  | 's6_triple_shield'
+  | 's6_one_punch'
+  | 's6_ban_mythic'
+  | 's7_all_in'
+  | 's7_no_crit'
+  | 's7_max_five'
+  | 's8_god_shield'
+  | 's8_no_stickers'
+  | 's8_one_strike_god';
+
+export type WagerRule =
+  | 'none'
+  | 'ban_front_row'
+  | 'ban_mythic_3x'
+  | 'no_crit'
+  | 'max_5_cards'
+  | 'disable_stickers';
+
+export interface WagerDef {
+  id: WagerId;
+  bossStageIdx: number; // 4 = Stage 5, 5 = Stage 6, 6 = Stage 7, 7 = Stage 8
+  name: string;
+  conditionText: string;
+  hpMult: number;
+  maxPunchesOverride?: number;
+  rule: WagerRule;
+  rewardGoldPacks: number;
+  rewardMythicPacks: number;
+  rewardDust: number;
+  accentColor: string;
+}
+
 export interface CardDef {
   id: string;
   name: string;
