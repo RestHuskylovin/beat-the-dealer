@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Volume2, VolumeX, RotateCcw, Layers, Zap, Gift, Lock, ChevronRight } from 'lucide-react';
+import { CardBack, CARD_BACK_OPTIONS, CardBackId } from './components/CardBack';
 import { ImpactEvent, ImpactFX } from './components/ImpactFX';
 import { MythicTriggerEvent, MythicTriggerFX } from './components/MythicTriggerFX';
 import { PixelBoss } from './components/PixelBoss';
@@ -217,6 +218,17 @@ export default function App() {
     }
     return 'normal';
   });
+  const [cardBack, setCardBack] = useState<CardBackId>(() => {
+    try {
+      const saved = localStorage.getItem('beat_the_dealer_card_back');
+      if (saved === 'crimson' || saved === 'royal' || saved === 'emerald' || saved === 'cyber') {
+        return saved;
+      }
+    } catch {
+      // ignore
+    }
+    return 'crimson';
+  });
   const [selectedCardId, setSelectedCardId] = useState<string | null>(null);
   const [muted, setMuted] = useState(false);
   const [speedMult, setSpeedMult] = useState<1 | 2>(1);
@@ -318,6 +330,14 @@ export default function App() {
       // ignore
     }
   }, [fontScale]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem('beat_the_dealer_card_back', cardBack);
+    } catch {
+      // ignore
+    }
+  }, [cardBack]);
 
   useEffect(() => {
     const warm = () => soundFX.warmUp();
@@ -1096,8 +1116,9 @@ export default function App() {
     setPullSummary(pendingSummary);
   };
 
-  // Pack ripping
+  // Pack ripping (locked while current 3 single-rip cards haven't all been flipped!)
   const openPacks = (tier: PackTier, count: number, isBulk = false) => {
+    if (isRevealing || bulkShowcase) return;
     const available = save.packs[tier];
     const toOpen = Math.min(available, count);
     if (toOpen <= 0) return;
@@ -1525,9 +1546,7 @@ export default function App() {
       {/* Top Bar */}
       <header className="topbar">
         <div className="brand">
-          <PixelIcon name="fist" size={22} />
-          <span className="brand-title">暴打发牌员 · 一拳核爆版</span>
-          <span className="stage-pill">第 1 关：街头扑克局</span>
+          <span className="stage-pill">第一关：街头扑克局</span>
         </div>
 
         <div className="top-stats">
@@ -2118,14 +2137,14 @@ export default function App() {
                   <div style={{ fontSize: 12, color: '#94a3b8' }}>拥有：{save.packs.basic}</div>
                   <button
                     className="pack-btn primary"
-                    disabled={save.packs.basic <= 0}
+                    disabled={isRevealing || save.packs.basic <= 0}
                     onClick={() => openPacks('basic', 1)}
                   >
                     单撕 (3张)
                   </button>
                   <button
                     className="pack-btn"
-                    disabled={!canBulkBasic || save.packs.basic <= 0}
+                    disabled={isRevealing || !canBulkBasic || save.packs.basic <= 0}
                     onClick={() => canBulkBasic && openPacks('basic', save.packs.basic, true)}
                     title={canBulkBasic ? '一键全撕所有街头纸包' : '历史到达第 4 关永久解锁纸包全撕'}
                   >
@@ -2141,14 +2160,14 @@ export default function App() {
                   <div style={{ fontSize: 12, color: '#cbd5e1' }}>拥有：{save.packs.gold}</div>
                   <button
                     className="pack-btn primary"
-                    disabled={save.packs.gold <= 0}
+                    disabled={isRevealing || save.packs.gold <= 0}
                     onClick={() => openPacks('gold', 1)}
                   >
                     单撕 (高金率)
                   </button>
                   <button
                     className="pack-btn"
-                    disabled={!canBulkGold || save.packs.gold <= 0}
+                    disabled={isRevealing || !canBulkGold || save.packs.gold <= 0}
                     onClick={() => canBulkGold && openPacks('gold', save.packs.gold, true)}
                     title={canBulkGold ? '一键全撕所有镀金卡包' : '历史到达第 7 关永久解锁金包全撕'}
                   >
@@ -2164,14 +2183,14 @@ export default function App() {
                   <div style={{ fontSize: 12, color: '#e2e8f0' }}>拥有：{save.packs.mythic}</div>
                   <button
                     className="pack-btn primary"
-                    disabled={save.packs.mythic <= 0}
+                    disabled={isRevealing || save.packs.mythic <= 0}
                     onClick={() => openPacks('mythic', 1)}
                   >
                     单撕 (超高彩率)
                   </button>
                   <button
                     className="pack-btn"
-                    disabled={!canBulkMythic || save.packs.mythic <= 0}
+                    disabled={isRevealing || !canBulkMythic || save.packs.mythic <= 0}
                     onClick={() => canBulkMythic && openPacks('mythic', save.packs.mythic, true)}
                     title={canBulkMythic ? '一键全撕所有彩光神包' : '历史到达第 8 关永久解锁彩包全撕'}
                   >
@@ -2215,10 +2234,10 @@ export default function App() {
                           onClick={() => isFacedown && revealSingleCard(idx)}
                         >
                           <div className="flip-card-inner">
-                            {/* Back of card (glows & upgrades tier by tier!) */}
+                            {/* Back of card: Crisp Pixel CardBack + glowing rarity upgrade border! */}
                             <div
                               key={rc.upgradeTick}
-                              className={`flip-face flip-back ${rc.phase === 'upgrading' ? 'upgrading' : ''} ${rc.currentTierIdx >= 4 ? 'high-tier' : ''} ${rc.currentTierIdx >= 5 ? 'mythic-back' : ''} ${teaseClass}`}
+                              className={`flip-face flip-back pure-pixel-back ${rc.phase === 'upgrading' ? 'upgrading' : ''} ${rc.currentTierIdx >= 4 ? 'high-tier' : ''} ${rc.currentTierIdx >= 5 ? 'mythic-back' : ''} ${teaseClass}`}
                               style={{
                                 borderColor: rc.currentTierIdx > 0 && rc.currentTierIdx < 5 ? curRar.color : undefined,
                                 color: curRar.color,
@@ -2226,28 +2245,19 @@ export default function App() {
                                   rc.currentTierIdx > 0 && rc.currentTierIdx < 5
                                     ? `0 0 ${14 + rc.currentTierIdx * 6}px ${curRar.color}`
                                     : undefined,
-                                background:
-                                  rc.currentTierIdx > 0 && rc.currentTierIdx < 5
-                                    ? `radial-gradient(circle, ${curRar.bg}, #0e1424 85%)`
-                                    : undefined,
                               }}
                             >
+                              <CardBack styleId={cardBack} />
                               {rc.phase === 'upgrading' && <div className="upgrade-ring" />}
                               {!isFlipped && rc.currentTierIdx > 0 && (
                                 <div className="upgrade-banner" style={{ color: curRar.color }}>
                                   {rc.currentTierIdx >= 5
-                                    ? '🌈 神话彩卡!'
+                                    ? '神话彩卡!'
                                     : rc.currentTierIdx === 4
-                                      ? '✨ 进阶·金!'
-                                      : `⬆ 进阶·${curRar.label}!`}
+                                      ? '进阶·金!'
+                                      : `进阶·${curRar.label}!`}
                                 </div>
                               )}
-                              <div style={{ fontSize: 34, fontWeight: 900 }}>
-                                {rc.currentTierIdx >= 5 ? '🌈' : rc.currentTierIdx === 4 ? '✨' : '🃏'}
-                              </div>
-                              <div style={{ fontSize: 11, marginTop: 6, fontWeight: 800 }}>
-                                {isFacedown ? '点击翻开' : curRar.name}
-                              </div>
                             </div>
 
                             {/* Front of card (pure playing-card face, NO Chinese text!) */}
@@ -2594,7 +2604,7 @@ export default function App() {
                     <div className="flip-card-inner">
                       <div
                         key={rc.upgradeTick}
-                        className={`flip-face flip-back ${rc.phase === 'upgrading' ? 'upgrading' : ''} ${rc.currentTierIdx >= 4 ? 'high-tier' : ''} ${rc.currentTierIdx >= 5 ? 'mythic-back' : ''}`}
+                        className={`flip-face flip-back pure-pixel-back ${rc.phase === 'upgrading' ? 'upgrading' : ''} ${rc.currentTierIdx >= 4 ? 'high-tier' : ''} ${rc.currentTierIdx >= 5 ? 'mythic-back' : ''}`}
                         style={{
                           borderColor: rc.currentTierIdx < 5 ? curRar.color : undefined,
                           color: curRar.color,
@@ -2604,28 +2614,19 @@ export default function App() {
                               : rc.currentTierIdx === 0
                                 ? '0 0 18px rgba(255,255,255,0.2)'
                                 : undefined,
-                          background:
-                            rc.currentTierIdx > 0 && rc.currentTierIdx < 5
-                              ? `radial-gradient(circle, ${curRar.bg}, #0e1424 82%)`
-                              : undefined,
                         }}
                       >
+                        <CardBack styleId={cardBack} />
                         {rc.phase === 'upgrading' && <div className="upgrade-ring" />}
                         {!isFlipped && rc.currentTierIdx > 0 && (
                           <div className="upgrade-banner" style={{ color: curRar.color }}>
                             {rc.currentTierIdx >= 5
-                              ? '🌈 神话彩卡!'
+                              ? '神话彩卡!'
                               : rc.currentTierIdx === 4
-                                ? '✨ 进阶·金!'
-                                : `⬆ 进阶·${curRar.label}!`}
+                                ? '进阶·金!'
+                                : `进阶·${curRar.label}!`}
                           </div>
                         )}
-                        <div style={{ fontSize: 42, fontWeight: 900 }}>
-                          {rc.currentTierIdx >= 5 ? '🌈' : rc.currentTierIdx === 4 ? '✨' : '🃏'}
-                        </div>
-                        <div style={{ fontSize: 13, marginTop: 8, fontWeight: 800 }}>
-                          {curRar.name}
-                        </div>
                       </div>
 
                       <div
@@ -2908,6 +2909,27 @@ export default function App() {
                   onClick={() => setFontScale(opt.key)}
                 >
                   {opt.label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="settings-row settings-row-col">
+            <div className="settings-row-info">
+              <div className="settings-row-label">🃏 像素卡背样式</div>
+              <div className="settings-row-desc">更换撕卡包时的扑克背面图案</div>
+            </div>
+            <div className="settings-cardback-grid">
+              {CARD_BACK_OPTIONS.map((opt) => (
+                <button
+                  key={opt.id}
+                  className={`settings-cardback-btn ${cardBack === opt.id ? 'active' : ''}`}
+                  onClick={() => setCardBack(opt.id)}
+                >
+                  <div className="settings-cardback-thumb">
+                    <CardBack styleId={opt.id} />
+                  </div>
+                  <span>{opt.label}</span>
                 </button>
               ))}
             </div>
