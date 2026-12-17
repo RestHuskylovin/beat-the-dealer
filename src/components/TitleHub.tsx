@@ -44,7 +44,7 @@ const VENUES: VenueConfig[] = [
     bgGradient: 'radial-gradient(ellipse at 50% 18%, #103b38 0%, #0a1f24 52%, #050a0f 100%)',
     spotlightColor: 'rgba(248, 113, 113, 0.16)',
     playable: true,
-    cardCountLabel: '32 张麻将牌',
+    cardCountLabel: '25 张传统麻将',
   },
   {
     id: 'dice',

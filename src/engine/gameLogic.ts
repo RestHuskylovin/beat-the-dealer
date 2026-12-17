@@ -1204,12 +1204,23 @@ export function buildOnePunchPlan(
         return;
       }
 
-      // ---------- STAGE 2: 东方雀神馆 MAHJONG CARDS (32) ----------
-      case 'mj_wan_1': {
+      // ---------- STAGE 2: 东方雀神馆 25 PURE TRADITIONAL MAHJONG TILES ----------
+      case 'mj_wan_2': {
         const inMeld = mjMelds.meldSlots.has(idx);
         const add = 240 + (inMeld ? 240 : 0);
         base += add;
         pushStep('base', `+${formatNumber(add)}${inMeld ? ' 成排' : ''}`, `${prefix}${def.name} 蓄力 +${formatNumber(add)}`);
+        return;
+      }
+      case 'mj_wan_4': {
+        const row = Math.floor(idx / 3);
+        const wanInRow = [0, 1, 2].filter((c) => {
+          const id = board[row * 3 + c];
+          return id ? getSlotMahjongSuit(id) === 'wan' : false;
+        }).length;
+        const add = 280 + wanInRow * 110;
+        base += add;
+        pushStep('base', `+${formatNumber(add)}`, `${prefix}${def.name} 蓄力 +${formatNumber(add)}`);
         return;
       }
       case 'mj_tiao_2': {
@@ -1218,103 +1229,97 @@ export function buildOnePunchPlan(
           const id = board[row * 3 + c];
           return id ? getSlotMahjongSuit(id) === 'tiao' : false;
         }).length;
-        const add = 200 + tiaoInRow * 100;
+        const add = 210 + tiaoInRow * 110;
         base += add;
         critChance += 0.15;
         pushStep('base', `+${formatNumber(add)} 暴+15%`, `${prefix}${def.name} 蓄力 +${formatNumber(add)}，暴击 +15%`);
         return;
       }
-      case 'mj_tong_3': {
-        const row = Math.floor(idx / 3);
-        const rowCnt = [0, 1, 2].filter((c) => Boolean(board[row * 3 + c])).length;
-        const addM = rowCnt * 0.45;
-        mult += addM;
-        pushStep('mult', `倍率+${addM.toFixed(2)}`, `${prefix}${def.name}（同横行 ${rowCnt} 张）总倍率 +${addM.toFixed(2)}`);
-        return;
-      }
-      case 'mj_east': {
-        base += 260;
-        const isTop = idx <= 2;
-        if (isTop) mult *= 1.4;
-        pushStep('base', isTop ? '+260 ×1.4' : '+260', `${prefix}${def.name} 蓄力 +260${isTop ? '，前排总倍率 ×1.4' : ''}`);
-        return;
-      }
-      case 'mj_south': {
+      case 'mj_tiao_4': {
         const isMid = idx >= 3 && idx <= 5;
         const f = isMid ? 2.0 : 1.5;
         mult *= f;
         pushStep('mult', `×${f.toFixed(1)}`, `${prefix}${def.name} 总倍率 ×${f.toFixed(1)}`);
         return;
       }
-      case 'mj_west': {
-        base += 220;
+      case 'mj_tong_3': {
+        const row = Math.floor(idx / 3);
+        const rowCnt = [0, 1, 2].filter((c) => Boolean(board[row * 3 + c])).length;
+        const addM = rowCnt * 0.5;
+        mult += addM;
+        pushStep('mult', `倍率+${addM.toFixed(1)}`, `${prefix}${def.name}（同横行 ${rowCnt} 张）总倍率 +${addM.toFixed(1)}`);
+        return;
+      }
+      case 'mj_tong_4': {
+        base += 230;
         critChance += 0.2;
         critMult += 0.4;
-        pushStep('base', '+220 暴+20%', `${prefix}${def.name} 蓄力 +220，暴击 +20%，爆伤 +0.4`);
+        pushStep('base', '+230 暴+20%', `${prefix}${def.name} 蓄力 +230，暴击 +20%，爆伤 +0.4`);
         return;
       }
       case 'mj_wan_5': {
-        const add = 520 + mjMelds.meldCount * 260;
+        const add = 540 + mjMelds.meldCount * 280;
         base += add;
         pushStep('base', `+${formatNumber(add)}`, `${prefix}${def.name} 蓄力 +${formatNumber(add)}（${mjMelds.meldCount} 组面子）`);
         return;
       }
+      case 'mj_wan_6': {
+        const wanCnt = occupiedIndices.filter((i) => getSlotMahjongSuit(board[i]!) === 'wan').length;
+        const f = Math.pow(1.25, Math.max(1, wanCnt));
+        mult *= f;
+        pushStep('mult', `×${f.toFixed(2)}`, `${prefix}${def.name}（${wanCnt} 张万子）总倍率 ×${f.toFixed(2)}`);
+        return;
+      }
       case 'mj_tiao_5': {
         const inMeld = mjMelds.meldSlots.has(idx);
-        const f = inMeld ? 2.6 : 1.8;
+        const f = inMeld ? 2.7 : 1.8;
         mult *= f;
         pushStep('mult', `×${f.toFixed(1)}`, `${prefix}${def.name} 总倍率 ×${f.toFixed(1)}${inMeld ? '（成排加成）' : ''}`);
+        return;
+      }
+      case 'mj_tiao_7': {
+        const row = Math.floor(idx / 3);
+        const otherTiao = [0, 1, 2].some((c) => {
+          const p = row * 3 + c;
+          return p !== idx && board[p] && getSlotMahjongSuit(board[p]!) === 'tiao';
+        });
+        base += 460;
+        critChance += 0.25;
+        if (otherTiao) base *= 1.45;
+        pushStep('base', otherTiao ? '+460 蓄×1.45' : '+460 暴+25%', `${prefix}${def.name} 蓄力 +460，暴击 +25%`);
         return;
       }
       case 'mj_tong_5': {
         const col = idx % 3;
         const colCnt = [0, 1, 2].filter((r) => Boolean(board[r * 3 + col])).length;
         critChance += 0.25;
-        const addCm = 0.7 + colCnt * 0.25;
+        const addCm = 0.7 + colCnt * 0.3;
         critMult += addCm;
-        pushStep('mult', `暴+25% 伤+${addCm.toFixed(1)}`, `${prefix}${def.name} 暴击 +25%，爆伤 +${addCm.toFixed(2)}`);
+        pushStep('mult', `暴+25% 伤+${addCm.toFixed(1)}`, `${prefix}${def.name} 暴击 +25%，爆伤 +${addCm.toFixed(1)}`);
         return;
       }
-      case 'mj_north': {
-        const ziCnt = occupiedIndices.filter((i) => getSlotMahjongSuit(board[i]!) === 'zi').length;
-        const f = Math.pow(1.35, Math.max(1, ziCnt));
-        mult *= f;
-        pushStep('mult', `×${f.toFixed(1)}`, `${prefix}${def.name}（${ziCnt} 张字牌）总倍率 ×${f.toFixed(1)}`);
-        return;
-      }
-      case 'mj_tiao_1': {
-        const row = Math.floor(idx / 3);
-        const otherTiao = [0, 1, 2].some((c) => {
-          const p = row * 3 + c;
-          return p !== idx && board[p] && getSlotMahjongSuit(board[p]!) === 'tiao';
-        });
-        base += 380;
-        critChance += 0.3;
-        if (otherTiao) base *= 1.4;
-        pushStep('base', otherTiao ? '+380 蓄×1.4' : '+380 暴+30%', `${prefix}${def.name} 蓄力 +380，暴击 +30%`);
-        return;
-      }
-      case 'mj_tong_9': {
-        base += 680;
-        const isBot = idx >= 6;
-        if (isBot) mult *= 1.8;
-        pushStep('base', isBot ? '+680 ×1.8' : '+680', `${prefix}${def.name} 蓄力 +680${isBot ? '，底排总倍率 ×1.8' : ''}`);
-        return;
-      }
-      case 'mj_wan_9': {
-        base += 1400;
-        const f = Math.pow(1.5, mjMelds.wanOrTriColorMelds);
-        if (mjMelds.wanOrTriColorMelds > 0) base *= f;
-        pushStep('base', `+1.4K${mjMelds.wanOrTriColorMelds > 0 ? ` 蓄×${f.toFixed(1)}` : ''}`, `${prefix}${def.name} 蓄力 +1,400`);
-        return;
-      }
-      case 'mj_tiao_8': {
-        const f = Math.pow(1.8, Math.max(1, mjMelds.meldCount));
+      case 'mj_tong_7': {
+        const f = Math.pow(1.6, Math.max(1, mjMelds.meldCount));
         mult *= f;
         pushStep('mult', `×${f.toFixed(1)}`, `${prefix}${def.name}（${mjMelds.meldCount} 组面子）总倍率 ×${f.toFixed(1)}`);
         return;
       }
-      case 'mj_tong_8': {
+      // Rare: 幺九牌
+      case 'mj_wan_1': {
+        base += 1200;
+        const isTop = idx <= 2;
+        if (isTop) base *= 1.6;
+        pushStep('base', isTop ? '+1.2K 蓄×1.6' : '+1.2K', `${prefix}${def.name} 蓄力 +1,200${isTop ? '，前排蓄力 ×1.6' : ''}`);
+        return;
+      }
+      case 'mj_wan_9': {
+        base += 1400;
+        const f = Math.pow(1.55, mjMelds.wanOrTriColorMelds);
+        if (mjMelds.wanOrTriColorMelds > 0) base *= f;
+        pushStep('base', `+1.4K${mjMelds.wanOrTriColorMelds > 0 ? ` 蓄×${f.toFixed(1)}` : ''}`, `${prefix}${def.name} 蓄力 +1,400`);
+        return;
+      }
+      case 'mj_tiao_1': {
         critChance += 0.35;
         if (mjMelds.meldCount >= 2) {
           critMult *= 1.8;
@@ -1325,46 +1330,32 @@ export function buildOnePunchPlan(
         }
         return;
       }
-      case 'mj_bai': {
-        const hasPartner = occupiedIndices.some((i) => board[i] === 'mj_zhong' || board[i] === 'mj_fa');
-        const f = hasPartner ? 4.5 : 2.5;
+      case 'mj_tiao_9': {
+        const f = Math.pow(1.9, Math.max(1, mjMelds.meldCount));
         mult *= f;
-        pushStep('mult', `×${f.toFixed(1)}`, `${prefix}${def.name} 总倍率 ×${f.toFixed(1)}${hasPartner ? '（三元共鸣）' : ''}`);
+        pushStep('mult', `×${f.toFixed(1)}`, `${prefix}${def.name}（${mjMelds.meldCount} 组面子）总倍率 ×${f.toFixed(1)}`);
         return;
       }
-      case 'mj_chi_link': {
+      case 'mj_tong_1': {
         const targets = getLeftRightNeighbors(idx).filter((n) => {
           const d = board[n] ? CARD_MAP[board[n]!] : null;
           return d && d.role !== 'engine' && d.role !== 'mascot';
         });
-        pushStep('engine', `吃牌 ×${targets.length}`, `${prefix}${def.name} 点亮左右 ${targets.length} 张牌！`, targets, targets.length > 0);
+        pushStep('engine', `左右连携 ×${targets.length}`, `${prefix}${def.name} 点亮左右 ${targets.length} 张牌！`, targets, targets.length > 0);
         for (const t of targets) resolveSlot(t, depth + 1);
         return;
       }
-      case 'mj_peng_frame': {
+      case 'mj_tong_9': {
         const targets = getUpDownNeighbors(idx).filter((n) => {
           const d = board[n] ? CARD_MAP[board[n]!] : null;
           return d && d.role !== 'engine' && d.role !== 'mascot';
         });
-        pushStep('engine', `碰牌 ×${targets.length}`, `${prefix}${def.name} 点亮上下 ${targets.length} 张牌！`, targets, targets.length > 0);
+        pushStep('engine', `上下连携 ×${targets.length}`, `${prefix}${def.name} 点亮上下 ${targets.length} 张牌！`, targets, targets.length > 0);
         for (const t of targets) resolveSlot(t, depth + 1);
         return;
       }
-      case 'mj_zhong': {
-        const f = mjMelds.hasBigThreeDragons ? 9.0 : 3.8;
-        mult *= f;
-        critChance += 0.25;
-        pushStep('mult', `红中 ×${f.toFixed(1)}`, `${prefix}${def.name} 总倍率 ×${f.toFixed(1)}，暴击 +25%`);
-        return;
-      }
-      case 'mj_fa': {
-        base += 2800;
-        const f = mjMelds.hasBigThreeDragons ? 3.2 : 1.6;
-        base *= f;
-        pushStep('base', `+2.8K 蓄×${f.toFixed(1)}`, `${prefix}${def.name} 蓄力 +2,800，基础蓄力 ×${f.toFixed(1)}`);
-        return;
-      }
-      case 'mj_angang': {
+      // Epic: 风牌与三元牌
+      case 'mj_east': {
         const row = Math.floor(idx / 3);
         const targets = [0, 1, 2]
           .map((c) => row * 3 + c)
@@ -1374,11 +1365,11 @@ export function buildOnePunchPlan(
             return d && d.role !== 'engine' && d.role !== 'mascot';
           });
         mult *= 1.6;
-        pushStep('engine', `暗杠整行 ×${targets.length}`, `${prefix}${def.name} 总倍率 ×1.6，点亮同横行 ${targets.length} 张牌！`, targets);
+        pushStep('engine', `东风横扫 ×${targets.length}`, `${prefix}${def.name} 总倍率 ×1.6，点亮同横行 ${targets.length} 张牌！`, targets);
         for (const t of targets) resolveSlot(t, depth + 1);
         return;
       }
-      case 'mj_minggang': {
+      case 'mj_south': {
         const col = idx % 3;
         const targets = [0, 1, 2]
           .map((r) => r * 3 + col)
@@ -1388,90 +1379,44 @@ export function buildOnePunchPlan(
             return d && d.role !== 'engine' && d.role !== 'mascot';
           });
         mult *= 1.6;
-        pushStep('engine', `明杠整列 ×${targets.length}`, `${prefix}${def.name} 总倍率 ×1.6，点亮同竖列 ${targets.length} 张牌！`, targets);
+        pushStep('engine', `南风纵贯 ×${targets.length}`, `${prefix}${def.name} 总倍率 ×1.6，点亮同竖列 ${targets.length} 张牌！`, targets);
         for (const t of targets) resolveSlot(t, depth + 1);
         return;
       }
-      case 'mj_tingpai': {
+      case 'mj_west': {
+        const ziCnt = occupiedIndices.filter((i) => getSlotMahjongSuit(board[i]!) === 'zi').length;
+        const f = Math.pow(1.45, Math.max(1, ziCnt));
         critChance += 0.35;
         critMult *= 1.6;
-        const f = Math.pow(1.6, mjMelds.meldCount);
-        if (mjMelds.meldCount > 0) mult *= f;
-        pushStep('mult', `听牌 ×${f.toFixed(1)}`, `${prefix}${def.name} 暴击 +35%、爆伤 ×1.6，总倍率 ×${f.toFixed(1)}`);
-        return;
-      }
-      case 'mj_qingyise': {
-        const cnts: Record<MahjongSuit, number> = { wan: 0, tiao: 0, tong: 0, zi: 0 };
-        for (const i of occupiedIndices) cnts[getSlotMahjongSuit(board[i]!)]++;
-        const best = Math.max(1, cnts.wan, cnts.tiao, cnts.tong, cnts.zi);
-        const f = Math.pow(1.45, best);
         mult *= f;
-        pushStep('mult', `清一色 ×${f.toFixed(1)}`, `${prefix}${def.name}（同门 ${best} 张）总倍率 ×${f.toFixed(1)}`);
+        pushStep('mult', `西风 ×${f.toFixed(1)}`, `${prefix}${def.name} 暴击 +35%、爆伤 ×1.6，总倍率 ×${f.toFixed(1)}`);
         return;
       }
-      case 'mj_kong_bloom': {
-        const targets = getSameRowColIndices(idx).filter((p) => {
-          const d = board[p] ? CARD_MAP[board[p]!] : null;
-          return d && d.role !== 'engine' && d.role !== 'mascot';
-        });
-        const f = Math.pow(1.55, Math.max(1, targets.length));
+      case 'mj_north': {
+        const ziCnt = occupiedIndices.filter((i) => getSlotMahjongSuit(board[i]!) === 'zi').length;
+        const f = Math.pow(1.65, Math.max(1, ziCnt));
         mult *= f;
-        pushStep('engine', `杠上开花 ×${f.toFixed(1)}`, `${prefix}${def.name} 点亮同行同列 ${targets.length} 张牌，总倍率 ×${f.toFixed(1)}！`, targets);
-        for (const t of targets) resolveSlot(t, depth + 1);
+        pushStep('mult', `北风 ×${f.toFixed(1)}`, `${prefix}${def.name}（${ziCnt} 张字牌）总倍率 ×${f.toFixed(1)}`);
         return;
       }
-      case 'mj_big_three': {
-        const empowered = mjMelds.hasBigThreeDragons || mjMelds.meldCount >= 2;
-        const f = empowered ? 16 : 5.5;
+      case 'mj_zhong': {
+        const f = mjMelds.hasBigThreeDragons ? 10.0 : 4.0;
         mult *= f;
-        pushStep('mult', `大三元 ×${f}`, `${prefix}${def.name} 总倍率 ×${f}！`);
+        critChance += 0.25;
+        pushStep('mult', `红中 ×${f.toFixed(1)}`, `${prefix}${def.name} 总倍率 ×${f.toFixed(1)}，暴击 +25%`);
         return;
       }
-      case 'mj_lingshang': {
-        base += 5200;
-        if (mjMelds.meldCount > 0) {
-          const f = Math.pow(2.2, mjMelds.meldCount);
-          base *= f;
-          mult *= f;
-          pushStep('mult', `岭上 ×${f.toFixed(1)}`, `${prefix}${def.name} 蓄力 +5,200，基础与倍率各 ×${f.toFixed(1)}！`);
-        } else {
-          pushStep('base', '+5.2K', `${prefix}${def.name} 蓄力 +5,200`);
-        }
+      case 'mj_fa': {
+        base += 3000;
+        const f = mjMelds.hasBigThreeDragons ? 3.5 : 1.7;
+        base *= f;
+        pushStep('base', `+3K 蓄×${f.toFixed(1)}`, `${prefix}${def.name} 蓄力 +3,000，基础蓄力 ×${f.toFixed(1)}`);
         return;
       }
-      case 'mj_jade_spirit':
-      case 'mj_haidi':
-        // Passive Mahjong mascots resolve in Pass 2.5!
-        return;
-      case 'mj_thirteen_orphans': {
-        const suitSet = new Set<MahjongSuit>();
-        for (const i of occupiedIndices) suitSet.add(getSlotMahjongSuit(board[i]!));
-        let f = Math.pow(2.6, Math.max(1, suitSet.size));
-        if (suitSet.size >= 4) f *= 8;
+      case 'mj_bai': {
+        const f = mjMelds.hasBigThreeDragons ? 8.5 : 3.2;
         mult *= f;
-        pushStep('mythic', `十三幺 ×${formatNumber(f)}`, `${prefix}${def.name}（${suitSet.size} 门齐聚）总倍率 ×${formatNumber(f)}！`);
-        return;
-      }
-      case 'mj_guoshi': {
-        const targets = Array.from(mjMelds.meldSlots).filter((p) => {
-          const d = board[p] ? CARD_MAP[board[p]!] : null;
-          return d && d.role !== 'engine' && d.role !== 'mascot';
-        });
-        mult *= 3;
-        pushStep('mythic', `国士无双 ×${targets.length}`, `${prefix}${def.name} 总倍率 ×3，令 ${targets.length} 张成排牌再触发 1 轮！`, targets);
-        for (const t of targets) resolveSlot(t, depth + 1);
-        return;
-      }
-      case 'mj_tianhu': {
-        base += 16000;
-        if (triggerCounts[idx] === 1) {
-          const safeMult = Math.max(1, mult);
-          mult = Math.pow(safeMult, 1.16);
-          pushStep('mythic', '天胡 倍率^1.16!', `${prefix}${def.name} 蓄力 +16,000，总倍率 ^1.16！`);
-        } else {
-          mult *= 4;
-          pushStep('mythic', '天胡 ×4.0', `${prefix}${def.name} 蓄力 +16,000，总倍率 ×4.0！`);
-        }
+        pushStep('mult', `白板 ×${f.toFixed(1)}`, `${prefix}${def.name} 总倍率 ×${f.toFixed(1)}${mjMelds.hasBigThreeDragons ? '（大三元共鸣）' : ''}`);
         return;
       }
     }
@@ -1780,7 +1725,12 @@ export function rollCardFromPack(
     }
   }
   const cardSource = venue === 'mahjong' ? STAGE2_CARDS : STAGE1_CARDS;
-  const pool = cardSource.filter((c) => c.rarity === pickedRarity);
+  const fallbackOrder: Rarity[] = [pickedRarity, 'epic', 'rare', 'uncommon', 'common'];
+  let pool: typeof cardSource = [];
+  for (const rKey of fallbackOrder) {
+    pool = cardSource.filter((c) => c.rarity === rKey);
+    if (pool.length > 0) break;
+  }
   const chosen = pool[Math.floor(Math.random() * pool.length)] ?? cardSource[0];
   return chosen.id;
 }

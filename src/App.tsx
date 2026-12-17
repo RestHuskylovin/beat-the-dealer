@@ -38,7 +38,7 @@ import { formatNumber, RARITY_META, SUIT_META } from './utils/format';
 import { soundFX } from './utils/sound';
 
 const SAVE_KEY = 'beat_the_dealer_onepunch_v2';
-const APP_VERSION = 'v0.21.1';
+const APP_VERSION = 'v0.21.2';
 
 interface VenueRunSnapshot {
   owned: Record<string, OwnedCard>;
@@ -102,7 +102,7 @@ const INITIAL_SAVE: SaveState = {
   activeVenue: 'poker',
   owned: { ...STARTER_OWNED },
   unlockedDex: ['spade_2', 'heart_3', 'club_4'],
-  unlockedDex2: ['mj_wan_1', 'mj_tiao_2', 'mj_tong_3'],
+  unlockedDex2: ['mj_wan_2', 'mj_tiao_2', 'mj_tong_3'],
   board: [...STARTER_BOARD],
   boardStickers: [...EMPTY_STICKERS],
   activeWagerId: null,
@@ -576,7 +576,7 @@ export default function App() {
   const venueCards = activeVenue === 'mahjong' ? STAGE2_CARDS : STAGE1_CARDS;
   const venueBosses = activeVenue === 'mahjong' ? STAGE2_BOSSES : BOSS_STAGES;
   const venueUnlockedDex = useMemo(
-    () => (activeVenue === 'mahjong' ? (save.unlockedDex2 ?? ['mj_wan_1', 'mj_tiao_2', 'mj_tong_3']) : save.unlockedDex),
+    () => (activeVenue === 'mahjong' ? (save.unlockedDex2 ?? ['mj_wan_2', 'mj_tiao_2', 'mj_tong_3']).filter((id) => Boolean(CARD_MAP[id])) : save.unlockedDex),
     [activeVenue, save.unlockedDex, save.unlockedDex2]
   );
 
@@ -702,20 +702,34 @@ export default function App() {
       };
       const targetDex =
         targetVenue === 'mahjong'
-          ? (prev.unlockedDex2 ?? ['mj_wan_1', 'mj_tiao_2', 'mj_tong_3'])
+          ? (prev.unlockedDex2 ?? ['mj_wan_2', 'mj_tiao_2', 'mj_tong_3']).filter((id) => Boolean(CARD_MAP[id]))
           : prev.unlockedDex;
       const targetDexBonus = computeDexBonuses(targetDex);
 
       const savedTarget = !forceFresh ? nextRuns[targetVenue] : undefined;
-      const loadedTarget =
+      let loadedTarget =
         savedTarget && !savedTarget.runFailed
-          ? savedTarget
+          ? {
+              ...savedTarget,
+              owned: Object.fromEntries(
+                Object.entries(savedTarget.owned).filter(([k]) => Boolean(CARD_MAP[k]))
+              ),
+              board: savedTarget.board.map((c) => (c && CARD_MAP[c] ? c : null)),
+            }
           : makeFreshRunForVenue(
               targetVenue,
               prev.talents,
               targetDexBonus.startBasicPacks,
               targetDexBonus.startGoldPacks
             );
+      if (Object.keys(loadedTarget.owned).length === 0) {
+        loadedTarget = makeFreshRunForVenue(
+          targetVenue,
+          prev.talents,
+          targetDexBonus.startBasicPacks,
+          targetDexBonus.startGoldPacks
+        );
+      }
       nextRuns[targetVenue] = loadedTarget;
 
       return {
@@ -1933,7 +1947,7 @@ export default function App() {
               stage2Run && (stage2Run.bossStageIdx > 0 || Object.keys(stage2Run.owned).length > 3)
             ),
             runFailed: Boolean(stage2Run?.runFailed),
-            unlockedDexCount: (save.unlockedDex2 ?? ['mj_wan_1', 'mj_tiao_2', 'mj_tong_3']).length,
+            unlockedDexCount: (save.unlockedDex2 ?? ['mj_wan_2', 'mj_tiao_2', 'mj_tong_3']).filter((id) => Boolean(CARD_MAP[id])).length,
             totalDexCount: STAGE2_CARDS.length,
             bestDamage: save.bestDamage,
             cleared: Boolean(save.stage2Cleared),
