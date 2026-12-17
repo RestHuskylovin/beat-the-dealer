@@ -5922,13 +5922,15 @@ body {
 .flip-face.flip-back.pure-pixel-back {
   padding: 0 !important;
   background: transparent !important;
-  overflow: hidden !important;
+  overflow: visible !important;
 }
 
 .px-card-back-root {
   width: 100%;
   height: 100%;
   display: block;
+  border-radius: 5px;
+  overflow: hidden;
 }
 
 .px-card-back-svg {
