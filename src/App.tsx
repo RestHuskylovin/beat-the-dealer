@@ -3418,18 +3418,33 @@ export default function App() {
         const sdef = hoveredCard.stickerId ? STICKER_MAP[hoveredCard.stickerId] : null;
         if (!def && !sdef) return null;
         const tipW = fontScale === 'xlarge' ? 324 : fontScale === 'large' ? 290 : 268;
-        const tipH = fontScale === 'xlarge' ? 260 : fontScale === 'large' ? 235 : 210;
-        const tipLeft = Math.min(window.innerWidth - tipW, hoveredCard.x + 16);
-        const tipTop = Math.max(12, Math.min(window.innerHeight - tipH, hoveredCard.y - 14));
-        return (
-          <div
-            className="card-tooltip"
-            style={{
+        const hasBoth = Boolean(def && sdef);
+        const tipH = hasBoth
+          ? fontScale === 'xlarge'
+            ? 360
+            : fontScale === 'large'
+              ? 320
+              : 285
+          : fontScale === 'xlarge'
+            ? 250
+            : fontScale === 'large'
+              ? 225
+              : 195;
+        const tipLeft = Math.max(12, Math.min(window.innerWidth - tipW - 12, hoveredCard.x + 16));
+        const anchorBottom = hoveredCard.y > window.innerHeight * 0.52;
+        const tipPosStyle: React.CSSProperties = anchorBottom
+          ? {
               left: tipLeft,
-              top: tipTop,
+              bottom: Math.max(12, Math.min(window.innerHeight - tipH - 12, window.innerHeight - hoveredCard.y - 72)),
               borderColor: rar ? rar.color : sdef!.color,
-            }}
-          >
+            }
+          : {
+              left: tipLeft,
+              top: Math.max(12, Math.min(window.innerHeight - tipH - 12, hoveredCard.y - 14)),
+              borderColor: rar ? rar.color : sdef!.color,
+            };
+        return (
+          <div className="card-tooltip" style={tipPosStyle}>
             {def && rar ? (
               <>
                 <div className="tooltip-header">
