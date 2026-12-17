@@ -47,11 +47,9 @@ FONT_INDEX = 2  # Hiragino Sans GB W6
 def generate_3d_mahjong_frame(rarity: str) -> Image.Image:
     """
     Create a 48x64 authentic 3D flat-on-table pixel Mahjong tile frame:
-    - Rounded outer silhouette with 1px dark ink outline
-    - Clean tactile bone-ivory front face on top (y=1..54)
-    - Recessed 3D bottom bevel strip (y=55..59) with centered darker shadow block (y=56..58)
-    - 3px emerald jade bottom backing (y=60..62) wrapping gently up the lower-left/right shoulders
-    - Sleek top-right inlaid rarity corner badge (NO black divider line, so the tile never looks chipped!)
+    - Built as an EXACT vertical mirror of the approved v0.22.8 top jade bevel,
+      with the green backing & seam gently curving UP at both left/right edges!
+    - Sleek top-right inlaid rarity corner badge (NO black divider line!)
     """
     corner_map = {
         "common":   None,
@@ -71,6 +69,8 @@ def generate_3d_mahjong_frame(rarity: str) -> Image.Image:
         dy = max(y0 + r - y, 0, y - (y1 - r))
         return (dx * dx + dy * dy) <= (r * r + 0.5)
 
+    # First build the exact v0.22.8 top-jade anatomy (with curved shoulder seam),
+    # then flip vertically so the bottom is a 100% exact mirror!
     for y in range(FH):
         for x in range(FW):
             if not in_rounded_rect(x, y, 0, 0, FW - 1, FH - 1, 4):
@@ -81,41 +81,45 @@ def generate_3d_mahjong_frame(rarity: str) -> Image.Image:
                 px[x, y] = INK
                 continue
 
-            # Bottom 3px emerald jade backing (y = FH-4..FH-2 = 60..62) + gentle lower shoulder wrap (y=58..59)
-            if y >= FH - 4:
-                if y == FH - 4:
-                    px[x, y] = GREEN_BRIGHT if (5 <= x <= FW - 6) else GREEN
-                elif y == FH - 3:
+            # Curved emerald jade cap (4px bold + curved down at left/right edges so seam is NEVER a flat straight line!)
+            dist_edge = min(x, FW - 1 - x)
+            if dist_edge <= 2:
+                green_depth = 6
+            elif dist_edge <= 4:
+                green_depth = 5
+            else:
+                green_depth = 4
+
+            if y <= green_depth:
+                if y == 1:
+                    px[x, y] = GREEN_DARK
+                elif y <= green_depth - 1:
                     px[x, y] = GREEN
                 else:
-                    px[x, y] = GREEN_DARK
-                continue
-            if y >= FH - 6 and (x <= 2 or x >= FW - 3):
-                px[x, y] = GREEN if y == FH - 5 else GREEN_BRIGHT
+                    px[x, y] = GREEN_BRIGHT if (5 <= x <= FW - 6) else GREEN
                 continue
 
-            # Recessed 3D bottom bevel strip (y=55..59) with centered darker shadow block (y=56..58)
-            if FH - 9 <= y <= FH - 5 and 3 <= x <= FW - 4:
-                if FH - 8 <= y <= FH - 6 and 6 <= x <= FW - 7:
+            # Recessed 3D bevel strip right beside the curved green seam + centered dark shadow block
+            if green_depth + 1 <= y <= green_depth + 5 and 3 <= x <= FW - 4:
+                if green_depth + 2 <= y <= green_depth + 4 and 6 <= x <= FW - 7:
                     px[x, y] = IVORY_SHADE
                 else:
                     px[x, y] = IVORY_MID
                 continue
 
-            # Outer top/left/right subtle ivory bevels
-            if y == 1:
-                px[x, y] = IVORY_BRIGHT
-                continue
+            # Outer subtle stone-ivory bevels
             if x == 1:
-                px[x, y] = IVORY_BRIGHT if y <= FH - 10 else IVORY_MID
+                px[x, y] = IVORY_BRIGHT if y >= 10 else IVORY_MID
                 continue
             if x == FW - 2:
                 px[x, y] = IVORY_BEVEL
                 continue
+            if y == FH - 2:
+                px[x, y] = IVORY_BRIGHT
+                continue
 
             # Inner slightly shaded tactile bone-ivory front face
-            if y == FH - 10:
-                # Subtle bright edge catching light right above the bottom bevel
+            if y == green_depth + 6:
                 px[x, y] = IVORY_BRIGHT
             elif x == 2:
                 px[x, y] = IVORY_BRIGHT
@@ -124,18 +128,19 @@ def generate_3d_mahjong_frame(rarity: str) -> Image.Image:
             else:
                 px[x, y] = IVORY
 
-    # Sleek top-right inlaid rarity corner badge (NO black dividing line!)
+    # Flip vertically -> bottom now has the exact curved emerald jade backing & recessed shadow bevel!
+    im = im.transpose(Image.Transpose.FLIP_TOP_BOTTOM)
+    px = im.load()
+
+    # Stamp sleek top-right inlaid rarity corner badge (NO black dividing line!)
     if corner_colors is not None:
         c_hi, c_lo = corner_colors
-        # Triangle tucked cleanly into top-right inner corner (x=36..46, y=1..11)
-        # Diagonal: (x - 36) - (y - 1) >= 2 -> clean 8px inlaid corner
         for y in range(1, 12):
             for x in range(36, FW - 1):
                 if not in_rounded_rect(x, y, 1, 1, FW - 2, FH - 2, 3):
                     continue
                 d_val = (x - 36) - (y - 1)
                 if d_val == 2:
-                    # Soft bright inlaid diagonal edge (NO harsh black line!)
                     px[x, y] = c_hi
                 elif d_val > 2:
                     px[x, y] = c_hi if d_val <= 5 else c_lo
