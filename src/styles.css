@@ -2581,6 +2581,7 @@ body {
   height: 100%;
   pointer-events: none;
   z-index: 12;
+  transform: translateZ(14px);
 }
 
 .laser-line {
