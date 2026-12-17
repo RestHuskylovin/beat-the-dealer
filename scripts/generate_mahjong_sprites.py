@@ -45,11 +45,11 @@ FONT_INDEX = 2  # Hiragino Sans GB W6
 
 def generate_3d_mahjong_frame(rarity: str) -> Image.Image:
     """
-    Create a 48x64 authentic 3D pixel Mahjong tile frame:
+    Create a 48x64 authentic 3D pixel Mahjong tile frame (matching the exact top-bevel anatomy):
     - Rounded outer silhouette with 1px dark ink outline
-    - Top emerald jade backing (y=1..4)
-    - Crisp 1px dark shadow contour line (y=5) + 1px soft cast shadow (y=6) separating jade back from ivory face!
-    - Pure, clean antique ivory tile face + natural stone bevel on ALL rarities (no colored side borders!)
+    - Thin 2px emerald jade top backing curving gently down the top-left/right shoulders (NO harsh black divider!)
+    - Recessed pale-gray top bevel strip (y=3..7) with a crisp centered darker shadow block (y=4..6)
+    - Smooth bright highlight transitioning onto the pure warm ivory tile face
     - Crisp bottom-right corner triangle badge for Uncommon (green), Rare (blue), Epic (purple)
     """
     corner_map = {
@@ -80,26 +80,27 @@ def generate_3d_mahjong_frame(rarity: str) -> Image.Image:
                 px[x, y] = INK
                 continue
 
-            # Top emerald jade Mahjong backing (y = 1..4)
-            if y <= 4:
-                if y == 1:
-                    px[x, y] = GREEN_BRIGHT
-                elif y == 2:
-                    px[x, y] = GREEN_BRIGHT if (4 <= x <= FW - 5) else GREEN
-                elif y == 3:
-                    px[x, y] = GREEN
-                else:  # y == 4 dark jade lower edge
-                    px[x, y] = GREEN_DARK
+            # Thin 2px emerald jade top backing + slight shoulder wrap at x<=2 / x>=FW-3 down to y=4
+            if y <= 2:
+                px[x, y] = GREEN_BRIGHT if y == 1 else GREEN
+                continue
+            if y <= 4 and (x <= 2 or x >= FW - 3):
+                px[x, y] = GREEN if y == 3 else GREEN_DARK
                 continue
 
-            # Crisp 1px dark shadow contour separating top jade back from ivory face!
-            if y == 5:
-                px[x, y] = INK
+            # Recessed 3D top bevel strip (y=3..7) with centered darker shadow block (y=4..6)
+            if 3 <= y <= 7 and 3 <= x <= FW - 4:
+                if 4 <= y <= 6 and 6 <= x <= FW - 7:
+                    # Centered darker bevel shadow block!
+                    px[x, y] = IVORY_SHADE
+                else:
+                    # Soft pale-gray outer bevel surround
+                    px[x, y] = IVORY_MID
                 continue
 
-            # Pure natural stone-ivory bevel on left/right/bottom (consistent across ALL rarities!)
+            # Pure natural stone-ivory bevel on left/right/bottom
             if x == 1:
-                px[x, y] = WHITE if y >= 7 else IVORY_SHADE
+                px[x, y] = WHITE if y >= 8 else IVORY_MID
                 continue
             if x == FW - 2:
                 px[x, y] = IVORY_BEVEL
@@ -111,18 +112,13 @@ def generate_3d_mahjong_frame(rarity: str) -> Image.Image:
                 px[x, y] = IVORY_SHADE
                 continue
 
-            # Inner warm ivory tile face (x=2..FW-3, y=6..FH-4)
-            if y == 6:
-                # 1px cast shadow right beneath the dark contour line
-                px[x, y] = IVORY_SHADE
-            elif y == 7:
-                # Subtle fade into ivory
-                px[x, y] = IVORY_MID
+            # Inner warm ivory tile face
+            if y == 8:
+                # Subtle bright highlight rim right below the top bevel shadow
+                px[x, y] = WHITE
             elif x == 2:
-                # Crisp left specular highlight
                 px[x, y] = WHITE
             elif x == FW - 3:
-                # Subtle right bevel shade
                 px[x, y] = IVORY_MID
             else:
                 px[x, y] = IVORY
@@ -130,18 +126,14 @@ def generate_3d_mahjong_frame(rarity: str) -> Image.Image:
     # Stamp crisp bottom-right rarity corner triangle badge (for Uncommon / Rare / Epic)
     if corner_colors is not None:
         c_hi, c_lo = corner_colors
-        # Right-angled triangle tucked cleanly into bottom-right inner corner (x=36..45, y=52..61)
-        # Diagonal line: (x - 36) + (y - 52) >= 9
         for y in range(51, FH - 1):
             for x in range(35, FW - 1):
                 if not in_rounded_rect(x, y, 1, 1, FW - 2, FH - 2, 3):
                     continue
                 d_val = (x - 35) + (y - 51)
                 if d_val == 9:
-                    # 1px crisp dark contour separating corner badge from ivory face
                     px[x, y] = INK
                 elif d_val == 10:
-                    # Bright diagonal highlight strip
                     px[x, y] = c_hi
                 elif d_val > 10:
                     px[x, y] = c_hi if d_val <= 13 else c_lo
@@ -205,8 +197,9 @@ def render_carved_char(
 
 def draw_wan(num_char: str):
     im = new_tile()
-    # Same 2-tone carved relief (CHARCOAL body + INK carved edge) as 中 & 發!
-    num_img = render_carved_char(num_char, 20, CHARCOAL, INK, W, 19, threshold=74, widen=1.10)
+    # Lower threshold for 五 so its middle horizontal bar is guaranteed plump 2px thick!
+    num_thresh = 54 if num_char == "五" else 74
+    num_img = render_carved_char(num_char, 20, CHARCOAL, INK, W, 19, threshold=num_thresh, widen=1.10)
     wan_img = render_carved_char("萬", 24, RED, RED_DARK, W, 24, threshold=86, widen=1.08)
     im.alpha_composite(num_img, (0, 2))
     im.alpha_composite(wan_img, (0, 22))
@@ -252,16 +245,40 @@ def draw_bamboo_stick(im: Image.Image, ox: int, oy: int, is_red: bool = False):
 
 
 def draw_pin(im: Image.Image, ox: int, oy: int, main, dark, core_dot=None):
-    """Original 9x9 plump solid antique coin medallion with 2-tone carved depth."""
+    """Super clean 9x9 double-ring Mahjong Pin (筒子): crisp outer ring + clean ivory ring + solid inner circle!"""
     rows = [
         "..MMMMM..",
-        ".MMMMMMM.",
-        "MMIMMMIMM",
-        "MIMMMMMIM",
-        "MMIMCMIMM",
-        "MIMMMMMIM",
-        "DDIDDDIDD",
-        ".DDDDDDD.",
+        ".MMIIIMM.",
+        "MMIIMMIIM",
+        "MIIMMMIIM",
+        "MIIMCMIIM",
+        "MIIMMMIIM",
+        "DDIIDDIID",
+        ".DDIIIDD.",
+        "..DDDDD..",
+    ]
+    # Strictly symmetric clean concentric double ring (outer 1px bold ring, ivory gap, 3x3 inner circle w/ center dot):
+    rows = [
+        "..MMMMM..",
+        ".MIIIIIM.",
+        "MII...IIM",
+        "MI.MMM.IM",
+        "MI.MCM.IM",
+        "MI.MMM.IM",
+        "DII...IID",
+        ".DIIIIID.",
+        "..DDDDD..",
+    ]
+    # Fill the inner ivory ring cleanly with 'I' so it never looks messy:
+    rows = [
+        "..MMMMM..",
+        ".MIIIIIM.",
+        "MIIIIIIIM",
+        "MIIMMMIIM",
+        "MIIMCMIIM",
+        "MIIMMMIIM",
+        "DIIIIIIID",
+        ".DIIIIID.",
         "..DDDDD..",
     ]
     cmap = {"M": main, "D": dark, "I": IVORY, "C": core_dot or IVORY}
@@ -346,29 +363,33 @@ def draw_tiao_1():
 
 
 def draw_bai():
-    """白板 (36x48): 2-tone carved Charcoal + Ink double rounded frame + 45° beveled inner corners!"""
+    """白板 (36x48): Thicker, bolder 2-tone carved Charcoal + Ink double rounded frame + 45° beveled inner corners!"""
     im = new_tile()
     d = ImageDraw.Draw(im)
 
-    d.rectangle((7, 5, 28, 6), fill=CHARCOAL)
-    d.rectangle((7, 41, 28, 42), fill=INK)
-    d.rectangle((5, 7, 6, 40), fill=CHARCOAL)
-    d.rectangle((29, 7, 30, 40), fill=INK)
-    d.rectangle((6, 6, 7, 7), fill=CHARCOAL)
-    d.rectangle((28, 6, 29, 7), fill=CHARCOAL)
-    d.rectangle((6, 40, 7, 41), fill=INK)
-    d.rectangle((28, 40, 29, 41), fill=INK)
+    # Outer bold 3px rounded frame (x=4..31, y=4..43)
+    d.rectangle((6, 4, 29, 6), fill=CHARCOAL)
+    d.rectangle((6, 41, 29, 43), fill=INK)
+    d.rectangle((4, 6, 6, 41), fill=CHARCOAL)
+    d.rectangle((29, 6, 31, 41), fill=INK)
+    d.rectangle((5, 5, 7, 7), fill=CHARCOAL)
+    d.rectangle((28, 5, 30, 7), fill=CHARCOAL)
+    d.rectangle((5, 40, 7, 42), fill=INK)
+    d.rectangle((28, 40, 30, 42), fill=INK)
 
-    d.rectangle((9, 9, 26, 9), fill=CHARCOAL)
-    d.rectangle((9, 38, 26, 38), fill=INK)
-    d.rectangle((9, 9, 9, 38), fill=CHARCOAL)
-    d.rectangle((26, 9, 26, 38), fill=INK)
+    # Inner bold 2px nested frame (x=9..26, y=9..38, clean 2px ivory channel from outer)
+    d.rectangle((9, 9, 26, 10), fill=CHARCOAL)
+    d.rectangle((9, 37, 26, 38), fill=INK)
+    d.rectangle((9, 9, 10, 38), fill=CHARCOAL)
+    d.rectangle((25, 9, 26, 38), fill=INK)
 
+    # Bold 2px-thick 45-degree beveled inner corner chamfers
     for k in range(4):
-        im.putpixel((13 - k, 10 + k), CHARCOAL)
-        im.putpixel((22 + k, 10 + k), CHARCOAL)
-        im.putpixel((10 + k, 34 + k), INK)
-        im.putpixel((25 - k, 34 + k), INK)
+        for dx, dy in ((0, 0), (1, 0), (0, 1)):
+            im.putpixel((13 - k + dx, 11 + k + dy), CHARCOAL)
+            im.putpixel((22 + k - dx, 11 + k + dy), CHARCOAL)
+            im.putpixel((11 + k + dx, 33 + k - dy), INK)
+            im.putpixel((24 - k - dx, 33 + k - dy), INK)
 
     return im
 
