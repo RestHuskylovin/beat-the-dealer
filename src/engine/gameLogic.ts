@@ -821,8 +821,8 @@ export function buildOnePunchPlan(
           critMult *= 10;
           pushStep(
             'mythic',
-            '🎰 777 超级大满贯! 全×10!',
-            `${prefix}🎰 老虎机摇出【7️⃣7️⃣7️⃣】超级大满贯！！蓄力×10、倍率×10、爆伤×10！`,
+            '🎰 777 超大奖! 全×10!',
+            `${prefix}🎰 老虎机摇出【7️⃣7️⃣7️⃣】超大奖！！蓄力×10、倍率×10、爆伤×10！`,
             undefined,
             true,
             reels
@@ -832,8 +832,8 @@ export function buildOnePunchPlan(
           base *= 15;
           pushStep(
             'base',
-            '🎰 🍒🍒🍒 蓄力×15!',
-            `${prefix}🎰 老虎机摇出【${reelStr}】头奖 → 基础蓄力 ×15！`,
+            '🎰 🍒🍒🍒 大奖 蓄力×15!',
+            `${prefix}🎰 老虎机摇出【${reelStr}】大奖 → 基础蓄力 ×15！`,
             undefined,
             true,
             reels
@@ -842,8 +842,8 @@ export function buildOnePunchPlan(
           mult *= 35;
           pushStep(
             'mythic',
-            '🎰 🔔🔔🔔 倍率×35!',
-            `${prefix}🎰 老虎机摇出【${reelStr}】头奖 → 总倍率 ×35！`,
+            '🎰 🔔🔔🔔 大奖 倍率×35!',
+            `${prefix}🎰 老虎机摇出【${reelStr}】大奖 → 总倍率 ×35！`,
             undefined,
             true,
             reels
@@ -852,8 +852,8 @@ export function buildOnePunchPlan(
           critMult *= 25;
           pushStep(
             'mythic',
-            '🎰 💎💎💎 爆伤×25!',
-            `${prefix}🎰 老虎机摇出【${reelStr}】头奖 → 爆伤 ×25！`,
+            '🎰 💎💎💎 大奖 爆伤×25!',
+            `${prefix}🎰 老虎机摇出【${reelStr}】大奖 → 爆伤 ×25！`,
             undefined,
             true,
             reels
@@ -862,8 +862,8 @@ export function buildOnePunchPlan(
           mult *= 10;
           pushStep(
             'mythic',
-            '🎰 双7 倍率×10!',
-            `${prefix}🎰 老虎机摇出【${reelStr}】双七小奖 → 总倍率 ×10！`,
+            '🎰 双7 中奖 倍率×10!',
+            `${prefix}🎰 老虎机摇出【${reelStr}】中奖 → 总倍率 ×10！`,
             undefined,
             true,
             reels
@@ -872,8 +872,8 @@ export function buildOnePunchPlan(
           mult *= 6;
           pushStep(
             'mult',
-            '🎰 双🔔 倍率×6!',
-            `${prefix}🎰 老虎机摇出【${reelStr}】双铃小奖 → 总倍率 ×6！`,
+            '🎰 双🔔 中奖 倍率×6!',
+            `${prefix}🎰 老虎机摇出【${reelStr}】中奖 → 总倍率 ×6！`,
             undefined,
             true,
             reels
@@ -882,8 +882,8 @@ export function buildOnePunchPlan(
           critMult *= 4;
           pushStep(
             'mult',
-            '🎰 双💎 爆伤×4!',
-            `${prefix}🎰 老虎机摇出【${reelStr}】双钻小奖 → 爆伤 ×4！`,
+            '🎰 双💎 中奖 爆伤×4!',
+            `${prefix}🎰 老虎机摇出【${reelStr}】中奖 → 爆伤 ×4！`,
             undefined,
             true,
             reels
@@ -893,8 +893,8 @@ export function buildOnePunchPlan(
           base *= 3;
           pushStep(
             'base',
-            '🎰 双🍒 蓄力×3!',
-            `${prefix}🎰 老虎机摇出【${reelStr}】双樱桃小奖 → 基础蓄力 ×3！`,
+            '🎰 双🍒 中奖 蓄力×3!',
+            `${prefix}🎰 老虎机摇出【${reelStr}】中奖 → 基础蓄力 ×3！`,
             undefined,
             true,
             reels
@@ -903,8 +903,8 @@ export function buildOnePunchPlan(
           mult *= 3;
           pushStep(
             'mult',
-            '🎰 安慰奖 倍率×3',
-            `${prefix}🎰 老虎机摇出【${reelStr}】安慰奖 → 总倍率 ×3！`,
+            '🎰 小奖',
+            `${prefix}🎰 老虎机摇出【${reelStr}】小奖 → 总倍率 ×3！`,
             undefined,
             true,
             reels

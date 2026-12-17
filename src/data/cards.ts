@@ -607,7 +607,7 @@ export const STAGE1_CARDS: CardDef[] = [
     baseCooldown: 1,
     baseCritChance: 0,
     baseCritMult: 2,
-    description: '拉动 {k:3 滚轮}（🍒/🔔/💎/7）：3 不同倍率 {m:×3}；2 同获小奖（双🍒蓄力{b:×3}/双🔔倍率{m:×6}/双💎爆伤{c:×4}/双7倍率{m:×10}）；3 同头奖（🍒{b:×15}/🔔{m:×35}/💎{c:×25}，{c:777 全项×10}）',
+    description: '摇动老虎机赢取你的大奖吧！{k:不同图案}小奖，{k:两个相同图案}中奖，{m:三个相同图案}大奖，{c:三个7超大奖！}',
     flavor: '叮叮当当——只要三个 7 停成一条线，庄家当场破产！',
   },
 ];
