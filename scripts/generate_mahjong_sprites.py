@@ -46,12 +46,12 @@ FONT_INDEX = 2  # Hiragino Sans GB W6
 
 def generate_3d_mahjong_frame(rarity: str) -> Image.Image:
     """
-    Create a 48x64 authentic 3D pixel Mahjong tile frame (matching the exact top-bevel anatomy):
+    Create a 48x64 authentic 3D flat-on-table pixel Mahjong tile frame:
     - Rounded outer silhouette with 1px dark ink outline
-    - Thin 2px emerald jade top backing curving gently down the top-left/right shoulders (NO harsh black divider!)
-    - Recessed pale-gray top bevel strip (y=3..7) with a crisp centered darker shadow block (y=4..6)
-    - Smooth bright highlight transitioning onto the pure warm ivory tile face
-    - Crisp bottom-right corner triangle badge for Uncommon (green), Rare (blue), Epic (purple)
+    - Clean tactile bone-ivory front face on top (y=1..54)
+    - Recessed 3D bottom bevel strip (y=55..59) with centered darker shadow block (y=56..58)
+    - 3px emerald jade bottom backing (y=60..62) wrapping gently up the lower-left/right shoulders
+    - Sleek top-right inlaid rarity corner badge (NO black divider line, so the tile never looks chipped!)
     """
     corner_map = {
         "common":   None,
@@ -81,38 +81,41 @@ def generate_3d_mahjong_frame(rarity: str) -> Image.Image:
                 px[x, y] = INK
                 continue
 
-            # Slightly thicker 3px emerald jade top backing + shoulder wrap down to y=5
-            if y <= 3:
-                px[x, y] = GREEN_BRIGHT if y == 1 else GREEN
+            # Bottom 3px emerald jade backing (y = FH-4..FH-2 = 60..62) + gentle lower shoulder wrap (y=58..59)
+            if y >= FH - 4:
+                if y == FH - 4:
+                    px[x, y] = GREEN_BRIGHT if (5 <= x <= FW - 6) else GREEN
+                elif y == FH - 3:
+                    px[x, y] = GREEN
+                else:
+                    px[x, y] = GREEN_DARK
                 continue
-            if y <= 5 and (x <= 2 or x >= FW - 3):
-                px[x, y] = GREEN if y == 4 else GREEN_DARK
+            if y >= FH - 6 and (x <= 2 or x >= FW - 3):
+                px[x, y] = GREEN if y == FH - 5 else GREEN_BRIGHT
                 continue
 
-            # Recessed 3D top bevel strip (y=4..8) with centered darker shadow block (y=5..7)
-            if 4 <= y <= 8 and 3 <= x <= FW - 4:
-                if 5 <= y <= 7 and 6 <= x <= FW - 7:
+            # Recessed 3D bottom bevel strip (y=55..59) with centered darker shadow block (y=56..58)
+            if FH - 9 <= y <= FH - 5 and 3 <= x <= FW - 4:
+                if FH - 8 <= y <= FH - 6 and 6 <= x <= FW - 7:
                     px[x, y] = IVORY_SHADE
                 else:
                     px[x, y] = IVORY_MID
                 continue
 
-            # Pure natural stone-ivory bevel on left/right/bottom
+            # Outer top/left/right subtle ivory bevels
+            if y == 1:
+                px[x, y] = IVORY_BRIGHT
+                continue
             if x == 1:
-                px[x, y] = IVORY_BRIGHT if y >= 9 else IVORY_MID
+                px[x, y] = IVORY_BRIGHT if y <= FH - 10 else IVORY_MID
                 continue
             if x == FW - 2:
                 px[x, y] = IVORY_BEVEL
                 continue
-            if y == FH - 2:
-                px[x, y] = IVORY_BEVEL
-                continue
-            if y == FH - 3:
-                px[x, y] = IVORY_SHADE
-                continue
 
-            # Inner slightly shaded tactile ivory front face (gives rich 3D depth below the top bevel!)
-            if y == 9:
+            # Inner slightly shaded tactile bone-ivory front face
+            if y == FH - 10:
+                # Subtle bright edge catching light right above the bottom bevel
                 px[x, y] = IVORY_BRIGHT
             elif x == 2:
                 px[x, y] = IVORY_BRIGHT
@@ -121,20 +124,21 @@ def generate_3d_mahjong_frame(rarity: str) -> Image.Image:
             else:
                 px[x, y] = IVORY
 
-    # Stamp crisp bottom-right rarity corner triangle badge (for Uncommon / Rare / Epic)
+    # Sleek top-right inlaid rarity corner badge (NO black dividing line!)
     if corner_colors is not None:
         c_hi, c_lo = corner_colors
-        for y in range(51, FH - 1):
-            for x in range(35, FW - 1):
+        # Triangle tucked cleanly into top-right inner corner (x=36..46, y=1..11)
+        # Diagonal: (x - 36) - (y - 1) >= 2 -> clean 8px inlaid corner
+        for y in range(1, 12):
+            for x in range(36, FW - 1):
                 if not in_rounded_rect(x, y, 1, 1, FW - 2, FH - 2, 3):
                     continue
-                d_val = (x - 35) + (y - 51)
-                if d_val == 9:
-                    px[x, y] = INK
-                elif d_val == 10:
+                d_val = (x - 36) - (y - 1)
+                if d_val == 2:
+                    # Soft bright inlaid diagonal edge (NO harsh black line!)
                     px[x, y] = c_hi
-                elif d_val > 10:
-                    px[x, y] = c_hi if d_val <= 13 else c_lo
+                elif d_val > 2:
+                    px[x, y] = c_hi if d_val <= 5 else c_lo
 
     return im
 
@@ -513,7 +517,7 @@ def build_all():
         r, c = divmod(idx, cols)
         rar = rarity_lookup.get(k, "common")
         fr = frames[rar].copy()
-        fr.alpha_composite(tiles[k], (6, 10))
+        fr.alpha_composite(tiles[k], (6, 4))
         sheet.alpha_composite(fr, (pad + c * (FW + pad), pad + r * (FH + pad)))
 
     sheet.resize((sheet.width * 4, sheet.height * 4), Image.Resampling.NEAREST).save(PREVIEW_PATH)

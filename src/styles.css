@@ -7349,12 +7349,12 @@ body {
     0 0 14px rgba(52, 211, 153, 0.52) !important;
 }
 
-/* Pure Transparent 36x48 Pixel Mahjong Sprite centered on the 3D Jade-Topped 48x64 Mahjong Tile Frame */
+/* Pure Transparent 36x48 Pixel Mahjong Sprite centered above the bottom 3D Jade Bevel */
 .mj-tile-face {
   display: flex;
   align-items: center;
   justify-content: center;
-  padding-top: 6%;
+  padding-bottom: 10%;
 }
 
 .mj-tile-sprite {
