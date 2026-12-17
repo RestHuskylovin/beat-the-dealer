@@ -33,10 +33,10 @@ GREEN_DARK = (15, 79, 60, 255)     # #0f4f3c Deep pine shade
 GREEN_BRIGHT = (56, 183, 100, 255) # #38b764 Jade highlight
 GREEN_PALE = (167, 240, 112, 255)  # #a7f070 Bamboo joint
 IVORY_BRIGHT = (251, 246, 236, 255) # #fbf6ec Specular shoulder highlight & pin interior
-IVORY = (239, 232, 218, 255)        # #efe8da Slightly shaded tactile bone-ivory front face (like Aotenjo!)
-IVORY_MID = (220, 212, 196, 255)    # #dcd4c4 Recessed top bevel surround
-IVORY_SHADE = (174, 165, 148, 255)  # #aea594 3D top shadow block & bottom bevel
-IVORY_BEVEL = (156, 147, 130, 255)  # #9c9382 Outer stone bevel
+IVORY = (239, 232, 218, 255)        # #efe8da Slightly shaded tactile bone-ivory front face
+IVORY_MID = (226, 219, 205, 255)    # #e2dbcd Soft recessed bottom bevel surround
+IVORY_SHADE = (200, 192, 176, 255)  # #c8c0b0 Natural soft 3D bone-ivory shadow block
+IVORY_BEVEL = (176, 168, 152, 255)  # #b0a898 Subtle outer stone bevel
 WHITE = (255, 255, 255, 255)        # #ffffff Pure white glint
 
 # Bold, plump, gently rounded Hiragino Sans GB W6!
