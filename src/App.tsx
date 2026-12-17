@@ -23,6 +23,7 @@ import { formatNumber, RARITY_META, SUIT_META } from './utils/format';
 import { soundFX } from './utils/sound';
 
 const SAVE_KEY = 'beat_the_dealer_onepunch_v2';
+const APP_VERSION = 'v0.18.7';
 
 interface SaveState {
   owned: Record<string, OwnedCard>;
@@ -1688,6 +1689,7 @@ export default function App() {
       <header className="topbar">
         <div className="brand">
           <span className="stage-pill">第一关：街头扑克局</span>
+          <span className="version-pill">{APP_VERSION}</span>
         </div>
 
         <div className="top-stats">
