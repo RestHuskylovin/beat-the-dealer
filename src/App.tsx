@@ -758,15 +758,15 @@ export default function App() {
       }
 
       spawnFloat(
-        (plan.isCrit ? '💥 暴击! ' : '👊 ') + formatNumber(plan.finalDamage),
+        (plan.isCrit ? '暴击! ' : '') + formatNumber(plan.finalDamage),
         plan.isCrit,
         plan.finalDamage >= 100_000
       );
 
       setCascadeLog(
         plan.isCrit
-          ? `💥 会心核爆一拳！${formatNumber(plan.finalBase)} × ${formatNumber(plan.finalMult)} × 暴击${plan.finalCritMult.toFixed(1)} = ${formatNumber(plan.finalDamage)}！！`
-          : `👊 重拳命中！${formatNumber(plan.finalBase)} × ${formatNumber(plan.finalMult)} = ${formatNumber(plan.finalDamage)}！`
+          ? `会心核爆一拳！${formatNumber(plan.finalBase)} × ${formatNumber(plan.finalMult)} × 暴击${plan.finalCritMult.toFixed(1)} = ${formatNumber(plan.finalDamage)}！！`
+          : `重拳命中！${formatNumber(plan.finalBase)} × ${formatNumber(plan.finalMult)} = ${formatNumber(plan.finalDamage)}！`
       );
 
       const rewardPacks = computePacksFromDamage(
@@ -1771,10 +1771,10 @@ export default function App() {
             <div className={`punch-counter-bar hud-punch-counter ${save.punchesLeft <= 1 ? 'danger' : ''}`}>
               <div style={{ fontSize: 12, fontWeight: 700 }}>
                 {save.runFailed
-                  ? '💀 本轮已失败'
+                  ? '本轮已失败'
                   : save.punchesLeft === 1
-                    ? '⚠️ 最后一拳！破不了盾就出局！'
-                    : `🥊 本关剩余：${save.punchesLeft} / ${maxPunches} 拳`}
+                    ? '最后一拳！破不了盾就出局！'
+                    : `本关剩余：${save.punchesLeft} / ${maxPunches} 拳`}
               </div>
               <div className="punch-pips">
                 {Array.from({ length: maxPunches }).map((_, i) => (
@@ -2037,12 +2037,7 @@ export default function App() {
               {/* Near Side of Table: Player's Compact 3x3 Board right in front of you */}
               <div className="table-player-zone">
                 <div className="table-top-label">
-                  <span>我的蓄力盘 ({unlockedSlots.size}/9)</span>
-                  <span style={{ color: selectedCardId ? '#fde047' : '#86efac' }}>
-                    {selectedCardId
-                      ? `👉 点格子放入【${CARD_MAP[selectedCardId]?.name}】`
-                      : '#1→#9 点亮 · 拖拽换位 / 点空位开阵容'}
-                  </span>
+                  <span>我的棋盘</span>
                 </div>
 
                 <div className="board-wrap player-board-wrap">
@@ -2579,7 +2574,7 @@ export default function App() {
                       {multiSellMode
                         ? '点击下方待命牌勾选 / 取消勾选'
                         : cardDrag?.active && cardDrag.fromSlot !== null
-                          ? '📥 松手即可将卡牌退回牌库'
+                          ? '松手即可将卡牌退回牌库'
                           : '拖牌上阵 / 从牌阵拖回此处下阵'}
                     </span>
                   </div>
@@ -2592,7 +2587,7 @@ export default function App() {
                           onClick={confirmMultiSell}
                           style={{ fontSize: 11, padding: '6px 10px' }}
                         >
-                          🔥 确认分解 ({multiSellSummary.ids.length})
+                          确认分解 ({multiSellSummary.ids.length})
                         </button>
                         <button
                           className="pack-btn"
@@ -2611,7 +2606,7 @@ export default function App() {
                           style={{ fontSize: 11, padding: '6px 10px' }}
                           title="开启多选模式，自由挑选多张待命牌一起分解"
                         >
-                          ☑️ 多选分解
+                          多选分解
                         </button>
                         <button
                           className={`pack-btn ${bulkLowRarityInfo.ids.length > 0 ? 'primary' : ''}`}
@@ -2620,7 +2615,7 @@ export default function App() {
                           style={{ fontSize: 11, padding: '6px 10px' }}
                           title="一键卖掉所有未上阵的白/绿/蓝卡换取卡尘（已上阵卡牌受保护）"
                         >
-                          🔥 分解白/绿/蓝 (+{formatNumber(bulkLowRarityInfo.dust)}尘)
+                          一键分解白/绿/蓝 (+{formatNumber(bulkLowRarityInfo.dust)}尘)
                         </button>
                       </>
                     )}
@@ -2771,7 +2766,7 @@ export default function App() {
           className="bulk-showcase-backdrop"
           onClick={() => bulkShowcase.done && setBulkShowcase(null)}
         >
-          <div className="bulk-showcase-title">✨ 极品出货！HIGH RARITY PULL!</div>
+          <div className="bulk-showcase-title">极品出货！HIGH RARITY PULL!</div>
           <div className="bulk-showcase-sub">
             本次全撕共炸出 <strong>{bulkShowcase.totalHighCount}</strong> 张紫/金/彩极品卡
             {bulkShowcase.totalHighCount > 3 ? '（展示最高品阶 3 张）' : ''}
@@ -2851,7 +2846,7 @@ export default function App() {
               className={`showcase-action-btn ${bulkShowcase.done ? 'ready' : ''}`}
               onClick={() => (bulkShowcase.done ? setBulkShowcase(null) : skipBulkShowcase())}
             >
-              {bulkShowcase.done ? '✨ 收下极品，查看完整汇总' : '⏭ 立刻全翻'}
+              {bulkShowcase.done ? '收下极品，查看完整汇总' : '立刻全翻'}
             </button>
           </div>
         </div>
