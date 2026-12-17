@@ -31,7 +31,7 @@ import { formatNumber, RARITY_META, SUIT_META } from './utils/format';
 import { soundFX } from './utils/sound';
 
 const SAVE_KEY = 'beat_the_dealer_onepunch_v2';
-const APP_VERSION = 'v0.20.0';
+const APP_VERSION = 'v0.20.1';
 
 interface SaveState {
   owned: Record<string, OwnedCard>;
@@ -238,6 +238,11 @@ function getSlotCenterPct(idx: number): { x: string; y: string } {
 
 export default function App() {
   const [screen, setScreen] = useState<'hub' | 'game'>('hub');
+  const [sceneCurtain, setSceneCurtain] = useState<{
+    title: string;
+    subtitle: string;
+    phase: 'in' | 'out';
+  } | null>(null);
   const [save, setSave] = useState<SaveState>(loadSave);
   const [activeTab, setActiveTab] = useState<'packs' | 'collection' | 'talents'>('packs');
   const [drawerOpen, setDrawerOpen] = useState(false);
@@ -1714,6 +1719,26 @@ export default function App() {
 
   const hpPct = Math.min(100, (lastPunchDamage / bossGoal) * 100);
 
+  const transitionToScreen = (
+    target: 'hub' | 'game',
+    title: string,
+    subtitle: string,
+    onMidpoint?: () => void
+  ) => {
+    if (sceneCurtain) return;
+    setSceneCurtain({ title, subtitle, phase: 'in' });
+    const midMs = target === 'game' ? 280 : 180;
+    const outMs = target === 'game' ? 340 : 240;
+    window.setTimeout(() => {
+      onMidpoint?.();
+      setScreen(target);
+      setSceneCurtain({ title, subtitle, phase: 'out' });
+      window.setTimeout(() => {
+        setSceneCurtain(null);
+      }, outMs);
+    }, midMs);
+  };
+
   return (
     <div className={`app-shell casino-room font-scale-${fontScale} ${cardDrag?.active ? 'is-dragging-card' : ''}`}>
       {screen === 'hub' ? (
@@ -1731,15 +1756,19 @@ export default function App() {
           }}
           onContinueStage1={() => {
             soundFX.warmUp();
-            if (save.runFailed || runCleared) {
-              startNewRoguelikeRun();
-            }
-            setScreen('game');
+            soundFX.playStep(4, 12, 'mult');
+            transitionToScreen('game', '第一关 · 街头扑克局', 'STREET POKER TABLE', () => {
+              if (save.runFailed || runCleared) {
+                startNewRoguelikeRun();
+              }
+            });
           }}
           onStartFreshStage1={() => {
             soundFX.warmUp();
-            startNewRoguelikeRun();
-            setScreen('game');
+            soundFX.playStep(4, 12, 'mult');
+            transitionToScreen('game', '第一关 · 街头扑克局', 'NEW RUN · 重新开局', () => {
+              startNewRoguelikeRun();
+            });
           }}
           onOpenSettings={() => setSettingsOpen((o) => !o)}
         />
@@ -1757,7 +1786,7 @@ export default function App() {
             onClick={() => {
               setDrawerOpen(false);
               setHoveredCard(null);
-              setScreen('hub');
+              transitionToScreen('hub', '暴打发牌员', '返回选关大厅');
             }}
             title="返回选关大厅（当前牌局自动存档）"
           >
@@ -3693,6 +3722,16 @@ export default function App() {
           </div>
         );
       })()}
+
+      {/* Smooth Arcade Curtain Transition between Hub & Stage */}
+      {sceneCurtain && (
+        <div className={`scene-transition-curtain ${sceneCurtain.phase}`} aria-hidden="true">
+          <div className="scene-curtain-banner">
+            <div className="scene-curtain-sub">{sceneCurtain.subtitle}</div>
+            <div className="scene-curtain-title">{sceneCurtain.title}</div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

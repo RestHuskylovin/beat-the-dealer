@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { PixelIcon } from './PixelIcon';
 import { formatNumber } from '../utils/format';
 
@@ -99,6 +100,7 @@ interface FallingItem {
   alpha: number;
   kind: FallingItemKind;
   variant: number;
+  fading?: boolean;
 }
 
 function pickKindForVenue(venue: VenueId): FallingItemKind {
@@ -383,15 +385,37 @@ export const TitleHub: React.FC<TitleHubProps> = ({
   onStartFreshStage1,
   onOpenSettings,
 }) => {
-  const [selectedVenueId, setSelectedVenueId] = useState<VenueId>('poker');
+  const [selectedIdx, setSelectedIdx] = useState<number>(0);
+  const [slideDir, setSlideDir] = useState<'next' | 'prev' | 'none'>('none');
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
-  const venueRef = useRef<VenueId>(selectedVenueId);
+  const touchStartXRef = useRef<number | null>(null);
+  const selectedVenue = VENUES[selectedIdx] ?? VENUES[0];
+  const venueRef = useRef<VenueId>(selectedVenue.id);
 
-  const selectedVenue = VENUES.find((v) => v.id === selectedVenueId) ?? VENUES[0];
+  const selectVenueByIndex = (targetIdx: number, explicitDir?: 'next' | 'prev') => {
+    const wrapped = (targetIdx + VENUES.length) % VENUES.length;
+    if (wrapped === selectedIdx) return;
+    const dir = explicitDir ?? (wrapped > selectedIdx ? 'next' : 'prev');
+    setSlideDir(dir);
+    setSelectedIdx(wrapped);
+  };
 
   useEffect(() => {
-    venueRef.current = selectedVenueId;
-  }, [selectedVenueId]);
+    venueRef.current = selectedVenue.id;
+  }, [selectedVenue.id]);
+
+  // Keyboard Left/Right navigation on Title Hub
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'ArrowRight') {
+        selectVenueByIndex(selectedIdx + 1, 'next');
+      } else if (e.key === 'ArrowLeft') {
+        selectVenueByIndex(selectedIdx - 1, 'prev');
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [selectedIdx]);
 
   // 60fps Backpack-Battles-style Pixel Falling Cards Canvas!
   useEffect(() => {
@@ -425,14 +449,19 @@ export const TitleHub: React.FC<TitleHubProps> = ({
       const dt = Math.min(0.05, (now - lastTs) / 1000);
       lastTs = now;
 
-      // Immediately refresh rain palette when user switches venue!
+      // Smoothly transition rain: gently fade & accelerate old items while spawning a fresh top wave!
       if (activeTheme !== venueRef.current) {
         activeTheme = venueRef.current;
-        items = items.map((it) => ({
-          ...it,
-          kind: pickKindForVenue(activeTheme),
-          variant: Math.floor(Math.random() * 6),
-        }));
+        for (let i = 0; i < items.length; i++) {
+          items[i].fading = true;
+          items[i].vy = Math.max(items[i].vy, 95);
+        }
+        const freshWave = Math.min(10, Math.floor(itemCount * 0.35));
+        for (let i = 0; i < freshWave; i++) {
+          const it = createFallingItem(width, height, activeTheme, false);
+          it.y = -20 - Math.random() * 110;
+          items[i] = it;
+        }
       }
 
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -444,8 +473,11 @@ export const TitleHub: React.FC<TitleHubProps> = ({
         it.y += it.vy * dt;
         it.x += it.vx * dt;
         it.rot += it.vrot * dt;
+        if (it.fading) {
+          it.alpha = Math.max(0, it.alpha - dt * 1.4);
+        }
 
-        if (it.y > height + 70) {
+        if (it.y > height + 70 || (it.fading && it.alpha <= 0.02)) {
           items[i] = createFallingItem(width, height, activeTheme, false);
           continue;
         }
@@ -492,18 +524,39 @@ export const TitleHub: React.FC<TitleHubProps> = ({
   return (
     <div
       className="title-hub-root"
-      style={{
-        background: selectedVenue.bgGradient,
-        ['--hub-accent' as string]: selectedVenue.accent,
+      style={{ ['--hub-accent' as string]: selectedVenue.accent }}
+      onTouchStart={(e) => {
+        touchStartXRef.current = e.touches[0]?.clientX ?? null;
+      }}
+      onTouchEnd={(e) => {
+        if (touchStartXRef.current === null) return;
+        const endX = e.changedTouches[0]?.clientX ?? touchStartXRef.current;
+        const dx = endX - touchStartXRef.current;
+        touchStartXRef.current = null;
+        if (Math.abs(dx) >= 42) {
+          selectVenueByIndex(selectedIdx + (dx < 0 ? 1 : -1), dx < 0 ? 'next' : 'prev');
+        }
       }}
     >
-      {/* Dynamic Overhead Theme Spotlight */}
-      <div
-        className="title-hub-spotlight"
-        style={{
-          background: `radial-gradient(ellipse at 50% 12%, ${selectedVenue.spotlightColor} 0%, transparent 68%)`,
-        }}
-      />
+      {/* 5 Crossfading Theme Background Layers (True Smooth Gradient Transition!) */}
+      {VENUES.map((v) => (
+        <div
+          key={`bg-${v.id}`}
+          className={`title-hub-bg-layer ${v.id === selectedVenue.id ? 'active' : ''}`}
+          style={{ background: v.bgGradient }}
+        />
+      ))}
+
+      {/* Crossfading Overhead Theme Spotlight Layers */}
+      {VENUES.map((v) => (
+        <div
+          key={`spot-${v.id}`}
+          className={`title-hub-spotlight-layer ${v.id === selectedVenue.id ? 'active' : ''}`}
+          style={{
+            background: `radial-gradient(ellipse at 50% 12%, ${v.spotlightColor} 0%, transparent 68%)`,
+          }}
+        />
+      ))}
 
       {/* 60fps Pixel Falling Cards Canvas */}
       <canvas ref={canvasRef} className="title-hub-canvas" />
@@ -521,99 +574,125 @@ export const TitleHub: React.FC<TitleHubProps> = ({
         </button>
       </header>
 
-      {/* Center Hero Logo & Selected Venue Showcase */}
+      {/* Center Hero Logo & Swipeable Carousel Venue Showcase */}
       <main className="title-hub-main">
         <div className="title-hub-logo-wrap">
           <div className="title-hub-logo-sub">BEAT THE DEALER</div>
           <h1 className="title-hub-logo-main">暴打发牌员</h1>
         </div>
 
-        <section className="hub-venue-hero" style={{ borderColor: selectedVenue.accent }}>
-          <div className="hub-venue-hero-top">
-            <div>
-              <div className="hub-venue-en" style={{ color: selectedVenue.accent }}>
-                {selectedVenue.subtitle}
+        <div className="hub-carousel-row">
+          <button
+            type="button"
+            className="hub-carousel-arrow"
+            onClick={() => selectVenueByIndex(selectedIdx - 1, 'prev')}
+            aria-label="上一场馆"
+            title="上一场馆 (←)"
+          >
+            <ChevronLeft size={22} />
+          </button>
+
+          <section
+            key={selectedVenue.id}
+            className={`hub-venue-hero ${slideDir === 'next' ? 'slide-in-next' : slideDir === 'prev' ? 'slide-in-prev' : ''}`}
+            style={{ borderColor: selectedVenue.accent }}
+          >
+            <div className="hub-venue-hero-top">
+              <div>
+                <div className="hub-venue-en" style={{ color: selectedVenue.accent }}>
+                  {selectedVenue.subtitle}
+                </div>
+                <h2 className="hub-venue-title">{selectedVenue.title}</h2>
               </div>
-              <h2 className="hub-venue-title">{selectedVenue.title}</h2>
-            </div>
-            <span
-              className={`hub-venue-status-pill ${
-                selectedVenue.playable
+              <span
+                className={`hub-venue-status-pill ${
+                  selectedVenue.playable
+                    ? stage1Progress.cleared
+                      ? 'cleared'
+                      : 'open'
+                    : 'locked'
+                }`}
+              >
+                {selectedVenue.playable
                   ? stage1Progress.cleared
-                    ? 'cleared'
-                    : 'open'
-                  : 'locked'
-              }`}
-            >
-              {selectedVenue.playable
-                ? stage1Progress.cleared
-                  ? '已制霸'
-                  : '已开放'
-                : '即将开放'}
-            </span>
-          </div>
-
-          <p className="hub-venue-tagline">{selectedVenue.tagline}</p>
-
-          <div className="hub-venue-stats">
-            <div className="hub-stat-cell">
-              <span className="hub-stat-label">卡池规模</span>
-              <strong>{selectedVenue.cardCountLabel}</strong>
+                    ? '已制霸'
+                    : '已开放'
+                  : '即将开放'}
+              </span>
             </div>
-            <div className="hub-stat-cell">
-              <span className="hub-stat-label">图鉴进度</span>
-              <strong>
-                {selectedVenue.id === 'poker'
-                  ? `${stage1Progress.unlockedDexCount} / ${stage1Progress.totalDexCount}`
-                  : '—'}
-              </strong>
-            </div>
-            <div className="hub-stat-cell">
-              <span className="hub-stat-label">最高一拳</span>
-              <strong>
-                {selectedVenue.id === 'poker' && stage1Progress.bestDamage > 0
-                  ? formatNumber(stage1Progress.bestDamage)
-                  : '—'}
-              </strong>
-            </div>
-          </div>
 
-          <div className="hub-venue-actions">
-            {selectedVenue.playable ? (
-              stage1Progress.hasActiveRun && !stage1Progress.runFailed ? (
-                <>
+            <p className="hub-venue-tagline">{selectedVenue.tagline}</p>
+
+            <div className="hub-venue-stats">
+              <div className="hub-stat-cell">
+                <span className="hub-stat-label">卡池规模</span>
+                <strong>{selectedVenue.cardCountLabel}</strong>
+              </div>
+              <div className="hub-stat-cell">
+                <span className="hub-stat-label">图鉴进度</span>
+                <strong>
+                  {selectedVenue.id === 'poker'
+                    ? `${stage1Progress.unlockedDexCount} / ${stage1Progress.totalDexCount}`
+                    : '—'}
+                </strong>
+              </div>
+              <div className="hub-stat-cell">
+                <span className="hub-stat-label">最高一拳</span>
+                <strong>
+                  {selectedVenue.id === 'poker' && stage1Progress.bestDamage > 0
+                    ? formatNumber(stage1Progress.bestDamage)
+                    : '—'}
+                </strong>
+              </div>
+            </div>
+
+            <div className="hub-venue-actions">
+              {selectedVenue.playable ? (
+                stage1Progress.hasActiveRun && !stage1Progress.runFailed ? (
+                  <>
+                    <button className="fight-btn hub-play-btn" onClick={onContinueStage1}>
+                      <PixelIcon name="fist" size={17} /> 继续牌局（第 {stage1Progress.bossStageIdx + 1} / 8 关）
+                    </button>
+                    <button className="hub-secondary-btn" onClick={onStartFreshStage1}>
+                      重新开局
+                    </button>
+                  </>
+                ) : (
                   <button className="fight-btn hub-play-btn" onClick={onContinueStage1}>
-                    <PixelIcon name="fist" size={17} /> 继续牌局（第 {stage1Progress.bossStageIdx + 1} / 8 关）
+                    <PixelIcon name="fist" size={17} /> 进入街头扑克局
                   </button>
-                  <button className="hub-secondary-btn" onClick={onStartFreshStage1}>
-                    重新开局
-                  </button>
-                </>
+                )
               ) : (
-                <button className="fight-btn hub-play-btn" onClick={onContinueStage1}>
-                  <PixelIcon name="fist" size={17} /> 进入街头扑克局
+                <button className="hub-locked-btn" disabled>
+                  即将开放 · 左右滑动预览全部 5 大场馆
                 </button>
-              )
-            ) : (
-              <button className="hub-locked-btn" disabled>
-                即将开放 · 可先预览主题掉牌雨
-              </button>
-            )}
-          </div>
-        </section>
+              )}
+            </div>
+          </section>
+
+          <button
+            type="button"
+            className="hub-carousel-arrow"
+            onClick={() => selectVenueByIndex(selectedIdx + 1, 'next')}
+            aria-label="下一场馆"
+            title="下一场馆 (→)"
+          >
+            <ChevronRight size={22} />
+          </button>
+        </div>
       </main>
 
-      {/* Bottom 5-Venue Selector Dock */}
+      {/* Bottom 5-Venue Indicator Dock */}
       <nav className="hub-venue-dock" aria-label="选择关卡场馆">
-        {VENUES.map((v) => {
-          const active = v.id === selectedVenueId;
+        {VENUES.map((v, idx) => {
+          const active = idx === selectedIdx;
           return (
             <button
               key={v.id}
               type="button"
               className={`hub-dock-item ${active ? 'active' : ''} ${!v.playable ? 'coming' : ''}`}
               style={{ ['--venue-color' as string]: v.accent }}
-              onClick={() => setSelectedVenueId(v.id)}
+              onClick={() => selectVenueByIndex(idx)}
             >
               <span className="hub-dock-num">第{v.numLabel}关</span>
               <span className="hub-dock-name">{v.shortName}</span>
