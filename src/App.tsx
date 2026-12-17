@@ -1,8 +1,9 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Volume2, VolumeX, RotateCcw, Sparkles, Flame, Layers, Zap, Gift, Lock, ChevronRight, Settings } from 'lucide-react';
+import { Volume2, VolumeX, RotateCcw, Layers, Zap, Gift, Lock, ChevronRight } from 'lucide-react';
 import { ImpactEvent, ImpactFX } from './components/ImpactFX';
 import { MythicTriggerEvent, MythicTriggerFX } from './components/MythicTriggerFX';
 import { PixelBoss } from './components/PixelBoss';
+import { PixelIcon, PixelIconName } from './components/PixelIcon';
 import { PokerCardFace } from './components/PokerCard';
 import { RichDesc } from './components/RichDesc';
 import { SpectatorCrowd } from './components/SpectatorCrowd';
@@ -149,10 +150,21 @@ interface StageUpEvent {
   clearedName: string;
   nextName: string;
   nextAvatar: string;
+  nextStageIdx: number;
   nextGoal: number;
   bonusText: string;
   isAllClear: boolean;
 }
+
+const TALENT_PIXEL_ICON: Record<string, PixelIconName> = {
+  extra_punches: 'fist',
+  unlock_slots: 'grid',
+  punch_echo: 'echo',
+  lucky_pull: 'clover',
+  global_atk: 'flame',
+  pack_multiplier: 'pack_gold',
+  crit_mastery: 'crit',
+};
 
 interface DefeatEvent {
   bossName: string;
@@ -869,6 +881,7 @@ export default function App() {
               ? `无尽·卡包之神 Lv.${nextIdx - BOSS_STAGES.length + 1}`
               : nextBoss.name,
             nextAvatar: nextBoss.avatar,
+            nextStageIdx: nextIdx,
             nextGoal: nextGoalVal,
             bonusText: bonusParts.join(' · '),
             isAllClear: nextIdx === BOSS_STAGES.length,
@@ -1512,14 +1525,14 @@ export default function App() {
       {/* Top Bar */}
       <header className="topbar">
         <div className="brand">
-          <span style={{ fontSize: 22 }}>👊</span>
+          <PixelIcon name="fist" size={22} />
           <span className="brand-title">暴打发牌员 · 一拳核爆版</span>
           <span className="stage-pill">第 1 关：街头扑克局</span>
         </div>
 
         <div className="top-stats">
           <div className="stat-chip" style={{ color: '#c084fc' }}>
-            <Sparkles size={15} /> 卡尘: {formatNumber(save.dust)}
+            <PixelIcon name="dust" size={15} /> 卡尘: {formatNumber(save.dust)}
           </div>
           <button
             className="stat-chip dex-chip-btn"
@@ -1527,20 +1540,20 @@ export default function App() {
             onClick={() => setDexModalOpen(true)}
             title="点击查看永久图鉴收集里程碑奖励"
           >
-            <Layers size={15} /> 图鉴: {save.unlockedDex.length}/{STAGE1_CARDS.length}
+            <PixelIcon name="dex" size={15} /> 图鉴: {save.unlockedDex.length}/{STAGE1_CARDS.length}
             {dexBonus.achievedCount > 0 && (
               <span className="dex-chip-badge">✓{dexBonus.achievedCount}</span>
             )}
           </button>
           <div className="stat-chip" style={{ color: '#fb7185' }}>
-            <Flame size={15} /> 最高一拳: {formatNumber(save.bestDamage)}
+            <PixelIcon name="flame" size={15} /> 最高一拳: {formatNumber(save.bestDamage)}
           </div>
           <button
             className={`icon-btn ${settingsOpen ? 'settings-btn-active' : ''}`}
             onClick={() => setSettingsOpen((o) => !o)}
             title="打开游戏设置"
           >
-            <Settings size={14} /> 设置
+            <PixelIcon name="gear" size={14} /> 设置
           </button>
         </div>
       </header>
@@ -1621,7 +1634,7 @@ export default function App() {
               <div className="punch-pips">
                 {Array.from({ length: maxPunches }).map((_, i) => (
                   <span key={i} className={`punch-pip ${i >= save.punchesLeft ? 'used' : ''}`}>
-                    👊
+                    <PixelIcon name="fist" size={14} />
                   </span>
                 ))}
               </div>
@@ -1634,7 +1647,7 @@ export default function App() {
                   style={{ marginTop: 0, background: 'linear-gradient(135deg, #7c3aed, #db2777)' }}
                   onClick={startNewRoguelikeRun}
                 >
-                  🔄 带着强化天赋 · 开启新一轮！
+                  <PixelIcon name="bolt" size={16} /> 带着强化天赋 · 开启新一轮！
                 </button>
               ) : (
                 <button
@@ -1643,11 +1656,19 @@ export default function App() {
                   onClick={triggerOnePunch}
                   disabled={isPunching || bossBrokenThisRun || Boolean(stageUpEvent) || save.punchesLeft <= 0}
                 >
-                  {bossBrokenThisRun || stageUpEvent
-                    ? '💥 护盾已破！请确认进阶'
-                    : isPunching
-                      ? '⚡ 逐格蓄力中...'
-                      : `👊 蓄力出拳！`}
+                  {bossBrokenThisRun || stageUpEvent ? (
+                    <>
+                      <PixelIcon name="crown" size={16} /> 护盾已破 · 确认进阶
+                    </>
+                  ) : isPunching ? (
+                    <>
+                      <PixelIcon name="bolt" size={16} /> 逐格蓄力中...
+                    </>
+                  ) : (
+                    <>
+                      <PixelIcon name="fist" size={17} /> 蓄力出拳！
+                    </>
+                  )}
                 </button>
               )}
               <button
@@ -1682,48 +1703,63 @@ export default function App() {
             ))}
           </div>
 
-          {/* Stage Clear / Next Boss Promotion Overlay (Manual Dismiss!) */}
+          {/* Stage Clear / Next Boss Promotion Overlay (Arcade Casino Report Card!) */}
           {stageUpEvent && (
             <div className="stage-up-overlay">
-              <div className="stage-up-title">
-                {stageUpEvent.isAllClear ? '👑 第 1 关彻底通关！' : '💥 封印击碎 · STAGE CLEAR!'}
-              </div>
-              <div style={{ fontSize: 13, color: '#cbd5e1', marginTop: 4 }}>
-                已轰飞【{stageUpEvent.clearedName}】
-                {stageUpEvent.bonusText ? ` · 破盾加赠：${stageUpEvent.bonusText}` : ''}
-              </div>
-              <div className="stage-up-next">
-                <span style={{ fontSize: 28 }}>{stageUpEvent.nextAvatar}</span>
-                <div style={{ textAlign: 'left' }}>
-                  <div style={{ fontSize: 11, color: '#fbbf24', fontWeight: 700 }}>
-                    {stageUpEvent.isAllClear ? '已开启无尽刷分挑战' : '⚠️ 下一位发牌员登场'}
+              <div className="stage-up-card">
+                <div className="stage-up-stamp">
+                  <PixelIcon name="crown" size={18} />
+                  <span>{stageUpEvent.isAllClear ? 'ALL CLEAR · 终极通关' : 'STAGE CLEAR · 封印击碎'}</span>
+                  <PixelIcon name="crown" size={18} />
+                </div>
+
+                <div className="stage-up-cleared-line">
+                  已轰飞 <strong>【{stageUpEvent.clearedName}】</strong>
+                </div>
+                {stageUpEvent.bonusText && (
+                  <div className="stage-up-bonus-pill">{stageUpEvent.bonusText}</div>
+                )}
+
+                <div className="stage-up-next-card">
+                  <div className="stage-up-boss-preview">
+                    <PixelBoss
+                      stageIdx={stageUpEvent.nextStageIdx}
+                      isHit={false}
+                      isBroken={false}
+                    />
                   </div>
-                  <div style={{ fontSize: 15, fontWeight: 800 }}>
-                    {stageUpEvent.nextName} · 破盾目标 {formatNumber(stageUpEvent.nextGoal)}
+                  <div className="stage-up-next-info">
+                    <div className="stage-up-next-tag">
+                      {stageUpEvent.isAllClear ? 'ENDLESS MODE · 无尽刷分' : 'NEXT DEALER · 下一位发牌员'}
+                    </div>
+                    <div className="stage-up-next-name">{stageUpEvent.nextName}</div>
+                    <div className="stage-up-next-goal">
+                      护盾目标 <strong>{formatNumber(stageUpEvent.nextGoal)}</strong>
+                    </div>
                   </div>
                 </div>
+
+                <button
+                  className="fight-btn stage-up-go-btn"
+                  onClick={() => {
+                    setStageUpEvent(null);
+                    setSave((prev) => {
+                      const nextIdx = prev.bossStageIdx + 1;
+                      return {
+                        ...prev,
+                        bossStageIdx: nextIdx,
+                        maxStageIdxReached: Math.max(prev.maxStageIdxReached ?? 0, nextIdx),
+                        punchesLeft: 3 + (prev.talents.extra_punches ?? 0),
+                      };
+                    });
+                    setBossBrokenThisRun(false);
+                    setLastPunchDamage(0);
+                    setBossEnterTick((t) => t + 1);
+                  }}
+                >
+                  <PixelIcon name="flame" size={16} /> 迎战下一位发牌员（出拳回满）
+                </button>
               </div>
-              <button
-                className="pack-btn primary"
-                style={{ marginTop: 12, padding: '8px 22px', fontSize: 13 }}
-                onClick={() => {
-                  setStageUpEvent(null);
-                  setSave((prev) => {
-                    const nextIdx = prev.bossStageIdx + 1;
-                    return {
-                      ...prev,
-                      bossStageIdx: nextIdx,
-                      maxStageIdxReached: Math.max(prev.maxStageIdxReached ?? 0, nextIdx),
-                      punchesLeft: 3 + (prev.talents.extra_punches ?? 0),
-                    };
-                  });
-                  setBossBrokenThisRun(false);
-                  setLastPunchDamage(0);
-                  setBossEnterTick((t) => t + 1);
-                }}
-              >
-                🔥 迎接下一位发牌员（出拳回满）
-              </button>
             </div>
           )}
 
@@ -2075,7 +2111,9 @@ export default function App() {
             <div>
               <div className="pack-grid">
                 <div className="pack-card">
-                  <div style={{ fontSize: 28 }}>📦</div>
+                  <div className="pack-icon-hero">
+                    <PixelIcon name="pack_basic" size={34} />
+                  </div>
                   <strong style={{ fontSize: 13 }}>街头纸包</strong>
                   <div style={{ fontSize: 12, color: '#94a3b8' }}>拥有：{save.packs.basic}</div>
                   <button
@@ -2096,7 +2134,9 @@ export default function App() {
                 </div>
 
                 <div className="pack-card gold">
-                  <div style={{ fontSize: 28 }}>✨</div>
+                  <div className="pack-icon-hero">
+                    <PixelIcon name="pack_gold" size={34} />
+                  </div>
                   <strong style={{ fontSize: 13, color: '#fde68a' }}>镀金卡包</strong>
                   <div style={{ fontSize: 12, color: '#cbd5e1' }}>拥有：{save.packs.gold}</div>
                   <button
@@ -2117,7 +2157,9 @@ export default function App() {
                 </div>
 
                 <div className="pack-card mythic">
-                  <div style={{ fontSize: 28 }}>🌈</div>
+                  <div className="pack-icon-hero">
+                    <PixelIcon name="pack_mythic" size={34} />
+                  </div>
                   <strong style={{ fontSize: 13, color: '#f9a8d4' }}>彩光神包</strong>
                   <div style={{ fontSize: 12, color: '#e2e8f0' }}>拥有：{save.packs.mythic}</div>
                   <button
@@ -2481,8 +2523,8 @@ export default function App() {
           {activeTab === 'talents' && (
             <div className="talent-list">
               <div className="talent-dust-banner">
-                <span>
-                  <Sparkles size={15} style={{ verticalAlign: -2, marginRight: 5 }} />
+                <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+                  <PixelIcon name="dust" size={16} />
                   当前可用卡尘
                 </span>
                 <strong>{formatNumber(save.dust)} 尘</strong>
@@ -2492,19 +2534,25 @@ export default function App() {
                 const isMax = lv >= t.maxLevel;
                 const cost = getTalentCost(t, lv);
                 const canAfford = !isMax && save.dust >= cost;
+                const pIcon = TALENT_PIXEL_ICON[t.id] ?? 'bolt';
                 return (
                   <div key={t.id} className="talent-item">
-                    <div style={{ flex: 1 }}>
-                      <div style={{ fontWeight: 800, fontSize: 14 }}>
-                        {t.icon} {t.name}{' '}
+                    <div className="talent-icon-box">
+                      <PixelIcon name={pIcon} size={22} />
+                    </div>
+                    <div style={{ flex: 1, minWidth: 0 }}>
+                      <div className="talent-name" style={{ fontWeight: 800, fontSize: 14 }}>
+                        {t.name}{' '}
                         <span style={{ color: '#fbbf24', fontSize: 12 }}>
                           Lv.{lv}/{t.maxLevel}
                         </span>
                       </div>
-                      <div style={{ fontSize: 12, color: '#94a3b8', marginTop: 3 }}>{t.desc}</div>
+                      <div className="talent-desc" style={{ fontSize: 12, color: '#94a3b8', marginTop: 3 }}>
+                        {t.desc}
+                      </div>
                     </div>
                     <button
-                      className={`pack-btn ${canAfford ? 'primary' : ''}`}
+                      className={`pack-btn talent-buy-btn ${canAfford ? 'primary' : ''}`}
                       disabled={!canAfford}
                       onClick={() => buyTalent(t.id)}
                       style={{ minWidth: 86 }}
