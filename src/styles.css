@@ -7385,12 +7385,12 @@ body {
 }
 
 .mj-tile-svg {
-  width: 86%;
-  height: 86%;
+  width: 92%;
+  height: 92%;
   display: block;
 }
 
-/* Standard Wan Tile: Top black Chinese numeral + Bottom crimson Traditional 萬 */
+/* Standard Wan Tile: Traditional Kai/Serif calligraphy (Top black numeral + Bottom crimson 萬) */
 .mj-wan-stack {
   display: flex;
   flex-direction: column;
@@ -7398,39 +7398,41 @@ body {
   justify-content: center;
   line-height: 1;
   gap: 2px;
+  font-family: 'Kaiti SC', 'STKaiti', 'KaiTi', 'Songti SC', 'Noto Serif SC', Georgia, serif;
 }
 
 .mj-wan-num {
-  font-size: 21px;
+  font-size: 22px;
   font-weight: 900;
   color: #18181b;
   line-height: 0.95;
 }
 
 .mj-wan-char {
-  font-size: 23px;
+  font-size: 24px;
   font-weight: 900;
   color: #dc2626;
   line-height: 0.95;
 }
 
 .poker-face-lg .mj-wan-num {
-  font-size: 28px;
+  font-size: 29px;
 }
 
 .poker-face-lg .mj-wan-char {
-  font-size: 31px;
+  font-size: 32px;
 }
 
-/* Standard Honor Tiles (東 南 西 北 中 發) */
+/* Standard Honor Tiles (東 南 西 北 中 發) in authentic Kai calligraphy */
 .mj-honor-char {
-  font-size: 32px;
+  font-family: 'Kaiti SC', 'STKaiti', 'KaiTi', 'Songti SC', 'Noto Serif SC', Georgia, serif;
+  font-size: 34px;
   font-weight: 900;
   line-height: 1;
 }
 
 .poker-face-lg .mj-honor-char {
-  font-size: 44px;
+  font-size: 46px;
 }
 
 /* Centered Action / Special Seal Tiles (吃 / 碰 / 暗槓 / 明槓 / 天胡 / 國士) */
