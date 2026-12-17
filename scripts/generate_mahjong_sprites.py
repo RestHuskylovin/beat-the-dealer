@@ -33,9 +33,9 @@ GREEN_DARK = (15, 79, 60, 255)     # #0f4f3c Deep pine shade
 GREEN_BRIGHT = (56, 183, 100, 255) # #38b764 Jade highlight
 GREEN_PALE = (167, 240, 112, 255)  # #a7f070 Bamboo joint
 IVORY = (251, 245, 230, 255)       # #fbf5e6 Warm ivory tile face
-IVORY_MID = (236, 227, 208, 255)   # #ece3d0 Subtle ivory fade
-IVORY_SHADE = (208, 198, 178, 255) # #d0c6b2 Bevel shadow
-IVORY_BEVEL = (176, 165, 145, 255) # #b0a591 Clean outer stone bevel
+IVORY_MID = (226, 218, 202, 255)   # #e2daca Recessed top bevel surround
+IVORY_SHADE = (178, 169, 152, 255) # #b2a998 Unmistakable 3D top shadow block & bottom bevel
+IVORY_BEVEL = (162, 152, 134, 255) # #a29886 Clean outer stone bevel
 WHITE = (255, 255, 255, 255)       # #ffffff Specular highlight
 
 # Bold, plump, gently rounded Hiragino Sans GB W6!
@@ -245,43 +245,19 @@ def draw_bamboo_stick(im: Image.Image, ox: int, oy: int, is_red: bool = False):
 
 
 def draw_pin(im: Image.Image, ox: int, oy: int, main, dark, core_dot=None):
-    """Super clean 9x9 double-ring Mahjong Pin (筒子): crisp outer ring + clean ivory ring + solid inner circle!"""
+    """Bold, super-clean 9x9 double-ring Mahjong Pin (筒子): 2px chunky outer ring + clean 1px ivory ring + solid 3x3 inner circle!"""
     rows = [
         "..MMMMM..",
-        ".MMIIIMM.",
-        "MMIIMMIIM",
-        "MIIMMMIIM",
-        "MIIMCMIIM",
-        "MIIMMMIIM",
-        "DDIIDDIID",
-        ".DDIIIDD.",
+        ".MMMMMMM.",
+        "MMIIIIIMM",
+        "MMIMMMIMM",
+        "MMIMMMIMM",
+        "MMIMMMIMM",
+        "DDIIIIIDD",
+        ".DDDDDDD.",
         "..DDDDD..",
     ]
-    # Strictly symmetric clean concentric double ring (outer 1px bold ring, ivory gap, 3x3 inner circle w/ center dot):
-    rows = [
-        "..MMMMM..",
-        ".MIIIIIM.",
-        "MII...IIM",
-        "MI.MMM.IM",
-        "MI.MCM.IM",
-        "MI.MMM.IM",
-        "DII...IID",
-        ".DIIIIID.",
-        "..DDDDD..",
-    ]
-    # Fill the inner ivory ring cleanly with 'I' so it never looks messy:
-    rows = [
-        "..MMMMM..",
-        ".MIIIIIM.",
-        "MIIIIIIIM",
-        "MIIMMMIIM",
-        "MIIMCMIIM",
-        "MIIMMMIIM",
-        "DIIIIIIID",
-        ".DIIIIID.",
-        "..DDDDD..",
-    ]
-    cmap = {"M": main, "D": dark, "I": IVORY, "C": core_dot or IVORY}
+    cmap = {"M": main, "D": dark, "I": IVORY}
     px = im.load()
     for ry, row in enumerate(rows):
         for rx, ch in enumerate(row):

@@ -38,14 +38,14 @@ import { formatNumber, RARITY_META, SUIT_META } from './utils/format';
 import { soundFX } from './utils/sound';
 
 const SAVE_KEY = 'beat_the_dealer_onepunch_v2';
-const APP_VERSION = 'v0.22.6';
+const APP_VERSION = 'v0.22.7';
 
 function getCardFrameUrl(def: { rarity: Rarity; venue?: VenueKey }): string {
   if (
     def.venue === 'mahjong' &&
     (def.rarity === 'common' || def.rarity === 'uncommon' || def.rarity === 'rare' || def.rarity === 'epic')
   ) {
-    return `url(assets/mahjong/mj_frame_${def.rarity}.png)`;
+    return `url(assets/mahjong/mj_frame_${def.rarity}.png?v=${APP_VERSION})`;
   }
   return `url(assets/cards/frame_${def.rarity}.png)`;
 }
