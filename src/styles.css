@@ -5982,3 +5982,65 @@ body {
   overflow: hidden;
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.7);
 }
+
+/* ============================================================================
+   PHYSICAL CARD DRAG FEEL (v0.17.3 — Balatro / Hearthstone tactile card lift!)
+   ============================================================================ */
+.app-shell.is-dragging-card,
+.app-shell.is-dragging-card * {
+  cursor: grabbing !important;
+  user-select: none !important;
+  -webkit-user-select: none !important;
+}
+
+.board-slot.filled,
+.mini-slot.filled,
+.binder-card.owned {
+  cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.board-slot.drag-picked-origin,
+.mini-slot.drag-picked-origin {
+  border: 2px dashed rgba(56, 189, 248, 0.48) !important;
+  background: rgba(14, 165, 233, 0.08) !important;
+  box-shadow: inset 0 0 14px rgba(56, 189, 248, 0.2) !important;
+}
+
+.board-slot.drag-hover-target,
+.mini-slot.drag-hover-target {
+  box-shadow: 0 0 0 3px #fde047, 0 0 20px rgba(253, 224, 71, 0.78) !important;
+  transform: scale(1.05);
+  z-index: 15;
+}
+
+.physical-drag-card {
+  position: fixed;
+  width: 84px;
+  height: 105px;
+  pointer-events: none;
+  z-index: 400;
+  border-radius: 6px;
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+  box-shadow:
+    0 24px 36px rgba(0, 0, 0, 0.82),
+    0 8px 16px rgba(0, 0, 0, 0.65),
+    0 0 16px rgba(255, 255, 255, 0.18) !important;
+  will-change: left, top, transform;
+  transition: transform 0.06s linear;
+}
+
+.physical-drag-card .holo-float-unit {
+  width: 48px;
+  height: 50px;
+  bottom: 44%;
+}
+
+@media (max-width: 820px) {
+  .physical-drag-card {
+    width: 68px;
+    height: 85px;
+  }
+}

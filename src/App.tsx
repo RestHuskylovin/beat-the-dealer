@@ -245,16 +245,19 @@ export default function App() {
     cardId: string;
     slotIdx?: number;
   } | null>(null);
-  const [touchDrag, setTouchDrag] = useState<{
+  const [cardDrag, setCardDrag] = useState<{
     cardId: string;
+    fromSlot: number | null;
     startX: number;
     startY: number;
     x: number;
     y: number;
+    tilt: number;
     active: boolean;
     hoverSlot: number | null;
   } | null>(null);
-  const suppressTouchClickRef = useRef(false);
+  const lastDragXRef = useRef(0);
+  const suppressDragClickRef = useRef(false);
 
   // One-Punch Cascade State
   const [isPunching, setIsPunching] = useState(false);
@@ -929,68 +932,86 @@ export default function App() {
     timersRef.current.push(punchTid);
   };
 
-  // Mobile native touch drag-and-drop for seamless 3x3 board reordering (Desktop untouched!)
-  const startMobileTouchDrag = (e: React.TouchEvent, cardId: string) => {
-    if (!isMobile || isPunching || e.touches.length !== 1) return;
-    const t = e.touches[0];
-    setTouchDrag({
+  // Unified Physical Card Drag Engine (Desktop Mouse + Mobile Touch — replaces flat HTML5 ghost image!)
+  const beginPhysicalCardDrag = (
+    e: React.PointerEvent,
+    cardId: string,
+    fromSlot: number | null
+  ) => {
+    if (isPunching) return;
+    // Only primary mouse button or touch
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    // On mobile binder scrolling, let users scroll the card list normally (board & mini-board always support drag!)
+    if (isMobile && fromSlot === null) return;
+    lastDragXRef.current = e.clientX;
+    setCardDrag({
       cardId,
-      startX: t.clientX,
-      startY: t.clientY,
-      x: t.clientX,
-      y: t.clientY,
+      fromSlot,
+      startX: e.clientX,
+      startY: e.clientY,
+      x: e.clientX,
+      y: e.clientY,
+      tilt: 0,
       active: false,
-      hoverSlot: null,
+      hoverSlot: fromSlot,
     });
   };
 
   useEffect(() => {
-    if (!touchDrag) return;
-    const onMove = (e: TouchEvent) => {
-      if (e.touches.length !== 1) return;
-      const t = e.touches[0];
-      const dx = t.clientX - touchDrag.startX;
-      const dy = t.clientY - touchDrag.startY;
+    if (!cardDrag) return;
+    const onMove = (e: PointerEvent) => {
+      const dx = e.clientX - cardDrag.startX;
+      const dy = e.clientY - cardDrag.startY;
       const dist = Math.hypot(dx, dy);
-      if (!touchDrag.active && dist < 10) return;
-      e.preventDefault();
-      const el = document.elementFromPoint(t.clientX, t.clientY);
+      if (!cardDrag.active && dist < 6) return;
+      if (e.cancelable) e.preventDefault();
+      if (!cardDrag.active) {
+        setHoveredCard(null);
+      }
+      const vx = e.clientX - lastDragXRef.current;
+      lastDragXRef.current = e.clientX;
+      const nextTilt = Math.max(-18, Math.min(18, vx * 1.15));
+      const el = document.elementFromPoint(e.clientX, e.clientY);
       const slotEl = el?.closest('[data-drop-slot]') as HTMLElement | null;
       const hoverSlot = slotEl ? Number(slotEl.dataset.dropSlot) : null;
-      setTouchDrag((prev) =>
+      setCardDrag((prev) =>
         prev
           ? {
               ...prev,
               active: true,
-              x: t.clientX,
-              y: t.clientY,
+              x: e.clientX,
+              y: e.clientY,
+              tilt: prev.tilt * 0.55 + nextTilt * 0.45,
               hoverSlot: Number.isInteger(hoverSlot) ? hoverSlot : null,
             }
           : null
       );
     };
     const onEnd = () => {
-      if (touchDrag.active) {
-        suppressTouchClickRef.current = true;
+      if (cardDrag.active) {
+        suppressDragClickRef.current = true;
         window.setTimeout(() => {
-          suppressTouchClickRef.current = false;
+          suppressDragClickRef.current = false;
         }, 120);
-        if (touchDrag.hoverSlot !== null && unlockedSlots.has(touchDrag.hoverSlot)) {
-          placeCardOnSlot(touchDrag.hoverSlot, touchDrag.cardId);
+        if (cardDrag.hoverSlot !== null && unlockedSlots.has(cardDrag.hoverSlot)) {
+          if (cardDrag.hoverSlot !== cardDrag.fromSlot) {
+            placeCardOnSlot(cardDrag.hoverSlot, cardDrag.cardId);
+            soundFX.playStep(2, 12, 'base');
+          }
           setMobileInspect(null);
         }
       }
-      setTouchDrag(null);
+      setCardDrag(null);
     };
-    window.addEventListener('touchmove', onMove, { passive: false });
-    window.addEventListener('touchend', onEnd);
-    window.addEventListener('touchcancel', onEnd);
+    window.addEventListener('pointermove', onMove, { passive: false });
+    window.addEventListener('pointerup', onEnd);
+    window.addEventListener('pointercancel', onEnd);
     return () => {
-      window.removeEventListener('touchmove', onMove);
-      window.removeEventListener('touchend', onEnd);
-      window.removeEventListener('touchcancel', onEnd);
+      window.removeEventListener('pointermove', onMove);
+      window.removeEventListener('pointerup', onEnd);
+      window.removeEventListener('pointercancel', onEnd);
     };
-  }, [touchDrag, unlockedSlots]);
+  }, [cardDrag, unlockedSlots]);
 
   // Board management
   const placeCardOnSlot = (slotIdx: number, cardId: string) => {
@@ -1011,7 +1032,7 @@ export default function App() {
   };
 
   const handleSlotClick = (slotIdx: number) => {
-    if (suppressTouchClickRef.current) return;
+    if (suppressDragClickRef.current) return;
     if (isPunching || !unlockedSlots.has(slotIdx)) return;
     if (selectedCardId) {
       placeCardOnSlot(slotIdx, selectedCardId);
@@ -1538,7 +1559,7 @@ export default function App() {
   const hpPct = Math.min(100, (lastPunchDamage / bossGoal) * 100);
 
   return (
-    <div className={`app-shell casino-room font-scale-${fontScale}`}>
+    <div className={`app-shell casino-room font-scale-${fontScale} ${cardDrag?.active ? 'is-dragging-card' : ''}`}>
       {/* Overhead Hanging Lamp Spotlight & Room Vignette */}
       <div className={`room-spotlight ${arenaShakeTier > 0 ? 'lamp-sway' : ''}`} />
       <div className="room-vignette" />
@@ -1977,45 +1998,39 @@ export default function App() {
                     : def;
                 const isQuantumMorphed = Boolean(effectiveMirrorId && displayDef);
 
+                const isPickedUp = Boolean(cardDrag?.active && cardDrag.fromSlot === idx);
+
                 return (
                   <div
                     key={idx}
                     data-drop-slot={idx}
-                    className={`board-slot unlocked ${displayDef ? 'filled pixel-card-frame' : ''} ${
-                      displayDef?.rarity === 'mythic'
+                    className={`board-slot unlocked ${displayDef && !isPickedUp ? 'filled pixel-card-frame' : ''} ${
+                      !isPickedUp && displayDef?.rarity === 'mythic'
                         ? 'mythic-glow'
-                        : displayDef?.rarity === 'legendary'
+                        : !isPickedUp && displayDef?.rarity === 'legendary'
                           ? 'legendary-shimmer'
                           : ''
                     } ${isActive ? 'active-step' : ''} ${isLinked ? 'linked-step' : ''} ${
                       isMaskMimicking ? 'mask-mimicking' : ''
                     } ${isCatTriggering ? 'cat-triggering' : ''} ${isQuantumMorphed ? 'quantum-morphed' : ''} ${
-                      touchDrag?.active && touchDrag.hoverSlot === idx ? 'drag-hover-target' : ''
+                      isPickedUp ? 'drag-picked-origin' : ''
+                    } ${
+                      cardDrag?.active && cardDrag.hoverSlot === idx ? 'drag-hover-target' : ''
                     }`}
                     style={
-                      displayDef && rar
+                      displayDef && rar && !isPickedUp
                         ? {
                             backgroundImage: `url(assets/cards/frame_${displayDef.rarity}.png)`,
                             borderColor: 'transparent',
                           }
                         : undefined
                     }
-                    draggable={Boolean(cid) && !isPunching}
-                    onDragStart={(e) => {
-                      if (cid) e.dataTransfer.setData('text/plain', cid);
-                    }}
-                    onDragOver={(e) => e.preventDefault()}
-                    onDrop={(e) => {
-                      e.preventDefault();
-                      const droppedId = e.dataTransfer.getData('text/plain');
-                      if (droppedId && CARD_MAP[droppedId]) placeCardOnSlot(idx, droppedId);
-                    }}
-                    onTouchStart={(e) => {
-                      if (cid) startMobileTouchDrag(e, cid);
+                    onPointerDown={(e) => {
+                      if (cid) beginPhysicalCardDrag(e, cid, idx);
                     }}
                     onClick={() => handleSlotClick(idx)}
                     onMouseEnter={(e) => {
-                      if (cid) {
+                      if (cid && !cardDrag?.active) {
                         const rect = e.currentTarget.getBoundingClientRect();
                         setHoveredCard({ cardId: cid, slotIdx: idx, x: rect.right, y: rect.top });
                       }
@@ -2031,7 +2046,7 @@ export default function App() {
                         <MythicTriggerFX key={fx.id} event={fx} fast={speedMult === 2} />
                       ))}
 
-                    {displayDef && own && rar ? (
+                    {displayDef && own && rar && !isPickedUp ? (
                       <PokerCardFace def={displayDef} size="md" />
                     ) : (
                       <span className="empty-card-outline">#{idx + 1}</span>
@@ -2383,38 +2398,31 @@ export default function App() {
                     }
                     const def = cid ? CARD_MAP[cid] : null;
                     const rar = def ? RARITY_META[def.rarity] : null;
+                    const isPickedUp = Boolean(cardDrag?.active && cardDrag.fromSlot === idx);
                     return (
                       <div
                         key={idx}
                         data-drop-slot={idx}
-                        className={`mini-slot unlocked ${def ? 'filled pixel-card-frame' : ''} ${
+                        className={`mini-slot unlocked ${def && !isPickedUp ? 'filled pixel-card-frame' : ''} ${
                           selectedCardId ? 'targetable' : ''
-                        } ${def?.rarity === 'mythic' ? 'mythic-glow' : def?.rarity === 'legendary' ? 'legendary-shimmer' : ''} ${
-                          touchDrag?.active && touchDrag.hoverSlot === idx ? 'drag-hover-target' : ''
+                        } ${!isPickedUp && def?.rarity === 'mythic' ? 'mythic-glow' : !isPickedUp && def?.rarity === 'legendary' ? 'legendary-shimmer' : ''} ${
+                          isPickedUp ? 'drag-picked-origin' : ''
+                        } ${
+                          cardDrag?.active && cardDrag.hoverSlot === idx ? 'drag-hover-target' : ''
                         }`}
                         style={
-                          def && rar
+                          def && rar && !isPickedUp
                             ? {
                                 backgroundImage: `url(assets/cards/frame_${def.rarity}.png)`,
                                 borderColor: 'transparent',
                               }
                             : undefined
                         }
-                        draggable={Boolean(cid) && !isPunching}
-                        onDragStart={(e) => {
-                          if (cid) e.dataTransfer.setData('text/plain', cid);
-                        }}
-                        onDragOver={(e) => e.preventDefault()}
-                        onDrop={(e) => {
-                          e.preventDefault();
-                          const droppedId = e.dataTransfer.getData('text/plain');
-                          if (droppedId && CARD_MAP[droppedId]) placeCardOnSlot(idx, droppedId);
-                        }}
-                        onTouchStart={(e) => {
-                          if (cid) startMobileTouchDrag(e, cid);
+                        onPointerDown={(e) => {
+                          if (cid) beginPhysicalCardDrag(e, cid, idx);
                         }}
                         onClick={() => {
-                          if (suppressTouchClickRef.current || isPunching) return;
+                          if (suppressDragClickRef.current || isPunching) return;
                           if (selectedCardId) {
                             placeCardOnSlot(idx, selectedCardId);
                             setMobileInspect(null);
@@ -2431,14 +2439,14 @@ export default function App() {
                           }
                         }}
                         onMouseEnter={(e) => {
-                          if (cid) {
+                          if (cid && !cardDrag?.active) {
                             const rect = e.currentTarget.getBoundingClientRect();
                             setHoveredCard({ cardId: cid, slotIdx: idx, x: rect.left - 280, y: rect.top });
                           }
                         }}
                         onMouseLeave={() => setHoveredCard(null)}
                       >
-                        {def && rar ? (
+                        {def && rar && !isPickedUp ? (
                           <PokerCardFace def={def} size="md" />
                         ) : (
                           <span className="mini-slot-empty">#{idx + 1}</span>
@@ -2481,12 +2489,11 @@ export default function App() {
                               }
                             : undefined
                         }
-                        draggable={Boolean(own) && !isPunching}
-                        onDragStart={(e) => {
-                          if (own) e.dataTransfer.setData('text/plain', def.id);
+                        onPointerDown={(e) => {
+                          if (own) beginPhysicalCardDrag(e, def.id, null);
                         }}
                         onClick={() => {
-                          if (!own || isPunching) return;
+                          if (suppressDragClickRef.current || !own || isPunching) return;
                           const nextSel = isSelected ? null : def.id;
                           setSelectedCardId(nextSel);
                           if (isMobile) {
@@ -2494,7 +2501,7 @@ export default function App() {
                           }
                         }}
                         onMouseEnter={(e) => {
-                          if (own) {
+                          if (own && !cardDrag?.active) {
                             const rect = e.currentTarget.getBoundingClientRect();
                             setHoveredCard({ cardId: def.id, x: rect.left - 275, y: rect.top });
                           }
@@ -2966,15 +2973,18 @@ export default function App() {
         🔧
       </button>
 
-      {/* Mobile Touch Drag Ghost Card (follows finger during 3x3 drag-to-swap!) */}
-      {isMobile && touchDrag?.active && CARD_MAP[touchDrag.cardId] && (() => {
-        const def = CARD_MAP[touchDrag.cardId];
+      {/* Physical Held Card Floating Under Cursor/Finger (Full-opacity real card + velocity tilt + deep shadow!) */}
+      {cardDrag?.active && CARD_MAP[cardDrag.cardId] && (() => {
+        const def = CARD_MAP[cardDrag.cardId];
         return (
           <div
-            className="mobile-drag-ghost pixel-card-frame"
+            className={`physical-drag-card pixel-card-frame ${
+              def.rarity === 'mythic' ? 'mythic-glow' : def.rarity === 'legendary' ? 'legendary-shimmer' : ''
+            }`}
             style={{
-              left: touchDrag.x,
-              top: touchDrag.y,
+              left: cardDrag.x,
+              top: cardDrag.y,
+              transform: `translate(-50%, -55%) scale(1.12) rotate(${cardDrag.tilt.toFixed(1)}deg)`,
               backgroundImage: `url(assets/cards/frame_${def.rarity}.png)`,
             }}
           >
