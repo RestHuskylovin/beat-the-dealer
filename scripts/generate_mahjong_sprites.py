@@ -99,9 +99,9 @@ def generate_3d_mahjong_frame(rarity: str) -> Image.Image:
                     px[x, y] = GREEN_BRIGHT if (5 <= x <= FW - 6) else GREEN
                 continue
 
-            # Recessed 3D bevel strip right beside the curved green seam + centered dark shadow block
-            if green_depth + 1 <= y <= green_depth + 5 and 3 <= x <= FW - 4:
-                if green_depth + 2 <= y <= green_depth + 4 and 6 <= x <= FW - 7:
+            # Thicker recessed 3D bevel strip right beside the curved green seam (8px tall) + bolder 5px dark shadow block!
+            if green_depth + 1 <= y <= green_depth + 8 and 3 <= x <= FW - 4:
+                if green_depth + 2 <= y <= green_depth + 6 and 6 <= x <= FW - 7:
                     px[x, y] = IVORY_SHADE
                 else:
                     px[x, y] = IVORY_MID
@@ -109,7 +109,7 @@ def generate_3d_mahjong_frame(rarity: str) -> Image.Image:
 
             # Outer subtle stone-ivory bevels
             if x == 1:
-                px[x, y] = IVORY_BRIGHT if y >= 10 else IVORY_MID
+                px[x, y] = IVORY_BRIGHT if y >= 13 else IVORY_MID
                 continue
             if x == FW - 2:
                 px[x, y] = IVORY_BEVEL
@@ -119,7 +119,7 @@ def generate_3d_mahjong_frame(rarity: str) -> Image.Image:
                 continue
 
             # Inner slightly shaded tactile bone-ivory front face
-            if y == green_depth + 6:
+            if y == green_depth + 9:
                 px[x, y] = IVORY_BRIGHT
             elif x == 2:
                 px[x, y] = IVORY_BRIGHT
@@ -263,17 +263,19 @@ def draw_bamboo_stick(im: Image.Image, ox: int, oy: int, is_red: bool = False):
 
 
 def draw_pin(im: Image.Image, ox: int, oy: int, main, dark, core_dot=None):
-    """Bold, super-clean 9x9 double-ring Mahjong Pin (筒子): 2px chunky outer ring + clean 1px ivory ring + solid 3x3 inner circle!"""
+    """Larger, bold, super-clean 11x11 double-ring Mahjong Pin (筒子): 2px outer ring + clean 1px ivory ring + plump inner circle!"""
     rows = [
-        "..MMMMM..",
-        ".MMMMMMM.",
-        "MMIIIIIMM",
-        "MMIMMMIMM",
-        "MMIMMMIMM",
-        "MMIMMMIMM",
-        "DDIIIIIDD",
-        ".DDDDDDD.",
-        "..DDDDD..",
+        "...MMMMM...",
+        ".MMMMMMMMM.",
+        ".MMIIIIIMM.",
+        "MMIIMMMIIMM",
+        "MMIMMMMMIMM",
+        "MMIMMMMMIMM",
+        "MMIMMMMMIMM",
+        "DDIIMMMIIDD",
+        ".DDIIIIIDD.",
+        ".DDDDDDDDD.",
+        "...DDDDD...",
     ]
     cmap = {"M": main, "D": dark, "I": IVORY}
     px = im.load()
@@ -444,44 +446,44 @@ def build_all():
         draw_bamboo_stick(im, 24, oy, is_red=False)
     tiles["mj_tiao_9"] = im
 
-    # 3. Tong (6) — Original Solid Antique Coin Pins with 2-tone carved depth
+    # 3. Tong (6) — Larger 11x11 Clean Double-Ring Pins
     tiles["mj_tong_1"] = draw_tong_1()
 
     im = new_tile()
-    draw_pin(im, 3, 5, CHARCOAL, INK)
-    draw_pin(im, 13, 19, RED, RED_DARK)
-    draw_pin(im, 23, 33, CHARCOAL, INK)
+    draw_pin(im, 2, 4, CHARCOAL, INK)
+    draw_pin(im, 13, 18, RED, RED_DARK)
+    draw_pin(im, 24, 32, CHARCOAL, INK)
     tiles["mj_tong_3"] = im
 
     im = new_tile()
-    draw_pin(im, 6, 9, CHARCOAL, INK)
-    draw_pin(im, 21, 9, CHARCOAL, INK)
-    draw_pin(im, 6, 30, CHARCOAL, INK)
-    draw_pin(im, 21, 30, CHARCOAL, INK)
+    draw_pin(im, 4, 7, CHARCOAL, INK)
+    draw_pin(im, 21, 7, CHARCOAL, INK)
+    draw_pin(im, 4, 29, CHARCOAL, INK)
+    draw_pin(im, 21, 29, CHARCOAL, INK)
     tiles["mj_tong_4"] = im
 
     im = new_tile()
-    draw_pin(im, 4, 6, CHARCOAL, INK)
-    draw_pin(im, 23, 6, CHARCOAL, INK)
-    draw_pin(im, 13, 19, RED, RED_DARK)
-    draw_pin(im, 4, 32, CHARCOAL, INK)
+    draw_pin(im, 2, 4, CHARCOAL, INK)
+    draw_pin(im, 23, 4, CHARCOAL, INK)
+    draw_pin(im, 13, 18, RED, RED_DARK)
+    draw_pin(im, 2, 32, CHARCOAL, INK)
     draw_pin(im, 23, 32, CHARCOAL, INK)
     tiles["mj_tong_5"] = im
 
     im = new_tile()
-    draw_pin(im, 3, 4, GREEN, GREEN_DARK)
-    draw_pin(im, 13, 8, GREEN, GREEN_DARK)
-    draw_pin(im, 23, 12, GREEN, GREEN_DARK)
-    draw_pin(im, 7, 24, RED, RED_DARK)
-    draw_pin(im, 20, 24, RED, RED_DARK)
-    draw_pin(im, 7, 36, RED, RED_DARK)
-    draw_pin(im, 20, 36, RED, RED_DARK)
+    draw_pin(im, 1, 3, GREEN, GREEN_DARK)
+    draw_pin(im, 13, 7, GREEN, GREEN_DARK)
+    draw_pin(im, 25, 11, GREEN, GREEN_DARK)
+    draw_pin(im, 5, 22, RED, RED_DARK)
+    draw_pin(im, 20, 22, RED, RED_DARK)
+    draw_pin(im, 5, 35, RED, RED_DARK)
+    draw_pin(im, 20, 35, RED, RED_DARK)
     tiles["mj_tong_7"] = im
 
     im = new_tile()
-    for ox in (3, 13, 23):
-        draw_pin(im, ox, 6, CHARCOAL, INK)
-        draw_pin(im, ox, 19, RED, RED_DARK)
+    for ox in (1, 13, 25):
+        draw_pin(im, ox, 4, CHARCOAL, INK)
+        draw_pin(im, ox, 18, RED, RED_DARK)
         draw_pin(im, ox, 32, CHARCOAL, INK)
     tiles["mj_tong_9"] = im
 
@@ -522,7 +524,7 @@ def build_all():
         r, c = divmod(idx, cols)
         rar = rarity_lookup.get(k, "common")
         fr = frames[rar].copy()
-        fr.alpha_composite(tiles[k], (6, 4))
+        fr.alpha_composite(tiles[k], (6, 2))
         sheet.alpha_composite(fr, (pad + c * (FW + pad), pad + r * (FH + pad)))
 
     sheet.resize((sheet.width * 4, sheet.height * 4), Image.Resampling.NEAREST).save(PREVIEW_PATH)
