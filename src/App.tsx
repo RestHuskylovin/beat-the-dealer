@@ -2259,8 +2259,7 @@ export default function App() {
                       </>
                     ) : slotStickerDef ? (
                       <div className="empty-sticker-emblem" style={{ color: slotStickerDef.color }}>
-                        <span className="empty-sticker-badge">{slotStickerDef.badge}</span>
-                        <span className="empty-sticker-name">{slotStickerDef.shortTag}</span>
+                        <span className="empty-sticker-name">{slotStickerDef.name}</span>
                         <span className="empty-sticker-num">#{idx + 1}</span>
                       </div>
                     ) : (
@@ -2430,21 +2429,22 @@ export default function App() {
               </div>
 
               <div className="auto-dust-row">
-                <span>✨ 抽到已拥有的重复卡会自动全额分解为卡尘（无升星/碎片负担）</span>
+                <span>抽到已拥有的重复卡会自动全额分解为卡尘</span>
               </div>
 
               {revealCards ? (
-                <div className="reveal-stage">
-                  <div className="reveal-stage-header">
-                    <span>
-                      {isRevealing ? '点击任意卡背逐张翻开！' : '🎉 开包完成！'}
-                    </span>
-                    {isRevealing && (
-                      <button className="icon-btn" onClick={skipRevealAnimation}>
-                        ⏭ 立刻全翻
-                      </button>
-                    )}
-                  </div>
+                <>
+                  <div className="reveal-stage">
+                    <div className="reveal-stage-header">
+                      <span>
+                        {isRevealing ? '点击任意卡背逐张翻开！' : '开包完成！'}
+                      </span>
+                      {isRevealing && (
+                        <button className="icon-btn" onClick={skipRevealAnimation}>
+                          立刻全翻
+                        </button>
+                      )}
+                    </div>
 
                   <div className="reveal-cards-row">
                     {revealCards.map((rc, idx) => {
@@ -2518,13 +2518,12 @@ export default function App() {
                       );
                     })}
                   </div>
+                  </div>
 
-                  {pullSummary && (
-                    <div className="toast-banner" style={{ marginTop: 12 }}>
-                      {pullSummary}
-                    </div>
-                  )}
-                </div>
+                  <div className="reveal-summary-slot">
+                    {pullSummary && <div className="toast-banner">{pullSummary}</div>}
+                  </div>
+                </>
               ) : (
                 <>
                   {!bulkShowcase && pullSummary && (
@@ -2693,8 +2692,7 @@ export default function App() {
                           </>
                         ) : miniStickerDef ? (
                           <div className="empty-sticker-emblem mini" style={{ color: miniStickerDef.color }}>
-                            <span className="empty-sticker-badge">{miniStickerDef.badge}</span>
-                            <span className="empty-sticker-name">{miniStickerDef.shortTag}</span>
+                            <span className="empty-sticker-name">{miniStickerDef.name}</span>
                           </div>
                         ) : (
                           <span className="mini-slot-empty">#{idx + 1}</span>

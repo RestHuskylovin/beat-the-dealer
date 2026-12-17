@@ -7,7 +7,7 @@ export const BOARD_STICKERS: StickerDef[] = [
     badge: '×2',
     shortTag: '双响',
     color: '#fbbf24',
-    desc: '每拳原生结算时，此格的{k:非引擎/非吉祥物牌}额外触发 {m:1 次}',
+    desc: '当此格的{k:非引擎/非吉祥物牌}第一次触发时，会额外触发 {m:1 次}',
     flavor: '老千在桌底装了弹簧，一张牌拍出两声响。',
   },
   {
@@ -43,7 +43,7 @@ export const BOARD_STICKERS: StickerDef[] = [
     badge: '→',
     shortTag: '传导',
     color: '#34d399',
-    desc: '每拳原生结算时，此格触发后顺带点亮{k:右侧相邻} 1 张{k:非引擎/非吉祥物牌}',
+    desc: '当此格的卡牌第一次触发时，会顺带点亮{k:右侧相邻} 1 张{k:非引擎/非吉祥物牌}',
     flavor: '桌布底下埋了铜线，左边一点亮，右边跟着炸。',
   },
   {
