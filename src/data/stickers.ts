@@ -43,7 +43,7 @@ export const BOARD_STICKERS: StickerDef[] = [
     badge: '→',
     shortTag: '传导',
     color: '#34d399',
-    desc: '当此格的卡牌第一次触发时，会顺带点亮{k:右侧相邻} 1 张{k:非引擎/非吉祥物牌}',
+    desc: '当此格的卡牌第一次触发时，立即点亮{k:右侧相邻} 1 张{k:非引擎/非吉祥物牌}',
     flavor: '桌布底下埋了铜线，左边一点亮，右边跟着炸。',
   },
   {

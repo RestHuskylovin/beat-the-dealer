@@ -1170,31 +1170,6 @@ export default function App() {
     packTimersRef.current.push(flipTid);
   };
 
-  const skipRevealAnimation = () => {
-    packTimersRef.current.forEach((id) => window.clearTimeout(id));
-    packTimersRef.current = [];
-    if (revealCards) {
-      let best: Rarity = 'common';
-      revealCards.forEach((c) => {
-        if (c.phase !== 'flipped' && RARITY_ORDER[c.result.rarity] > RARITY_ORDER[best]) {
-          best = c.result.rarity;
-        }
-      });
-      soundFX.playCardFlip(best);
-    }
-    setRevealCards((prev) =>
-      prev
-        ? prev.map((c) => ({
-            ...c,
-            phase: 'flipped',
-            currentTierIdx: RARITY_LIST.indexOf(c.result.rarity),
-          }))
-        : null
-    );
-    setIsRevealing(false);
-    setPullSummary(pendingSummary);
-  };
-
   // Pack ripping (locked while current 3 single-rip cards haven't all been flipped!)
   const openPacks = (tier: PackTier, count: number, isBulk = false) => {
     if (isRevealing || bulkShowcase) return;
@@ -2439,11 +2414,6 @@ export default function App() {
                       <span>
                         {isRevealing ? '点击任意卡背逐张翻开！' : '开包完成！'}
                       </span>
-                      {isRevealing && (
-                        <button className="icon-btn" onClick={skipRevealAnimation}>
-                          立刻全翻
-                        </button>
-                      )}
                     </div>
 
                   <div className="reveal-cards-row">
