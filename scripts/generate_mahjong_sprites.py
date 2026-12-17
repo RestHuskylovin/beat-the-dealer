@@ -32,11 +32,12 @@ GREEN = (25, 135, 76, 255)         # #19874c Pine Jade Green
 GREEN_DARK = (15, 79, 60, 255)     # #0f4f3c Deep pine shade
 GREEN_BRIGHT = (56, 183, 100, 255) # #38b764 Jade highlight
 GREEN_PALE = (167, 240, 112, 255)  # #a7f070 Bamboo joint
-IVORY = (251, 245, 230, 255)       # #fbf5e6 Warm ivory tile face
-IVORY_MID = (226, 218, 202, 255)   # #e2daca Recessed top bevel surround
-IVORY_SHADE = (178, 169, 152, 255) # #b2a998 Unmistakable 3D top shadow block & bottom bevel
-IVORY_BEVEL = (162, 152, 134, 255) # #a29886 Clean outer stone bevel
-WHITE = (255, 255, 255, 255)       # #ffffff Specular highlight
+IVORY_BRIGHT = (251, 246, 236, 255) # #fbf6ec Specular shoulder highlight & pin interior
+IVORY = (239, 232, 218, 255)        # #efe8da Slightly shaded tactile bone-ivory front face (like Aotenjo!)
+IVORY_MID = (220, 212, 196, 255)    # #dcd4c4 Recessed top bevel surround
+IVORY_SHADE = (174, 165, 148, 255)  # #aea594 3D top shadow block & bottom bevel
+IVORY_BEVEL = (156, 147, 130, 255)  # #9c9382 Outer stone bevel
+WHITE = (255, 255, 255, 255)        # #ffffff Pure white glint
 
 # Bold, plump, gently rounded Hiragino Sans GB W6!
 FONT_PATH = "/System/Library/Fonts/Hiragino Sans GB.ttc"
@@ -80,27 +81,25 @@ def generate_3d_mahjong_frame(rarity: str) -> Image.Image:
                 px[x, y] = INK
                 continue
 
-            # Thin 2px emerald jade top backing + slight shoulder wrap at x<=2 / x>=FW-3 down to y=4
-            if y <= 2:
+            # Slightly thicker 3px emerald jade top backing + shoulder wrap down to y=5
+            if y <= 3:
                 px[x, y] = GREEN_BRIGHT if y == 1 else GREEN
                 continue
-            if y <= 4 and (x <= 2 or x >= FW - 3):
-                px[x, y] = GREEN if y == 3 else GREEN_DARK
+            if y <= 5 and (x <= 2 or x >= FW - 3):
+                px[x, y] = GREEN if y == 4 else GREEN_DARK
                 continue
 
-            # Recessed 3D top bevel strip (y=3..7) with centered darker shadow block (y=4..6)
-            if 3 <= y <= 7 and 3 <= x <= FW - 4:
-                if 4 <= y <= 6 and 6 <= x <= FW - 7:
-                    # Centered darker bevel shadow block!
+            # Recessed 3D top bevel strip (y=4..8) with centered darker shadow block (y=5..7)
+            if 4 <= y <= 8 and 3 <= x <= FW - 4:
+                if 5 <= y <= 7 and 6 <= x <= FW - 7:
                     px[x, y] = IVORY_SHADE
                 else:
-                    # Soft pale-gray outer bevel surround
                     px[x, y] = IVORY_MID
                 continue
 
             # Pure natural stone-ivory bevel on left/right/bottom
             if x == 1:
-                px[x, y] = WHITE if y >= 8 else IVORY_MID
+                px[x, y] = IVORY_BRIGHT if y >= 9 else IVORY_MID
                 continue
             if x == FW - 2:
                 px[x, y] = IVORY_BEVEL
@@ -112,12 +111,11 @@ def generate_3d_mahjong_frame(rarity: str) -> Image.Image:
                 px[x, y] = IVORY_SHADE
                 continue
 
-            # Inner warm ivory tile face
-            if y == 8:
-                # Subtle bright highlight rim right below the top bevel shadow
-                px[x, y] = WHITE
+            # Inner slightly shaded tactile ivory front face (gives rich 3D depth below the top bevel!)
+            if y == 9:
+                px[x, y] = IVORY_BRIGHT
             elif x == 2:
-                px[x, y] = WHITE
+                px[x, y] = IVORY_BRIGHT
             elif x == FW - 3:
                 px[x, y] = IVORY_MID
             else:
@@ -197,9 +195,20 @@ def render_carved_char(
 
 def draw_wan(num_char: str):
     im = new_tile()
-    # Lower threshold for 五 so its middle horizontal bar is guaranteed plump 2px thick!
-    num_thresh = 54 if num_char == "五" else 74
+    num_thresh = 50 if num_char == "五" else 74
     num_img = render_carved_char(num_char, 20, CHARCOAL, INK, W, 19, threshold=num_thresh, widen=1.10)
+    if num_char == "五":
+        # Explicitly thicken the middle horizontal bar of 五 by 1px downward so it matches the top/bottom bars!
+        px_n = num_img.load()
+        for y in range(7, 11):
+            row_filled = [x for x in range(W) if px_n[x, y][3] > 0]
+            if len(row_filled) >= 10:
+                for x in row_filled:
+                    if y + 1 < 19 and px_n[x, y + 1][3] == 0:
+                        px_n[x, y + 1] = INK
+                    if px_n[x, y] == INK:
+                        px_n[x, y] = CHARCOAL
+                break
     wan_img = render_carved_char("萬", 24, RED, RED_DARK, W, 24, threshold=86, widen=1.08)
     im.alpha_composite(num_img, (0, 2))
     im.alpha_composite(wan_img, (0, 22))
