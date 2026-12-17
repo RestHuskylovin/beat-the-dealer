@@ -2933,8 +2933,8 @@ body {
 }
 
 .pf-gold-svg {
-  width: 28px;
-  height: 24px;
+  width: 30px;
+  height: 30px;
   image-rendering: pixelated;
   display: block;
 }
@@ -2957,8 +2957,8 @@ body {
   gap: 10px;
 }
 .poker-face-lg .pf-gold-svg {
-  width: 42px;
-  height: 36px;
+  width: 44px;
+  height: 44px;
 }
 .poker-face-lg .pf-suit-gold {
   width: 26px;
@@ -5314,7 +5314,7 @@ body {
   .player-board-wrap .poker-face-md .pf-rank { font-size: 10px; }
   .player-board-wrap .poker-face-md .pf-suit-mini { width: 8px; height: 8px; }
   .player-board-wrap .poker-face-md .pf-suit-hero { width: 20px; height: 20px; }
-  .player-board-wrap .pf-gold-svg { width: 22px; height: 19px; }
+  .player-board-wrap .pf-gold-svg { width: 22px; height: 22px; }
   .player-board-wrap .pf-suit-gold { width: 14px; height: 14px; }
   .player-board-wrap .pf-suit-mythic { width: 14px; height: 14px; }
   .player-board-wrap .pf-mythic-suit { bottom: 7px; }
@@ -7360,16 +7360,16 @@ body {
 .mj-tile-inner {
   width: 100%;
   height: 100%;
-  border-radius: 4px;
-  background: linear-gradient(180deg, #fffef7 0%, #f4efe0 100%);
-  border: 1.5px solid #10b981;
-  box-shadow: inset 0 -2px 0 rgba(16, 185, 129, 0.35);
+  border-radius: 3px;
+  background: linear-gradient(180deg, #fbf5e6 0%, #e4d5b7 100%);
+  border: 2px solid #19874c;
+  box-shadow: inset 0 -2px 0 rgba(15, 79, 60, 0.35);
   position: relative;
   display: flex;
   align-items: center;
   justify-content: center;
   overflow: hidden;
-  padding: 3px;
+  padding: 2px;
 }
 
 .mj-tile-face.mj-gold .mj-tile-inner {
@@ -7385,54 +7385,59 @@ body {
 }
 
 .mj-tile-svg {
-  width: 92%;
-  height: 92%;
+  width: 94%;
+  height: 94%;
   display: block;
+  image-rendering: pixelated;
 }
 
-/* Standard Wan Tile: Traditional Kai/Serif calligraphy (Top black numeral + Bottom crimson 萬) */
+/* Standard Wan Tile: Crisp Pixel CJK (Top ink numeral + Bottom crimson 萬) */
 .mj-wan-stack {
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   line-height: 1;
-  gap: 2px;
-  font-family: 'Kaiti SC', 'STKaiti', 'KaiTi', 'Songti SC', 'Noto Serif SC', Georgia, serif;
+  gap: 1px;
+  font-family: 'DotGothic16', monospace;
+  -webkit-font-smoothing: none;
+  font-smooth: never;
 }
 
 .mj-wan-num {
-  font-size: 22px;
-  font-weight: 900;
-  color: #18181b;
+  font-size: 21px;
+  font-weight: 700;
+  color: #181425;
   line-height: 0.95;
 }
 
 .mj-wan-char {
-  font-size: 24px;
-  font-weight: 900;
-  color: #dc2626;
+  font-size: 23px;
+  font-weight: 700;
+  color: #cf2638;
   line-height: 0.95;
 }
 
 .poker-face-lg .mj-wan-num {
-  font-size: 29px;
+  font-size: 28px;
 }
 
 .poker-face-lg .mj-wan-char {
-  font-size: 32px;
+  font-size: 31px;
 }
 
-/* Standard Honor Tiles (東 南 西 北 中 發) in authentic Kai calligraphy */
+/* Standard Honor Tiles (東 南 西 北 中 發) in Crisp Pixel CJK */
 .mj-honor-char {
-  font-family: 'Kaiti SC', 'STKaiti', 'KaiTi', 'Songti SC', 'Noto Serif SC', Georgia, serif;
-  font-size: 34px;
-  font-weight: 900;
+  font-family: 'DotGothic16', monospace;
+  -webkit-font-smoothing: none;
+  font-smooth: never;
+  font-size: 33px;
+  font-weight: 700;
   line-height: 1;
 }
 
 .poker-face-lg .mj-honor-char {
-  font-size: 46px;
+  font-size: 44px;
 }
 
 /* Centered Action / Special Seal Tiles (吃 / 碰 / 暗槓 / 明槓 / 天胡 / 國士) */
