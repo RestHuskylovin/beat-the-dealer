@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
 """
 Generate:
-1. 4 custom 48x64 3D Jade-Topped Pixel Mahjong Tile Frames (mj_frame_common/uncommon/rare/epic.png)
-   with rounded corners, top emerald jade backing, top bevel shadow, and crisp rarity rim!
+1. 4 custom 48x64 3D Jade-Topped Pixel Mahjong Tile Frames (mj_frame_common/uncommon/rare/epic.png):
+   - Pure antique ivory tile body (NO weird colored perimeter ring!)
+   - Top emerald jade backing separated by a crisp dark shadow contour line + bevel highlight
+   - Tasteful bottom-right corner triangle badge indicating rarity (Green / Blue / Purple)
 2. All 25 traditional Chinese Mahjong tile artwork PNGs (36x48 RGBA, transparent background)
-   using bold rounded Hiragino Sans GB W6 + strictly 3-color Antique Glaze palette (Ink + Red + Green).
+   with uniform 2-tone carved relief (matching the lush 中 & 發 look across ALL characters!).
 """
 import math
 import os
@@ -18,10 +20,11 @@ os.makedirs(os.path.dirname(PREVIEW_PATH), exist_ok=True)
 W, H = 36, 48
 FW, FH = 48, 64
 
-# Master Casino-32 Palette (Strictly 3 Antique Glaze Colors for Tile Faces)
+# Master Casino-32 Palette
 CLEAR = (0, 0, 0, 0)
-INK = (24, 20, 37, 255)            # #181425 Antique Ink Black
-SLATE = (38, 43, 68, 255)          # #262b44 Subtle ink shade
+INK = (24, 20, 37, 255)            # #181425 Deep Ink Outline & Shadow
+CHARCOAL = (46, 52, 76, 255)       # #2e344c Rich carved charcoal body (gives 東南西北 & 一~九 the same 2-tone depth as 中/發!)
+SLATE = (38, 43, 68, 255)          # #262b44
 RED = (207, 38, 56, 255)           # #cf2638 Cinnabar Red
 RED_DARK = (139, 29, 48, 255)      # #8b1d30 Deep crimson shade
 RED_BRIGHT = (240, 79, 88, 255)    # #f04f58 Red highlight
@@ -30,9 +33,9 @@ GREEN_DARK = (15, 79, 60, 255)     # #0f4f3c Deep pine shade
 GREEN_BRIGHT = (56, 183, 100, 255) # #38b764 Jade highlight
 GREEN_PALE = (167, 240, 112, 255)  # #a7f070 Bamboo joint
 IVORY = (251, 245, 230, 255)       # #fbf5e6 Warm ivory tile face
-IVORY_MID = (237, 229, 211, 255)   # #ede5d3 Subtle ivory top fade
-IVORY_SHADE = (212, 203, 184, 255) # #d4cbb8 Top bevel shadow & bottom lip
-IVORY_DARK = (182, 172, 152, 255)  # #b6ac98 Outer tile bevel
+IVORY_MID = (236, 227, 208, 255)   # #ece3d0 Subtle ivory fade
+IVORY_SHADE = (208, 198, 178, 255) # #d0c6b2 Bevel shadow
+IVORY_BEVEL = (176, 165, 145, 255) # #b0a591 Clean outer stone bevel
 WHITE = (255, 255, 255, 255)       # #ffffff Specular highlight
 
 # Bold, plump, gently rounded Hiragino Sans GB W6!
@@ -42,19 +45,20 @@ FONT_INDEX = 2  # Hiragino Sans GB W6
 
 def generate_3d_mahjong_frame(rarity: str) -> Image.Image:
     """
-    Create a 48x64 plump, rounded 3D pixel Mahjong tile frame:
+    Create a 48x64 authentic 3D pixel Mahjong tile frame:
     - Rounded outer silhouette with 1px dark ink outline
-    - Top 5px authentic emerald jade backing with highlight + dark crease
-    - 2px soft bevel shadow transitioning onto the warm ivory tile face
-    - Clean rarity rim around the left/right/bottom edges so rarity is unmistakable
+    - Top emerald jade backing (y=1..4)
+    - Crisp 1px dark shadow contour line (y=5) + 1px soft cast shadow (y=6) separating jade back from ivory face!
+    - Pure, clean antique ivory tile face + natural stone bevel on ALL rarities (no colored side borders!)
+    - Crisp bottom-right corner triangle badge for Uncommon (green), Rare (blue), Epic (purple)
     """
-    rim_map = {
-        "common":   ((216, 206, 184, 255), (184, 174, 154, 255)),
+    corner_map = {
+        "common":   None,
         "uncommon": ((56, 183, 100, 255),  (25, 135, 76, 255)),
         "rare":     ((66, 198, 245, 255),  (31, 81, 181, 255)),
         "epic":     ((198, 110, 240, 255), (138, 60, 196, 255)),
     }
-    rim_hi, rim_lo = rim_map[rarity]
+    corner_colors = corner_map[rarity]
 
     im = Image.new("RGBA", (FW, FH), CLEAR)
     px = im.load()
@@ -76,51 +80,71 @@ def generate_3d_mahjong_frame(rarity: str) -> Image.Image:
                 px[x, y] = INK
                 continue
 
-            # Top emerald jade Mahjong backing (y = 1..5)
-            if y <= 5:
+            # Top emerald jade Mahjong backing (y = 1..4)
+            if y <= 4:
                 if y == 1:
                     px[x, y] = GREEN_BRIGHT
                 elif y == 2:
-                    px[x, y] = GREEN_BRIGHT if (3 <= x <= FW - 4) else GREEN
-                elif y <= 4:
+                    px[x, y] = GREEN_BRIGHT if (4 <= x <= FW - 5) else GREEN
+                elif y == 3:
                     px[x, y] = GREEN
-                else:  # y == 5 crease
+                else:  # y == 4 dark jade lower edge
                     px[x, y] = GREEN_DARK
                 continue
 
-            # Outer 2px rarity rim on left/right/bottom (x=1..2, x=FW-3..FW-2, y=FH-3..FH-2)
-            is_outer_rim = (
-                x <= 2 or x >= FW - 3 or y >= FH - 3
-                or not in_rounded_rect(x, y, 3, 6, FW - 4, FH - 4, 2)
-            )
-            if is_outer_rim:
-                # Top-left rim brighter, bottom-right rim deeper for 3D lighting
-                if x <= 2 and y < FH - 3:
-                    px[x, y] = rim_hi
-                elif y >= FH - 2 or x >= FW - 2:
-                    px[x, y] = rim_lo
-                else:
-                    px[x, y] = rim_hi if x < FW // 2 else rim_lo
+            # Crisp 1px dark shadow contour separating top jade back from ivory face!
+            if y == 5:
+                px[x, y] = INK
                 continue
 
-            # Inner warm ivory tile face (x=3..FW-4, y=6..FH-4)
+            # Pure natural stone-ivory bevel on left/right/bottom (consistent across ALL rarities!)
+            if x == 1:
+                px[x, y] = WHITE if y >= 7 else IVORY_SHADE
+                continue
+            if x == FW - 2:
+                px[x, y] = IVORY_BEVEL
+                continue
+            if y == FH - 2:
+                px[x, y] = IVORY_BEVEL
+                continue
+            if y == FH - 3:
+                px[x, y] = IVORY_SHADE
+                continue
+
+            # Inner warm ivory tile face (x=2..FW-3, y=6..FH-4)
             if y == 6:
-                # Crisp 1px cast shadow from the top jade backing!
+                # 1px cast shadow right beneath the dark contour line
                 px[x, y] = IVORY_SHADE
             elif y == 7:
-                # Soft 1px shadow fade onto ivory
+                # Subtle fade into ivory
                 px[x, y] = IVORY_MID
-            elif y == FH - 4:
-                # Subtle bottom bevel lip
-                px[x, y] = IVORY_SHADE
-            elif x == 3 and y >= 8:
-                # Soft left edge ivory highlight
+            elif x == 2:
+                # Crisp left specular highlight
                 px[x, y] = WHITE
-            elif x == FW - 4 and y >= 8:
-                # Subtle right edge ivory bevel
+            elif x == FW - 3:
+                # Subtle right bevel shade
                 px[x, y] = IVORY_MID
             else:
                 px[x, y] = IVORY
+
+    # Stamp crisp bottom-right rarity corner triangle badge (for Uncommon / Rare / Epic)
+    if corner_colors is not None:
+        c_hi, c_lo = corner_colors
+        # Right-angled triangle tucked cleanly into bottom-right inner corner (x=36..45, y=52..61)
+        # Diagonal line: (x - 36) + (y - 52) >= 9
+        for y in range(51, FH - 1):
+            for x in range(35, FW - 1):
+                if not in_rounded_rect(x, y, 1, 1, FW - 2, FH - 2, 3):
+                    continue
+                d_val = (x - 35) + (y - 51)
+                if d_val == 9:
+                    # 1px crisp dark contour separating corner badge from ivory face
+                    px[x, y] = INK
+                elif d_val == 10:
+                    # Bright diagonal highlight strip
+                    px[x, y] = c_hi
+                elif d_val > 10:
+                    px[x, y] = c_hi if d_val <= 13 else c_lo
 
     return im
 
@@ -129,26 +153,25 @@ def new_tile():
     return Image.new("RGBA", (W, H), CLEAR)
 
 
-def render_plump_char(
+def render_carved_char(
     ch: str,
     font_size: int,
     color,
     dark_color,
     box_w: int,
     box_h: int,
-    threshold: int = 82,
+    threshold: int = 80,
     widen: float = 1.08,
 ):
     """
-    Render Hiragino Sans GB W6 with plump horizontal weight & slightly wider square stamp proportions
-    so every horizontal stroke (e.g. 五, 發, 萬) is rich, rounded, and at least 2px thick!
+    Render plump Hiragino Sans GB W6 with the EXACT 2-tone carved relief (body + 1px bottom/right dark edge)
+    that made 中 and 發 look so lush and sculpted!
     """
     font = ImageFont.truetype(FONT_PATH, font_size, index=FONT_INDEX)
     tmp = Image.new("L", (box_w * 3, box_h * 3), 0)
     d = ImageDraw.Draw(tmp)
     d.text((box_w, box_h), ch, fill=255, font=font)
 
-    # Slight horizontal stretch for square stamp presence like Aotenjo
     if widen != 1.0:
         nw = int(round(tmp.width * widen))
         tmp = tmp.resize((nw, tmp.height), Image.Resampling.BILINEAR)
@@ -159,7 +182,6 @@ def render_plump_char(
     if not bbox:
         return out
     cropped = mask.crop(bbox)
-    # Fit inside box_w x box_h if slightly oversized
     cw, ch_h = cropped.size
     if cw > box_w - 2 or ch_h > box_h - 2:
         scale = min((box_w - 2) / cw, (box_h - 2) / ch_h)
@@ -176,14 +198,16 @@ def render_plump_char(
                 tx, ty = ox + x, oy + y
                 if 0 <= tx < box_w and 0 <= ty < box_h:
                     below_empty = (y + 1 >= ch_h) or (px_m[x, y + 1] == 0)
-                    px_o[tx, ty] = dark_color if (below_empty and dark_color != color) else color
+                    right_empty = (x + 1 >= cw) or (px_m[x + 1, y] == 0)
+                    px_o[tx, ty] = dark_color if (below_empty or right_empty) else color
     return out
 
 
 def draw_wan(num_char: str):
     im = new_tile()
-    num_img = render_plump_char(num_char, 19, INK, INK, W, 19, threshold=76, widen=1.10)
-    wan_img = render_plump_char("萬", 23, RED, RED_DARK, W, 24, threshold=86, widen=1.08)
+    # Same 2-tone carved relief (CHARCOAL body + INK carved edge) as 中 & 發!
+    num_img = render_carved_char(num_char, 20, CHARCOAL, INK, W, 19, threshold=74, widen=1.10)
+    wan_img = render_carved_char("萬", 24, RED, RED_DARK, W, 24, threshold=86, widen=1.08)
     im.alpha_composite(num_img, (0, 2))
     im.alpha_composite(wan_img, (0, 22))
     return im
@@ -191,9 +215,8 @@ def draw_wan(num_char: str):
 
 def draw_honor(ch: str, color, dark_color):
     im = new_tile()
-    # Slightly higher threshold for 發 so its internal strokes stay crisp while staying thick & plump!
     thresh = 84 if ch == "發" else 76
-    glyph = render_plump_char(ch, 29, color, dark_color, W, H, threshold=thresh, widen=1.08)
+    glyph = render_carved_char(ch, 30, color, dark_color, W, H, threshold=thresh, widen=1.08)
     im.alpha_composite(glyph, (0, 0))
     return im
 
@@ -229,7 +252,7 @@ def draw_bamboo_stick(im: Image.Image, ox: int, oy: int, is_red: bool = False):
 
 
 def draw_pin(im: Image.Image, ox: int, oy: int, main, dark, core_dot=None):
-    """Original 9x9 plump solid antique coin medallion (100% original, NOT a pinwheel!)."""
+    """Original 9x9 plump solid antique coin medallion with 2-tone carved depth."""
     rows = [
         "..MMMMM..",
         ".MMMMMMM.",
@@ -252,7 +275,7 @@ def draw_pin(im: Image.Image, ox: int, oy: int, main, dark, core_dot=None):
 
 
 def draw_tong_1():
-    """一饼 (36x48): 3-Color Antique Edition — Pine-Green scalloped wreath + Ink-Black ring + Cinnabar-Red core (NO 品字!)."""
+    """一饼 (36x48): 3-Color Antique Edition — Pine-Green scalloped wreath + Charcoal/Ink ring + Cinnabar-Red core (NO 品字!)."""
     S = 4
     hi = Image.new("RGBA", (W * S, H * S), CLEAR)
     d = ImageDraw.Draw(hi)
@@ -271,15 +294,17 @@ def draw_tong_1():
         d.ellipse((px - 6, py - 6, px + 6, py + 6), fill=IVORY)
 
     d.ellipse((cx - 35, cy - 35, cx + 35, cy + 35), fill=INK)
+    d.ellipse((cx - 32, cy - 32, cx + 32, cy + 32), fill=CHARCOAL)
     d.ellipse((cx - 26, cy - 26, cx + 26, cy + 26), fill=IVORY)
-    d.ellipse((cx - 21, cy - 21, cx + 21, cy + 21), fill=RED)
+    d.ellipse((cx - 21, cy - 21, cx + 21, cy + 21), fill=RED_DARK)
+    d.ellipse((cx - 19, cy - 21, cx + 19, cy + 17), fill=RED)
     d.ellipse((cx - 7, cy - 7, cx + 7, cy + 7), fill=IVORY)
 
     return hi.resize((W, H), Image.Resampling.NEAREST)
 
 
 def draw_tiao_1():
-    """一条 / 幺鸡 (36x48): 3-Color Antique Edition — Pine-Green bamboo + Ink-Black/Green sparrow + Cinnabar-Red crest & tail!"""
+    """一条 / 幺鸡 (36x48): 3-Color Antique Edition — Pine-Green bamboo + Charcoal/Ink sparrow + Cinnabar-Red crest & tail!"""
     S = 4
     hi = Image.new("RGBA", (W * S, H * S), CLEAR)
     d = ImageDraw.Draw(hi)
@@ -304,7 +329,7 @@ def draw_tiao_1():
     d.line([(84, 94), (104, 98)], fill=GREEN_BRIGHT, width=4)
 
     d.ellipse((42, 66, 88, 116), fill=INK)
-    d.ellipse((46, 70, 84, 112), fill=SLATE)
+    d.ellipse((46, 70, 84, 112), fill=CHARCOAL)
     for sx in (54, 62, 70, 77):
         d.line([(sx, 76), (sx + 2, 104)], fill=IVORY, width=4)
     d.line([(54, 112), (48, 122)], fill=INK, width=6)
@@ -321,27 +346,27 @@ def draw_tiao_1():
 
 
 def draw_bai():
-    """白板 (36x48): Crisp Ink-Black double rounded frame + 45° beveled inner corners!"""
+    """白板 (36x48): 2-tone carved Charcoal + Ink double rounded frame + 45° beveled inner corners!"""
     im = new_tile()
     d = ImageDraw.Draw(im)
 
-    d.rectangle((7, 5, 28, 6), fill=INK)
+    d.rectangle((7, 5, 28, 6), fill=CHARCOAL)
     d.rectangle((7, 41, 28, 42), fill=INK)
-    d.rectangle((5, 7, 6, 40), fill=INK)
+    d.rectangle((5, 7, 6, 40), fill=CHARCOAL)
     d.rectangle((29, 7, 30, 40), fill=INK)
-    d.rectangle((6, 6, 7, 7), fill=INK)
-    d.rectangle((28, 6, 29, 7), fill=INK)
+    d.rectangle((6, 6, 7, 7), fill=CHARCOAL)
+    d.rectangle((28, 6, 29, 7), fill=CHARCOAL)
     d.rectangle((6, 40, 7, 41), fill=INK)
     d.rectangle((28, 40, 29, 41), fill=INK)
 
-    d.rectangle((9, 9, 26, 9), fill=INK)
+    d.rectangle((9, 9, 26, 9), fill=CHARCOAL)
     d.rectangle((9, 38, 26, 38), fill=INK)
-    d.rectangle((9, 9, 9, 38), fill=INK)
+    d.rectangle((9, 9, 9, 38), fill=CHARCOAL)
     d.rectangle((26, 9, 26, 38), fill=INK)
 
     for k in range(4):
-        im.putpixel((13 - k, 10 + k), INK)
-        im.putpixel((22 + k, 10 + k), INK)
+        im.putpixel((13 - k, 10 + k), CHARCOAL)
+        im.putpixel((22 + k, 10 + k), CHARCOAL)
         im.putpixel((10 + k, 34 + k), INK)
         im.putpixel((25 - k, 34 + k), INK)
 
@@ -349,7 +374,6 @@ def draw_bai():
 
 
 def build_all():
-    # 0. Generate 4 custom 3D Jade-Topped Mahjong Tile Frames
     frames = {}
     for rarity in ("common", "uncommon", "rare", "epic"):
         fr = generate_3d_mahjong_frame(rarity)
@@ -405,28 +429,28 @@ def build_all():
         draw_bamboo_stick(im, 24, oy, is_red=False)
     tiles["mj_tiao_9"] = im
 
-    # 3. Tong (6) — Original Solid Antique Coin Pins
+    # 3. Tong (6) — Original Solid Antique Coin Pins with 2-tone carved depth
     tiles["mj_tong_1"] = draw_tong_1()
 
     im = new_tile()
-    draw_pin(im, 3, 5, INK, INK)
+    draw_pin(im, 3, 5, CHARCOAL, INK)
     draw_pin(im, 13, 19, RED, RED_DARK)
-    draw_pin(im, 23, 33, INK, INK)
+    draw_pin(im, 23, 33, CHARCOAL, INK)
     tiles["mj_tong_3"] = im
 
     im = new_tile()
-    draw_pin(im, 6, 9, INK, INK)
-    draw_pin(im, 21, 9, INK, INK)
-    draw_pin(im, 6, 30, INK, INK)
-    draw_pin(im, 21, 30, INK, INK)
+    draw_pin(im, 6, 9, CHARCOAL, INK)
+    draw_pin(im, 21, 9, CHARCOAL, INK)
+    draw_pin(im, 6, 30, CHARCOAL, INK)
+    draw_pin(im, 21, 30, CHARCOAL, INK)
     tiles["mj_tong_4"] = im
 
     im = new_tile()
-    draw_pin(im, 4, 6, INK, INK)
-    draw_pin(im, 23, 6, INK, INK)
+    draw_pin(im, 4, 6, CHARCOAL, INK)
+    draw_pin(im, 23, 6, CHARCOAL, INK)
     draw_pin(im, 13, 19, RED, RED_DARK)
-    draw_pin(im, 4, 32, INK, INK)
-    draw_pin(im, 23, 32, INK, INK)
+    draw_pin(im, 4, 32, CHARCOAL, INK)
+    draw_pin(im, 23, 32, CHARCOAL, INK)
     tiles["mj_tong_5"] = im
 
     im = new_tile()
@@ -441,16 +465,16 @@ def build_all():
 
     im = new_tile()
     for ox in (3, 13, 23):
-        draw_pin(im, ox, 6, INK, INK)
+        draw_pin(im, ox, 6, CHARCOAL, INK)
         draw_pin(im, ox, 19, RED, RED_DARK)
-        draw_pin(im, ox, 32, INK, INK)
+        draw_pin(im, ox, 32, CHARCOAL, INK)
     tiles["mj_tong_9"] = im
 
-    # 4. Honors (7)
-    tiles["mj_east"] = draw_honor("東", INK, INK)
-    tiles["mj_south"] = draw_honor("南", INK, INK)
-    tiles["mj_west"] = draw_honor("西", INK, INK)
-    tiles["mj_north"] = draw_honor("北", INK, INK)
+    # 4. Honors (7) — ALL with lush 2-tone carved relief (matching 中 & 發!)
+    tiles["mj_east"] = draw_honor("東", CHARCOAL, INK)
+    tiles["mj_south"] = draw_honor("南", CHARCOAL, INK)
+    tiles["mj_west"] = draw_honor("西", CHARCOAL, INK)
+    tiles["mj_north"] = draw_honor("北", CHARCOAL, INK)
     tiles["mj_zhong"] = draw_honor("中", RED, RED_DARK)
     tiles["mj_fa"] = draw_honor("發", GREEN, GREEN_DARK)
     tiles["mj_bai"] = draw_bai()
@@ -458,7 +482,6 @@ def build_all():
     for k, img in tiles.items():
         img.save(os.path.join(OUT_DIR, f"{k}.png"))
 
-    # Generate 4x preview sheet composited onto the NEW 3D Jade-Topped Mahjong Tile Frames!
     rarity_lookup = {
         "mj_wan_1": "rare", "mj_wan_9": "rare",
         "mj_tiao_1": "rare", "mj_tiao_9": "rare",
@@ -484,12 +507,11 @@ def build_all():
         r, c = divmod(idx, cols)
         rar = rarity_lookup.get(k, "common")
         fr = frames[rar].copy()
-        # Composite artwork centered vertically on the ivory face (y=10..57 -> 6, 10)
         fr.alpha_composite(tiles[k], (6, 10))
         sheet.alpha_composite(fr, (pad + c * (FW + pad), pad + r * (FH + pad)))
 
     sheet.resize((sheet.width * 4, sheet.height * 4), Image.Resampling.NEAREST).save(PREVIEW_PATH)
-    print(f"Generated 4 3D Mahjong frames + {len(tiles)} plump tiles -> {PREVIEW_PATH}")
+    print(f"Generated 4 corner-badged 3D Mahjong frames + {len(tiles)} 2-tone carved tiles -> {PREVIEW_PATH}")
 
 
 if __name__ == "__main__":
