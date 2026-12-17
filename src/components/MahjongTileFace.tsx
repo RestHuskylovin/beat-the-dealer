@@ -1,168 +1,343 @@
 import React from 'react';
-import { CardDef, MahjongSuit } from '../types';
+import { CardDef } from '../types';
 
 interface MahjongTileFaceProps {
   def: CardDef;
   size?: 'sm' | 'md' | 'lg';
 }
 
-const MJ_SUIT_COLOR: Record<MahjongSuit, string> = {
-  wan: '#dc2626',
-  tiao: '#15803d',
-  tong: '#0284c7',
-  zi: '#4c1d95',
-};
+/** Single crisp pixel circle (筒子) with clear separation and classic ring + inner flower pip */
+const PixelPin: React.FC<{ cx: number; cy: number; r?: number; ring: string; core: string }> = ({
+  cx,
+  cy,
+  r = 3.2,
+  ring,
+  core,
+}) => (
+  <g>
+    <circle cx={cx} cy={cy} r={r} fill={ring} />
+    <circle cx={cx} cy={cy} r={r * 0.56} fill="#fefce8" />
+    <circle cx={cx} cy={cy} r={r * 0.3} fill={core} />
+  </g>
+);
 
-const MJ_SUIT_TAG: Record<MahjongSuit, string> = {
-  wan: '万',
-  tiao: '条',
-  tong: '筒',
-  zi: '字',
-};
+/** Single crisp pixel bamboo stick (条子) with dark outline, green/red shaft, and middle joint */
+const PixelBamboo: React.FC<{
+  x: number;
+  y: number;
+  w?: number;
+  h?: number;
+  color?: string;
+}> = ({ x, y, w = 4, h = 11, color = '#15803d' }) => (
+  <g>
+    <rect x={x} y={y} width={w} height={h} rx="1" fill="#0f172a" />
+    <rect x={x + 0.7} y={y + 0.7} width={w - 1.4} height={h - 1.4} fill={color} />
+    {/* Top, middle, bottom bamboo node highlights */}
+    <rect x={x + 0.7} y={y + 1} width={w - 1.4} height={1.2} fill="#dcfce7" opacity="0.7" />
+    <rect x={x + 0.5} y={y + h / 2 - 0.6} width={w - 1} height={1.3} fill="#fefce8" />
+    <rect x={x + 0.7} y={y + h - 2.2} width={w - 1.4} height={1.2} fill="#dcfce7" opacity="0.6" />
+  </g>
+);
 
-/** Crisp pixel-art Mahjong centerpiece icon for Wan / Tiao / Tong / Zi & Mythic/Gold specials */
-const MahjongPixelMotif: React.FC<{ def: CardDef }> = ({ def }) => {
-  const mjSuit = def.mjSuit ?? 'zi';
-  const color = MJ_SUIT_COLOR[mjSuit];
+/**
+ * Authentic Chinese Mahjong Tile Artwork — strictly centered, ZERO corner clutter!
+ */
+const MahjongArtwork: React.FC<{ def: CardDef }> = ({ def }) => {
+  switch (def.id) {
+    // ==================== 万子 (Top black numeral + Bottom crimson 繁體「萬」) ====================
+    case 'mj_wan_1':
+      return (
+        <div className="mj-wan-stack">
+          <span className="mj-wan-num">一</span>
+          <span className="mj-wan-char">萬</span>
+        </div>
+      );
+    case 'mj_wan_5':
+      return (
+        <div className="mj-wan-stack">
+          <span className="mj-wan-num">五</span>
+          <span className="mj-wan-char">萬</span>
+        </div>
+      );
+    case 'mj_wan_9':
+      return (
+        <div className="mj-wan-stack">
+          <span className="mj-wan-num">九</span>
+          <span className="mj-wan-char">萬</span>
+        </div>
+      );
 
-  // Special Mythic / Gold Mahjong Pixel Emblems
-  if (def.id === 'mj_haidi') {
-    // Crescent moon over jade sea waves (海底捞月)
-    return (
-      <svg viewBox="0 0 16 16" className="mj-pixel-svg" shapeRendering="crispEdges">
-        <rect x="4" y="2" width="6" height="8" fill="#fde047" />
-        <rect x="6" y="3" width="5" height="6" fill="#0f172a" />
-        <rect x="1" y="11" width="14" height="2" fill="#38bdf8" />
-        <rect x="2" y="13" width="12" height="2" fill="#0284c7" />
-        <rect x="4" y="10" width="3" height="1" fill="#e0f2fe" />
-        <rect x="10" y="10" width="3" height="1" fill="#e0f2fe" />
-      </svg>
-    );
-  }
-  if (def.id === 'mj_tianhu') {
-    // Imperial jade-gold crown dragon emblem (天胡雀神)
-    return (
-      <svg viewBox="0 0 16 16" className="mj-pixel-svg" shapeRendering="crispEdges">
-        <rect x="2" y="4" width="2" height="7" fill="#fbbf24" />
-        <rect x="7" y="2" width="2" height="9" fill="#fde047" />
-        <rect x="12" y="4" width="2" height="7" fill="#fbbf24" />
-        <rect x="2" y="9" width="12" height="4" fill="#ef4444" />
-        <rect x="4" y="10" width="8" height="2" fill="#fde047" />
-        <rect x="7" y="10" width="2" height="2" fill="#34d399" />
-      </svg>
-    );
-  }
-  if (def.id === 'mj_guoshi' || def.id === 'mj_thirteen_orphans') {
-    // Four-suit prismatic star crest (国士无双 / 十三幺)
-    return (
-      <svg viewBox="0 0 16 16" className="mj-pixel-svg" shapeRendering="crispEdges">
-        <rect x="6" y="1" width="4" height="4" fill="#ef4444" />
-        <rect x="6" y="11" width="4" height="4" fill="#16a34a" />
-        <rect x="1" y="6" width="4" height="4" fill="#0284c7" />
-        <rect x="11" y="6" width="4" height="4" fill="#a855f7" />
-        <rect x="5" y="5" width="6" height="6" fill="#0f172a" />
-        <rect x="6" y="6" width="4" height="4" fill="#fde047" />
-      </svg>
-    );
-  }
-  if (def.id === 'mj_kong_bloom') {
-    // Crimson lotus blossom bursting from a kong tile (杠上开花)
-    return (
-      <svg viewBox="0 0 16 16" className="mj-pixel-svg" shapeRendering="crispEdges">
-        <rect x="6" y="2" width="4" height="4" fill="#fb7185" />
-        <rect x="2" y="5" width="4" height="4" fill="#f43f5e" />
-        <rect x="10" y="5" width="4" height="4" fill="#f43f5e" />
-        <rect x="4" y="9" width="8" height="3" fill="#e11d48" />
-        <rect x="6" y="5" width="4" height="4" fill="#fde047" />
-        <rect x="7" y="12" width="2" height="3" fill="#16a34a" />
-      </svg>
-    );
-  }
-  if (def.id === 'mj_jade_spirit') {
-    // Cute jade sparrow mascot (雀灵招财)
-    return (
-      <svg viewBox="0 0 16 16" className="mj-pixel-svg" shapeRendering="crispEdges">
-        <rect x="4" y="4" width="8" height="7" fill="#10b981" />
-        <rect x="5" y="3" width="6" height="2" fill="#34d399" />
-        <rect x="3" y="7" width="2" height="3" fill="#059669" />
-        <rect x="11" y="6" width="3" height="2" fill="#f59e0b" />
-        <rect x="9" y="5" width="2" height="2" fill="#0f172a" />
-        <rect x="6" y="11" width="1" height="3" fill="#f59e0b" />
-        <rect x="9" y="11" width="1" height="3" fill="#f59e0b" />
-      </svg>
-    );
-  }
+    // ==================== 条子 (Exact authentic stick counts & placement!) ====================
+    case 'mj_tiao_1':
+      // 幺鸡 (1 Sou — classic pixel bird/sparrow)
+      return (
+        <svg viewBox="0 0 24 30" className="mj-tile-svg" shapeRendering="crispEdges">
+          {/* Crest & head */}
+          <rect x="10" y="3" width="4" height="2" fill="#dc2626" />
+          <rect x="9" y="5" width="6" height="4" fill="#15803d" />
+          <rect x="15" y="6" width="3" height="2" fill="#f59e0b" />
+          <rect x="12" y="6" width="1.5" height="1.5" fill="#0f172a" />
+          {/* Neck & round body */}
+          <rect x="8" y="9" width="7" height="7" fill="#16a34a" />
+          <rect x="10" y="10" width="5" height="5" fill="#dc2626" />
+          <rect x="6" y="11" width="3" height="5" fill="#0284c7" />
+          {/* Tail feathers */}
+          <rect x="5" y="16" width="4" height="5" fill="#15803d" />
+          <rect x="10" y="16" width="4" height="6" fill="#0284c7" />
+          <rect x="15" y="16" width="4" height="5" fill="#dc2626" />
+          {/* Legs */}
+          <rect x="9" y="22" width="2" height="4" fill="#d97706" />
+          <rect x="13" y="22" width="2" height="4" fill="#d97706" />
+          <rect x="7" y="25" width="5" height="1.5" fill="#d97706" />
+          <rect x="12" y="25" width="5" height="1.5" fill="#d97706" />
+        </svg>
+      );
 
-  // Standard Mahjong suits: Tong (circles), Tiao (bamboos), Wan/Zi (crisp pixel calligraphy)
-  if (mjSuit === 'tong' && (def.id === 'mj_tong_3' || def.id === 'mj_tong_5' || def.id === 'mj_tong_8' || def.id === 'mj_tong_9')) {
-    const dots: [number, number][] =
-      def.id === 'mj_tong_3'
-        ? [[3, 2], [6, 6], [9, 10]]
-        : def.id === 'mj_tong_5'
-          ? [[2, 2], [10, 2], [6, 6], [2, 10], [10, 10]]
-          : [[2, 2], [6, 2], [10, 2], [2, 6], [10, 6], [2, 10], [6, 10], [10, 10]];
-    return (
-      <svg viewBox="0 0 16 16" className="mj-pixel-svg" shapeRendering="crispEdges">
-        {dots.map(([x, y], i) => (
-          <g key={i}>
-            <rect x={x} y={y} width="4" height="4" fill="#0284c7" />
-            <rect x={x + 1} y={y + 1} width="2" height="2" fill="#fde047" />
-          </g>
-        ))}
-      </svg>
-    );
+    case 'mj_tiao_2':
+      // 二条: 2 vertical sticks stacked top & bottom!
+      return (
+        <svg viewBox="0 0 24 30" className="mj-tile-svg" shapeRendering="crispEdges">
+          <PixelBamboo x={10} y={3} w={4} h={10.5} color="#15803d" />
+          <PixelBamboo x={10} y={16.5} w={4} h={10.5} color="#15803d" />
+        </svg>
+      );
+
+    case 'mj_tiao_5':
+      // 五条: 4 green corners + 1 crimson center stick (authentic 5-Sou!)
+      return (
+        <svg viewBox="0 0 24 30" className="mj-tile-svg" shapeRendering="crispEdges">
+          <PixelBamboo x={3.5} y={3} w={3.6} h={10} color="#15803d" />
+          <PixelBamboo x={16.9} y={3} w={3.6} h={10} color="#15803d" />
+          <PixelBamboo x={10.2} y={10} w={3.6} h={10} color="#dc2626" />
+          <PixelBamboo x={3.5} y={17} w={3.6} h={10} color="#15803d" />
+          <PixelBamboo x={16.9} y={17} w={3.6} h={10} color="#15803d" />
+        </svg>
+      );
+
+    case 'mj_tiao_8':
+      // 八条: 2 clean rows × 4 sticks (8 crisp separated bamboo sticks)
+      return (
+        <svg viewBox="0 0 24 30" className="mj-tile-svg" shapeRendering="crispEdges">
+          <PixelBamboo x={2} y={3.5} w={3.4} h={10} color="#15803d" />
+          <PixelBamboo x={7.5} y={3.5} w={3.4} h={10} color="#15803d" />
+          <PixelBamboo x={13.1} y={3.5} w={3.4} h={10} color="#15803d" />
+          <PixelBamboo x={18.6} y={3.5} w={3.4} h={10} color="#15803d" />
+          <PixelBamboo x={2} y={16.5} w={3.4} h={10} color="#15803d" />
+          <PixelBamboo x={7.5} y={16.5} w={3.4} h={10} color="#15803d" />
+          <PixelBamboo x={13.1} y={16.5} w={3.4} h={10} color="#15803d" />
+          <PixelBamboo x={18.6} y={16.5} w={3.4} h={10} color="#15803d" />
+        </svg>
+      );
+
+    // ==================== 筒子 (Crisp separated coin rings — NEVER touching!) ====================
+    case 'mj_tong_3':
+      // 三筒: Diagonal top-left (blue), center (red), bottom-right (green) with generous spacing!
+      return (
+        <svg viewBox="0 0 26 32" className="mj-tile-svg">
+          <PixelPin cx={6.5} cy={6.5} r={3.4} ring="#0284c7" core="#0284c7" />
+          <PixelPin cx={13} cy={16} r={3.4} ring="#dc2626" core="#dc2626" />
+          <PixelPin cx={19.5} cy={25.5} r={3.4} ring="#15803d" core="#15803d" />
+        </svg>
+      );
+
+    case 'mj_tong_5':
+      // 五筒: 4 corners (blue/green) + 1 crimson center, clearly separated
+      return (
+        <svg viewBox="0 0 26 32" className="mj-tile-svg">
+          <PixelPin cx={6.5} cy={7} r={3.2} ring="#0284c7" core="#0284c7" />
+          <PixelPin cx={19.5} cy={7} r={3.2} ring="#15803d" core="#15803d" />
+          <PixelPin cx={13} cy={16} r={3.2} ring="#dc2626" core="#dc2626" />
+          <PixelPin cx={6.5} cy={25} r={3.2} ring="#15803d" core="#15803d" />
+          <PixelPin cx={19.5} cy={25} r={3.2} ring="#0284c7" core="#0284c7" />
+        </svg>
+      );
+
+    case 'mj_tong_8':
+      // 八筒: 2 clean vertical columns × 4 rings (8 clearly separated blue pins!)
+      return (
+        <svg viewBox="0 0 26 32" className="mj-tile-svg">
+          {[5.2, 12.4, 19.6, 26.8].map((cy, idx) => (
+            <g key={idx}>
+              <PixelPin cx={7.5} cy={cy} r={2.6} ring="#0284c7" core="#0284c7" />
+              <PixelPin cx={18.5} cy={cy} r={2.6} ring="#0284c7" core="#0284c7" />
+            </g>
+          ))}
+        </svg>
+      );
+
+    case 'mj_tong_9':
+      // 九筒: 3×3 grid — top row blue, middle row crimson, bottom row green!
+      return (
+        <svg viewBox="0 0 26 32" className="mj-tile-svg">
+          {[5.5, 13, 20.5].map((cx) => (
+            <g key={cx}>
+              <PixelPin cx={cx} cy={6.5} r={2.7} ring="#0284c7" core="#0284c7" />
+              <PixelPin cx={cx} cy={16} r={2.7} ring="#dc2626" core="#dc2626" />
+              <PixelPin cx={cx} cy={25.5} r={2.7} ring="#15803d" core="#15803d" />
+            </g>
+          ))}
+        </svg>
+      );
+
+    // ==================== 字牌: 风牌 & 三元牌 (Classic authentic tiles!) ====================
+    case 'mj_east':
+      return <span className="mj-honor-char" style={{ color: '#18181b' }}>東</span>;
+    case 'mj_south':
+      return <span className="mj-honor-char" style={{ color: '#18181b' }}>南</span>;
+    case 'mj_west':
+      return <span className="mj-honor-char" style={{ color: '#18181b' }}>西</span>;
+    case 'mj_north':
+      return <span className="mj-honor-char" style={{ color: '#18181b' }}>北</span>;
+    case 'mj_zhong':
+      return <span className="mj-honor-char" style={{ color: '#dc2626' }}>中</span>;
+    case 'mj_fa':
+      return <span className="mj-honor-char" style={{ color: '#15803d' }}>發</span>;
+    case 'mj_bai':
+      // 白板: Iconic hollow blue double-lined rectangular frame (NOT the character 白!)
+      return (
+        <svg viewBox="0 0 24 30" className="mj-tile-svg" shapeRendering="crispEdges">
+          <rect x="4" y="4" width="16" height="22" fill="none" stroke="#1d4ed8" strokeWidth="2.4" />
+          <rect x="7" y="7" width="10" height="16" fill="none" stroke="#3b82f6" strokeWidth="1.2" />
+          {/* Decorative corner notches */}
+          <rect x="4" y="4" width="3" height="3" fill="#1d4ed8" />
+          <rect x="17" y="4" width="3" height="3" fill="#1d4ed8" />
+          <rect x="4" y="23" width="3" height="3" fill="#1d4ed8" />
+          <rect x="17" y="23" width="3" height="3" fill="#1d4ed8" />
+        </svg>
+      );
+
+    // ==================== 特殊麻将动作 / 牌型牌 (Clean centered seal / pixel emblem) ====================
+    case 'mj_chi_link':
+      return <span className="mj-seal-char" style={{ color: '#dc2626', borderColor: '#dc2626' }}>吃</span>;
+    case 'mj_peng_frame':
+      return <span className="mj-seal-char" style={{ color: '#0284c7', borderColor: '#0284c7' }}>碰</span>;
+    case 'mj_angang':
+      return (
+        <div className="mj-vert-seal" style={{ color: '#312e81', borderColor: '#4338ca' }}>
+          <span>暗</span>
+          <span>槓</span>
+        </div>
+      );
+    case 'mj_minggang':
+      return (
+        <div className="mj-vert-seal" style={{ color: '#0369a1', borderColor: '#0284c7' }}>
+          <span>明</span>
+          <span>槓</span>
+        </div>
+      );
+    case 'mj_tingpai':
+      // 立直棒 (Riichi stick with red center dot)
+      return (
+        <svg viewBox="0 0 24 30" className="mj-tile-svg" shapeRendering="crispEdges">
+          <rect x="9" y="2" width="6" height="26" fill="#0f172a" />
+          <rect x="10" y="3" width="4" height="24" fill="#ffffff" />
+          <rect x="10.5" y="13.5" width="3" height="3" fill="#dc2626" />
+          <rect x="11" y="6" width="2" height="1" fill="#94a3b8" />
+          <rect x="11" y="23" width="2" height="1" fill="#94a3b8" />
+        </svg>
+      );
+    case 'mj_qingyise':
+      return (
+        <div className="mj-vert-seal" style={{ color: '#15803d', borderColor: '#16a34a' }}>
+          <span>清</span>
+          <span>一</span>
+        </div>
+      );
+
+    // ==================== 4 金卡 (Legendary Mahjong Emblems) ====================
+    case 'mj_kong_bloom':
+      return (
+        <svg viewBox="0 0 24 30" className="mj-tile-svg" shapeRendering="crispEdges">
+          <rect x="9" y="4" width="6" height="6" fill="#e11d48" />
+          <rect x="4" y="9" width="6" height="6" fill="#f43f5e" />
+          <rect x="14" y="9" width="6" height="6" fill="#f43f5e" />
+          <rect x="7" y="14" width="10" height="5" fill="#be123c" />
+          <rect x="9" y="9" width="6" height="6" fill="#fde047" />
+          <rect x="11" y="19" width="2" height="7" fill="#15803d" />
+          <rect x="8" y="22" width="3" height="2" fill="#16a34a" />
+          <rect x="13" y="21" width="3" height="2" fill="#16a34a" />
+        </svg>
+      );
+    case 'mj_big_three':
+      return (
+        <div className="mj-three-dragons">
+          <span style={{ color: '#dc2626' }}>中</span>
+          <span style={{ color: '#15803d' }}>發</span>
+          <span className="mj-mini-bai" />
+        </div>
+      );
+    case 'mj_lingshang':
+      return (
+        <svg viewBox="0 0 24 30" className="mj-tile-svg" shapeRendering="crispEdges">
+          {/* Glowing golden wall tile on top of mahjong stack */}
+          <rect x="6" y="4" width="12" height="9" fill="#0f172a" />
+          <rect x="7" y="5" width="10" height="7" fill="#fde047" />
+          <rect x="10" y="7" width="4" height="3" fill="#dc2626" />
+          {/* Lower tile wall */}
+          <rect x="3" y="15" width="18" height="5" fill="#0f172a" />
+          <rect x="4" y="16" width="16" height="3" fill="#10b981" />
+          <rect x="3" y="21" width="18" height="5" fill="#0f172a" />
+          <rect x="4" y="22" width="16" height="3" fill="#059669" />
+        </svg>
+      );
+    case 'mj_jade_spirit':
+      return (
+        <svg viewBox="0 0 24 30" className="mj-tile-svg" shapeRendering="crispEdges">
+          <rect x="7" y="6" width="10" height="11" fill="#0f172a" />
+          <rect x="8" y="7" width="8" height="9" fill="#10b981" />
+          <rect x="9" y="5" width="6" height="3" fill="#34d399" />
+          <rect x="16" y="10" width="4" height="3" fill="#f59e0b" />
+          <rect x="13" y="9" width="2" height="2" fill="#0f172a" />
+          <rect x="5" y="12" width="3" height="5" fill="#059669" />
+          <rect x="9" y="17" width="2" height="6" fill="#d97706" />
+          <rect x="13" y="17" width="2" height="6" fill="#d97706" />
+          <rect x="7" y="23" width="10" height="2" fill="#f59e0b" />
+        </svg>
+      );
+
+    // ==================== 4 彩卡 (Mythic Mahjong Emblems) ====================
+    case 'mj_haidi':
+      return (
+        <svg viewBox="0 0 24 30" className="mj-tile-svg" shapeRendering="crispEdges">
+          <rect x="6" y="4" width="9" height="12" fill="#fde047" />
+          <rect x="10" y="5" width="7" height="10" fill="#134e4a" />
+          <rect x="2" y="18" width="20" height="3" fill="#38bdf8" />
+          <rect x="4" y="22" width="16" height="3" fill="#0284c7" />
+          <rect x="6" y="17" width="5" height="1.5" fill="#e0f2fe" />
+          <rect x="14" y="17" width="4" height="1.5" fill="#e0f2fe" />
+        </svg>
+      );
+    case 'mj_thirteen_orphans':
+      return (
+        <div className="mj-vert-seal mythic" style={{ color: '#fde047', borderColor: '#f472b6' }}>
+          <span>十</span>
+          <span>三</span>
+        </div>
+      );
+    case 'mj_guoshi':
+      return (
+        <div className="mj-vert-seal mythic" style={{ color: '#67e8f9', borderColor: '#34d399' }}>
+          <span>國</span>
+          <span>士</span>
+        </div>
+      );
+    case 'mj_tianhu':
+      return (
+        <div className="mj-vert-seal mythic" style={{ color: '#fef08a', borderColor: '#fbbf24' }}>
+          <span>天</span>
+          <span>胡</span>
+        </div>
+      );
+
+    default:
+      return <span className="mj-honor-char" style={{ color: '#18181b' }}>{def.symbol}</span>;
   }
-
-  if (mjSuit === 'tiao' && (def.id === 'mj_tiao_1' || def.id === 'mj_tiao_2' || def.id === 'mj_tiao_5' || def.id === 'mj_tiao_8')) {
-    const sticks = def.id === 'mj_tiao_1' ? [7] : def.id === 'mj_tiao_2' ? [5, 9] : [3, 7, 11];
-    return (
-      <svg viewBox="0 0 16 16" className="mj-pixel-svg" shapeRendering="crispEdges">
-        {sticks.map((x, i) => (
-          <g key={i}>
-            <rect x={x} y="2" width="2" height="12" fill="#15803d" />
-            <rect x={x} y="7" width="2" height="2" fill="#fefce8" />
-          </g>
-        ))}
-        {def.id === 'mj_tiao_1' && (
-          <>
-            <rect x="4" y="4" width="8" height="4" fill="#dc2626" />
-            <rect x="6" y="3" width="4" height="2" fill="#f59e0b" />
-          </>
-        )}
-      </svg>
-    );
-  }
-
-  // Crisp Chinese Mahjong tile glyph for Wan / Zi / Specials
-  const glyphColor =
-    def.id === 'mj_zhong'
-      ? '#dc2626'
-      : def.id === 'mj_fa'
-        ? '#15803d'
-        : def.id === 'mj_bai'
-          ? '#0284c7'
-          : def.rarity === 'mythic'
-            ? '#fef08a'
-            : def.rarity === 'legendary'
-              ? '#7c2d12'
-              : color;
-
-  return (
-    <span
-      className={`mj-center-glyph ${def.symbol.length >= 2 ? 'compact' : ''}`}
-      style={{ color: glyphColor }}
-    >
-      {def.symbol}
-    </span>
-  );
 };
 
 /**
- * Pure tactile pixel Mahjong tile face (ivory tile body + top-left suit tag + crisp centerpiece motif).
+ * Pure authentic Chinese Mahjong tile face — ivory tile body, ZERO corner text, centered artwork only!
  */
 export const MahjongTileFace: React.FC<MahjongTileFaceProps> = ({ def, size = 'md' }) => {
-  const mjSuit = def.mjSuit ?? 'zi';
-  const suitColor = MJ_SUIT_COLOR[mjSuit];
   const isMythic = def.rarity === 'mythic';
   const isGold = def.rarity === 'legendary';
 
@@ -173,21 +348,7 @@ export const MahjongTileFace: React.FC<MahjongTileFaceProps> = ({ def, size = 'm
       }`}
     >
       <div className="mj-tile-inner">
-        <span
-          className="mj-corner-suit"
-          style={{ color: isMythic ? '#fde047' : suitColor }}
-        >
-          {MJ_SUIT_TAG[mjSuit]}
-        </span>
-        <div className="mj-center-stage">
-          <MahjongPixelMotif def={def} />
-        </div>
-        <span
-          className="mj-bottom-label"
-          style={{ color: isMythic ? '#e0f2fe' : isGold ? '#78350f' : suitColor }}
-        >
-          {def.symbol}
-        </span>
+        <MahjongArtwork def={def} />
       </div>
     </div>
   );

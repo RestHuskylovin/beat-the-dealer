@@ -7349,7 +7349,7 @@ body {
     0 0 14px rgba(52, 211, 153, 0.52) !important;
 }
 
-/* Tactile Ivory Pixel Mahjong Tile Face */
+/* Tactile Ivory Pixel Mahjong Tile Face (Authentic centered artwork, ZERO corner text!) */
 .mj-tile-face {
   padding: 5px;
   display: flex;
@@ -7361,15 +7361,15 @@ body {
   width: 100%;
   height: 100%;
   border-radius: 4px;
-  background: linear-gradient(180deg, #fffef5 0%, #f5f0dc 100%);
+  background: linear-gradient(180deg, #fffef7 0%, #f4efe0 100%);
   border: 1.5px solid #10b981;
   box-shadow: inset 0 -2px 0 rgba(16, 185, 129, 0.35);
   position: relative;
   display: flex;
-  flex-direction: column;
   align-items: center;
   justify-content: center;
   overflow: hidden;
+  padding: 3px;
 }
 
 .mj-tile-face.mj-gold .mj-tile-inner {
@@ -7384,61 +7384,120 @@ body {
   box-shadow: inset 0 0 12px rgba(52, 211, 153, 0.45);
 }
 
-.mj-corner-suit {
-  position: absolute;
-  top: 2px;
-  left: 4px;
-  font-size: 9px;
-  font-weight: 900;
-  line-height: 1;
-}
-
-.mj-center-stage {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex: 1;
-  width: 100%;
-}
-
-.mj-pixel-svg {
-  width: 30px;
-  height: 30px;
-  image-rendering: pixelated;
+.mj-tile-svg {
+  width: 86%;
+  height: 86%;
   display: block;
 }
 
-.poker-face-lg .mj-pixel-svg {
-  width: 42px;
-  height: 42px;
+/* Standard Wan Tile: Top black Chinese numeral + Bottom crimson Traditional 萬 */
+.mj-wan-stack {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+  gap: 2px;
 }
 
-.mj-center-glyph {
-  font-size: 20px;
+.mj-wan-num {
+  font-size: 21px;
+  font-weight: 900;
+  color: #18181b;
+  line-height: 0.95;
+}
+
+.mj-wan-char {
+  font-size: 23px;
+  font-weight: 900;
+  color: #dc2626;
+  line-height: 0.95;
+}
+
+.poker-face-lg .mj-wan-num {
+  font-size: 28px;
+}
+
+.poker-face-lg .mj-wan-char {
+  font-size: 31px;
+}
+
+/* Standard Honor Tiles (東 南 西 北 中 發) */
+.mj-honor-char {
+  font-size: 32px;
   font-weight: 900;
   line-height: 1;
-  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.4);
 }
 
-.mj-center-glyph.compact {
-  font-size: 13px;
-  letter-spacing: -0.5px;
+.poker-face-lg .mj-honor-char {
+  font-size: 44px;
 }
 
-.poker-face-lg .mj-center-glyph {
-  font-size: 26px;
+/* Centered Action / Special Seal Tiles (吃 / 碰 / 暗槓 / 明槓 / 天胡 / 國士) */
+.mj-seal-char {
+  font-size: 24px;
+  font-weight: 900;
+  line-height: 1;
+  padding: 4px 5px;
+  border: 2px solid currentColor;
+  border-radius: 3px;
 }
 
-.poker-face-lg .mj-center-glyph.compact {
+.poker-face-lg .mj-seal-char {
+  font-size: 34px;
+  padding: 5px 7px;
+}
+
+.mj-vert-seal {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  padding: 3px 6px;
+  border: 2px solid currentColor;
+  border-radius: 3px;
   font-size: 17px;
+  font-weight: 900;
+  line-height: 1.05;
 }
 
-.mj-bottom-label {
-  position: absolute;
-  bottom: 2px;
-  right: 4px;
-  font-size: 8px;
+.mj-vert-seal.mythic {
+  background: rgba(15, 23, 42, 0.55);
+  box-shadow: 0 0 10px rgba(253, 224, 71, 0.35);
+}
+
+.poker-face-lg .mj-vert-seal {
+  font-size: 23px;
+  padding: 4px 8px;
+}
+
+/* Big Three Dragons (大三元: 中 發 白框) */
+.mj-three-dragons {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  font-size: 16px;
   font-weight: 900;
   line-height: 1;
-  opacity: 0.85;
+}
+
+.mj-mini-bai {
+  width: 14px;
+  height: 11px;
+  border: 2px solid #1d4ed8;
+  background: #fefce8;
+  display: inline-block;
+}
+
+.poker-face-lg .mj-three-dragons {
+  font-size: 21px;
+  gap: 3px;
+}
+
+.poker-face-lg .mj-mini-bai {
+  width: 18px;
+  height: 14px;
 }
