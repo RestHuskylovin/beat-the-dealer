@@ -391,27 +391,39 @@ def draw_bai():
 
 
 def draw_tiao_8():
-    """八条 (36x48): Classic traditional M-shaped green bamboo 8-Sou!"""
+    """
+    八条 (36x48): Authentic traditional M-top + W-bottom green bamboo 8-Sou
+    (2 outer vertical columns of 2 sticks each + inner ^ and v diagonal bamboo sticks framing a crisp center diamond!).
+    """
     im = new_tile()
-    # Top 3 vertical sticks + bottom 3 vertical sticks (compact 5x11 sticks) + 2 inner slanted V sticks
-    # Cleanest crisp 36x48 layout: top row 3 sticks (y=2), bottom row 3 sticks (y=33),
-    # middle left/right angled green bamboo bars forming the iconic inverted-W / M bridge!
-    draw_bamboo_stick(im, 4, 2, is_red=False)
-    draw_bamboo_stick(im, 14, 2, is_red=False)
-    draw_bamboo_stick(im, 24, 2, is_red=False)
-    draw_bamboo_stick(im, 4, 33, is_red=False)
-    draw_bamboo_stick(im, 14, 33, is_red=False)
-    draw_bamboo_stick(im, 24, 33, is_red=False)
-    # 2 iconic diagonal green bamboo bars in the middle (forming the traditional 8-Sou W/M!)
+    # 4 outer vertical sticks: left column (x=5) & right column (x=24), top (y=7..21) & bottom (y=26..40)
+    draw_bamboo_stick(im, 5, 8, is_red=False)
+    draw_bamboo_stick(im, 24, 8, is_red=False)
+    draw_bamboo_stick(im, 5, 26, is_red=False)
+    draw_bamboo_stick(im, 24, 26, is_red=False)
+
+    # 4 inner diagonal bamboo sticks forming top '^' and bottom 'v' (leaving a crisp ivory diamond in the center!)
     d = ImageDraw.Draw(im)
-    # Left slant: top-left (7,16) -> center-bottom (17,31)
-    d.line([(8, 16), (17, 30)], fill=GREEN_DARK, width=5)
-    d.line([(8, 16), (17, 30)], fill=GREEN, width=3)
-    d.line([(9, 18), (16, 28)], fill=WHITE, width=1)
-    # Right slant: top-right (27,16) -> center-bottom (18,31)
-    d.line([(27, 16), (18, 30)], fill=GREEN_DARK, width=5)
-    d.line([(27, 16), (18, 30)], fill=GREEN, width=3)
-    d.line([(26, 18), (19, 28)], fill=WHITE, width=1)
+    # Top-left diagonal: (11, 20) -> (17, 11)
+    d.line([(11, 20), (17, 11)], fill=GREEN_DARK, width=5)
+    d.line([(11, 20), (17, 11)], fill=GREEN, width=3)
+    d.line([(12, 18), (16, 13)], fill=WHITE, width=1)
+    # Top-right diagonal: (24, 20) -> (18, 11)
+    d.line([(24, 20), (18, 11)], fill=GREEN_DARK, width=5)
+    d.line([(24, 20), (18, 11)], fill=GREEN, width=3)
+    d.line([(23, 18), (19, 13)], fill=WHITE, width=1)
+
+    # Bottom-left diagonal: (11, 27) -> (17, 36)
+    d.line([(11, 27), (17, 36)], fill=GREEN_DARK, width=5)
+    d.line([(11, 27), (17, 36)], fill=GREEN, width=3)
+    d.line([(12, 29), (16, 34)], fill=WHITE, width=1)
+    # Bottom-right diagonal: (24, 27) -> (18, 36)
+    d.line([(24, 27), (18, 36)], fill=GREEN_DARK, width=5)
+    d.line([(24, 27), (18, 36)], fill=GREEN, width=3)
+    d.line([(23, 29), (19, 34)], fill=WHITE, width=1)
+
+    # Crisp 1px horizontal equator gap across the middle (y=23) so top M and bottom W read cleanly
+    d.line([(5, 23), (30, 23)], fill=CLEAR, width=2)
     return im
 
 
