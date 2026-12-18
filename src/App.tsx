@@ -31,6 +31,8 @@ import {
   evaluateMahjongMelds,
   evaluateVenueSynergy,
   getEffectiveBoardForWager,
+  MAHJONG_SYNERGY_TIERS,
+  POKER_SYNERGY_TIERS,
   rollCardFromPack,
 } from './engine/gameLogic';
 import { FloatingText, OwnedCard, PackTier, PulledResult, Rarity, StickerId, VenueKey, WagerId } from './types';
@@ -38,7 +40,7 @@ import { formatNumber, RARITY_META, SUIT_META } from './utils/format';
 import { soundFX } from './utils/sound';
 
 const SAVE_KEY = 'beat_the_dealer_onepunch_v2';
-const APP_VERSION = 'v0.22.12';
+const APP_VERSION = 'v0.23.0';
 
 function getCardFrameUrl(def: { rarity: Rarity; venue?: VenueKey }): string {
   if (
@@ -2111,10 +2113,39 @@ export default function App() {
 
           {/* Active Poker Synergy */}
           <div className={`synergy-bar hud-synergy ${synergyLit ? 'synergy-lit' : ''}`}>
-            <span className="synergy-badge">
-              ♠ {synergy.name} (×{synergy.multiplier})
-            </span>
+            <div className="synergy-head-row">
+              <span className="synergy-badge">
+                {activeVenue === 'mahjong' ? '役' : '♠'} {synergy.name} (×{synergy.multiplier})
+              </span>
+              <span className="synergy-guide-hint">速查</span>
+            </div>
             <div style={{ fontSize: 11.5, color: '#cbd5e1', marginTop: 4 }}>{synergy.desc}</div>
+            <div className="synergy-hover-guide">
+              <div className="synergy-guide-title">
+                {activeVenue === 'mahjong' ? '东方雀神馆 · 役种倍率表' : '街头扑克局 · 牌型倍率表'}
+              </div>
+              <div className="synergy-guide-sub">出拳结算最终乘区（从高到低取最高 1 档）</div>
+              <div className="synergy-guide-list">
+                {(activeVenue === 'mahjong' ? MAHJONG_SYNERGY_TIERS : POKER_SYNERGY_TIERS).map((tier) => {
+                  const isActive = synergy.name === tier.name;
+                  return (
+                    <div
+                      key={tier.name}
+                      className={`synergy-guide-row ${isActive ? 'active' : ''}`}
+                    >
+                      <div className="synergy-guide-row-main">
+                        <span className="synergy-guide-name">
+                          {tier.name}
+                          {isActive && <span className="synergy-guide-active-pill">当前</span>}
+                        </span>
+                        <span className="synergy-guide-mult">×{tier.multiplier.toFixed(1)}</span>
+                      </div>
+                      <div className="synergy-guide-cond">{tier.condition}</div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
           </div>
 
           {/* Roguelike Punch Counter & Big Punch Action */}

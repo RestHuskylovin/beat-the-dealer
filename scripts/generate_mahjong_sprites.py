@@ -390,6 +390,54 @@ def draw_bai():
     return im
 
 
+def draw_tiao_8():
+    """八条 (36x48): Classic traditional M-shaped green bamboo 8-Sou!"""
+    im = new_tile()
+    # Top 3 vertical sticks + bottom 3 vertical sticks (compact 5x11 sticks) + 2 inner slanted V sticks
+    # Cleanest crisp 36x48 layout: top row 3 sticks (y=2), bottom row 3 sticks (y=33),
+    # middle left/right angled green bamboo bars forming the iconic inverted-W / M bridge!
+    draw_bamboo_stick(im, 4, 2, is_red=False)
+    draw_bamboo_stick(im, 14, 2, is_red=False)
+    draw_bamboo_stick(im, 24, 2, is_red=False)
+    draw_bamboo_stick(im, 4, 33, is_red=False)
+    draw_bamboo_stick(im, 14, 33, is_red=False)
+    draw_bamboo_stick(im, 24, 33, is_red=False)
+    # 2 iconic diagonal green bamboo bars in the middle (forming the traditional 8-Sou W/M!)
+    d = ImageDraw.Draw(im)
+    # Left slant: top-left (7,16) -> center-bottom (17,31)
+    d.line([(8, 16), (17, 30)], fill=GREEN_DARK, width=5)
+    d.line([(8, 16), (17, 30)], fill=GREEN, width=3)
+    d.line([(9, 18), (16, 28)], fill=WHITE, width=1)
+    # Right slant: top-right (27,16) -> center-bottom (18,31)
+    d.line([(27, 16), (18, 30)], fill=GREEN_DARK, width=5)
+    d.line([(27, 16), (18, 30)], fill=GREEN, width=3)
+    d.line([(26, 18), (19, 28)], fill=WHITE, width=1)
+    return im
+
+
+def draw_pin_sm(im: Image.Image, ox: int, oy: int, main, dark):
+    """Compact 9x9 clean double-ring Pin specifically for 8-Pin (2x4 grid on 36x48)."""
+    rows = [
+        "..MMMMM..",
+        ".MMMMMMM.",
+        "MMIIIIIMM",
+        "MMIMMMIMM",
+        "MMIMMMIMM",
+        "MMIMMMIMM",
+        "DDIIIIIDD",
+        ".DDDDDDD.",
+        "..DDDDD..",
+    ]
+    cmap = {"M": main, "D": dark, "I": IVORY}
+    px = im.load()
+    for ry, row in enumerate(rows):
+        for rx, ch in enumerate(row):
+            if ch in cmap:
+                tx, ty = ox + rx, oy + ry
+                if 0 <= tx < W and 0 <= ty < H:
+                    px[tx, ty] = cmap[ch]
+
+
 def build_all():
     frames = {}
     for rarity in ("common", "uncommon", "rare", "epic"):
@@ -399,24 +447,33 @@ def build_all():
 
     tiles = {}
 
-    # 1. Wan (6)
+    # 1. Wan (9 — Full 1~9 万!)
     for k, ch in [
         ("mj_wan_1", "一"),
         ("mj_wan_2", "二"),
+        ("mj_wan_3", "三"),
         ("mj_wan_4", "四"),
         ("mj_wan_5", "五"),
         ("mj_wan_6", "六"),
+        ("mj_wan_7", "七"),
+        ("mj_wan_8", "八"),
         ("mj_wan_9", "九"),
     ]:
         tiles[k] = draw_wan(ch)
 
-    # 2. Tiao (6) — Traditional Fixed Red-Accent Bamboo Rules
+    # 2. Tiao (9 — Full 1~9 条 with Traditional Fixed Red-Accent Rules!)
     tiles["mj_tiao_1"] = draw_tiao_1()
 
     im = new_tile()
     draw_bamboo_stick(im, 14, 7, is_red=False)
     draw_bamboo_stick(im, 14, 28, is_red=False)
     tiles["mj_tiao_2"] = im
+
+    im = new_tile()
+    draw_bamboo_stick(im, 14, 7, is_red=False)
+    draw_bamboo_stick(im, 7, 28, is_red=False)
+    draw_bamboo_stick(im, 21, 28, is_red=False)
+    tiles["mj_tiao_3"] = im
 
     im = new_tile()
     for ox in (8, 21):
@@ -433,11 +490,19 @@ def build_all():
     tiles["mj_tiao_5"] = im
 
     im = new_tile()
+    for oy in (7, 28):
+        for ox in (4, 14, 24):
+            draw_bamboo_stick(im, ox, oy, is_red=False)
+    tiles["mj_tiao_6"] = im
+
+    im = new_tile()
     draw_bamboo_stick(im, 14, 2, is_red=True)
     for ox in (4, 14, 24):
         draw_bamboo_stick(im, ox, 17, is_red=False)
         draw_bamboo_stick(im, ox, 32, is_red=False)
     tiles["mj_tiao_7"] = im
+
+    tiles["mj_tiao_8"] = draw_tiao_8()
 
     im = new_tile()
     for oy in (2, 17, 32):
@@ -446,8 +511,13 @@ def build_all():
         draw_bamboo_stick(im, 24, oy, is_red=False)
     tiles["mj_tiao_9"] = im
 
-    # 3. Tong (6) — Larger 11x11 Clean Double-Ring Pins
+    # 3. Tong (9 — Full 1~9 筒!)
     tiles["mj_tong_1"] = draw_tong_1()
+
+    im = new_tile()
+    draw_pin(im, 13, 6, CHARCOAL, INK)
+    draw_pin(im, 13, 29, GREEN, GREEN_DARK)
+    tiles["mj_tong_2"] = im
 
     im = new_tile()
     draw_pin(im, 2, 4, CHARCOAL, INK)
@@ -471,6 +541,15 @@ def build_all():
     tiles["mj_tong_5"] = im
 
     im = new_tile()
+    draw_pin(im, 5, 4, GREEN, GREEN_DARK)
+    draw_pin(im, 20, 4, GREEN, GREEN_DARK)
+    draw_pin(im, 5, 20, RED, RED_DARK)
+    draw_pin(im, 20, 20, RED, RED_DARK)
+    draw_pin(im, 5, 34, RED, RED_DARK)
+    draw_pin(im, 20, 34, RED, RED_DARK)
+    tiles["mj_tong_6"] = im
+
+    im = new_tile()
     draw_pin(im, 1, 3, GREEN, GREEN_DARK)
     draw_pin(im, 13, 7, GREEN, GREEN_DARK)
     draw_pin(im, 25, 11, GREEN, GREEN_DARK)
@@ -481,13 +560,19 @@ def build_all():
     tiles["mj_tong_7"] = im
 
     im = new_tile()
+    for oy in (3, 14, 25, 36):
+        draw_pin_sm(im, 6, oy, CHARCOAL, INK)
+        draw_pin_sm(im, 21, oy, CHARCOAL, INK)
+    tiles["mj_tong_8"] = im
+
+    im = new_tile()
     for ox in (1, 13, 25):
         draw_pin(im, ox, 4, CHARCOAL, INK)
         draw_pin(im, ox, 18, RED, RED_DARK)
         draw_pin(im, ox, 32, CHARCOAL, INK)
     tiles["mj_tong_9"] = im
 
-    # 4. Honors (7) — ALL with lush 2-tone carved relief (matching 中 & 發!)
+    # 4. Honors (7)
     tiles["mj_east"] = draw_honor("東", CHARCOAL, INK)
     tiles["mj_south"] = draw_honor("南", CHARCOAL, INK)
     tiles["mj_west"] = draw_honor("西", CHARCOAL, INK)
@@ -503,20 +588,20 @@ def build_all():
         "mj_wan_1": "rare", "mj_wan_9": "rare",
         "mj_tiao_1": "rare", "mj_tiao_9": "rare",
         "mj_tong_1": "rare", "mj_tong_9": "rare",
-        "mj_wan_5": "uncommon", "mj_wan_6": "uncommon",
-        "mj_tiao_5": "uncommon", "mj_tiao_7": "uncommon",
-        "mj_tong_5": "uncommon", "mj_tong_7": "uncommon",
+        "mj_wan_5": "uncommon", "mj_wan_6": "uncommon", "mj_wan_7": "uncommon",
+        "mj_tiao_5": "uncommon", "mj_tiao_6": "uncommon", "mj_tiao_7": "uncommon",
+        "mj_tong_5": "uncommon", "mj_tong_6": "uncommon", "mj_tong_7": "uncommon",
         "mj_east": "epic", "mj_south": "epic", "mj_west": "epic", "mj_north": "epic",
         "mj_zhong": "epic", "mj_fa": "epic", "mj_bai": "epic",
     }
 
     order = [
-        "mj_wan_1", "mj_wan_2", "mj_wan_4", "mj_wan_5", "mj_wan_6", "mj_wan_9",
-        "mj_tiao_1", "mj_tiao_2", "mj_tiao_4", "mj_tiao_5", "mj_tiao_7", "mj_tiao_9",
-        "mj_tong_1", "mj_tong_3", "mj_tong_4", "mj_tong_5", "mj_tong_7", "mj_tong_9",
+        "mj_wan_1", "mj_wan_2", "mj_wan_3", "mj_wan_4", "mj_wan_5", "mj_wan_6", "mj_wan_7", "mj_wan_8", "mj_wan_9",
+        "mj_tiao_1", "mj_tiao_2", "mj_tiao_3", "mj_tiao_4", "mj_tiao_5", "mj_tiao_6", "mj_tiao_7", "mj_tiao_8", "mj_tiao_9",
+        "mj_tong_1", "mj_tong_2", "mj_tong_3", "mj_tong_4", "mj_tong_5", "mj_tong_6", "mj_tong_7", "mj_tong_8", "mj_tong_9",
         "mj_east", "mj_south", "mj_west", "mj_north", "mj_zhong", "mj_fa", "mj_bai",
     ]
-    cols = 7
+    cols = 9
     rows_n = math.ceil(len(order) / cols)
     pad = 6
     sheet = Image.new("RGBA", (cols * (FW + pad) + pad, rows_n * (FH + pad) + pad), (21, 71, 58, 255))
@@ -528,7 +613,7 @@ def build_all():
         sheet.alpha_composite(fr, (pad + c * (FW + pad), pad + r * (FH + pad)))
 
     sheet.resize((sheet.width * 4, sheet.height * 4), Image.Resampling.NEAREST).save(PREVIEW_PATH)
-    print(f"Generated 4 corner-badged 3D Mahjong frames + {len(tiles)} 2-tone carved tiles -> {PREVIEW_PATH}")
+    print(f"Generated 4 3D Mahjong frames + full {len(tiles)} traditional tiles -> {PREVIEW_PATH}")
 
 
 if __name__ == "__main__":

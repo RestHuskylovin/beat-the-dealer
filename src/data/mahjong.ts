@@ -1,15 +1,15 @@
 import { BossStage, CardDef, StickerDef, StickerId } from '../types';
 
 /**
- * Stage 2: 东方雀神馆 — 25 Pure Traditional Mahjong Tiles
+ * Stage 2: 东方雀神馆 — Complete 34 Pure Traditional Mahjong Tiles
  * Rarity layout:
- *   Common (6):    二万、四万、二条、四条、三筒、四筒 (普通中张)
- *   Uncommon (6):  五万、六万、五条、七条、五筒、七筒 (进阶中张)
- *   Rare (6):      一万、九万、幺鸡、九条、一筒、九筒 (全套幺九牌!)
- *   Epic (7):      东风、南风、西风、北风、红中、发财、白板 (全套风牌与三元牌!)
+ *   Common (12):   二/三/四/八万、二/三/四/八条、二/三/四/八筒 (基础中张)
+ *   Uncommon (9):  五/六/七万、五/六/七条、五/六/七筒 (进阶中张)
+ *   Rare (6):      一万、九万、幺鸡、九条、一筒、九筒 (全套幺九牌)
+ *   Epic (7):      东风、南风、西风、北风、红中、发财、白板 (全套风牌与三元牌)
  */
 export const STAGE2_CARDS: CardDef[] = [
-  // ---------- COMMON (6): 普通牌 ----------
+  // ---------- COMMON (12): 基础中张 ----------
   {
     id: 'mj_wan_2',
     name: '二万',
@@ -25,6 +25,22 @@ export const STAGE2_CARDS: CardDef[] = [
     baseCritMult: 2,
     description: '{b:+240} 基础蓄力；若位于{k:已成排面子}中，额外 {b:+240}',
     flavor: '两万起手，稳扎稳打。',
+  },
+  {
+    id: 'mj_wan_3',
+    name: '三万',
+    suit: 'heart',
+    mjSuit: 'wan',
+    venue: 'mahjong',
+    rarity: 'common',
+    role: 'damage',
+    symbol: '三万',
+    baseDamage: 250,
+    baseCooldown: 1,
+    baseCritChance: 0.1,
+    baseCritMult: 2,
+    description: '{b:+250} 基础蓄力；同竖列每有 1 张万子，额外 {b:+120}',
+    flavor: '三万连列，步步为营。',
   },
   {
     id: 'mj_wan_4',
@@ -43,6 +59,22 @@ export const STAGE2_CARDS: CardDef[] = [
     flavor: '四平八稳，万子连排。',
   },
   {
+    id: 'mj_wan_8',
+    name: '八万',
+    suit: 'heart',
+    mjSuit: 'wan',
+    venue: 'mahjong',
+    rarity: 'common',
+    role: 'damage',
+    symbol: '八万',
+    baseDamage: 260,
+    baseCooldown: 1,
+    baseCritChance: 0.12,
+    baseCritMult: 2,
+    description: '{b:+260} 基础蓄力；若位于第 3 排（#7~#9），基础蓄力 {b:×1.35}',
+    flavor: '八万压阵，后排发力。',
+  },
+  {
     id: 'mj_tiao_2',
     name: '二条',
     suit: 'club',
@@ -59,6 +91,22 @@ export const STAGE2_CARDS: CardDef[] = [
     flavor: '双竹并立，手气渐顺。',
   },
   {
+    id: 'mj_tiao_3',
+    name: '三条',
+    suit: 'club',
+    mjSuit: 'tiao',
+    venue: 'mahjong',
+    rarity: 'common',
+    role: 'damage',
+    symbol: '三条',
+    baseDamage: 200,
+    baseCooldown: 1,
+    baseCritChance: 0.15,
+    baseCritMult: 2,
+    description: '{b:+200} 蓄力，{c:暴击 +15%}；若位于{k:已成排面子}中，改为 {c:暴击 +30%}',
+    flavor: '三竹成林，顺风起势。',
+  },
+  {
     id: 'mj_tiao_4',
     name: '四条',
     suit: 'club',
@@ -73,6 +121,38 @@ export const STAGE2_CARDS: CardDef[] = [
     baseCritMult: 2,
     description: '总倍率 {m:×1.5}；若位于中间行（#4~#6），改为 {m:×2.0}',
     flavor: '四竹成方，进退自如。',
+  },
+  {
+    id: 'mj_tiao_8',
+    name: '八条',
+    suit: 'club',
+    mjSuit: 'tiao',
+    venue: 'mahjong',
+    rarity: 'common',
+    role: 'buff',
+    symbol: '八条',
+    baseDamage: 0,
+    baseCooldown: 1,
+    baseCritChance: 0,
+    baseCritMult: 2,
+    description: '总倍率 {m:×1.55}；同竖列每有 1 张条子，总倍率 {m:+0.35}',
+    flavor: '八竹交错，列阵翻番。',
+  },
+  {
+    id: 'mj_tong_2',
+    name: '二筒',
+    suit: 'diamond',
+    mjSuit: 'tong',
+    venue: 'mahjong',
+    rarity: 'common',
+    role: 'buff',
+    symbol: '二筒',
+    baseDamage: 0,
+    baseCooldown: 1,
+    baseCritChance: 0.12,
+    baseCritMult: 2,
+    description: '总倍率 {m:×1.45}，{c:暴击 +12%}',
+    flavor: '双钱入袋，轻巧灵活。',
   },
   {
     id: 'mj_tong_3',
@@ -106,8 +186,24 @@ export const STAGE2_CARDS: CardDef[] = [
     description: '{b:+230} 蓄力，{c:暴击 +20%}，{c:爆伤 +0.4}',
     flavor: '四方来财，暴击见喜。',
   },
+  {
+    id: 'mj_tong_8',
+    name: '八筒',
+    suit: 'diamond',
+    mjSuit: 'tong',
+    venue: 'mahjong',
+    rarity: 'common',
+    role: 'damage',
+    symbol: '八筒',
+    baseDamage: 240,
+    baseCooldown: 1,
+    baseCritChance: 0.15,
+    baseCritMult: 2.2,
+    description: '{b:+240} 蓄力，{c:爆伤 +0.5}；若同横行有其他筒子，改为 {c:爆伤 +0.9}',
+    flavor: '八方聚宝，重击连发。',
+  },
 
-  // ---------- UNCOMMON (6): 进阶中张 ----------
+  // ---------- UNCOMMON (9): 进阶中张 ----------
   {
     id: 'mj_wan_5',
     name: '五万',
@@ -141,6 +237,22 @@ export const STAGE2_CARDS: CardDef[] = [
     flavor: '六六大顺，万字成行。',
   },
   {
+    id: 'mj_wan_7',
+    name: '七万',
+    suit: 'heart',
+    mjSuit: 'wan',
+    venue: 'mahjong',
+    rarity: 'uncommon',
+    role: 'damage',
+    symbol: '七万',
+    baseDamage: 520,
+    baseCooldown: 1,
+    baseCritChance: 0.15,
+    baseCritMult: 2,
+    description: '{b:+520} 蓄力；场上每有 1 张{k:万子}，额外 {b:+160}',
+    flavor: '七万齐聚，蓄力暴涨。',
+  },
+  {
     id: 'mj_tiao_5',
     name: '五条',
     suit: 'club',
@@ -155,6 +267,22 @@ export const STAGE2_CARDS: CardDef[] = [
     baseCritMult: 2,
     description: '总倍率 {m:×1.8}；若位于{k:已成排面子}中，改为 {m:×2.7}',
     flavor: '五竹成林，借势翻番。',
+  },
+  {
+    id: 'mj_tiao_6',
+    name: '六条',
+    suit: 'club',
+    mjSuit: 'tiao',
+    venue: 'mahjong',
+    rarity: 'uncommon',
+    role: 'buff',
+    symbol: '六条',
+    baseDamage: 0,
+    baseCooldown: 1,
+    baseCritChance: 0,
+    baseCritMult: 2,
+    description: '总倍率 {m:×1.9}；场上每有 1 张{k:条子}，总倍率额外 {m:×1.18}',
+    flavor: '六竹青翠，连排成势。',
   },
   {
     id: 'mj_tiao_7',
@@ -187,6 +315,22 @@ export const STAGE2_CARDS: CardDef[] = [
     baseCritMult: 2,
     description: '{c:暴击 +25%}，{c:爆伤 +0.7}；同竖列每有 1 张牌，{c:爆伤 +0.3}',
     flavor: '五筒居中，稳如老狗。',
+  },
+  {
+    id: 'mj_tong_6',
+    name: '六筒',
+    suit: 'diamond',
+    mjSuit: 'tong',
+    venue: 'mahjong',
+    rarity: 'uncommon',
+    role: 'buff',
+    symbol: '六筒',
+    baseDamage: 0,
+    baseCooldown: 1,
+    baseCritChance: 0.28,
+    baseCritMult: 2.3,
+    description: '{c:暴击 +28%}，{c:爆伤 +0.8}；场上每有 1 张{k:筒子}，总倍率 {m:×1.18}',
+    flavor: '六筒连珠，钱势滔滔。',
   },
   {
     id: 'mj_tong_7',
@@ -381,7 +525,7 @@ export const STAGE2_CARDS: CardDef[] = [
     baseCooldown: 1,
     baseCritChance: 0.25,
     baseCritMult: 2.5,
-    description: '总倍率 {m:×4.0}，{c:暴击 +25%}；若场上齐聚{k:红中/发财/白板}，总倍率改为 {m:×10}',
+    description: '总倍率 {m:×4.5}，{c:暴击 +25%}；场上每有 1 组{k:已成排面子}，总倍率额外 {m:×1.35}',
     flavor: '红中一出，满堂喝彩。',
   },
   {
@@ -393,11 +537,11 @@ export const STAGE2_CARDS: CardDef[] = [
     rarity: 'epic',
     role: 'damage',
     symbol: '發',
-    baseDamage: 3000,
+    baseDamage: 3200,
     baseCooldown: 1,
     baseCritChance: 0.2,
     baseCritMult: 2.5,
-    description: '{b:+3,000} 蓄力，基础蓄力 {b:×1.7}；若场上齐聚{k:红中/发财/白板}，基础蓄力改为 {b:×3.5}',
+    description: '{b:+3,200} 蓄力；场上每有 1 组{k:已成排面子}，基础蓄力 {b:×1.45}',
     flavor: '恭喜发财，今天发牌员买单！',
   },
   {
@@ -413,8 +557,8 @@ export const STAGE2_CARDS: CardDef[] = [
     baseCooldown: 1,
     baseCritChance: 0,
     baseCritMult: 2,
-    description: '总倍率 {m:×3.2}；若场上齐聚{k:红中/发财/白板}，总倍率改为 {m:×8.5}',
-    flavor: '素面朝天，三元齐聚时锋芒毕露。',
+    description: '总倍率 {m:×3.6}；同横行每有 1 张牌，总倍率额外 {m:×1.35}',
+    flavor: '素面朝天，留白之处尽显锋芒。',
   },
 ];
 
