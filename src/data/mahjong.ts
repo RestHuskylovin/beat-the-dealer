@@ -565,7 +565,7 @@ export const STAGE2_CARDS: CardDef[] = [
 export const STAGE2_STARTER_OWNED = {
   mj_wan_2: { cardId: 'mj_wan_2', level: 1, copies: 0, totalPulled: 1 },
   mj_tiao_2: { cardId: 'mj_tiao_2', level: 1, copies: 0, totalPulled: 1 },
-  mj_tong_3: { cardId: 'mj_tong_3', level: 1, copies: 0, totalPulled: 1 },
+  mj_tong_2: { cardId: 'mj_tong_2', level: 1, copies: 0, totalPulled: 1 },
 };
 
 export const STAGE2_STARTER_BOARD: (string | null)[] = [
@@ -574,7 +574,7 @@ export const STAGE2_STARTER_BOARD: (string | null)[] = [
   null,
   'mj_wan_2',
   'mj_tiao_2',
-  'mj_tong_3',
+  'mj_tong_2',
   null,
   null,
   null,

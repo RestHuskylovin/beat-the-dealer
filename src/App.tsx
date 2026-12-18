@@ -40,7 +40,7 @@ import { formatNumber, RARITY_META, SUIT_META } from './utils/format';
 import { soundFX } from './utils/sound';
 
 const SAVE_KEY = 'beat_the_dealer_onepunch_v2';
-const APP_VERSION = 'v0.23.1';
+const APP_VERSION = 'v0.23.2';
 
 function getCardFrameUrl(def: { rarity: Rarity; venue?: VenueKey }): string {
   if (
@@ -2125,6 +2125,14 @@ export default function App() {
                 {activeVenue === 'mahjong' ? '东方雀神馆 · 役种倍率表' : '街头扑克局 · 牌型倍率表'}
               </div>
               <div className="synergy-guide-sub">出拳结算最终乘区（从高到低取最高 1 档）</div>
+              {activeVenue === 'mahjong' && (
+                <div className="synergy-meld-rule-box">
+                  <div className="synergy-meld-rule-title">面子规则（横行 / 竖列 3 格）</div>
+                  <div>1. 同门顺子：同花色万/条/筒且点数连续（如 四五六万）</div>
+                  <div>2. 三色同刻：点数相同的万+条+筒（如 五万/五条/五筒）</div>
+                  <div className="synergy-meld-rule-note">字牌不计入面子，赖子格可补缺任意数牌</div>
+                </div>
+              )}
               <div className="synergy-guide-list">
                 {(activeVenue === 'mahjong' ? MAHJONG_SYNERGY_TIERS : POKER_SYNERGY_TIERS).map((tier) => {
                   const isActive = synergy.name === tier.name;

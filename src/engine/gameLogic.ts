@@ -37,6 +37,11 @@ export interface MahjongMeldSummary {
 }
 
 /** Evaluates all 3 horizontal rows + 3 vertical columns for 3-tile Mahjong melds (same suit or Wan+Tiao+Tong)! */
+function getMahjongRank(cardId: string): number | null {
+  const m = cardId.match(/^mj_(?:wan|tiao|tong)_([1-9])$/);
+  return m ? Number(m[1]) : null;
+}
+
 export function evaluateMahjongMelds(
   board: (string | null)[],
   boardStickers?: (StickerId | null)[],
@@ -52,23 +57,53 @@ export function evaluateMahjongMelds(
   for (const line of MAHJONG_LINES) {
     if (line.some((idx) => !effectiveBoard[idx])) continue;
     let wilds = 0;
-    const concrete: MahjongSuit[] = [];
+    let hasZi = false;
+    const concreteSuits: MahjongSuit[] = [];
+    const concreteRanks: number[] = [];
+
     for (const idx of line) {
       const st = activeStickers?.[idx];
       if (st === 'mj_wild' || st === 'wild_suit') {
         wilds += 1;
       } else {
-        concrete.push(getSlotMahjongSuit(effectiveBoard[idx]!));
+        const cid = effectiveBoard[idx]!;
+        const s = getSlotMahjongSuit(cid);
+        const r = getMahjongRank(cid);
+        if (s === 'zi' || r === null) {
+          hasZi = true;
+          break;
+        }
+        concreteSuits.push(s);
+        concreteRanks.push(r);
       }
     }
-    const distinct = new Set(concrete);
-    const isSameSuitMeld = distinct.size <= 1;
-    const isTriColorMeld =
-      !concrete.includes('zi') && distinct.size === concrete.length && concrete.length + wilds === 3;
 
-    if (isSameSuitMeld || isTriColorMeld) {
+    if (hasZi) continue;
+
+    const distinctSuits = new Set(concreteSuits);
+    const distinctRanks = new Set(concreteRanks);
+
+    // 1. 同门顺子: same numeric suit + 3 consecutive ranks (order doesn't matter; wilds can fill gaps)
+    let isSequenceMeld = false;
+    if (distinctSuits.size <= 1 && distinctRanks.size === concreteRanks.length) {
+      if (concreteRanks.length <= 1) {
+        isSequenceMeld = true;
+      } else {
+        const minR = Math.min(...concreteRanks);
+        const maxR = Math.max(...concreteRanks);
+        isSequenceMeld = maxR - minR <= 2;
+      }
+    }
+
+    // 2. 三色同刻: distinct numeric suits (wan + tiao + tong) + same rank (wilds can fill missing suit)
+    const isTriColorSameRankMeld =
+      distinctSuits.size === concreteSuits.length &&
+      distinctRanks.size <= 1 &&
+      concreteSuits.length + wilds === 3;
+
+    if (isSequenceMeld || isTriColorSameRankMeld) {
       meldCount += 1;
-      if (isTriColorMeld || (isSameSuitMeld && distinct.has('wan'))) {
+      if (isTriColorSameRankMeld || (isSequenceMeld && distinctSuits.has('wan'))) {
         wanOrTriColorMelds += 1;
       }
       for (const idx of line) {
@@ -102,8 +137,8 @@ export const POKER_SYNERGY_TIERS: SynergyTierInfo[] = [
 
 export const MAHJONG_SYNERGY_TIERS: SynergyTierInfo[] = [
   { name: '大四喜役满', condition: '场上齐聚 东 / 南 / 西 / 北', multiplier: 12.0 },
+  { name: '天胡大满贯', condition: '横竖凑成 ≥4 组面子', multiplier: 10.0 },
   { name: '大三元役满', condition: '场上齐聚 中 / 發 / 白', multiplier: 9.5 },
-  { name: '天胡大满贯', condition: '横竖凑成 ≥4 组面子', multiplier: 8.0 },
   { name: '清一色', condition: '场上 ≥6 张同门（全万 / 全条 / 全筒）', multiplier: 7.5 },
   { name: '混老头', condition: '场上 ≥5 张且全为幺九牌或字牌', multiplier: 6.5 },
   { name: '三排满贯', condition: '横竖凑成 3 组面子', multiplier: 5.5 },
@@ -151,18 +186,18 @@ export function evaluateMahjongSynergy(
       multiplier: 12.0,
     };
   }
+  if (melds.meldCount >= 4) {
+    return {
+      name: '天胡大满贯',
+      desc: `横竖凑成 ${melds.meldCount} 组面子，出拳倍率 ×10.0`,
+      multiplier: 10.0,
+    };
+  }
   if (melds.hasBigThreeDragons) {
     return {
       name: '大三元役满',
       desc: `中/發/白齐聚（已成 ${melds.meldCount} 组面子），出拳倍率 ×9.5`,
       multiplier: 9.5,
-    };
-  }
-  if (melds.meldCount >= 4) {
-    return {
-      name: '天胡大满贯',
-      desc: `横竖凑成 ${melds.meldCount} 组面子，出拳倍率 ×8.0`,
-      multiplier: 8.0,
     };
   }
 
@@ -217,15 +252,15 @@ export function evaluateMahjongSynergy(
   if (melds.meldCount === 1) {
     return {
       name: '成排平胡',
-      desc: '横竖凑成 1 组同门/三色面子，出拳倍率 ×2.0',
+      desc: '横竖凑成 1 组同门顺子或三色同刻，出拳倍率 ×2.0',
       multiplier: 2.0,
     };
   }
   const maxSuit = Math.max(suitCounts.wan, suitCounts.tiao, suitCounts.tong, suitCounts.zi) + wildCount;
   if (maxSuit >= 3) {
-    return { name: '听牌起势', desc: '场上 ≥3 张同门牌（排成一行/一列即可成面子），倍率 ×1.4', multiplier: 1.4 };
+    return { name: '听牌起势', desc: '场上 ≥3 张同门牌（凑同门顺子或三色同刻即可成面子），倍率 ×1.4', multiplier: 1.4 };
   }
-  return { name: '散牌未听', desc: '将 3 张同门牌或万/条/筒排成一整行/列即可成面子胡牌', multiplier: 1.0 };
+  return { name: '散牌未听', desc: '横竖 3 格凑成同门顺子或三色同刻即可成面子胡牌', multiplier: 1.0 };
 }
 
 export function evaluateVenueSynergy(
