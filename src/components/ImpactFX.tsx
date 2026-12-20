@@ -1,11 +1,15 @@
 import React, { useMemo } from 'react';
 import { createPortal } from 'react-dom';
+import { formatNumber } from '../utils/format';
 
 export interface ImpactEvent {
   id: number;
   tier: 1 | 2 | 3 | 4 | 5;
   brokeSeal: boolean;
   isCrit: boolean;
+  damage: number;
+  overdriveTier: 0 | 1 | 2 | 3 | 4;
+  overkillRatio: number;
 }
 
 interface ImpactFXProps {
@@ -61,8 +65,28 @@ export const ImpactFX: React.FC<ImpactFXProps> = ({ event }) => {
   }, [event]);
 
   if (!event) return null;
-  const { tier, brokeSeal } = event;
+  const { tier, brokeSeal, isCrit, damage, overdriveTier, overkillRatio } = event;
   const col = TIER_COLORS[tier];
+  const dmgText = formatNumber(damage);
+  const showOverkill = overkillRatio >= 2;
+  const overkillLabel =
+    overkillRatio >= 1000
+      ? `碾压 ×${formatNumber(overkillRatio)}`
+      : overkillRatio >= 100
+        ? `碾压 ×${Math.round(overkillRatio)}`
+        : `碾压 ×${overkillRatio.toFixed(1)}`;
+  const kickerText =
+    overdriveTier >= 4
+      ? isCrit
+        ? '会心核爆 · 极限过载'
+        : '极限过载 · 核爆一拳'
+      : overdriveTier === 3
+        ? isCrit
+          ? '会心过载暴击'
+          : '高压电弧重击'
+        : isCrit
+          ? '会心暴击'
+          : null;
 
   const fullscreenOverlay = (
     <div key={`fs-${event.id}`} className={`impact-fullscreen-portal impact-tier-${tier}`} aria-hidden="true">
@@ -209,6 +233,23 @@ export const ImpactFX: React.FC<ImpactFXProps> = ({ event }) => {
               }
             />
           ))}
+
+        {/* Giant 3D Pixel Impact Damage Display + Slanted 「碾压 ×N」 Stamp */}
+        <div
+          className={`impact-dmg-stage od-t${overdriveTier} ${isCrit ? 'is-crit' : ''} ${
+            dmgText.length >= 8 ? 'is-long' : ''
+          }`}
+        >
+          {kickerText && <div className="impact-dmg-kicker">{kickerText}</div>}
+          <div className="impact-dmg-number" data-text={dmgText}>
+            {dmgText}
+          </div>
+          {showOverkill && (
+            <div className={`impact-overkill-stamp ${overdriveTier >= 4 ? 'rainbow' : ''}`}>
+              {overkillLabel}
+            </div>
+          )}
+        </div>
         </div>
       </div>
     </>

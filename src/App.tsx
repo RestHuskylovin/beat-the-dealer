@@ -36,11 +36,12 @@ import {
   rollCardFromPack,
 } from './engine/gameLogic';
 import { FloatingText, OwnedCard, PackTier, PulledResult, Rarity, StickerId, VenueKey, WagerId } from './types';
-import { formatNumber, RARITY_META, SUIT_META } from './utils/format';
+import { computeOverdriveTier, formatNumber, RARITY_META, SUIT_META } from './utils/format';
 import { soundFX } from './utils/sound';
+import { useRollingNumber } from './utils/useRollingNumber';
 
 const SAVE_KEY = 'beat_the_dealer_onepunch_v2';
-const APP_VERSION = 'v0.23.2';
+const APP_VERSION = 'v0.24.0';
 
 function getCardFrameUrl(def: { rarity: Rarity; venue?: VenueKey }): string {
   if (
@@ -356,7 +357,7 @@ export default function App() {
   const [mythicFxList, setMythicFxList] = useState<MythicTriggerEvent[]>([]);
   const [morphedMascots, setMorphedMascots] = useState<Record<number, string>>({});
   const [synergyLit, setSynergyLit] = useState(false);
-  const [cascadeLog, setCascadeLog] = useState<string>('摆好九宫格位置，点击下方「👊 蓄力出拳」逐格点亮轰爆发牌员！');
+  const [cascadeLog, setCascadeLog] = useState<string>('摆好九宫格位置，点击下方「蓄力出拳」逐格点亮轰爆发牌员！');
 
   // Formula Display State
   const [dispBase, setDispBase] = useState(0);
@@ -364,7 +365,21 @@ export default function App() {
   const [dispCritChance, setDispCritChance] = useState(0.1);
   const [dispCritMult, setDispCritMult] = useState(2.0);
   const [formulaBump, setFormulaBump] = useState<'base' | 'mult' | 'crit' | null>(null);
+  const [formulaBumpHeavy, setFormulaBumpHeavy] = useState(false);
+  const [boxPop, setBoxPop] = useState({
+    baseTick: 0,
+    baseHeavy: false,
+    multTick: 0,
+    multHeavy: false,
+    critTick: 0,
+    critHeavy: false,
+  });
   const [lastPunchDamage, setLastPunchDamage] = useState(0);
+
+  const rollDurationMs = speedMult === 2 ? 65 : 115;
+  const shownBase = useRollingNumber(dispBase, rollDurationMs);
+  const shownMult = useRollingNumber(dispMult, rollDurationMs);
+  const shownCritMult = useRollingNumber(dispCritMult, rollDurationMs);
 
   // Impact Visual State
   const [impactEvent, setImpactEvent] = useState<ImpactEvent | null>(null);
@@ -854,9 +869,32 @@ export default function App() {
     setSynergyLit(false);
 
     // Schedule each card light-up step!
+    let prevBase = dexBonus.flatBaseBonus;
+    let prevMult = 1;
+    let prevCritC = 0.1 + (save.talents.crit_mastery ?? 0) * 0.1 + dexBonus.critChanceBonus;
+    let prevCritM = 2.0 + (save.talents.crit_mastery ?? 0) * 0.6 + dexBonus.critMultBonus;
+
     plan.steps.forEach((step, i) => {
+      const baseChanged = step.baseAfter > prevBase;
+      const baseHeavy = baseChanged && prevBase > 0 && step.baseAfter / prevBase >= 1.5;
+      const multChanged = step.multAfter > prevMult;
+      const multHeavy =
+        multChanged &&
+        (step.kind === 'mult' ||
+          step.kind === 'synergy' ||
+          step.kind === 'mythic' ||
+          (prevMult > 0 && step.multAfter / prevMult >= 1.35));
+      const critChanged = step.critChanceAfter > prevCritC || step.critMultAfter > prevCritM;
+      const critHeavy = critChanged && (step.critMultAfter - prevCritM >= 0.5 || step.kind === 'mythic');
+      const stepOdTier = computeOverdriveTier(step.baseAfter * step.multAfter, bossGoal);
+
+      prevBase = step.baseAfter;
+      prevMult = step.multAfter;
+      prevCritC = step.critChanceAfter;
+      prevCritM = step.critMultAfter;
+
       const tid = window.setTimeout(() => {
-        soundFX.playStep(i, plan.steps.length, step.kind);
+        soundFX.playStep(i, plan.steps.length, step.kind, stepOdTier);
         setActiveSlot(step.slotIndex);
         setLinkedSlots(step.linkedSlots ?? []);
         setSynergyLit(step.kind === 'synergy');
@@ -943,8 +981,26 @@ export default function App() {
         setDispCritMult(step.critMultAfter);
         setCascadeLog(step.logText);
 
-        setFormulaBump(step.kind === 'base' ? 'base' : 'mult');
-        const bTid = window.setTimeout(() => setFormulaBump(null), 140);
+        setBoxPop((prev) => ({
+          baseTick: baseChanged ? prev.baseTick + 1 : prev.baseTick,
+          baseHeavy: baseChanged ? baseHeavy : prev.baseHeavy,
+          multTick: multChanged ? prev.multTick + 1 : prev.multTick,
+          multHeavy: multChanged ? multHeavy : prev.multHeavy,
+          critTick: critChanged ? prev.critTick + 1 : prev.critTick,
+          critHeavy: critChanged ? critHeavy : prev.critHeavy,
+        }));
+
+        const primaryBump: 'base' | 'mult' | 'crit' = critChanged && !multChanged && !baseChanged
+          ? 'crit'
+          : multChanged
+            ? 'mult'
+            : 'base';
+        setFormulaBump(primaryBump);
+        setFormulaBumpHeavy(primaryBump === 'mult' ? multHeavy : primaryBump === 'crit' ? critHeavy : baseHeavy);
+        const bTid = window.setTimeout(() => {
+          setFormulaBump(null);
+          setFormulaBumpHeavy(false);
+        }, 150);
         timersRef.current.push(bTid);
       }, i * stepDelay);
       timersRef.current.push(tid);
@@ -959,8 +1015,10 @@ export default function App() {
       setMorphedMascots({});
       setSynergyLit(false);
 
-      // Compute 5-Tier Escalating Impact Level!
+      // Compute 5-Tier Escalating Impact Level + Dual-Track Overdrive Tier!
       const brokeSeal = plan.finalDamage >= bossGoal;
+      const finalOverdrive = computeOverdriveTier(plan.finalDamage, bossGoal);
+      const overkillRatio = bossGoal > 0 ? plan.finalDamage / bossGoal : 0;
       let rawTier: 1 | 2 | 3 | 4 | 5 =
         plan.finalDamage >= 500_000_000
           ? 5
@@ -971,6 +1029,8 @@ export default function App() {
               : plan.finalDamage >= 2_000
                 ? 2
                 : 1;
+      const odMappedTier = Math.min(5, finalOverdrive + 1) as 1 | 2 | 3 | 4 | 5;
+      if (odMappedTier > rawTier) rawTier = odMappedTier;
       if (brokeSeal && rawTier < 5) {
         rawTier = (rawTier + 1) as 1 | 2 | 3 | 4 | 5;
       }
@@ -981,23 +1041,28 @@ export default function App() {
         tier: rawTier,
         brokeSeal,
         isCrit: plan.isCrit,
+        damage: plan.finalDamage,
+        overdriveTier: finalOverdrive,
+        overkillRatio,
       });
       setArenaShakeTier(rawTier);
       setLastPunchDamage(plan.finalDamage);
-      if (plan.isCrit) setFormulaBump('crit');
+      if (plan.isCrit) {
+        setFormulaBump('crit');
+        setFormulaBumpHeavy(true);
+        setBoxPop((prev) => ({ ...prev, critTick: prev.critTick + 1, critHeavy: true }));
+      }
 
       soundFX.playPunch(rawTier);
+      if (overkillRatio >= 2) {
+        const stampTid = window.setTimeout(() => soundFX.playStamp(), 180);
+        timersRef.current.push(stampTid);
+      }
       if (brokeSeal) {
         setBossBrokenThisRun(true);
         const brkTid = window.setTimeout(() => soundFX.playBossBreak(), rawTier === 5 ? 240 : 160);
         timersRef.current.push(brkTid);
       }
-
-      spawnFloat(
-        (plan.isCrit ? '暴击! ' : '') + formatNumber(plan.finalDamage),
-        plan.isCrit,
-        plan.finalDamage >= 100_000
-      );
 
       setCascadeLog(
         plan.isCrit
@@ -1162,23 +1227,25 @@ export default function App() {
             wagerChoices: nextWagerChoices,
           });
           setIsPunching(false);
-        }, 1350);
+        }, finalOverdrive >= 4 ? 1550 : 1380);
         timersRef.current.push(stageTid);
       }
 
       setLastBattleBanner(
         isDefeat
-          ? `💀 最后一拳未能破盾（${formatNumber(plan.finalDamage)} / ${formatNumber(bossGoal)}），本轮挑战失败！`
-          : (brokeSeal ? `🎉 一拳击碎封印！晋级下一位发牌员！` : `👊 重拳结算（剩余 ${remainingAfter} 拳）！`) +
+          ? `最后一拳未能破盾（${formatNumber(plan.finalDamage)} / ${formatNumber(bossGoal)}），本轮挑战失败！`
+          : (brokeSeal ? `一拳击碎封印！晋级下一位发牌员！` : `重拳结算（剩余 ${remainingAfter} 拳）！`) +
               ` 伤害 ${formatNumber(plan.finalDamage)}，爆出：${parts.join('、')}`
       );
 
+      const impactLingerMs = finalOverdrive >= 4 ? 1320 : finalOverdrive >= 2 ? 1080 : 840;
       const cleanupTid = window.setTimeout(() => {
         setImpactEvent(null);
         setArenaShakeTier(0);
         setFormulaBump(null);
+        setFormulaBumpHeavy(false);
         if (!brokeSeal && !isDefeat) setIsPunching(false);
-      }, rawTier >= 4 ? 720 : 560);
+      }, impactLingerMs);
       timersRef.current.push(cleanupTid);
     }, punchTime);
     timersRef.current.push(punchTid);
@@ -2070,36 +2137,78 @@ export default function App() {
             </div>
           </div>
 
-          {/* Balatro-style Live Formula Scoreboard */}
+          {/* Balatro-style Live Formula Scoreboard with 5-Tier Overdrive */}
           {(() => {
-            const baseStr = formatNumber(dispBase);
-            const multStr = `×${formatNumber(dispMult)}`;
-            const critStr = `×${dispCritMult >= 100 ? formatNumber(dispCritMult) : dispCritMult.toFixed(1)}`;
+            const baseStr = formatNumber(shownBase);
+            const multStr = `×${formatNumber(shownMult)}`;
+            const critStr = `×${shownCritMult >= 100 ? formatNumber(shownCritMult) : shownCritMult.toFixed(1)}`;
             const sizeCls = (s: string) => (s.length >= 9 ? 'val-xs' : s.length >= 7 ? 'val-sm' : '');
+            const livePower = isPunching
+              ? lastPunchDamage > 0
+                ? lastPunchDamage
+                : dispBase * dispMult
+              : lastPunchDamage;
+            const odTier = computeOverdriveTier(livePower, bossGoal);
+            const odBadgeText =
+              livePower > 0
+                ? `${isPunching && lastPunchDamage === 0 ? '蓄力' : '本拳'} ${formatNumber(livePower)}`
+                : '基础 × 倍率 × 暴击';
             return (
-              <div className="hud-card hud-formula-card">
+              <div className={`hud-card hud-formula-card overdrive-t${odTier}`}>
+                {odTier >= 2 && <div className="od-flame-layer" aria-hidden="true" />}
+                {odTier >= 3 && <div className="od-arc-layer" aria-hidden="true" />}
                 <div className="hud-section-title">
                   <span>本拳实时结算</span>
-                  <span style={{ color: '#94a3b8' }}>基础 × 倍率 × 暴击</span>
+                  <span className={`hud-od-readout od-t${odTier}`}>{odBadgeText}</span>
                 </div>
                 <div className="hud-formula-stack">
-                  <div className={`formula-box base ${formulaBump === 'base' ? 'bump' : ''}`}>
+                  <div
+                    className={`formula-box base ${
+                      formulaBump === 'base' ? (formulaBumpHeavy ? 'bump bump-heavy' : 'bump') : ''
+                    }`}
+                  >
                     <div className="formula-label">基础蓄力</div>
-                    <div className={`formula-val ${sizeCls(baseStr)}`} style={{ color: '#38bdf8' }}>
+                    <div
+                      key={`b-${boxPop.baseTick}`}
+                      className={`formula-val ${sizeCls(baseStr)} ${
+                        boxPop.baseTick > 0 ? (boxPop.baseHeavy ? 'pop-mul' : 'pop-add') : ''
+                      }`}
+                      style={{ color: '#38bdf8' }}
+                    >
                       {baseStr}
                     </div>
                   </div>
                   <div className="hud-formula-row-bottom">
-                    <div className={`formula-box mult ${formulaBump === 'mult' ? 'bump' : ''}`}>
+                    <div
+                      className={`formula-box mult ${
+                        formulaBump === 'mult' ? (formulaBumpHeavy ? 'bump bump-heavy' : 'bump') : ''
+                      }`}
+                    >
                       <div className="formula-label">总倍率</div>
-                      <div className={`formula-val ${sizeCls(multStr)}`} style={{ color: '#fb7185' }}>
+                      <div
+                        key={`m-${boxPop.multTick}`}
+                        className={`formula-val ${sizeCls(multStr)} ${
+                          boxPop.multTick > 0 ? (boxPop.multHeavy ? 'pop-mul' : 'pop-add') : ''
+                        }`}
+                        style={{ color: '#fb7185' }}
+                      >
                         {multStr}
                       </div>
                     </div>
                     <span className="formula-op">×</span>
-                    <div className={`formula-box crit ${formulaBump === 'crit' ? 'bump' : ''}`}>
+                    <div
+                      className={`formula-box crit ${
+                        formulaBump === 'crit' ? (formulaBumpHeavy ? 'bump bump-heavy' : 'bump') : ''
+                      }`}
+                    >
                       <div className="formula-label">暴击 ({Math.round(dispCritChance * 100)}%)</div>
-                      <div className={`formula-val ${sizeCls(critStr)}`} style={{ color: '#fbbf24' }}>
+                      <div
+                        key={`c-${boxPop.critTick}`}
+                        className={`formula-val ${sizeCls(critStr)} ${
+                          boxPop.critTick > 0 ? (boxPop.critHeavy ? 'pop-mul' : 'pop-add') : ''
+                        }`}
+                        style={{ color: '#fbbf24' }}
+                      >
                         {critStr}
                       </div>
                     </div>

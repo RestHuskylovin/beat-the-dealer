@@ -89,22 +89,23 @@ class SoundFX {
   playStep(
     stepIdx: number,
     totalSteps: number,
-    kind: 'base' | 'mult' | 'engine' | 'mythic' | 'synergy'
+    kind: 'base' | 'mult' | 'engine' | 'mythic' | 'synergy',
+    overdriveTier: 0 | 1 | 2 | 3 | 4 = 0
   ) {
     const audio = this.getAudio();
     if (!audio) return;
     const { ctx, out } = audio;
     const now = ctx.currentTime;
 
-    // Progress 0..1 across the cascade, climbing ~18 semitones (1.5 octaves) cleanly!
+    // Progress 0..1 across the cascade, climbing ~18 semitones + overdrive pitch lift!
     const progress = totalSteps <= 1 ? 0.5 : Math.min(1, stepIdx / Math.max(1, totalSteps - 1));
-    const semitones = Math.round(progress * 15); // climbs steadily from low A2 -> high C4/D4
+    const semitones = Math.round(progress * 15) + Math.min(4, overdriveTier);
     const pitchRatio = Math.pow(2, semitones / 12);
 
     // 1. Thick punchy "DONG!" drum body (stays weighty while pitch climbs)
     const osc = ctx.createOscillator();
     const shaper = ctx.createWaveShaper();
-    shaper.curve = this.getDistortionCurve(kind === 'mythic' ? 40 : 24);
+    shaper.curve = this.getDistortionCurve(kind === 'mythic' ? 40 : 24 + overdriveTier * 4);
     const gain = ctx.createGain();
 
     osc.type = 'sine';
@@ -125,7 +126,7 @@ class SoundFX {
     osc.stop(now + dur + 0.02);
 
     // 2. Rising brassy power-tone (makes the low -> high progression super clear & hype!)
-    const toneRoot = 130.81 * pitchRatio; // C3 climbing up to ~E4
+    const toneRoot = 130.81 * pitchRatio; // C3 climbing up to ~G4
     const harmonics = kind === 'mythic' || kind === 'synergy' ? [1, 1.5, 2] : kind === 'mult' ? [1, 1.5] : [1];
     harmonics.forEach((h, hi) => {
       const hOsc = ctx.createOscillator();
@@ -135,8 +136,8 @@ class SoundFX {
       hOsc.frequency.setValueAtTime(toneRoot * h, now);
 
       lp.type = 'lowpass';
-      lp.frequency.setValueAtTime(600 + progress * 2200, now);
-      lp.frequency.exponentialRampToValueAtTime(240 + progress * 600, now + 0.18);
+      lp.frequency.setValueAtTime(600 + progress * 2400 + overdriveTier * 350, now);
+      lp.frequency.exponentialRampToValueAtTime(240 + progress * 650, now + 0.18);
 
       hg.gain.setValueAtTime((kind === 'mythic' ? 0.14 : 0.1) / (hi + 1), now);
       hg.gain.exponentialRampToValueAtTime(0.001, now + 0.19);
@@ -147,6 +148,23 @@ class SoundFX {
       hOsc.start(now);
       hOsc.stop(now + 0.21);
     });
+
+    // 2b. High-combo / Overdrive crystalline chime ping (Balatro-like rising sparkle!)
+    if (overdriveTier >= 1 || stepIdx >= 5 || kind === 'mult' || kind === 'mythic' || kind === 'synergy') {
+      const chime = ctx.createOscillator();
+      const cg = ctx.createGain();
+      chime.type = overdriveTier >= 3 ? 'triangle' : 'sine';
+      const chimeFreq = 523.25 * Math.pow(2, (semitones + 5) / 12);
+      chime.frequency.setValueAtTime(chimeFreq, now);
+      chime.frequency.exponentialRampToValueAtTime(chimeFreq * 1.02, now + 0.09);
+      const chimeVol = Math.min(0.16, 0.055 + overdriveTier * 0.025);
+      cg.gain.setValueAtTime(chimeVol, now);
+      cg.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+      chime.connect(cg);
+      cg.connect(out);
+      chime.start(now);
+      chime.stop(now + 0.16);
+    }
 
     // 3. Crisp card-snap transient
     const snap = ctx.createBufferSource();
@@ -163,6 +181,41 @@ class SoundFX {
     snapGain.connect(out);
     snap.start(now);
     snap.stop(now + 0.045);
+  }
+
+  /** Heavy arcade stamp slam for 「碾压 ×N」 overkill badge */
+  playStamp() {
+    const audio = this.getAudio();
+    if (!audio) return;
+    const { ctx, out } = audio;
+    const now = ctx.currentTime;
+
+    const thud = ctx.createOscillator();
+    const thudGain = ctx.createGain();
+    thud.type = 'triangle';
+    thud.frequency.setValueAtTime(185, now);
+    thud.frequency.exponentialRampToValueAtTime(48, now + 0.13);
+    thudGain.gain.setValueAtTime(0.46, now);
+    thudGain.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
+    thud.connect(thudGain);
+    thudGain.connect(out);
+    thud.start(now);
+    thud.stop(now + 0.16);
+
+    const clack = ctx.createBufferSource();
+    clack.buffer = this.makeNoiseBuffer(ctx, 0.05);
+    const bp = ctx.createBiquadFilter();
+    bp.type = 'bandpass';
+    bp.frequency.setValueAtTime(1650, now);
+    bp.Q.setValueAtTime(1.8, now);
+    const cg = ctx.createGain();
+    cg.gain.setValueAtTime(0.28, now);
+    cg.gain.exponentialRampToValueAtTime(0.001, now + 0.055);
+    clack.connect(bp);
+    bp.connect(cg);
+    cg.connect(out);
+    clack.start(now);
+    clack.stop(now + 0.06);
   }
 
   /**
