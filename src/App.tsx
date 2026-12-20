@@ -41,7 +41,7 @@ import { soundFX } from './utils/sound';
 import { useRollingNumber } from './utils/useRollingNumber';
 
 const SAVE_KEY = 'beat_the_dealer_onepunch_v2';
-const APP_VERSION = 'v0.24.3';
+const APP_VERSION = 'v0.24.4';
 
 function getCardFrameUrl(def: { rarity: Rarity; venue?: VenueKey }): string {
   if (
@@ -2687,20 +2687,11 @@ export default function App() {
               {pendingSticker && STICKER_MAP[pendingSticker] && (
                 <div className="sticker-place-banner">
                   <div className="sticker-place-hint">
-                    点击格子贴上
+                    <span>点击格子贴上</span>
                     <strong style={{ color: STICKER_MAP[pendingSticker].color }}>
                       【{STICKER_MAP[pendingSticker].name}】
                     </strong>
                   </div>
-                  <button
-                    className="sticker-repick-btn"
-                    onClick={() => {
-                      setPendingSticker(null);
-                      if (!stickerPickChoices) setStickerPickChoices(rollStickerChoices(3, activeVenue));
-                    }}
-                  >
-                    重选贴纸
-                  </button>
                 </div>
               )}
 
