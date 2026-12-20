@@ -41,7 +41,7 @@ import { soundFX } from './utils/sound';
 import { useRollingNumber } from './utils/useRollingNumber';
 
 const SAVE_KEY = 'beat_the_dealer_onepunch_v2';
-const APP_VERSION = 'v0.24.0';
+const APP_VERSION = 'v0.24.1';
 
 function getCardFrameUrl(def: { rarity: Rarity; venue?: VenueKey }): string {
   if (
@@ -1053,7 +1053,7 @@ export default function App() {
         setBoxPop((prev) => ({ ...prev, critTick: prev.critTick + 1, critHeavy: true }));
       }
 
-      soundFX.playPunch(rawTier);
+      soundFX.playPunch(rawTier, { overdriveTier: finalOverdrive, isCrit: plan.isCrit });
       if (overkillRatio >= 2) {
         const stampTid = window.setTimeout(() => soundFX.playStamp(), 180);
         timersRef.current.push(stampTid);
@@ -2214,8 +2214,6 @@ export default function App() {
                     </div>
                   </div>
                 </div>
-
-                <div className="cascade-log hud-cascade-log">{cascadeLog}</div>
               </div>
             );
           })()}

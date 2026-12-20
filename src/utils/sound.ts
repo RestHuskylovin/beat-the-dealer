@@ -5,6 +5,7 @@ class SoundFX {
   private master: GainNode | null = null;
   private distCurveCache: Record<number, Float32Array<ArrayBuffer>> = {};
   private sharedNoiseBuf: AudioBuffer | null = null;
+  private lastStepSemitones = 0;
   public muted = false;
 
   /** Unlock & resume AudioContext reliably on Safari & Chrome user gestures */
@@ -86,6 +87,18 @@ class SoundFX {
    * Punchy "DONG!" that climbs unmistakably from low to high across the cascade,
    * building unstoppable hype toward the final climax punch!
    */
+  private computeStepSemitones(
+    stepIdx: number,
+    totalSteps: number,
+    overdriveTier: 0 | 1 | 2 | 3 | 4
+  ): number {
+    const progress = totalSteps <= 1 ? 0.5 : Math.min(1, stepIdx / Math.max(1, totalSteps - 1));
+    const stepLift = Math.min(14, stepIdx * 1.15);
+    const progressLift = progress * 4;
+    const odLift = overdriveTier * 2;
+    return Math.min(24, Math.round(stepLift + progressLift + odLift));
+  }
+
   playStep(
     stepIdx: number,
     totalSteps: number,
@@ -97,9 +110,10 @@ class SoundFX {
     const { ctx, out } = audio;
     const now = ctx.currentTime;
 
-    // Progress 0..1 across the cascade, climbing ~18 semitones + overdrive pitch lift!
+    // Climbs continuously with step count + overdrive tier; stored so playPunch resolves seamlessly!
     const progress = totalSteps <= 1 ? 0.5 : Math.min(1, stepIdx / Math.max(1, totalSteps - 1));
-    const semitones = Math.round(progress * 15) + Math.min(4, overdriveTier);
+    const semitones = this.computeStepSemitones(stepIdx, totalSteps, overdriveTier);
+    this.lastStepSemitones = semitones;
     const pitchRatio = Math.pow(2, semitones / 12);
 
     // 1. Thick punchy "DONG!" drum body (stays weighty while pitch climbs)
@@ -219,47 +233,64 @@ class SoundFX {
   }
 
   /**
-   * 5-TIER ESCALATING ONE-PUNCH SOUND:
-   * T1: Crisp thud -> T2: Heavy punch -> T3: 808 + brass -> T4: Nuclear slam -> T5: Vacuum inhale + God-Slayer boom!
+   * 5-TIER PITCH-LINKED ONE-PUNCH SOUND + SLOT-MACHINE JACKPOT FANFARE:
+   * Resolves seamlessly from the exact peak semitone reached by playStep()!
+   * Higher cascade pitch & overdrive -> deeper sub-bass, brighter resolved chord,
+   * and at T3/T4 overdrive -> exuberant casino slot-machine jackpot bell-shower!
    */
-  playPunch(tierOrMega: boolean | 1 | 2 | 3 | 4 | 5) {
+  playPunch(
+    tierOrMega: boolean | 1 | 2 | 3 | 4 | 5,
+    opts?: { overdriveTier?: 0 | 1 | 2 | 3 | 4; isCrit?: boolean }
+  ) {
     const audio = this.getAudio();
     if (!audio) return;
     const { ctx, out } = audio;
     const tier: 1 | 2 | 3 | 4 | 5 =
       typeof tierOrMega === 'number' ? tierOrMega : tierOrMega ? 3 : 2;
+    const overdriveTier: 0 | 1 | 2 | 3 | 4 =
+      opts?.overdriveTier ?? (Math.max(0, Math.min(4, tier - 1)) as 0 | 1 | 2 | 3 | 4);
+    const peakSemi = this.lastStepSemitones;
+    const peakStepRoot = 130.81 * Math.pow(2, peakSemi / 12); // exact root of last cascade step
+    // Resolve upward into a bright tonic directly continuing the cascade's pitch!
+    const resolvedRoot = Math.min(1046.5, Math.max(246.94, peakStepRoot * Math.pow(2, 14 / 12)));
+    const pitchBoost = Math.min(1, peakSemi / 20);
 
-    // T5 God-Slayer: 75ms vacuum-silence inhale sweep BEFORE the earth-shattering boom!
-    const offset = tier === 5 ? 0.075 : 0;
+    // Pitch-linked inhale sweep for high overdrive / T4-T5 (bridges last tick into the boom!)
+    const hasInhale = overdriveTier >= 2 || tier >= 4;
+    const offset = hasInhale ? (overdriveTier >= 4 ? 0.072 : 0.055) : 0;
     const now = ctx.currentTime + offset;
 
-    if (tier === 5) {
+    if (hasInhale) {
       const inh = ctx.createOscillator();
       const inhGain = ctx.createGain();
-      inh.type = 'sine';
-      inh.frequency.setValueAtTime(90, ctx.currentTime);
-      inh.frequency.exponentialRampToValueAtTime(620, ctx.currentTime + 0.07);
-      inhGain.gain.setValueAtTime(0.01, ctx.currentTime);
-      inhGain.gain.exponentialRampToValueAtTime(0.28, ctx.currentTime + 0.068);
-      inhGain.gain.setValueAtTime(0.001, ctx.currentTime + 0.073);
-      inh.connect(inhGain);
+      inh.type = overdriveTier >= 3 ? 'sawtooth' : 'sine';
+      const lpInh = ctx.createBiquadFilter();
+      lpInh.type = 'lowpass';
+      lpInh.frequency.setValueAtTime(1400 + overdriveTier * 700, ctx.currentTime);
+      inh.frequency.setValueAtTime(Math.max(180, peakStepRoot * 1.5), ctx.currentTime);
+      inh.frequency.exponentialRampToValueAtTime(resolvedRoot * 1.25, ctx.currentTime + offset - 0.005);
+      inhGain.gain.setValueAtTime(0.015, ctx.currentTime);
+      inhGain.gain.exponentialRampToValueAtTime(0.18 + overdriveTier * 0.03, ctx.currentTime + offset - 0.006);
+      inhGain.gain.setValueAtTime(0.001, ctx.currentTime + offset);
+      inh.connect(lpInh);
+      lpInh.connect(inhGain);
       inhGain.connect(out);
       inh.start(ctx.currentTime);
-      inh.stop(ctx.currentTime + 0.076);
+      inh.stop(ctx.currentTime + offset + 0.005);
     }
 
-    // 1. Sub-bass body (scales dramatically across T1 -> T5)
+    // 1. Sub-bass 808 body (heavier & deeper as cascade pitch + overdrive climb)
     const sub = ctx.createOscillator();
     const subShaper = ctx.createWaveShaper();
-    const distAmt = tier === 1 ? 14 : tier === 2 ? 28 : tier === 3 ? 42 : tier === 4 ? 56 : 72;
+    const distAmt = Math.min(82, 14 + tier * 11 + Math.round(pitchBoost * 16));
     subShaper.curve = this.getDistortionCurve(distAmt);
     const subGain = ctx.createGain();
 
     sub.type = 'sine';
-    const startFreq = tier === 1 ? 145 : tier === 2 ? 175 : tier === 3 ? 205 : tier === 4 ? 235 : 270;
-    const endFreq = tier === 1 ? 52 : tier === 2 ? 38 : tier === 3 ? 30 : tier === 4 ? 26 : 22;
-    const subDur = tier === 1 ? 0.18 : tier === 2 ? 0.30 : tier === 3 ? 0.44 : tier === 4 ? 0.56 : 0.72;
-    const subVol = tier === 1 ? 0.46 : tier === 2 ? 0.62 : tier === 3 ? 0.76 : tier === 4 ? 0.88 : 0.96;
+    const startFreq = 135 + tier * 24 + peakSemi * 2.4;
+    const endFreq = Math.max(22, 54 - tier * 6 - Math.round(overdriveTier * 1.5));
+    const subDur = 0.16 + tier * 0.11 + overdriveTier * 0.04;
+    const subVol = Math.min(0.98, 0.44 + tier * 0.11 + pitchBoost * 0.06);
 
     sub.frequency.setValueAtTime(startFreq, now);
     sub.frequency.exponentialRampToValueAtTime(endFreq, now + subDur * 0.88);
@@ -272,53 +303,54 @@ class SoundFX {
     sub.start(now);
     sub.stop(now + subDur + 0.03);
 
-    // 2. Climax power chord (T2+ adds harmonic brass, T4-T5 blazing full chord!)
-    if (tier >= 2) {
-      const peakNotes =
-        tier === 2
-          ? [392.0, 523.25]
-          : tier === 3
-            ? [523.25, 783.99, 1046.5]
-            : tier === 4
-              ? [523.25, 659.25, 783.99, 1046.5, 1318.51]
-              : [523.25, 659.25, 783.99, 1046.5, 1318.51, 1567.98, 2093.0];
-      const chordDur = tier === 2 ? 0.24 : tier === 3 ? 0.38 : tier === 4 ? 0.52 : 0.68;
-      peakNotes.forEach((freq, idx) => {
-        const o = ctx.createOscillator();
-        const lp = ctx.createBiquadFilter();
-        const g = ctx.createGain();
-        o.type = idx % 2 === 0 ? 'sawtooth' : 'triangle';
-        o.frequency.setValueAtTime(freq, now);
-        o.frequency.exponentialRampToValueAtTime(freq * 1.018, now + 0.06);
-        o.frequency.exponentialRampToValueAtTime(freq, now + 0.24);
+    // 2. Pitch-linked Climax Resolution Chord (rooted directly on cascade's peak pitch!)
+    const chordRatios =
+      overdriveTier === 0 && tier <= 1
+        ? [0.5, 1]
+        : overdriveTier === 1
+          ? [0.5, 1, 1.5]
+          : overdriveTier === 2
+            ? [0.5, 1, 1.25, 1.5, 2]
+            : overdriveTier === 3
+              ? [0.5, 1, 1.25, 1.5, 2, 2.5]
+              : [0.5, 1, 1.25, 1.5, 2, 2.5, 3];
+    const chordDur = 0.20 + tier * 0.09 + overdriveTier * 0.06;
+    chordRatios.forEach((ratio, idx) => {
+      const freq = Math.min(2637, resolvedRoot * ratio);
+      const o = ctx.createOscillator();
+      const lp = ctx.createBiquadFilter();
+      const g = ctx.createGain();
+      o.type = idx % 2 === 0 ? 'sawtooth' : 'triangle';
+      o.frequency.setValueAtTime(freq, now);
+      o.frequency.exponentialRampToValueAtTime(freq * 1.015, now + 0.055);
+      o.frequency.exponentialRampToValueAtTime(freq, now + 0.22);
 
-        lp.type = 'lowpass';
-        lp.frequency.setValueAtTime(tier >= 4 ? 7600 : 4800, now);
-        lp.frequency.exponentialRampToValueAtTime(1100, now + chordDur);
+      lp.type = 'lowpass';
+      lp.frequency.setValueAtTime(3400 + overdriveTier * 1200 + pitchBoost * 1200, now);
+      lp.frequency.exponentialRampToValueAtTime(950, now + chordDur);
 
-        const vol = (tier >= 4 ? 0.14 : 0.1) * (idx < 3 ? 1 : 0.72);
-        g.gain.setValueAtTime(vol, now);
-        g.gain.exponentialRampToValueAtTime(0.001, now + chordDur);
+      const vol = (0.075 + overdriveTier * 0.016) * (idx < 3 ? 1 : 0.68);
+      g.gain.setValueAtTime(vol, now);
+      g.gain.exponentialRampToValueAtTime(0.001, now + chordDur);
 
-        o.connect(lp);
-        lp.connect(g);
-        g.connect(out);
-        o.start(now);
-        o.stop(now + chordDur + 0.03);
-      });
-    }
+      o.connect(lp);
+      lp.connect(g);
+      g.connect(out);
+      o.start(now);
+      o.stop(now + chordDur + 0.03);
+    });
 
     // 3. Impact crunch / explosion crash noise
     const crash = ctx.createBufferSource();
-    const crashDur = tier === 1 ? 0.1 : tier === 2 ? 0.18 : tier === 3 ? 0.28 : tier === 4 ? 0.40 : 0.52;
+    const crashDur = 0.1 + tier * 0.08 + overdriveTier * 0.03;
     crash.buffer = this.makeNoiseBuffer(ctx, crashDur);
     const bp = ctx.createBiquadFilter();
     bp.type = 'bandpass';
-    bp.frequency.setValueAtTime(tier >= 4 ? 4200 : tier === 3 ? 3000 : 2100, now);
+    bp.frequency.setValueAtTime(1800 + tier * 520 + peakSemi * 45, now);
     bp.Q.setValueAtTime(0.75, now);
 
     const crashGain = ctx.createGain();
-    crashGain.gain.setValueAtTime(0.14 + tier * 0.075, now);
+    crashGain.gain.setValueAtTime(0.14 + tier * 0.07 + pitchBoost * 0.05, now);
     crashGain.gain.exponentialRampToValueAtTime(0.001, now + crashDur);
 
     crash.connect(bp);
@@ -326,6 +358,90 @@ class SoundFX {
     crashGain.connect(out);
     crash.start(now);
     crash.stop(now + crashDur + 0.03);
+
+    // 4. Casino Slot-Machine Jackpot Mini-Jingle for Huge Overdrive Hits (odTier 3 & 4!)
+    if (overdriveTier >= 3) {
+      const isMega = overdriveTier >= 4;
+      // Keep jackpot melody sparkling in bright upper-mid casino bell register (C5..C7)
+      const baseBell = Math.min(784, Math.max(523.25, resolvedRoot));
+      // Major-9th celebratory slot-machine arpeggio (ratios: 1, 5/4, 3/2, 15/8, 2, 5/2, 3, 4)
+      const melodyRatios = isMega
+        ? [1, 1.25, 1.5, 2, 1.5, 2, 2.5, 3, 2.5, 4]
+        : [1, 1.25, 1.5, 2, 2.5, 3];
+      const stepGap = isMega ? 0.062 : 0.058;
+      const jingleStart = now + 0.105;
+
+      melodyRatios.forEach((r, idx) => {
+        const t0 = jingleStart + idx * stepGap;
+        const isLast = idx === melodyRatios.length - 1;
+        const noteDur = isLast ? (isMega ? 0.44 : 0.28) : 0.13;
+        const f = Math.min(3520, baseBell * r);
+
+        // Bright arcade bell (triangle + subtle square overtone)
+        const bell = ctx.createOscillator();
+        const bellGain = ctx.createGain();
+        bell.type = 'triangle';
+        bell.frequency.setValueAtTime(f, t0);
+        bellGain.gain.setValueAtTime(isLast ? 0.16 : 0.125, t0);
+        bellGain.gain.exponentialRampToValueAtTime(0.001, t0 + noteDur);
+        bell.connect(bellGain);
+        bellGain.connect(out);
+        bell.start(t0);
+        bell.stop(t0 + noteDur + 0.02);
+
+        const sparkle = ctx.createOscillator();
+        const spGain = ctx.createGain();
+        sparkle.type = 'square';
+        sparkle.frequency.setValueAtTime(f * 2, t0);
+        const spLp = ctx.createBiquadFilter();
+        spLp.type = 'lowpass';
+        spLp.frequency.setValueAtTime(5200, t0);
+        spGain.gain.setValueAtTime(isLast ? 0.055 : 0.04, t0);
+        spGain.gain.exponentialRampToValueAtTime(0.001, t0 + noteDur * 0.75);
+        sparkle.connect(spLp);
+        spLp.connect(spGain);
+        spGain.connect(out);
+        sparkle.start(t0);
+        sparkle.stop(t0 + noteDur + 0.02);
+
+        // Extra triumphant final chord shimmer on Mega Jackpot (odTier 4)
+        if (isMega && isLast) {
+          [1, 1.25, 1.5].forEach((cr) => {
+            const co = ctx.createOscillator();
+            const cg = ctx.createGain();
+            co.type = 'triangle';
+            co.frequency.setValueAtTime(Math.min(3520, baseBell * 2 * cr), t0);
+            cg.gain.setValueAtTime(0.08, t0);
+            cg.gain.exponentialRampToValueAtTime(0.001, t0 + 0.46);
+            co.connect(cg);
+            cg.connect(out);
+            co.start(t0);
+            co.stop(t0 + 0.48);
+          });
+        }
+      });
+
+      // Rapid sparkling metallic coin-payout clinks underneath the jackpot bells!
+      const coinCount = isMega ? 11 : 6;
+      for (let c = 0; c < coinCount; c++) {
+        const ct = jingleStart + 0.03 + c * 0.068;
+        const coin = ctx.createOscillator();
+        const cg = ctx.createGain();
+        coin.type = 'sine';
+        const cf = 2400 + ((c * 370) % 1300);
+        coin.frequency.setValueAtTime(cf, ct);
+        coin.frequency.setValueAtTime(cf * 1.32, ct + 0.018);
+        cg.gain.setValueAtTime(0.05, ct);
+        cg.gain.exponentialRampToValueAtTime(0.001, ct + 0.065);
+        coin.connect(cg);
+        cg.connect(out);
+        coin.start(ct);
+        coin.stop(ct + 0.07);
+      }
+    }
+
+    // Reset cascade pitch memory after punch resolves
+    this.lastStepSemitones = 0;
   }
 
   /** Foil pack rip "TSHHH—" only (for sequential card-by-card reveal) */
