@@ -6417,52 +6417,6 @@ body {
   line-height: 1.2;
 }
 
-/* Compact Placement Hint Pill sitting on the table felt outside the 3x3 Board (zero board resize/shift!) */
-.sticker-place-banner {
-  position: absolute;
-  right: 16px;
-  top: 62%;
-  transform: translateY(-50%) translateZ(4px);
-  z-index: 25;
-  pointer-events: none;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  padding: 5px 8px;
-  border-radius: 6px;
-  background: rgba(10, 16, 30, 0.88);
-  border: 1.5px solid rgba(253, 224, 71, 0.8);
-  font-size: 10px;
-  font-weight: 700;
-  color: #f8fafc;
-  text-align: center;
-  line-height: 1.35;
-  box-shadow: 0 5px 14px rgba(0, 0, 0, 0.65), 0 0 10px rgba(253, 224, 71, 0.18);
-}
-
-.sticker-place-hint {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 1px;
-}
-
-@media (max-width: 820px) {
-  .sticker-place-banner {
-    right: auto;
-    left: 50%;
-    top: 8px;
-    transform: translateX(-50%) translateZ(4px);
-    max-width: calc(100% - 20px);
-    padding: 4px 10px;
-  }
-  .sticker-place-hint {
-    flex-direction: row;
-    gap: 4px;
-  }
-}
-
 /* 3-Pick Sticker Modal */
 .sticker-modal-overlay {
   position: fixed;

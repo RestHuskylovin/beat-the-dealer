@@ -41,7 +41,7 @@ import { soundFX } from './utils/sound';
 import { useRollingNumber } from './utils/useRollingNumber';
 
 const SAVE_KEY = 'beat_the_dealer_onepunch_v2';
-const APP_VERSION = 'v0.24.4';
+const APP_VERSION = 'v0.24.5';
 
 function getCardFrameUrl(def: { rarity: Rarity; venue?: VenueKey }): string {
   if (
@@ -2683,17 +2683,6 @@ export default function App() {
               </div>
 
               <div className="table-midline" />
-
-              {pendingSticker && STICKER_MAP[pendingSticker] && (
-                <div className="sticker-place-banner">
-                  <div className="sticker-place-hint">
-                    <span>点击格子贴上</span>
-                    <strong style={{ color: STICKER_MAP[pendingSticker].color }}>
-                      【{STICKER_MAP[pendingSticker].name}】
-                    </strong>
-                  </div>
-                </div>
-              )}
 
               {/* Near Side of Table: Player's Compact 3x3 Board right in front of you */}
               <div className="table-player-zone">
