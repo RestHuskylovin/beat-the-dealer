@@ -41,7 +41,7 @@ import { soundFX } from './utils/sound';
 import { useRollingNumber } from './utils/useRollingNumber';
 
 const SAVE_KEY = 'beat_the_dealer_onepunch_v2';
-const APP_VERSION = 'v0.24.1';
+const APP_VERSION = 'v0.24.2';
 
 function getCardFrameUrl(def: { rarity: Rarity; venue?: VenueKey }): string {
   if (
@@ -2329,8 +2329,6 @@ export default function App() {
                 {speedMult}×
               </button>
             </div>
-
-            {lastBattleBanner && <div className="toast-banner" style={{ marginTop: 8 }}>{lastBattleBanner}</div>}
           </div>
         </aside>
 
@@ -2686,31 +2684,31 @@ export default function App() {
 
               <div className="table-midline" />
 
+              {pendingSticker && STICKER_MAP[pendingSticker] && (
+                <div className="sticker-place-banner">
+                  <div className="sticker-place-hint">
+                    点击格子贴上
+                    <strong style={{ color: STICKER_MAP[pendingSticker].color }}>
+                      【{STICKER_MAP[pendingSticker].name}】
+                    </strong>
+                  </div>
+                  <button
+                    className="sticker-repick-btn"
+                    onClick={() => {
+                      setPendingSticker(null);
+                      if (!stickerPickChoices) setStickerPickChoices(rollStickerChoices(3, activeVenue));
+                    }}
+                  >
+                    重选贴纸
+                  </button>
+                </div>
+              )}
+
               {/* Near Side of Table: Player's Compact 3x3 Board right in front of you */}
               <div className="table-player-zone">
                 <div className="table-top-label">
                   <span>我的棋盘</span>
                 </div>
-
-                {pendingSticker && STICKER_MAP[pendingSticker] && (
-                  <div className="sticker-place-banner">
-                    <span>
-                      点击已解锁格子贴上{' '}
-                      <strong style={{ color: STICKER_MAP[pendingSticker].color }}>
-                        【{STICKER_MAP[pendingSticker].name}】
-                      </strong>
-                    </span>
-                    <button
-                      className="sticker-repick-btn"
-                      onClick={() => {
-                        setPendingSticker(null);
-                        if (!stickerPickChoices) setStickerPickChoices(rollStickerChoices(3, activeVenue));
-                      }}
-                    >
-                      重选
-                    </button>
-                  </div>
-                )}
 
                 <div className="board-wrap player-board-wrap">
               {activeSlot !== null && linkedSlots.length > 0 && (
