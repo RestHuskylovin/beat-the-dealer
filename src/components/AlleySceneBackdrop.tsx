@@ -39,6 +39,11 @@ export const AlleySceneBackdrop: React.FC<AlleySceneBackdropProps> = ({
           <div className="alley-wall-pipe" />
           <div className="alley-wall-depth-fog" />
         </div>
+
+        {/* Weathered Pixel Asphalt Alley Road grounding Boss & Table (fades seamlessly into dark horizon) */}
+        <div className="alley-3d-road">
+          <div className="alley-road-texture" />
+        </div>
       </div>
 
       {/* 2. Swinging, Flickering Industrial Hanging Lamp at Top Center */}
