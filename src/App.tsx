@@ -42,7 +42,7 @@ import { soundFX } from './utils/sound';
 import { useRollingNumber } from './utils/useRollingNumber';
 
 const SAVE_KEY = 'beat_the_dealer_onepunch_v2';
-const APP_VERSION = 'v0.26.4';
+const APP_VERSION = 'v0.26.5';
 
 function getCardFrameUrl(def: { rarity: Rarity; venue?: VenueKey }): string {
   if (
@@ -1092,39 +1092,14 @@ export default function App() {
       const totalMythicDrop = rewardPacks.mythic + bonusMythic + (wagerRewards?.mythic ?? 0);
 
       if (isDefeat) {
-        // 1. Convert all leftover packs + this punch's drops into permanent dust
-        const finalBasic = save.packs.basic + totalBasicDrop;
-        const finalGold = save.packs.gold + totalGoldDrop;
-        const finalMythic = save.packs.mythic + totalMythicDrop;
-        const convertedPackDust = finalBasic * 5 + finalGold * 25 + finalMythic * 90;
-
-        // 2. Auto-dismantle all off-board cards: Common/Uncommon/Rare 100%, Epic/Legendary/Mythic 70%
-        const onBoardSet = new Set(save.board.filter((c): c is string => c !== null));
-        const nextOwned: Record<string, OwnedCard> = {};
-        let convertedCardDust = 0;
-        let dismantledCardCount = 0;
-        for (const [cid, own] of Object.entries(save.owned)) {
-          if (onBoardSet.has(cid)) {
-            nextOwned[cid] = own;
-            continue;
-          }
-          const def = CARD_MAP[cid];
-          if (!def) continue;
-          const baseDust = RARITY_META[def.rarity].dust;
-          const isLow = def.rarity === 'common' || def.rarity === 'uncommon' || def.rarity === 'rare';
-          convertedCardDust += isLow ? baseDust : Math.floor(baseDust * 0.7);
-          dismantledCardCount++;
-        }
-
-        const totalConvertedDust = convertedPackDust + convertedCardDust;
+        // Defeat penalty: Talents & Dex are permanently kept, unspent Dust & leftover Packs reset to 0!
         const nextRunBest = Math.max(save.runBestDamage, plan.finalDamage);
         setSelectedCardId(null);
 
         setSave((prev) => ({
           ...prev,
-          owned: nextOwned,
           packs: { basic: 0, gold: 0, mythic: 0 },
-          dust: prev.dust + totalConvertedDust,
+          dust: 0,
           punchesLeft: 0,
           bestDamage: Math.max(prev.bestDamage, plan.finalDamage),
           runBestDamage: nextRunBest,
@@ -1138,9 +1113,9 @@ export default function App() {
             bossName: currentBoss.name,
             stageNum: save.bossStageIdx + 1,
             runBest: nextRunBest,
-            convertedPackDust,
-            convertedCardDust,
-            dismantledCardCount,
+            convertedPackDust: 0,
+            convertedCardDust: 0,
+            dismantledCardCount: 0,
           });
           setIsPunching(false);
         }, 1150);
@@ -2565,7 +2540,7 @@ export default function App() {
           {/* Roguelike Defeat Overlay */}
           {defeatEvent && (
             <div className="defeat-overlay">
-              <div className="defeat-title">💀 拳数耗尽 · 被发牌员踢出牌桌！</div>
+              <div className="defeat-title">拳数耗尽 · 被发牌员踢出牌桌！</div>
               <div className="defeat-stats">
                 <div>
                   止步于：<strong>第 {defeatEvent.stageNum} 道封印 · {defeatEvent.bossName}</strong>
@@ -2573,35 +2548,20 @@ export default function App() {
                 <div>
                   本轮最高一拳：<strong>{formatNumber(defeatEvent.runBest)}</strong>
                 </div>
-                <div style={{ color: '#d8b4fe' }}>
-                  未拆卡包折算：<strong>+{formatNumber(defeatEvent.convertedPackDust)} 尘</strong>
+                <div style={{ color: '#fb7185' }}>
+                  失败结算：<strong>卡尘与本轮未拆卡包已重置清零</strong>
                 </div>
-                <div style={{ color: '#fde68a' }}>
-                  闲置卡牌分解（{defeatEvent.dismantledCardCount} 张，白绿蓝全额 / 紫金彩 7 折）：
-                  <strong>+{formatNumber(defeatEvent.convertedCardDust)} 尘</strong>
-                </div>
-                <div style={{ fontSize: 11.5, color: '#94a3b8', marginTop: 4 }}>
-                  所有卡尘、全局天赋树与图鉴进度均永久保留！
+                <div style={{ fontSize: 11.5, color: '#fde68a', marginTop: 4 }}>
+                  已升级的全局天赋树与图鉴解锁进度永久保留！
                 </div>
               </div>
               <div style={{ display: 'flex', gap: 10, marginTop: 14 }}>
                 <button
-                  className="icon-btn"
-                  style={{ padding: '9px 16px', fontSize: 13 }}
-                  onClick={() => {
-                    setDefeatEvent(null);
-                    setActiveTab('talents');
-                    setDrawerOpen(true);
-                  }}
-                >
-                  ⚡ 先去点天赋树
-                </button>
-                <button
                   className="pack-btn primary"
-                  style={{ padding: '9px 18px', fontSize: 13 }}
+                  style={{ padding: '9px 20px', fontSize: 13 }}
                   onClick={startNewRoguelikeRun}
                 >
-                  🔄 立刻开启新一轮挑战
+                  带着天赋 · 立刻开启新一轮挑战
                 </button>
               </div>
             </div>

@@ -3540,33 +3540,37 @@ body {
 }
 
 .spectator-slot.depth-far {
-  width: 92px;
+  width: 90px;
   z-index: 1;
-  opacity: 0.9;
-  filter: brightness(0.38) saturate(0.8) drop-shadow(0 6px 12px rgba(0, 0, 0, 0.85));
-  transition: filter 0.25s ease;
+  opacity: 0.92;
+  filter: brightness(0.24) saturate(0.55) drop-shadow(0 8px 14px rgba(0, 0, 0, 0.95));
+  transition: filter 0.22s ease;
 }
 
 .spectator-slot.depth-mid {
-  width: 108px;
+  width: 106px;
   z-index: 2;
-  opacity: 0.95;
-  filter: brightness(0.46) saturate(0.84) drop-shadow(0 8px 16px rgba(0, 0, 0, 0.9));
-  transition: filter 0.25s ease;
+  opacity: 0.96;
+  filter: brightness(0.3) saturate(0.62) drop-shadow(0 10px 18px rgba(0, 0, 0, 0.96));
+  transition: filter 0.22s ease;
 }
 
 .spectator-slot.depth-near {
-  width: 122px;
+  width: 118px;
   z-index: 3;
   opacity: 0.98;
-  filter: brightness(0.52) saturate(0.88) drop-shadow(0 12px 22px rgba(0, 0, 0, 0.95));
-  transition: filter 0.25s ease;
+  filter: brightness(0.35) saturate(0.68) drop-shadow(0 12px 22px rgba(0, 0, 0, 0.98));
+  transition: filter 0.22s ease;
 }
 
-/* Slight light-up on punch shock or shield break, still noticeably darker than the center-lit Boss */
+/* Dramatic flash illumination when heavy punches, crits, or shield breaks erupt! */
+.crowd-hyped .spectator-slot {
+  filter: brightness(0.62) saturate(0.92) drop-shadow(0 10px 18px rgba(0, 0, 0, 0.92));
+}
+
 .crowd-celebrating .spectator-slot,
 .crowd-hyped-mega .spectator-slot {
-  filter: brightness(0.64) saturate(0.95) drop-shadow(0 10px 18px rgba(0, 0, 0, 0.9));
+  filter: brightness(0.84) saturate(1.06) drop-shadow(0 10px 20px rgba(0, 0, 0, 0.9));
 }
 
 .spectator-facing {
@@ -3587,6 +3591,9 @@ body {
   width: 100%;
   height: auto;
   image-rendering: pixelated;
+  /* Soft lower-torso fade into table darkness so spectators never look cut off floating in mid-air */
+  mask-image: linear-gradient(180deg, black 0%, black 56%, rgba(0, 0, 0, 0.5) 78%, transparent 99%);
+  -webkit-mask-image: linear-gradient(180deg, black 0%, black 56%, rgba(0, 0, 0, 0.5) 78%, transparent 99%);
 }
 
 /* Mood 1: Idle breathing & subtle sway */
