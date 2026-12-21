@@ -4146,6 +4146,12 @@ body {
 }
 
 /* Discreet bottom-right dev testing trigger */
+.table-prop-spacer {
+  width: 56px;
+  flex-shrink: 0;
+  pointer-events: none;
+}
+
 .dev-unlock-btn {
   position: fixed;
   right: 10px;
@@ -5972,7 +5978,13 @@ body {
     gap: 8px !important;
   }
 
-  .dev-unlock-btn {
+  .table-prop-spacer {
+  width: 56px;
+  flex-shrink: 0;
+  pointer-events: none;
+}
+
+.dev-unlock-btn {
     bottom: calc(64px + env(safe-area-inset-bottom, 0px)) !important;
     right: 8px !important;
   }

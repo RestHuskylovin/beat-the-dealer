@@ -42,7 +42,7 @@ import { soundFX } from './utils/sound';
 import { useRollingNumber } from './utils/useRollingNumber';
 
 const SAVE_KEY = 'beat_the_dealer_onepunch_v2';
-const APP_VERSION = 'v0.28.3';
+const APP_VERSION = 'v0.28.4';
 
 function getCardFrameUrl(def: { rarity: Rarity; venue?: VenueKey }): string {
   if (
@@ -2669,16 +2669,7 @@ export default function App() {
                   </div>
                 </div>
 
-                <button
-                  className={`table-prop-deck ${totalPacks > 0 ? 'has-packs' : ''}`}
-                  onClick={() => toggleDrawerTab('packs')}
-                  title="点击打开卡包抽屉"
-                >
-                  <span className="deck-card-layer" />
-                  <span className="deck-card-top">
-                    {totalPacks > 0 ? `🎁 ${totalPacks}` : '🃏'}
-                  </span>
-                </button>
+                <div className="table-prop-spacer" aria-hidden="true" />
               </div>
 
               <div className="table-midline" />
