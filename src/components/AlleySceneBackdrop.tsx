@@ -95,29 +95,29 @@ export const AlleySceneBackdrop: React.FC<AlleySceneBackdropProps> = ({
             preserveAspectRatio="none"
             shapeRendering="crispEdges"
           >
-            {/* Left hanging gilded crystal drop ornament (tucked cleanly below topbar) */}
-            <g className="goldhall-pendant">
-              <rect x="268" y="0" width="2" height="54" fill="#6e501f" />
-              <rect x="264" y="54" width="10" height="3" fill="#a67c32" />
-              <rect x="266" y="57" width="6" height="4" fill="#e8b84b" />
-              <circle cx="269" cy="68" r="20" fill="rgba(253, 224, 71, 0.1)" />
-              <rect x="265" y="61" width="8" height="10" fill="#fef3a0" />
-              <rect x="267" y="63" width="4" height="6" fill="#ffffff" />
-              <rect x="267" y="71" width="4" height="4" fill="#e8b84b" />
-              <rect x="268" y="75" width="2" height="4" fill="#fef3a0" />
-            </g>
-
-            {/* Right hanging gilded crystal drop ornament */}
-            <g className="goldhall-pendant">
-              <rect x="930" y="0" width="2" height="54" fill="#6e501f" />
-              <rect x="926" y="54" width="10" height="3" fill="#a67c32" />
-              <rect x="928" y="57" width="6" height="4" fill="#e8b84b" />
-              <circle cx="931" cy="68" r="20" fill="rgba(253, 224, 71, 0.1)" />
-              <rect x="927" y="61" width="8" height="10" fill="#fef3a0" />
-              <rect x="929" y="63" width="4" height="6" fill="#ffffff" />
-              <rect x="929" y="71" width="4" height="4" fill="#e8b84b" />
-              <rect x="930" y="75" width="2" height="4" fill="#fef3a0" />
-            </g>
+            {/* Asymmetric staggered crystal-gold ceiling drops of varying lengths (left & right clusters) */}
+            {[
+              { x: 215, len: 52, r: 16 },
+              { x: 268, len: 92, r: 22 },
+              { x: 318, len: 40, r: 14 },
+              { x: 874, len: 64, r: 18 },
+              { x: 928, len: 102, r: 24 },
+              { x: 982, len: 46, r: 15 },
+            ].map((p, idx) => (
+              <g key={`gp-${idx}`} className={`goldhall-pendant p-${idx % 3}`}>
+                <rect x={p.x} y="0" width="2" height={p.len} fill="#8c6728" />
+                <rect x={p.x + 1} y="0" width="1" height={p.len} fill="#d4a442" opacity="0.65" />
+                {/* Gold bead knot */}
+                <rect x={p.x - 2} y={p.len} width="6" height="3" fill="#c99738" />
+                <circle cx={p.x + 1} cy={p.len + 12} r={p.r} fill="rgba(253, 224, 71, 0.1)" />
+                {/* Faceted diamond crystal prism drop */}
+                <rect x={p.x - 1} y={p.len + 3} width="4" height="3" fill="#fef3a0" />
+                <rect x={p.x - 3} y={p.len + 6} width="8" height="7" fill="#fde047" />
+                <rect x={p.x - 1} y={p.len + 7} width="4" height="5" fill="#ffffff" />
+                <rect x={p.x - 2} y={p.len + 13} width="6" height="3" fill="#e8b84b" />
+                <rect x={p.x} y={p.len + 16} width="2" height="4" fill="#fef3a0" />
+              </g>
+            ))}
           </svg>
         ) : theme === 'vip' ? (
           <svg
@@ -417,49 +417,94 @@ export const AlleySceneBackdrop: React.FC<AlleySceneBackdropProps> = ({
         {theme === 'goldhall' ? (
           <svg
             className="alley-lamp-svg goldhall-lamp-svg"
-            viewBox="0 0 112 54"
+            viewBox="0 0 128 64"
             shapeRendering="crispEdges"
           >
-            {/* Grand Gilded Ceiling Canopy & Heavy Gold Chain */}
-            <rect x="46" y="0" width="20" height="3" fill="#593b16" />
-            <rect x="48" y="1" width="16" height="1" fill="#f7d046" />
-            <rect x="55" y="3" width="2" height="15" fill="#8c6728" />
-            <rect x="56" y="3" width="1" height="15" fill="#fef3a0" />
-            {/* Upper Gold Crown Tier */}
-            <rect x="34" y="17" width="44" height="3" fill="#593b16" />
-            <rect x="35" y="18" width="42" height="1" fill="#f7d046" />
-            {/* Upper 3 glowing crystal candle-lights */}
-            {[36, 54, 72].map((cx) => (
-              <g key={`u-${cx}`}>
-                <rect x={cx - 1} y="10" width="6" height="7" fill="#e89c2e" className="goldhall-bulb-glow" />
-                <rect x={cx} y="11" width="4" height="5" fill="#fef3a0" className="goldhall-bulb-glow" />
-                <rect x={cx + 1} y="12" width="2" height="3" fill="#ffffff" className="goldhall-bulb-glow" />
+            {/* Ornate Gilded Ceiling Medallion & Central Crystal Column */}
+            <rect x="52" y="0" width="24" height="3" fill="#593b16" />
+            <rect x="55" y="1" width="18" height="2" fill="#e8b84b" />
+            <rect x="62" y="3" width="4" height="10" fill="#8c6728" />
+            <rect x="63" y="3" width="2" height="10" fill="#fef3a0" />
+            {/* Crystal Spire Hub */}
+            <rect x="58" y="13" width="12" height="4" fill="#c99738" />
+            <rect x="60" y="17" width="8" height="16" fill="#8c6728" />
+            <rect x="62" y="17" width="4" height="16" fill="#fef3a0" />
+            <rect x="56" y="33" width="16" height="5" fill="#593b16" />
+            <rect x="58" y="34" width="12" height="3" fill="#f7d046" />
+
+            {/* Draped Crystal-Bead Festoon Swags (Left & Right graceful pixel curves!) */}
+            {[
+              [48, 17], [43, 21], [38, 24], [32, 26], [26, 26], [21, 24],
+              [78, 17], [83, 21], [88, 24], [94, 26], [100, 26], [105, 24],
+            ].map(([bx, by], i) => (
+              <rect
+                key={`b-${i}`}
+                x={bx}
+                y={by}
+                width="2"
+                height="2"
+                fill={i % 2 === 0 ? '#fef3a0' : '#ffffff'}
+                className="goldhall-crystal-sparkle"
+              />
+            ))}
+
+            {/* Upper Crown Arms */}
+            <rect x="38" y="19" width="52" height="2" fill="#8c6728" />
+            <rect x="40" y="20" width="48" height="1" fill="#f7d046" />
+            {/* Lower Sweeping Baroque Gold Arms */}
+            <rect x="14" y="31" width="100" height="3" fill="#593b16" />
+            <rect x="16" y="32" width="96" height="2" fill="#e8b84b" />
+            <rect x="22" y="32" width="84" height="1" fill="#fef3a0" />
+            {/* Curved Gold Scrolls under arms */}
+            <rect x="14" y="27" width="3" height="5" fill="#c99738" />
+            <rect x="34" y="28" width="3" height="4" fill="#c99738" />
+            <rect x="91" y="28" width="3" height="4" fill="#c99738" />
+            <rect x="111" y="27" width="3" height="5" fill="#c99738" />
+
+            {/* Tapered Glowing Candle Flames (Upper 2 + Lower 5 = 7 radiant lights!) */}
+            {[
+              { x: 40, y: 12 },
+              { x: 86, y: 12 },
+              { x: 14, y: 20 },
+              { x: 34, y: 21 },
+              { x: 63, y: 21 },
+              { x: 92, y: 21 },
+              { x: 112, y: 20 },
+            ].map((c, idx) => (
+              <g key={`c-${idx}`}>
+                {/* Brass bobeche saucer */}
+                <rect x={c.x - 3} y={c.y + 6} width="8" height="2" fill="#c99738" />
+                {/* Ivory wax taper */}
+                <rect x={c.x - 1} y={c.y + 3} width="4" height="3" fill="#fbf5e6" />
+                {/* Tapered teardrop flame */}
+                <rect x={c.x} y={c.y - 2} width="2" height="2" fill="#ffffff" className="goldhall-bulb-glow" />
+                <rect x={c.x - 1} y={c.y} width="4" height="3" fill="#fef08a" className="goldhall-bulb-glow" />
+                <rect x={c.x} y={c.y} width="2" height="2" fill="#ffffff" className="goldhall-bulb-glow" />
               </g>
             ))}
-            {/* Lower Wide Grand Tier Ring */}
-            <rect x="14" y="27" width="84" height="4" fill="#4a3114" />
-            <rect x="16" y="28" width="80" height="2" fill="#e8b84b" />
-            <rect x="20" y="28" width="72" height="1" fill="#fef3a0" />
-            {/* Curved Gold Support Struts connecting tiers */}
-            <rect x="28" y="20" width="3" height="8" fill="#a67c32" />
-            <rect x="54" y="20" width="4" height="14" fill="#c99738" />
-            <rect x="81" y="20" width="3" height="8" fill="#a67c32" />
-            {/* Lower 5 glowing golden-crystal candle shades */}
-            {[16, 35, 54, 73, 92].map((cx) => (
-              <g key={`l-${cx}`}>
-                <rect x={cx - 2} y="25" width="8" height="2" fill="#c99738" />
-                <rect x={cx - 1} y="19" width="6" height="6" fill="#e89c2e" className="goldhall-bulb-glow" />
-                <rect x={cx} y="20" width="4" height="4" fill="#fef3a0" className="goldhall-bulb-glow" />
-                <rect x={cx + 1} y="21" width="2" height="2" fill="#ffffff" className="goldhall-bulb-glow" />
-              </g>
-            ))}
-            {/* Hanging Sparkling Crystal Drops along bottom of grand ring */}
-            {[20, 32, 44, 56, 68, 80, 92].map((dx, i) => (
+
+            {/* Lower Sparkling Crystal Curtain & Central Faceted Diamond Finial */}
+            {[18, 28, 38, 48, 78, 88, 98, 108].map((dx, i) => (
               <g key={`d-${dx}`}>
-                <rect x={dx - 1} y="31" width="2" height={i === 3 ? 10 : i % 2 === 0 ? 5 : 7} fill="#e8b84b" />
-                <rect x={dx - 1} y={i === 3 ? 41 : i % 2 === 0 ? 36 : 38} width="2" height="3" fill="#fef3a0" className="goldhall-crystal-sparkle" />
+                <rect x={dx} y="34" width="2" height={i % 2 === 0 ? 6 : 9} fill="#e8b84b" />
+                <rect
+                  x={dx - 1}
+                  y={i % 2 === 0 ? 40 : 43}
+                  width="4"
+                  height="4"
+                  fill="#fef3a0"
+                  className="goldhall-crystal-sparkle"
+                />
+                <rect x={dx} y={i % 2 === 0 ? 41 : 44} width="2" height="2" fill="#ffffff" />
               </g>
             ))}
+            {/* Grand Center Hanging Diamond Prism Finial */}
+            <rect x="63" y="38" width="2" height="6" fill="#e8b84b" />
+            <rect x="61" y="44" width="6" height="3" fill="#fef3a0" className="goldhall-crystal-sparkle" />
+            <rect x="59" y="47" width="10" height="5" fill="#fde047" className="goldhall-crystal-sparkle" />
+            <rect x="62" y="48" width="4" height="3" fill="#ffffff" />
+            <rect x="61" y="52" width="6" height="4" fill="#fef3a0" className="goldhall-crystal-sparkle" />
+            <rect x="63" y="56" width="2" height="4" fill="#ffffff" />
           </svg>
         ) : theme === 'vip' ? (
           <svg

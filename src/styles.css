@@ -8808,7 +8808,7 @@ body {
   transform: none !important;
 }
 
-/* Fluted Dark Marble & Gilded Gold Corinthian Pillars on far outer edges, smoothly fading into pitch black */
+/* Carved Travertine-Marble Roman Ionic Pillars with Scroll Capitals & Stepped Stone Plinths */
 .goldhall-corner-pillar {
   position: absolute;
   top: 0;
@@ -8816,26 +8816,26 @@ body {
   width: 24vw;
   min-width: 190px;
   max-width: 350px;
-  opacity: 0.72;
-  filter: brightness(0.72) saturate(0.92);
+  opacity: 0.82;
+  filter: brightness(0.84) saturate(0.95);
   background-repeat: no-repeat;
   background-size: 100% 100%;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='360' viewBox='0 0 120 360' shape-rendering='crispEdges'%3E%3Crect width='120' height='360' fill='%230d0907'/%3E%3C!-- Gilded Classical Column Capital at top --%3E%3Crect x='4' y='0' width='78' height='12' fill='%236e501f'/%3E%3Crect x='6' y='2' width='74' height='4' fill='%23c99738'/%3E%3Crect x='10' y='12' width='66' height='10' fill='%234a3312'/%3E%3Crect x='12' y='14' width='62' height='4' fill='%239a722c'/%3E%3Crect x='14' y='22' width='58' height='5' fill='%232e1f0d'/%3E%3C!-- Tall Fluted Dark-Gold Marble Pillar Shaft --%3E%3Crect x='16' y='27' width='54' height='302' fill='%231a130d'/%3E%3Crect x='20' y='27' width='6' height='302' fill='%23291e13'/%3E%3Crect x='26' y='27' width='3' height='302' fill='%230e0a07'/%3E%3Crect x='32' y='27' width='7' height='302' fill='%232d2115'/%3E%3Crect x='39' y='27' width='3' height='302' fill='%230e0a07'/%3E%3Crect x='45' y='27' width='7' height='302' fill='%23271c12'/%3E%3Crect x='52' y='27' width='3' height='302' fill='%230e0a07'/%3E%3Crect x='58' y='27' width='6' height='302' fill='%23231910'/%3E%3C!-- Subtle Gold Fluting Accent Lines --%3E%3Crect x='16' y='27' width='2' height='302' fill='%238c6728'/%3E%3Crect x='68' y='27' width='2' height='302' fill='%236e501f'/%3E%3C!-- Gilded Base Pedestal --%3E%3Crect x='10' y='329' width='66' height='9' fill='%234a3312'/%3E%3Crect x='12' y='331' width='62' height='3' fill='%23a67c32'/%3E%3Crect x='4' y='338' width='78' height='22' fill='%2321170e'/%3E%3Crect x='6' y='340' width='74' height='3' fill='%238c6728'/%3E%3C!-- Recessed Gold-Framed Luxury Wall Panel behind pillar --%3E%3Crect x='82' y='20' width='34' height='320' fill='%23160a0d'/%3E%3Crect x='82' y='20' width='2' height='320' fill='%23594017'/%3E%3Crect x='90' y='34' width='22' height='292' fill='none' stroke='%234a3312' stroke-width='2'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='360' viewBox='0 0 120 360' shape-rendering='crispEdges'%3E%3Crect width='120' height='360' fill='%230c0907'/%3E%3C!-- Classical Ionic Capital with Distinct Left & Right Scroll Volutes --%3E%3Crect x='2' y='0' width='86' height='10' fill='%23785a2b'/%3E%3Crect x='4' y='2' width='82' height='4' fill='%23d4a84f'/%3E%3Crect x='0' y='10' width='90' height='16' fill='%23594322'/%3E%3C!-- Left Ionic Scroll Volute --%3E%3Crect x='2' y='12' width='14' height='12' fill='%23b58b42'/%3E%3Crect x='5' y='15' width='8' height='6' fill='%233d2c15'/%3E%3Crect x='7' y='17' width='4' height='2' fill='%23e8c26b'/%3E%3C!-- Right Ionic Scroll Volute --%3E%3Crect x='74' y='12' width='14' height='12' fill='%23b58b42'/%3E%3Crect x='77' y='15' width='8' height='6' fill='%233d2c15'/%3E%3Crect x='79' y='17' width='4' height='2' fill='%23e8c26b'/%3E%3C!-- Center Carved Gold Abacus Band --%3E%3Crect x='20' y='13' width='50' height='10' fill='%238c6a32'/%3E%3Crect x='24' y='15' width='42' height='4' fill='%23c99b44'/%3E%3Crect x='10' y='26' width='70' height='6' fill='%233d2d18'/%3E%3Crect x='12' y='27' width='66' height='3' fill='%239a763a'/%3E%3C!-- Solid Carved Stone-Marble Pillar Shaft (warm pale-gold travertine with crisp carved flutes) --%3E%3Crect x='14' y='32' width='62' height='292' fill='%233b2e20'/%3E%3C!-- Bright left stone highlight & dark right cylindrical shading so it reads 3D solid stone --%3E%3Crect x='14' y='32' width='12' height='292' fill='%2357442e'/%3E%3Crect x='16' y='32' width='4' height='292' fill='%23785f40'/%3E%3Crect x='26' y='32' width='5' height='292' fill='%23251c13'/%3E%3Crect x='31' y='32' width='10' height='292' fill='%2352402c'/%3E%3Crect x='41' y='32' width='5' height='292' fill='%23231a12'/%3E%3Crect x='46' y='32' width='10' height='292' fill='%23473726'/%3E%3Crect x='56' y='32' width='5' height='292' fill='%231e160f'/%3E%3Crect x='61' y='32' width='15' height='292' fill='%232b2016'/%3E%3C!-- Subtle horizontal stone block drum seams --%3E%3Crect x='14' y='108' width='62' height='2' fill='%231d150e'/%3E%3Crect x='14' y='184' width='62' height='2' fill='%231d150e'/%3E%3Crect x='14' y='260' width='62' height='2' fill='%231d150e'/%3E%3C!-- Tiered Stepped Stone Plinth Base --%3E%3Crect x='10' y='324' width='70' height='6' fill='%236e542a'/%3E%3Crect x='12' y='325' width='66' height='3' fill='%23b58c42'/%3E%3Crect x='6' y='330' width='78' height='10' fill='%2347361e'/%3E%3Crect x='8' y='332' width='74' height='4' fill='%238c6a32'/%3E%3Crect x='2' y='340' width='86' height='20' fill='%23332617'/%3E%3Crect x='4' y='342' width='82' height='4' fill='%236e542a'/%3E%3C/svg%3E");
   image-rendering: pixelated;
   pointer-events: none;
 }
 
 .goldhall-corner-pillar.left {
   left: 0;
-  mask-image: linear-gradient(90deg, rgba(0, 0, 0, 0.88) 0%, rgba(0, 0, 0, 0.48) 48%, rgba(0, 0, 0, 0.14) 78%, transparent 100%);
-  -webkit-mask-image: linear-gradient(90deg, rgba(0, 0, 0, 0.88) 0%, rgba(0, 0, 0, 0.48) 48%, rgba(0, 0, 0, 0.14) 78%, transparent 100%);
+  mask-image: linear-gradient(90deg, rgba(0, 0, 0, 0.9) 0%, rgba(0, 0, 0, 0.54) 50%, rgba(0, 0, 0, 0.14) 80%, transparent 100%);
+  -webkit-mask-image: linear-gradient(90deg, rgba(0, 0, 0, 0.9) 0%, rgba(0, 0, 0, 0.54) 50%, rgba(0, 0, 0, 0.14) 80%, transparent 100%);
 }
 
 .goldhall-corner-pillar.right {
   right: 0;
   transform: scaleX(-1);
-  mask-image: linear-gradient(90deg, rgba(0, 0, 0, 0.88) 0%, rgba(0, 0, 0, 0.48) 48%, rgba(0, 0, 0, 0.14) 78%, transparent 100%);
-  -webkit-mask-image: linear-gradient(90deg, rgba(0, 0, 0, 0.88) 0%, rgba(0, 0, 0, 0.48) 48%, rgba(0, 0, 0, 0.14) 78%, transparent 100%);
+  mask-image: linear-gradient(90deg, rgba(0, 0, 0, 0.9) 0%, rgba(0, 0, 0, 0.54) 50%, rgba(0, 0, 0, 0.14) 80%, transparent 100%);
+  -webkit-mask-image: linear-gradient(90deg, rgba(0, 0, 0, 0.9) 0%, rgba(0, 0, 0, 0.54) 50%, rgba(0, 0, 0, 0.14) 80%, transparent 100%);
 }
 
 /* Molten Gold & Royal Crimson ambient sheen along outer columns */
@@ -8859,15 +8859,17 @@ body {
 }
 
 .goldhall-pendant {
-  opacity: 0.86;
+  opacity: 0.88;
   animation: vipWarmShimmer 4.8s ease-in-out infinite alternate;
 }
+.goldhall-pendant.p-1 { animation-delay: -1.6s; }
+.goldhall-pendant.p-2 { animation-delay: -3.1s; }
 
 .goldhall-lamp-svg {
-  left: -116px;
-  width: 232px;
-  height: 112px;
-  filter: drop-shadow(0 6px 20px rgba(251, 191, 36, 0.28));
+  left: -132px;
+  width: 264px;
+  height: 132px;
+  filter: drop-shadow(0 6px 22px rgba(251, 191, 36, 0.3));
 }
 
 .alley-lamp-cone.goldhall-cone {
