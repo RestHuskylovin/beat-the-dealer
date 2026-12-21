@@ -44,9 +44,9 @@ GOLD_SPECULAR = (255, 248, 206, 255) # #fff8ce Crisp metallic white-gold specula
 GOLD_BRIGHT = (246, 218, 122, 255)   # #f6da7a Champagne-gold metallic sheen band
 GOLD_FACE = (222, 168, 52, 255)      # #dea834 Rich warm metallic gold body
 GOLD_DEEP = (196, 140, 36, 255)      # #c48c24 Deeper antique-gold alternating band
-GOLD_MID = (204, 150, 44, 255)       # #cc962c Recessed bottom gold surround
-GOLD_SHADE = (176, 122, 30, 255)     # #b07a1e Gentle 3D metallic gold shadow block
-GOLD_BEVEL = (158, 108, 26, 255)     # #9e6c1a Subtle outer antique-gold bevel
+GOLD_MID = (214, 162, 54, 255)       # #d6a236 Soft recessed bottom gold surround
+GOLD_SHADE = (196, 144, 42, 255)     # #c4902a Ultra-gentle 3D metallic gold shadow block
+GOLD_BEVEL = (182, 132, 36, 255)     # #b68424 Subtle outer gold bevel
 
 # Bold, plump, gently rounded Hiragino Sans GB W6!
 FONT_PATH = "/System/Library/Fonts/Hiragino Sans GB.ttc"
