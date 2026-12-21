@@ -1,7 +1,7 @@
 import React from 'react';
 
 interface AlleySceneBackdropProps {
-  /** Sub-stage index within Stage 1 (0 = Alley, 1 = Tavern, 2 = Club, 3 = Neon, 4+ = VIP Gate) */
+  /** Sub-stage index within Stage 1 (0=Alley, 1=Tavern, 2=Club, 3=Neon, 4=VIP Gate, 5+=Golden VIP Hall) */
   stageIdx?: number;
   /** 0 = idle gentle sway, 1..5 = punch impact violent lamp & cable swing */
   shakeTier: number;
@@ -23,16 +23,18 @@ export const AlleySceneBackdrop: React.FC<AlleySceneBackdropProps> = ({
   shakeTier,
   overdriveTier = 0,
 }) => {
-  const theme: 'alley' | 'tavern' | 'club' | 'neon' | 'vip' =
-    stageIdx >= 4
-      ? 'vip'
-      : stageIdx === 3
-        ? 'neon'
-        : stageIdx === 2
-          ? 'club'
-          : stageIdx === 1
-            ? 'tavern'
-            : 'alley';
+  const theme: 'alley' | 'tavern' | 'club' | 'neon' | 'vip' | 'goldhall' =
+    stageIdx >= 5
+      ? 'goldhall'
+      : stageIdx === 4
+        ? 'vip'
+        : stageIdx === 3
+          ? 'neon'
+          : stageIdx === 2
+            ? 'club'
+            : stageIdx === 1
+              ? 'tavern'
+              : 'alley';
 
   return (
     <div
@@ -42,7 +44,14 @@ export const AlleySceneBackdrop: React.FC<AlleySceneBackdropProps> = ({
       aria-hidden="true"
     >
       {/* 1. Far Left & Right Atmospheric Corner Shadows */}
-      {theme === 'vip' ? (
+      {theme === 'goldhall' ? (
+        <>
+          <div className="goldhall-corner-pillar left" />
+          <div className="goldhall-corner-pillar right" />
+          <div className="goldhall-ambient-glow left" />
+          <div className="goldhall-ambient-glow right" />
+        </>
+      ) : theme === 'vip' ? (
         <>
           <div className="vip-corner-door left" />
           <div className="vip-corner-door right" />
@@ -79,7 +88,38 @@ export const AlleySceneBackdrop: React.FC<AlleySceneBackdropProps> = ({
 
       {/* 2. Top Overhead Draping / Hanging Elements */}
       <div className="alley-overhead-rig">
-        {theme === 'vip' ? (
+        {theme === 'goldhall' ? (
+          <svg
+            className="alley-cables-svg goldhall-ornaments-svg"
+            viewBox="0 0 1200 180"
+            preserveAspectRatio="none"
+            shapeRendering="crispEdges"
+          >
+            {/* Left hanging gilded crystal drop ornament (tucked cleanly below topbar) */}
+            <g className="goldhall-pendant">
+              <rect x="268" y="0" width="2" height="54" fill="#6e501f" />
+              <rect x="264" y="54" width="10" height="3" fill="#a67c32" />
+              <rect x="266" y="57" width="6" height="4" fill="#e8b84b" />
+              <circle cx="269" cy="68" r="20" fill="rgba(253, 224, 71, 0.1)" />
+              <rect x="265" y="61" width="8" height="10" fill="#fef3a0" />
+              <rect x="267" y="63" width="4" height="6" fill="#ffffff" />
+              <rect x="267" y="71" width="4" height="4" fill="#e8b84b" />
+              <rect x="268" y="75" width="2" height="4" fill="#fef3a0" />
+            </g>
+
+            {/* Right hanging gilded crystal drop ornament */}
+            <g className="goldhall-pendant">
+              <rect x="930" y="0" width="2" height="54" fill="#6e501f" />
+              <rect x="926" y="54" width="10" height="3" fill="#a67c32" />
+              <rect x="928" y="57" width="6" height="4" fill="#e8b84b" />
+              <circle cx="931" cy="68" r="20" fill="rgba(253, 224, 71, 0.1)" />
+              <rect x="927" y="61" width="8" height="10" fill="#fef3a0" />
+              <rect x="929" y="63" width="4" height="6" fill="#ffffff" />
+              <rect x="929" y="71" width="4" height="4" fill="#e8b84b" />
+              <rect x="930" y="75" width="2" height="4" fill="#fef3a0" />
+            </g>
+          </svg>
+        ) : theme === 'vip' ? (
           <svg
             className="alley-cables-svg vip-sconces-svg"
             viewBox="0 0 1200 180"
@@ -360,7 +400,9 @@ export const AlleySceneBackdrop: React.FC<AlleySceneBackdropProps> = ({
 
       {/* 3. Overhead Center Lamp */}
       <div className="alley-lamp-pivot">
-        {theme === 'vip' ? (
+        {theme === 'goldhall' ? (
+          <div className="alley-lamp-cone goldhall-cone" />
+        ) : theme === 'vip' ? (
           <div className="alley-lamp-cone vip-cone" />
         ) : theme === 'neon' ? (
           <div className="alley-lamp-cone neon-cone" />
@@ -372,7 +414,54 @@ export const AlleySceneBackdrop: React.FC<AlleySceneBackdropProps> = ({
         ) : (
           <div className={`alley-lamp-cone ${theme === 'tavern' ? 'tavern-cone' : ''}`} />
         )}
-        {theme === 'vip' ? (
+        {theme === 'goldhall' ? (
+          <svg
+            className="alley-lamp-svg goldhall-lamp-svg"
+            viewBox="0 0 112 54"
+            shapeRendering="crispEdges"
+          >
+            {/* Grand Gilded Ceiling Canopy & Heavy Gold Chain */}
+            <rect x="46" y="0" width="20" height="3" fill="#593b16" />
+            <rect x="48" y="1" width="16" height="1" fill="#f7d046" />
+            <rect x="55" y="3" width="2" height="15" fill="#8c6728" />
+            <rect x="56" y="3" width="1" height="15" fill="#fef3a0" />
+            {/* Upper Gold Crown Tier */}
+            <rect x="34" y="17" width="44" height="3" fill="#593b16" />
+            <rect x="35" y="18" width="42" height="1" fill="#f7d046" />
+            {/* Upper 3 glowing crystal candle-lights */}
+            {[36, 54, 72].map((cx) => (
+              <g key={`u-${cx}`}>
+                <rect x={cx - 1} y="10" width="6" height="7" fill="#e89c2e" className="goldhall-bulb-glow" />
+                <rect x={cx} y="11" width="4" height="5" fill="#fef3a0" className="goldhall-bulb-glow" />
+                <rect x={cx + 1} y="12" width="2" height="3" fill="#ffffff" className="goldhall-bulb-glow" />
+              </g>
+            ))}
+            {/* Lower Wide Grand Tier Ring */}
+            <rect x="14" y="27" width="84" height="4" fill="#4a3114" />
+            <rect x="16" y="28" width="80" height="2" fill="#e8b84b" />
+            <rect x="20" y="28" width="72" height="1" fill="#fef3a0" />
+            {/* Curved Gold Support Struts connecting tiers */}
+            <rect x="28" y="20" width="3" height="8" fill="#a67c32" />
+            <rect x="54" y="20" width="4" height="14" fill="#c99738" />
+            <rect x="81" y="20" width="3" height="8" fill="#a67c32" />
+            {/* Lower 5 glowing golden-crystal candle shades */}
+            {[16, 35, 54, 73, 92].map((cx) => (
+              <g key={`l-${cx}`}>
+                <rect x={cx - 2} y="25" width="8" height="2" fill="#c99738" />
+                <rect x={cx - 1} y="19" width="6" height="6" fill="#e89c2e" className="goldhall-bulb-glow" />
+                <rect x={cx} y="20" width="4" height="4" fill="#fef3a0" className="goldhall-bulb-glow" />
+                <rect x={cx + 1} y="21" width="2" height="2" fill="#ffffff" className="goldhall-bulb-glow" />
+              </g>
+            ))}
+            {/* Hanging Sparkling Crystal Drops along bottom of grand ring */}
+            {[20, 32, 44, 56, 68, 80, 92].map((dx, i) => (
+              <g key={`d-${dx}`}>
+                <rect x={dx - 1} y="31" width="2" height={i === 3 ? 10 : i % 2 === 0 ? 5 : 7} fill="#e8b84b" />
+                <rect x={dx - 1} y={i === 3 ? 41 : i % 2 === 0 ? 36 : 38} width="2" height="3" fill="#fef3a0" className="goldhall-crystal-sparkle" />
+              </g>
+            ))}
+          </svg>
+        ) : theme === 'vip' ? (
           <svg
             className="alley-lamp-svg vip-lamp-svg"
             viewBox="0 0 92 48"
