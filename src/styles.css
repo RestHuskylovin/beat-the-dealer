@@ -8387,7 +8387,7 @@ body {
   );
 }
 
-/* Dark Burgundy Vintage Diamond Poker Wallpaper with Subtle Suit Motifs */
+/* Dark Burgundy Vintage Diamond Poker Wallpaper with Crisp Pixel Spade (♠) & Diamond (♦) Motifs */
 .club-corner-wallpaper {
   position: absolute;
   top: 0;
@@ -8395,8 +8395,8 @@ body {
   width: 27vw;
   min-width: 210px;
   max-width: 430px;
-  opacity: 0.82;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64' shape-rendering='crispEdges'%3E%3Crect width='64' height='64' fill='%2316050b'/%3E%3C!-- Vintage diamond trellis lines --%3E%3Cpath d='M32 0 L64 32 L32 64 L0 32 Z' fill='none' stroke='%232c0c17' stroke-width='2'/%3E%3Cpath d='M32 6 L58 32 L32 58 L6 32 Z' fill='none' stroke='%23220912' stroke-width='1'/%3E%3C!-- Subtle antique gold diamond node at intersections --%3E%3Crect x='31' y='0' width='2' height='2' fill='%2359411b'/%3E%3Crect x='31' y='62' width='2' height='2' fill='%2359411b'/%3E%3Crect x='0' y='31' width='2' height='2' fill='%2359411b'/%3E%3Crect x='62' y='31' width='2' height='2' fill='%2359411b'/%3E%3C!-- Center muted dark diamond/spade emblem --%3E%3Crect x='31' y='24' width='2' height='2' fill='%23330f1c'/%3E%3Crect x='29' y='26' width='6' height='2' fill='%23330f1c'/%3E%3Crect x='27' y='28' width='10' height='6' fill='%23330f1c'/%3E%3Crect x='29' y='34' width='6' height='2' fill='%23330f1c'/%3E%3Crect x='31' y='36' width='2' height='4' fill='%23330f1c'/%3E%3Crect x='29' y='39' width='6' height='2' fill='%23330f1c'/%3E%3C!-- Corner small crimson diamond pip --%3E%3Crect x='15' y='13' width='2' height='6' fill='%232b0d17'/%3E%3Crect x='13' y='15' width='6' height='2' fill='%232b0d17'/%3E%3Crect x='47' y='45' width='2' height='6' fill='%232b0d17'/%3E%3Crect x='45' y='47' width='6' height='2' fill='%232b0d17'/%3E%3C/svg%3E");
+  opacity: 0.84;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64' shape-rendering='crispEdges'%3E%3Crect width='64' height='64' fill='%2316050b'/%3E%3Cpath d='M32 0 L64 32 L32 64 L0 32 Z' fill='none' stroke='%232c0c17' stroke-width='2'/%3E%3Cpath d='M32 6 L58 32 L32 58 L6 32 Z' fill='none' stroke='%23220912' stroke-width='1'/%3E%3Crect x='31' y='0' width='2' height='2' fill='%2359411b'/%3E%3Crect x='31' y='62' width='2' height='2' fill='%2359411b'/%3E%3Crect x='0' y='31' width='2' height='2' fill='%2359411b'/%3E%3Crect x='62' y='31' width='2' height='2' fill='%2359411b'/%3E%3C!-- Crisp unmistakable pixel Spade (♠) --%3E%3Crect x='31' y='21' width='2' height='2' fill='%233d1221'/%3E%3Crect x='29' y='23' width='6' height='2' fill='%233d1221'/%3E%3Crect x='27' y='25' width='10' height='2' fill='%233d1221'/%3E%3Crect x='25' y='27' width='14' height='3' fill='%233d1221'/%3E%3Crect x='24' y='30' width='16' height='4' fill='%233d1221'/%3E%3Crect x='25' y='34' width='6' height='2' fill='%233d1221'/%3E%3Crect x='33' y='34' width='6' height='2' fill='%233d1221'/%3E%3Crect x='26' y='36' width='4' height='1' fill='%233d1221'/%3E%3Crect x='34' y='36' width='4' height='1' fill='%233d1221'/%3E%3Crect x='31' y='34' width='2' height='6' fill='%233d1221'/%3E%3Crect x='29' y='39' width='6' height='2' fill='%233d1221'/%3E%3Crect x='28' y='41' width='8' height='1' fill='%233d1221'/%3E%3C!-- Crisp pixel Diamond (♦) pips in corners --%3E%3Crect x='15' y='11' width='2' height='10' fill='%2335101d'/%3E%3Crect x='13' y='13' width='6' height='6' fill='%2335101d'/%3E%3Crect x='11' y='15' width='10' height='2' fill='%2335101d'/%3E%3Crect x='47' y='43' width='2' height='10' fill='%2335101d'/%3E%3Crect x='45' y='45' width='6' height='6' fill='%2335101d'/%3E%3Crect x='43' y='47' width='10' height='2' fill='%2335101d'/%3E%3C/svg%3E");
   background-size: 96px 96px;
   image-rendering: pixelated;
   pointer-events: none;
