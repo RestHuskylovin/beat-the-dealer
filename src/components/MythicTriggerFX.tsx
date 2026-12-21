@@ -7,6 +7,7 @@ export interface MythicTriggerEvent {
   id: number;
   slotIndex: number;
   cardId: string;
+  mythicTier?: 'normal' | 'awakened';
   mimicGoldId?: string;
   mirrorCardId?: string;
   diceValues?: [number, number];
@@ -442,6 +443,33 @@ export const MythicTriggerFX: React.FC<MythicTriggerFXProps> = ({ event, fast = 
                 </div>
               ))}
             </div>
+          </div>
+        );
+      })()}
+      {/* 9. 第二关彩卡 · 天胡: 双档天降金光柱 (普通档: 金色天光+云纹涟漪; 首拳#1觉醒档: 幻彩金雷+「天胡」篆印光章+双重冲击波!) */}
+      {effectiveCardId === 'mj_tianhu' && (() => {
+        const isAwakened = event.mythicTier === 'awakened';
+        return (
+          <div className={`mfx-tianhu-stage ${isAwakened ? 'is-awakened' : ''}`}>
+            <div className="mfx-tianhu-beam" />
+            {isAwakened && (
+              <svg viewBox="0 0 24 44" className="mfx-tianhu-bolt" shapeRendering="crispEdges">
+                <rect x="13" y="0" width="3" height="8" fill="#ffffff" />
+                <rect x="10" y="7" width="4" height="7" fill="#fef08a" />
+                <rect x="7" y="13" width="6" height="4" fill="#ffffff" />
+                <rect x="10" y="16" width="5" height="8" fill="#fde047" />
+                <rect x="13" y="23" width="4" height="6" fill="#ffffff" />
+                <rect x="9" y="28" width="5" height="8" fill="#f59e0b" />
+                <rect x="11" y="35" width="3" height="9" fill="#ffffff" />
+              </svg>
+            )}
+            <div className="mfx-tianhu-ring" />
+            {isAwakened && <div className="mfx-tianhu-ring r2" />}
+            {isAwakened && <div className="mfx-tianhu-seal">天胡</div>}
+            <span className="mfx-tianhu-star s1" />
+            <span className="mfx-tianhu-star s2" />
+            <span className="mfx-tianhu-star s3" />
+            <span className="mfx-tianhu-star s4" />
           </div>
         );
       })()}

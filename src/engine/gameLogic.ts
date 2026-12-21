@@ -421,6 +421,7 @@ export interface CascadeStep {
   linkedSlots?: number[];
   kind: 'base' | 'mult' | 'engine' | 'mythic' | 'synergy';
   mythicFxCardId?: string;
+  mythicTier?: 'normal' | 'awakened';
   mimicGoldId?: string;
   mirrorCardId?: string;
   diceValues?: [number, number];
@@ -456,7 +457,8 @@ export function buildOnePunchPlan(
   rawBoardStickers?: (StickerId | null)[],
   wagerRule?: WagerRule,
   venue: VenueKey = 'poker',
-  isLastPunch = false
+  isLastPunch = false,
+  isFirstPunch = false
 ): PunchPlan {
   const { effectiveBoard: board } = getEffectiveBoardForWager(rawBoard, wagerRule);
   const boardStickers = wagerRule === 'disable_stickers' ? undefined : rawBoardStickers;
@@ -595,7 +597,8 @@ export function buildOnePunchPlan(
       logText: string,
       linkedSlots?: number[],
       countAsBounce = true,
-      slotSymbols?: [SlotSymbol, SlotSymbol, SlotSymbol]
+      slotSymbols?: [SlotSymbol, SlotSymbol, SlotSymbol],
+      mythicTier?: 'normal' | 'awakened'
     ) => {
       const isMaskMimic = viaMaskMimic && Boolean(overrideCardId);
       const isMirrorSlot = board[idx] === 'quantum_mirror';
@@ -611,6 +614,7 @@ export function buildOnePunchPlan(
             : def.rarity === 'mythic'
               ? def.id
               : undefined,
+        mythicTier,
         mimicGoldId: isMaskMimic ? overrideCardId : undefined,
         // If Quantum Mirror is deep-copying Thousand-Face Dancer, keep the morphed card face as 'thousand_mask'!
         mirrorCardId: isMirrorCopy ? (isMaskMimic ? 'thousand_mask' : overrideCardId) : undefined,
@@ -1708,6 +1712,38 @@ export function buildOnePunchPlan(
             mult *= 1.25;
             resolveSlot(pick, depth + 1);
           }
+        }
+        return;
+      }
+      case 'mj_tianhu': {
+        const isAwakened = idx === 0 && isFirstPunch;
+        base += 8000;
+        if (isAwakened) {
+          const syn = evaluateVenueSynergy(venue, board, boardStickers, wagerRule);
+          mult *= 16.0;
+          if (syn.multiplier > 1) {
+            mult *= syn.multiplier;
+          }
+          pushStep(
+            'mythic',
+            syn.multiplier > 1 ? `天胡觉醒 ×16 ×${syn.multiplier}!` : '天胡觉醒 ×16!',
+            `${prefix}${def.name} 坐镇 #1 格首拳降世！+8,000 蓄力，总倍率 ×16.0${syn.multiplier > 1 ? `，并额外再结算【${syn.name} ×${syn.multiplier}】` : ''}！`,
+            undefined,
+            true,
+            undefined,
+            'awakened'
+          );
+        } else {
+          mult *= 4.0;
+          pushStep(
+            'mythic',
+            '天胡 ×4.0',
+            `${prefix}${def.name} +8,000 蓄力，总倍率 ×4.0`,
+            undefined,
+            true,
+            undefined,
+            'normal'
+          );
         }
         return;
       }

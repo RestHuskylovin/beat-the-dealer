@@ -7770,6 +7770,277 @@ body {
   image-rendering: pixelated;
   pointer-events: none;
   user-select: none;
+  z-index: 2;
+}
+
+/* Stage 2 Mythic Mahjong Tile (Scheme B): Inlaid Carved Pearl + Tight Prismatic Aura & Edge Sparkles */
+.mj-tile-mythic {
+  overflow: visible;
+}
+
+.mj-prism-aura {
+  position: absolute;
+  inset: -4px;
+  border-radius: 10px;
+  pointer-events: none;
+  z-index: 0;
+  box-shadow:
+    0 0 10px rgba(108, 228, 255, 0.52),
+    0 0 16px rgba(242, 132, 212, 0.38),
+    0 0 6px rgba(255, 220, 128, 0.45);
+  animation: mjPrismAuraPulse 2.6s ease-in-out infinite;
+}
+
+.mini-slot .mj-prism-aura,
+.card-picker-tile .mj-prism-aura {
+  inset: -2px;
+  box-shadow:
+    0 0 6px rgba(108, 228, 255, 0.45),
+    0 0 10px rgba(242, 132, 212, 0.32);
+}
+
+@keyframes mjPrismAuraPulse {
+  0%, 100% {
+    box-shadow:
+      0 0 9px rgba(108, 228, 255, 0.48),
+      0 0 15px rgba(242, 132, 212, 0.34),
+      0 0 5px rgba(255, 220, 128, 0.42);
+  }
+  50% {
+    box-shadow:
+      0 0 13px rgba(255, 224, 132, 0.62),
+      0 0 20px rgba(108, 228, 255, 0.46),
+      0 0 10px rgba(242, 132, 212, 0.5);
+  }
+}
+
+.mj-prism-sheen {
+  position: absolute;
+  left: 6%;
+  top: 4%;
+  width: 88%;
+  height: 76%;
+  border-radius: 6px;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.mj-prism-sheen::after {
+  content: '';
+  position: absolute;
+  inset: -40%;
+  background: linear-gradient(
+    130deg,
+    transparent 34%,
+    rgba(255, 255, 255, 0.0) 42%,
+    rgba(255, 255, 255, 0.45) 49%,
+    rgba(184, 242, 255, 0.25) 54%,
+    transparent 62%
+  );
+  transform: translateX(-110%);
+  animation: mjPrismSheenSweep 3.4s ease-in-out infinite;
+}
+
+@keyframes mjPrismSheenSweep {
+  0%, 62% { transform: translateX(-115%); }
+  100% { transform: translateX(115%); }
+}
+
+.mj-prism-sparkles {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 3;
+}
+
+.mj-spark {
+  position: absolute;
+  width: 6px;
+  height: 6px;
+  background: #ffffff;
+  clip-path: polygon(
+    40% 0%, 60% 0%, 60% 40%, 100% 40%, 100% 60%,
+    60% 60%, 60% 100%, 40% 100%, 40% 60%, 0% 60%, 0% 40%, 40% 40%
+  );
+  animation: mjSparkTwinkle 2.1s ease-in-out infinite;
+}
+
+.mini-slot .mj-spark {
+  width: 4px;
+  height: 4px;
+}
+
+.mj-spark.s1 { left: -3px; top: 8%; background: #e0f7ff; animation-delay: 0s; }
+.mj-spark.s2 { right: -3px; top: 22%; background: #fef08a; animation-delay: 0.55s; }
+.mj-spark.s3 { right: -2px; bottom: 20%; background: #fbcfe8; animation-delay: 1.1s; }
+.mj-spark.s4 { left: -2px; bottom: 26%; background: #ffffff; animation-delay: 1.6s; }
+
+@keyframes mjSparkTwinkle {
+  0%, 100% { transform: scale(0.55); opacity: 0.35; }
+  50% { transform: scale(1.18); opacity: 1; }
+}
+
+/* Stage 2 Mythic Trigger FX #1: 天胡 (Dual-Tier: Normal Sky Beam vs Awakened #1 First-Punch Thunder Seal!) */
+.mfx-tianhu-stage {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.mfx-tianhu-beam {
+  position: absolute;
+  bottom: 34%;
+  left: 50%;
+  width: 44%;
+  height: 155%;
+  transform: translateX(-50%);
+  background: linear-gradient(
+    to top,
+    rgba(255, 250, 212, 0.92) 0%,
+    rgba(252, 211, 77, 0.72) 32%,
+    rgba(108, 228, 255, 0.32) 70%,
+    rgba(255, 255, 255, 0) 100%
+  );
+  animation: mfxTianhuBeam 0.44s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.mfx-tianhu-stage.is-awakened .mfx-tianhu-beam {
+  width: 76%;
+  height: 195%;
+  background: linear-gradient(
+    to top,
+    rgba(255, 255, 255, 0.98) 0%,
+    rgba(253, 224, 71, 0.88) 28%,
+    rgba(244, 114, 182, 0.48) 62%,
+    rgba(56, 189, 248, 0.25) 84%,
+    rgba(255, 255, 255, 0) 100%
+  );
+  animation: mfxTianhuBeamAwakened 0.62s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.mfx-fast .mfx-tianhu-beam {
+  animation-duration: 0.26s;
+}
+.mfx-fast .mfx-tianhu-stage.is-awakened .mfx-tianhu-beam {
+  animation-duration: 0.36s;
+}
+
+@keyframes mfxTianhuBeam {
+  0% { opacity: 0; transform: translateX(-50%) scaleX(0.3) scaleY(0.4); }
+  22% { opacity: 1; transform: translateX(-50%) scaleX(1.08) scaleY(1); }
+  100% { opacity: 0; transform: translateX(-50%) scaleX(1.35) scaleY(1.06); }
+}
+
+@keyframes mfxTianhuBeamAwakened {
+  0% { opacity: 0; transform: translateX(-50%) scaleX(0.25) scaleY(0.35); }
+  18% { opacity: 1; transform: translateX(-50%) scaleX(1.22) scaleY(1.04); }
+  55% { opacity: 0.92; transform: translateX(-50%) scaleX(1.05) scaleY(1); }
+  100% { opacity: 0; transform: translateX(-50%) scaleX(1.5) scaleY(1.08); }
+}
+
+.mfx-tianhu-bolt {
+  position: absolute;
+  bottom: 36%;
+  left: 50%;
+  width: 48px;
+  height: 88px;
+  transform: translateX(-50%);
+  image-rendering: pixelated;
+  animation: mfxTianhuBolt 0.36s steps(4, end) forwards;
+}
+
+@keyframes mfxTianhuBolt {
+  0% { opacity: 0; transform: translateX(-50%) translateY(-22px) scale(0.9); }
+  20% { opacity: 1; transform: translateX(-50%) translateY(0) scale(1.1); }
+  55% { opacity: 0.9; transform: translateX(-50%) translateY(2px) scale(1); }
+  100% { opacity: 0; transform: translateX(-50%) translateY(4px) scale(0.85); }
+}
+
+.mfx-tianhu-ring {
+  position: absolute;
+  width: 78%;
+  height: 54%;
+  border-radius: 50%;
+  border: 3px solid #fef08a;
+  box-shadow: 0 0 12px rgba(250, 204, 21, 0.85);
+  animation: mfxTianhuRing 0.44s ease-out forwards;
+}
+
+.mfx-tianhu-stage.is-awakened .mfx-tianhu-ring {
+  border-color: #ffffff;
+  box-shadow:
+    0 0 16px rgba(253, 224, 71, 0.95),
+    0 0 26px rgba(244, 114, 182, 0.65);
+  animation-duration: 0.58s;
+}
+
+.mfx-tianhu-ring.r2 {
+  border-color: #67e8f9;
+  animation-delay: 0.08s;
+}
+
+@keyframes mfxTianhuRing {
+  0% { transform: scale(0.35); opacity: 1; }
+  100% { transform: scale(1.75); opacity: 0; }
+}
+
+.mfx-tianhu-seal {
+  position: absolute;
+  top: -34%;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 2px 10px;
+  border: 2px solid #fef08a;
+  border-radius: 4px;
+  background: linear-gradient(180deg, rgba(168, 28, 46, 0.94), rgba(102, 16, 36, 0.96));
+  color: #fef08a;
+  font-family: 'DotGothic16', monospace;
+  font-size: 18px;
+  font-weight: 900;
+  letter-spacing: 3px;
+  white-space: nowrap;
+  box-shadow:
+    0 0 14px rgba(253, 224, 71, 0.9),
+    0 0 26px rgba(244, 114, 182, 0.65);
+  animation: mfxTianhuSeal 0.62s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.mfx-fast .mfx-tianhu-seal {
+  animation-duration: 0.36s;
+}
+
+@keyframes mfxTianhuSeal {
+  0% { opacity: 0; transform: translateX(-50%) translateY(14px) scale(0.6); }
+  24% { opacity: 1; transform: translateX(-50%) translateY(-4px) scale(1.16); }
+  68% { opacity: 1; transform: translateX(-50%) translateY(-8px) scale(1.0); }
+  100% { opacity: 0; transform: translateX(-50%) translateY(-18px) scale(0.92); }
+}
+
+.mfx-tianhu-star {
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  background: #fef08a;
+  clip-path: polygon(
+    40% 0%, 60% 0%, 60% 40%, 100% 40%, 100% 60%,
+    60% 60%, 60% 100%, 40% 100%, 40% 60%, 0% 60%, 0% 40%, 40% 40%
+  );
+  animation: mfxTianhuStar 0.46s ease-out forwards;
+}
+
+.mfx-tianhu-star.s1 { --sx: -36px; --sy: -32px; background: #ffffff; }
+.mfx-tianhu-star.s2 { --sx: 36px; --sy: -28px; background: #fef08a; animation-delay: 0.04s; }
+.mfx-tianhu-star.s3 { --sx: -30px; --sy: 24px; background: #67e8f9; animation-delay: 0.07s; }
+.mfx-tianhu-star.s4 { --sx: 32px; --sy: 22px; background: #f472b6; animation-delay: 0.03s; }
+
+@keyframes mfxTianhuStar {
+  0% { opacity: 1; transform: translate(0, 0) scale(0.5); }
+  40% { opacity: 1; transform: translate(calc(var(--sx) * 0.65), calc(var(--sy) * 0.65)) scale(1.2); }
+  100% { opacity: 0; transform: translate(var(--sx), var(--sy)) scale(0.3); }
 }
 
 /* Standard Wan Tile: Crisp Pixel CJK (Top ink numeral + Bottom crimson 萬) */

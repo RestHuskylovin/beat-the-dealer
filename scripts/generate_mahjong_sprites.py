@@ -919,6 +919,112 @@ def draw_four_seasons():
     return im
 
 
+def draw_tianhu() -> Image.Image:
+    """
+    Stage 2 Mythic Card #1: 天胡 (Scheme B: Inlaid Carved Pearl Tile)
+    - Golden filigree corner brackets
+    - Subtle auspicious golden halo arc + white sparkle above
+    - Bold 2-tone imperial crimson-gold carved '天' with crisp dark ink outline & gold top bevel
+    - Classic 3-lobe golden ruyi auspicious cloud cradle underneath
+    """
+    im = Image.new("RGBA", (W, H), CLEAR)
+    px = im.load()
+
+    gold_spec = (255, 250, 212, 255)
+    gold_bright = (252, 224, 118, 255)
+    gold_mid = (228, 170, 52, 255)
+    gold_dark = (158, 96, 24, 255)
+    red_bright = (246, 82, 98, 255)
+    red_mid = (207, 38, 56, 255)
+    red_dark = (132, 24, 46, 255)
+
+    # 1. Refined classical Chinese golden filigree corner brackets
+    for cx0, cy0, sx, sy in [(2, 3, 1, 1), (33, 3, -1, 1), (2, 43, 1, -1), (33, 43, -1, -1)]:
+        for i in range(6):
+            px[cx0 + sx * i, cy0] = gold_spec if i < 2 else gold_mid
+            px[cx0, cy0 + sy * i] = gold_spec if i < 2 else gold_mid
+        px[cx0 + sx * 2, cy0 + sy * 2] = gold_bright
+
+    # 2. Delicate top auspicious halo arc + star
+    for x in range(11, 25):
+        y = 6 + int(((x - 17.5) ** 2) * 0.06)
+        px[x, y] = gold_spec if 15 <= x <= 20 else gold_bright
+    px[18, 5] = WHITE
+    for ox, oy in [(1, 0), (-1, 0), (0, 1), (0, -1)]:
+        px[18 + ox, 5 + oy] = gold_spec
+
+    # 3. Bold crimson-gold carved '天' centerpiece
+    font = ImageFont.truetype(FONT_PATH, 23, index=FONT_INDEX)
+    tmp = Image.new("L", (64, 64), 0)
+    d = ImageDraw.Draw(tmp)
+    bbox = d.textbbox((0, 0), "天", font=font)
+    tw, th = bbox[2] - bbox[0], bbox[3] - bbox[1]
+    ox = (64 - tw) // 2 - bbox[0]
+    oy = (64 - th) // 2 - bbox[1]
+    d.text((ox, oy), "天", fill=255, font=font)
+    mask = tmp.crop((14, 14, 50, 50))
+    mpx = mask.load()
+
+    for y in range(36):
+        for x in range(36):
+            if mpx[x, y] > 110:
+                xx, yy = x, y + 3
+                if 0 <= xx < W and 0 <= yy < H:
+                    for dx, dy in [(-1, 0), (1, 0), (0, -1), (0, 1), (0, 2)]:
+                        nx, ny = xx + dx, yy + dy
+                        if 0 <= nx < W and 0 <= ny < H:
+                            px[nx, ny] = (92, 30, 74, 210) if dy == 2 else INK
+    for y in range(36):
+        for x in range(36):
+            if mpx[x, y] > 110:
+                xx, yy = x, y + 3
+                if 0 <= xx < W and 0 <= yy < H:
+                    if yy <= 15:
+                        px[xx, yy] = gold_spec if (xx + yy) % 4 == 0 else red_bright
+                    elif yy <= 24:
+                        px[xx, yy] = red_mid
+                    else:
+                        px[xx, yy] = red_dark
+                    if y > 0 and mpx[x, y - 1] <= 110:
+                        px[xx, yy] = gold_bright
+
+    # 4. Crisp 3-lobe golden ruyi auspicious cloud underneath
+    art = [
+        "........XXXXXX........",
+        "......XXXXXXXXXX......",
+        "...XXX..XXXXXX..XXX...",
+        "..XXXXXXXXXXXXXXXXXX..",
+        ".XXXX.XXXXXXXXXX.XXXX.",
+        "..XXX..XXXXXXXX..XXX..",
+        "........XXXXXX........",
+    ]
+    pts = []
+    rh, rw = len(art), len(art[0])
+    for r, row in enumerate(art):
+        for c, ch in enumerate(row):
+            if ch == "X":
+                pts.append((c - rw // 2, r - rh // 2))
+    pt_set = set(pts)
+    cx, cy = 18, 39
+    for dx, dy in pts:
+        for ox, oy in [(-1, 0), (1, 0), (0, -1), (0, 1)]:
+            if (dx + ox, dy + oy) not in pt_set:
+                xx, yy = cx + dx + ox, cy + dy + oy
+                if 0 <= xx < W and 0 <= yy < H:
+                    px[xx, yy] = INK
+    for dx, dy in pts:
+        xx, yy = cx + dx, cy + dy
+        if 0 <= xx < W and 0 <= yy < H:
+            if (dx, dy - 1) not in pt_set:
+                px[xx, yy] = gold_spec
+            elif dy >= 1:
+                px[xx, yy] = gold_dark
+            else:
+                px[xx, yy] = gold_bright
+
+    return im
+
+
 def build_all():
     frames = {}
     for rarity in ("common", "uncommon", "rare", "epic", "legendary", "mythic", "obsidian_reserve"):
@@ -1095,6 +1201,10 @@ def build_all():
 
     four_seasons = draw_four_seasons()
     four_seasons.save(os.path.join(OUT_DIR, "mj_four_seasons.png"))
+
+    # 7. Stage 2 Mythic Card #1: 天胡 (Scheme B: Inlaid Crimson-Gold Relief + Ruyi Cloud + Gold Filigree)
+    tianhu = draw_tianhu()
+    tianhu.save(os.path.join(OUT_DIR, "mj_tianhu.png"))
 
     et_pad = 8
     et_sheet = Image.new("RGBA", (FW + 2 * et_pad, FH + 2 * et_pad), (21, 71, 58, 255))

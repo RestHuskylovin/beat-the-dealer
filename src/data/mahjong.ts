@@ -658,6 +658,24 @@ export const STAGE2_CARDS: CardDef[] = [
     description: '{k:被动}：其他牌结算完成后，场上每有 1 种牌类（万/条/筒/字），总倍率 {m:×1.75}',
     flavor: '春夏秋冬满堂彩，补花开局自带福运！',
   },
+
+  // ---------- MYTHIC (彩卡) ----------
+  {
+    id: 'mj_tianhu',
+    name: '天胡',
+    suit: 'spade',
+    mjSuit: 'zi',
+    venue: 'mahjong',
+    rarity: 'mythic',
+    role: 'damage',
+    symbol: '天胡',
+    baseDamage: 8000,
+    baseCooldown: 1,
+    baseCritChance: 0.2,
+    baseCritMult: 2.5,
+    description: '{b:+8,000} 蓄力，总倍率 {m:×4.0}；若位于 {k:#1 格} 且为本关 {k:第 1 拳}，改为总倍率 {m:×16.0} 并额外再结算 1 次左侧役种倍率',
+    flavor: '起手即胡，天命所归！',
+  },
 ];
 
 export const STAGE2_STARTER_OWNED = {

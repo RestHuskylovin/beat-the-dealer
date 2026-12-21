@@ -42,7 +42,7 @@ import { soundFX } from './utils/sound';
 import { useRollingNumber } from './utils/useRollingNumber';
 
 const SAVE_KEY = 'beat_the_dealer_onepunch_v2';
-const APP_VERSION = 'v0.30.13';
+const APP_VERSION = 'v0.31.0';
 const MAHJONG_KIND_LABEL: Record<string, string> = {
   wan: '万子',
   tiao: '条子',
@@ -915,7 +915,8 @@ export default function App() {
       save.boardStickers,
       activeWager?.rule,
       activeVenue,
-      save.punchesLeft === 1
+      save.punchesLeft === 1,
+      save.punchesLeft === maxPunches
     );
     const stepDelay = speedMult === 4 ? 62 : speedMult === 2 ? 135 : 290;
     if (!onboardingDone) completeOnboarding();
@@ -979,6 +980,7 @@ export default function App() {
             id: fxId,
             slotIndex: step.slotIndex,
             cardId: step.mythicFxCardId,
+            mythicTier: step.mythicTier,
             mimicGoldId: step.mimicGoldId,
             mirrorCardId: step.mirrorCardId,
             diceValues: step.diceValues,
@@ -1022,7 +1024,9 @@ export default function App() {
                     step.mythicFxCardId === 'slot_machine' ||
                     step.mirrorCardId === 'slot_machine'
                   ? Math.round(760 * ttlScale)
-                  : step.mythicFxCardId === 'overcrit_nova' || step.mythicFxCardId === 'pack_god_hand'
+                  : step.mythicFxCardId === 'mj_tianhu'
+                    ? Math.round((step.mythicTier === 'awakened' ? 680 : 480) * ttlScale)
+                    : step.mythicFxCardId === 'overcrit_nova' || step.mythicFxCardId === 'pack_god_hand'
                   ? Math.round(640 * ttlScale)
                   : (step.mythicFxCardId === 'thousand_mask' && step.mimicGoldId) ||
                       (step.mythicFxCardId === 'quantum_mirror' && step.mirrorCardId)
@@ -3014,7 +3018,7 @@ export default function App() {
                     {mythicFxList
                       .filter((fx) => fx.slotIndex === idx)
                       .map((fx) => (
-                        <MythicTriggerFX key={fx.id} event={fx} fast={speedMult === 2} />
+                        <MythicTriggerFX key={fx.id} event={fx} fast={speedMult >= 2} />
                       ))}
 
                     {displayDef && own && rar && !isPickedUp ? (
