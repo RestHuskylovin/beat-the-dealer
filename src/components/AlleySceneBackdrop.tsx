@@ -1,7 +1,7 @@
 import React from 'react';
 
 interface AlleySceneBackdropProps {
-  /** Sub-stage index within Stage 1 (0 = Back-Alley, 1+ = Old Dive-Bar Tavern) */
+  /** Sub-stage index within Stage 1 (0 = Back-Alley, 1 = Old Tavern, 2+ = Underground Poker Club) */
   stageIdx?: number;
   /** 0 = idle gentle sway, 1..5 = punch impact violent lamp & cable swing */
   shakeTier: number;
@@ -14,24 +14,33 @@ interface AlleySceneBackdropProps {
 /**
  * Stage 1 Progressive Underground Atmospheric Backdrops (Buckshot-style zero-clash framing):
  * - stageIdx === 0 (1-1 街头巷尾): Warm clay-brown weathered brick shadows + ceiling-draped wires + rusty iron lamp
- * - stageIdx >= 1  (1-2 暗巷旧酒馆): Dark walnut wood paneling & bottle shelf shadows + dim tavern string lights + chain-hung emerald/brass bar pendant lamp
+ * - stageIdx === 1 (1-2 暗巷旧酒馆): Dark walnut wood paneling & bottle shelf shadows + dim tavern string lights + chain-hung emerald/brass bar pendant lamp
+ * - stageIdx >= 2  (1-3 地下牌室): Deep burgundy diamond poker wallpaper + dark crimson velvet drapes with antique gold trim + twin-rod wide casino table lamp
  */
 export const AlleySceneBackdrop: React.FC<AlleySceneBackdropProps> = ({
   stageIdx = 0,
   shakeTier,
   overdriveTier = 0,
 }) => {
-  const isTavern = stageIdx >= 1;
+  const theme: 'alley' | 'tavern' | 'club' =
+    stageIdx >= 2 ? 'club' : stageIdx === 1 ? 'tavern' : 'alley';
 
   return (
     <div
-      className={`alley-scene-backdrop ${isTavern ? 'theme-tavern' : 'theme-alley'} ${
+      className={`alley-scene-backdrop theme-${theme} ${
         shakeTier > 0 ? 'lamp-hit-swing' : ''
       } od-ambient-${overdriveTier}`}
       aria-hidden="true"
     >
-      {/* 1. Far Left & Right Atmospheric Corner Shadows (Clay Brick for 1-1 / Dark Wood & Bottle Shelves for 1-2) */}
-      {isTavern ? (
+      {/* 1. Far Left & Right Atmospheric Corner Shadows */}
+      {theme === 'club' ? (
+        <>
+          <div className="club-corner-wallpaper left" />
+          <div className="club-corner-wallpaper right" />
+          <div className="club-ambient-glow left" />
+          <div className="club-ambient-glow right" />
+        </>
+      ) : theme === 'tavern' ? (
         <>
           <div className="tavern-corner-wood left" />
           <div className="tavern-corner-wood right" />
@@ -45,9 +54,81 @@ export const AlleySceneBackdrop: React.FC<AlleySceneBackdropProps> = ({
         </>
       )}
 
-      {/* 2. Top Overhead Draping Elements (Rough Wires for 1-1 / Vintage Dim String Lights for 1-2) */}
+      {/* 2. Top Overhead Draping Elements */}
       <div className="alley-overhead-rig">
-        {isTavern ? (
+        {theme === 'club' ? (
+          <svg
+            className="alley-cables-svg club-drapes-svg"
+            viewBox="0 0 1200 180"
+            preserveAspectRatio="none"
+          >
+            {/* Left dark crimson velvet swag drape with muted antique gold trim */}
+            <path
+              d="M -10,-4 L 415,-4 C 365,58 260,82 140,74 C 65,69 20,96 -10,126 Z"
+              fill="#1d070e"
+            />
+            <path
+              d="M -10,-4 L 365,-4 C 315,44 225,64 115,58 C 55,54 15,74 -10,98 Z"
+              fill="#2b0b15"
+            />
+            {/* Subtle velvet fold highlights */}
+            <path
+              d="M 70,-4 Q 115,40 165,60"
+              fill="none"
+              stroke="#3b101d"
+              strokeWidth="3"
+              opacity="0.7"
+            />
+            <path
+              d="M 180,-4 Q 210,36 255,54"
+              fill="none"
+              stroke="#3b101d"
+              strokeWidth="2.5"
+              opacity="0.6"
+            />
+            {/* Muted antique gold braided trim along drape hem */}
+            <path
+              d="M -10,126 C 20,96 65,69 140,74 C 260,82 365,58 415,-4"
+              fill="none"
+              stroke="#8c6825"
+              strokeWidth="2.2"
+              strokeDasharray="6 3"
+              opacity="0.78"
+            />
+
+            {/* Right dark crimson velvet swag drape (symmetric) */}
+            <path
+              d="M 1210,-4 L 785,-4 C 835,58 940,82 1060,74 C 1135,69 1180,96 1210,126 Z"
+              fill="#1d070e"
+            />
+            <path
+              d="M 1210,-4 L 835,-4 C 885,44 975,64 1085,58 C 1145,54 1185,74 1210,98 Z"
+              fill="#2b0b15"
+            />
+            <path
+              d="M 1130,-4 Q 1085,40 1035,60"
+              fill="none"
+              stroke="#3b101d"
+              strokeWidth="3"
+              opacity="0.7"
+            />
+            <path
+              d="M 1020,-4 Q 990,36 945,54"
+              fill="none"
+              stroke="#3b101d"
+              strokeWidth="2.5"
+              opacity="0.6"
+            />
+            <path
+              d="M 1210,126 C 1180,96 1135,69 1060,74 C 940,82 835,58 785,-4"
+              fill="none"
+              stroke="#8c6825"
+              strokeWidth="2.2"
+              strokeDasharray="6 3"
+              opacity="0.78"
+            />
+          </svg>
+        ) : theme === 'tavern' ? (
           <svg
             className="alley-cables-svg tavern-lights-svg"
             viewBox="0 0 1200 180"
@@ -67,7 +148,6 @@ export const AlleySceneBackdrop: React.FC<AlleySceneBackdropProps> = ({
               stroke="#140f0c"
               strokeWidth="2.4"
             />
-            {/* Left bulbs (mix of warm glowing & 1 burnt-out dark bulb!) */}
             {[
               { x: 222, y: 42, lit: true },
               { x: 286, y: 66, lit: true },
@@ -88,7 +168,6 @@ export const AlleySceneBackdrop: React.FC<AlleySceneBackdropProps> = ({
                 )}
               </g>
             ))}
-            {/* Right bulbs (mix of warm glowing & 1 flickering / 1 burnt-out!) */}
             {[
               { x: 726, y: 28, lit: true },
               { x: 792, y: 58, lit: false },
@@ -116,7 +195,6 @@ export const AlleySceneBackdrop: React.FC<AlleySceneBackdropProps> = ({
             viewBox="0 0 1200 180"
             preserveAspectRatio="none"
           >
-            {/* Left-side ceiling-to-ceiling loose draping wires */}
             <path
               d="M 185,-4 C 245,86 355,96 455,-4"
               fill="none"
@@ -136,7 +214,6 @@ export const AlleySceneBackdrop: React.FC<AlleySceneBackdropProps> = ({
               stroke="#12151f"
               strokeWidth="1.8"
             />
-            {/* Short loose wire end hanging naturally on left */}
             <path
               d="M 332,68 C 338,94 328,112 336,128"
               fill="none"
@@ -145,7 +222,6 @@ export const AlleySceneBackdrop: React.FC<AlleySceneBackdropProps> = ({
             />
             <rect x="328" y="64" width="6" height="4" fill="#3a3f52" transform="rotate(8 331 66)" />
 
-            {/* Right-side ceiling-to-ceiling loose draping wires */}
             <path
               d="M 604,-4 C 710,92 840,108 935,-4"
               fill="none"
@@ -165,7 +241,6 @@ export const AlleySceneBackdrop: React.FC<AlleySceneBackdropProps> = ({
               stroke="#131621"
               strokeWidth="1.6"
             />
-            {/* Small hanging loop & loose wire tail on right */}
             <path
               d="M 852,66 C 846,88 858,104 850,118"
               fill="none"
@@ -177,19 +252,73 @@ export const AlleySceneBackdrop: React.FC<AlleySceneBackdropProps> = ({
         )}
       </div>
 
-      {/* 3. Swinging Overhead Center Lamp (Rusty Iron Lamp for 1-1 / Chain-Hung Emerald & Brass Tavern Lamp for 1-2) */}
+      {/* 3. Swinging Overhead Center Lamp */}
       <div className="alley-lamp-pivot">
-        <div className={`alley-lamp-cone ${isTavern ? 'tavern-cone' : ''}`} />
-        {isTavern ? (
+        <div
+          className={`alley-lamp-cone ${
+            theme === 'club' ? 'club-cone' : theme === 'tavern' ? 'tavern-cone' : ''
+          }`}
+        />
+        {theme === 'club' ? (
+          <svg
+            className="alley-lamp-svg club-lamp-svg"
+            viewBox="0 0 88 46"
+            shapeRendering="crispEdges"
+          >
+            {/* Twin dark-brass ceiling mounts */}
+            <rect x="20" y="0" width="8" height="3" fill="#4a3114" />
+            <rect x="21" y="1" width="6" height="1" fill="#c99738" />
+            <rect x="60" y="0" width="8" height="3" fill="#4a3114" />
+            <rect x="61" y="1" width="6" height="1" fill="#c99738" />
+            {/* Twin vertical brass suspension rods */}
+            <rect x="23" y="3" width="2" height="17" fill="#6b491c" />
+            <rect x="24" y="3" width="1" height="17" fill="#d9a848" />
+            <rect x="63" y="3" width="2" height="17" fill="#6b491c" />
+            <rect x="64" y="3" width="1" height="17" fill="#d9a848" />
+            {/* Horizontal brass crossbar connecting the twin shades */}
+            <rect x="14" y="19" width="60" height="3" fill="#3d2810" />
+            <rect x="15" y="20" width="58" height="1" fill="#e8b84b" />
+            {/* Ornate center diamond medallion on crossbar */}
+            <rect x="41" y="17" width="6" height="6" fill="#4a3114" />
+            <rect x="42" y="18" width="4" height="4" fill="#f7d046" />
+            <rect x="43" y="19" width="2" height="2" fill="#8b1d30" />
+
+            {/* Left Wide Emerald-Green Casino Shade */}
+            <rect x="12" y="22" width="24" height="3" fill="#071f17" />
+            <rect x="13" y="23" width="22" height="2" fill="#13523a" />
+            <rect x="7" y="25" width="34" height="6" fill="#071f17" />
+            <rect x="8" y="25" width="32" height="5" fill="#19874c" />
+            <rect x="11" y="26" width="8" height="2" fill="#38b764" />
+            <rect x="23" y="25" width="1" height="5" fill="#071f17" />
+            {/* Brass lower rim */}
+            <rect x="5" y="31" width="38" height="2" fill="#4a3114" />
+            <rect x="6" y="31" width="36" height="1" fill="#f7d046" />
+            {/* Focused warm-white underglow */}
+            <rect x="10" y="33" width="28" height="2" fill="#fef3a0" className="club-bulb-glow" />
+            <rect x="19" y="34" width="10" height="3" fill="#ffffff" className="club-bulb-glow" />
+
+            {/* Right Wide Emerald-Green Casino Shade */}
+            <rect x="52" y="22" width="24" height="3" fill="#071f17" />
+            <rect x="53" y="23" width="22" height="2" fill="#13523a" />
+            <rect x="47" y="25" width="34" height="6" fill="#071f17" />
+            <rect x="48" y="25" width="32" height="5" fill="#19874c" />
+            <rect x="51" y="26" width="8" height="2" fill="#38b764" />
+            <rect x="63" y="25" width="1" height="5" fill="#071f17" />
+            {/* Brass lower rim */}
+            <rect x="45" y="31" width="38" height="2" fill="#4a3114" />
+            <rect x="46" y="31" width="36" height="1" fill="#f7d046" />
+            {/* Focused warm-white underglow */}
+            <rect x="50" y="33" width="28" height="2" fill="#fef3a0" className="club-bulb-glow" />
+            <rect x="59" y="34" width="10" height="3" fill="#ffffff" className="club-bulb-glow" />
+          </svg>
+        ) : theme === 'tavern' ? (
           <svg
             className="alley-lamp-svg tavern-lamp-svg"
             viewBox="0 0 44 46"
             shapeRendering="crispEdges"
           >
-            {/* Brass ceiling canopy */}
             <rect x="18" y="0" width="8" height="3" fill="#593518" />
             <rect x="19" y="1" width="6" height="1" fill="#c98a32" />
-            {/* Heavy iron/brass hanging chain links */}
             <rect x="21" y="3" width="2" height="3" fill="#8b5a23" />
             <rect x="20" y="6" width="4" height="2" fill="#4a2e16" />
             <rect x="21" y="8" width="2" height="3" fill="#b57a2a" />
@@ -197,25 +326,20 @@ export const AlleySceneBackdrop: React.FC<AlleySceneBackdropProps> = ({
             <rect x="21" y="13" width="2" height="3" fill="#8b5a23" />
             <rect x="20" y="16" width="4" height="2" fill="#4a2e16" />
             <rect x="21" y="18" width="2" height="3" fill="#c98a32" />
-            {/* Ornate brass lamp crown */}
             <rect x="17" y="21" width="10" height="3" fill="#4a2e16" />
             <rect x="18" y="21" width="8" height="2" fill="#c98a32" />
             <rect x="20" y="21" width="4" height="1" fill="#f7d046" />
-            {/* Classic Dive-Bar Emerald Stained-Glass Dome Shade */}
             <rect x="12" y="24" width="20" height="3" fill="#0b261d" />
             <rect x="13" y="24" width="18" height="2" fill="#165e43" />
             <rect x="8" y="27" width="28" height="5" fill="#0b261d" />
             <rect x="9" y="27" width="26" height="4" fill="#19874c" />
-            {/* Glass ribs & warm light highlights */}
             <rect x="15" y="27" width="1" height="4" fill="#0b261d" />
             <rect x="22" y="24" width="1" height="7" fill="#0b261d" />
             <rect x="28" y="27" width="1" height="4" fill="#0b261d" />
             <rect x="11" y="28" width="3" height="2" fill="#38b764" />
             <rect x="18" y="28" width="3" height="2" fill="#38b764" />
-            {/* Brass trim rim along bottom of shade */}
             <rect x="6" y="32" width="32" height="2" fill="#593518" />
             <rect x="7" y="32" width="30" height="1" fill="#e89c2e" />
-            {/* Warm amber lantern glow underneath */}
             <rect x="10" y="34" width="24" height="2" fill="#e89c2e" className="tavern-bulb-glow" />
             <rect x="18" y="35" width="8" height="4" fill="#f7d046" className="tavern-bulb-glow" />
             <rect x="20" y="36" width="4" height="2" fill="#fef3a0" className="tavern-bulb-glow" />
@@ -226,30 +350,22 @@ export const AlleySceneBackdrop: React.FC<AlleySceneBackdropProps> = ({
             viewBox="0 0 36 44"
             shapeRendering="crispEdges"
           >
-            {/* Rusty ceiling bracket */}
             <rect x="14" y="0" width="8" height="3" fill="#181425" />
             <rect x="15" y="1" width="6" height="1" fill="#3a4466" />
-            {/* Slightly frayed hanging cord */}
             <rect x="17" y="3" width="2" height="20" fill="#10121c" />
             <rect x="18" y="3" width="1" height="20" fill="#2d354c" />
-            {/* Electrical tape wrap on cord */}
             <rect x="16" y="12" width="4" height="2" fill="#262b44" />
-            {/* Socket collar */}
             <rect x="15" y="23" width="6" height="3" fill="#181425" />
             <rect x="16" y="23" width="4" height="2" fill="#526085" />
-            {/* Beat-up rusty metal lampshade (slight dent & rust patches!) */}
             <rect x="11" y="26" width="14" height="3" fill="#181425" />
             <rect x="12" y="26" width="12" height="2" fill="#3a4466" />
             <rect x="13" y="26" width="4" height="2" fill="#6b341c" />
             <rect x="7" y="29" width="22" height="4" fill="#181425" />
             <rect x="8" y="29" width="20" height="3" fill="#262b44" />
-            {/* Rust & chipped notch on right rim of shade */}
             <rect x="9" y="29" width="14" height="1" fill="#526085" />
             <rect x="22" y="29" width="5" height="2" fill="#7c3a1d" />
             <rect x="27" y="31" width="2" height="2" fill="#04050a" />
-            {/* Warm glowing underside of shade */}
             <rect x="9" y="32" width="17" height="2" fill="#e89c2e" className="alley-bulb-glow" />
-            {/* Exposed glowing tungsten bulb */}
             <rect x="15" y="33" width="6" height="4" fill="#f7d046" className="alley-bulb-glow" />
             <rect x="16" y="34" width="4" height="3" fill="#fef3a0" className="alley-bulb-glow" />
             <rect x="17" y="35" width="2" height="2" fill="#ffffff" className="alley-bulb-glow" />
@@ -257,7 +373,7 @@ export const AlleySceneBackdrop: React.FC<AlleySceneBackdropProps> = ({
         )}
       </div>
 
-      {/* 4. Subtle Floating Dust / Smoky Tavern Motes inside the Lamp Cone */}
+      {/* 4. Subtle Floating Dust Motes inside the Lamp Cone */}
       <div className="alley-dust-layer">
         <span className="alley-mote m1" />
         <span className="alley-mote m2" />
