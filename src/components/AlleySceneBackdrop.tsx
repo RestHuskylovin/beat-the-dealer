@@ -111,36 +111,39 @@ export const AlleySceneBackdrop: React.FC<AlleySceneBackdropProps> = ({
             className="alley-cables-svg godfather-ornaments-svg"
             viewBox="0 0 1200 180"
             preserveAspectRatio="none"
-            shapeRendering="crispEdges"
           >
-            {/* Left dark crimson & gold Mafia family crest banner tucked cleanly below topbar */}
-            <g className="godfather-banner">
-              <rect x="242" y="48" width="44" height="4" fill="#8c6728" />
-              <rect x="244" y="49" width="40" height="2" fill="#e8b84b" />
-              <polygon points="246,52 282,52 282,118 264,132 246,118" fill="#2b0811" />
-              <polygon points="249,54 279,54 279,115 264,127 249,115" fill="#420c19" />
-              <rect x="249" y="54" width="30" height="2" fill="#b58736" />
-              {/* Small gold crown crest on banner */}
-              <rect x="256" y="74" width="16" height="8" fill="#c99738" />
-              <rect x="256" y="70" width="3" height="4" fill="#f7d046" />
-              <rect x="262" y="68" width="4" height="6" fill="#f7d046" />
-              <rect x="269" y="70" width="3" height="4" fill="#f7d046" />
-              <rect x="263" y="76" width="2" height="3" fill="#cf2638" />
-            </g>
-
-            {/* Right dark crimson & gold Mafia family crest banner */}
-            <g className="godfather-banner">
-              <rect x="914" y="48" width="44" height="4" fill="#8c6728" />
-              <rect x="916" y="49" width="40" height="2" fill="#e8b84b" />
-              <polygon points="918,52 954,52 954,118 936,132 918,118" fill="#2b0811" />
-              <polygon points="921,54 951,54 951,115 936,127 921,115" fill="#420c19" />
-              <rect x="921" y="54" width="30" height="2" fill="#b58736" />
-              <rect x="928" y="74" width="16" height="8" fill="#c99738" />
-              <rect x="928" y="70" width="3" height="4" fill="#f7d046" />
-              <rect x="934" y="68" width="4" height="6" fill="#f7d046" />
-              <rect x="941" y="70" width="3" height="4" fill="#f7d046" />
-              <rect x="935" y="76" width="2" height="3" fill="#cf2638" />
-            </g>
+            {/* Subtle Royal Crimson-Velvet Swag Valance with Gold Tassels on far upper flanks */}
+            <path
+              d="M -10,36 C 85,96 205,96 310,34 L 310,-4 L -10,-4 Z"
+              fill="#26060f"
+              opacity="0.92"
+            />
+            <path
+              d="M -10,36 C 85,96 205,96 310,34"
+              fill="none"
+              stroke="#c99738"
+              strokeWidth="2.5"
+              strokeDasharray="6 3"
+              opacity="0.82"
+            />
+            <path
+              d="M 1210,36 C 1115,96 995,96 890,34 L 890,-4 L 1210,-4 Z"
+              fill="#26060f"
+              opacity="0.92"
+            />
+            <path
+              d="M 1210,36 C 1115,96 995,96 890,34"
+              fill="none"
+              stroke="#c99738"
+              strokeWidth="2.5"
+              strokeDasharray="6 3"
+              opacity="0.82"
+            />
+            {/* Hanging Gold Tassel Drops at drape tips */}
+            <rect x="148" y="81" width="4" height="14" fill="#c99738" />
+            <rect x="147" y="95" width="6" height="8" fill="#f7d046" />
+            <rect x="1048" y="81" width="4" height="14" fill="#c99738" />
+            <rect x="1047" y="95" width="6" height="8" fill="#f7d046" />
           </svg>
         ) : theme === 'penthouse' ? (
           <svg
@@ -502,53 +505,100 @@ export const AlleySceneBackdrop: React.FC<AlleySceneBackdropProps> = ({
         {theme === 'godfather' ? (
           <svg
             className="alley-lamp-svg godfather-lamp-svg"
-            viewBox="0 0 132 62"
+            viewBox="0 0 144 68"
             shapeRendering="crispEdges"
           >
-            {/* Heavy Black-Iron & Gold Chain Mount */}
-            <rect x="52" y="0" width="28" height="3" fill="#2b0811" />
-            <rect x="55" y="1" width="22" height="2" fill="#c99738" />
-            <rect x="64" y="3" width="4" height="14" fill="#3d2710" />
-            <rect x="65" y="3" width="2" height="14" fill="#e8b84b" />
-            {/* Diagonal support chains to the imperial crown rim */}
-            <rect x="56" y="12" width="3" height="3" fill="#8c6728" />
-            <rect x="49" y="16" width="3" height="3" fill="#8c6728" />
-            <rect x="42" y="20" width="3" height="3" fill="#8c6728" />
-            <rect x="73" y="12" width="3" height="3" fill="#8c6728" />
-            <rect x="80" y="16" width="3" height="3" fill="#8c6728" />
-            <rect x="87" y="20" width="3" height="3" fill="#8c6728" />
+            {/* Grand Gothic-Crimson & Molten-Gold Cathedral Chandelier */}
+            <rect x="56" y="0" width="32" height="3" fill="#3d0b17" />
+            <rect x="60" y="1" width="24" height="2" fill="#e8b84b" />
+            <rect x="70" y="3" width="4" height="12" fill="#8c6728" />
+            <rect x="71" y="3" width="2" height="12" fill="#fef3a0" />
 
-            {/* Imperial Godfather Crown Ring (Spiked Black-Gold Gothic Crown!) */}
-            <rect x="20" y="26" width="92" height="7" fill="#1a090d" />
-            <rect x="22" y="27" width="88" height="5" fill="#7a541c" />
-            <rect x="24" y="28" width="84" height="2" fill="#e8b84b" />
-            {/* Crown Spikes along the upper rim */}
-            {[24, 42, 62, 82, 100].map((sx, idx) => (
-              <g key={`sp-${sx}`}>
-                <rect x={sx} y={idx === 2 ? 17 : 20} width={idx === 2 ? 8 : 6} height={idx === 2 ? 9 : 6} fill="#a67c32" />
-                <rect x={sx + 1} y={idx === 2 ? 15 : 18} width={idx === 2 ? 6 : 4} height="3" fill="#f7d046" />
-                <rect x={sx + 2} y={idx === 2 ? 19 : 22} width="2" height="2" fill="#cf2638" />
+            {/* Upper Imperial Crown Canopy */}
+            <rect x="50" y="14" width="44" height="4" fill="#4f0a17" />
+            <rect x="52" y="15" width="40" height="2" fill="#f7d046" />
+            <rect x="64" y="10" width="16" height="5" fill="#a67c32" />
+            <rect x="68" y="11" width="8" height="3" fill="#cf2638" className="godfather-ruby-pulse" />
+            <rect x="70" y="12" width="4" height="1" fill="#fda4af" />
+
+            {/* Draped Crimson & Gold Bead Festoons connecting Crown to Sweeping Arms */}
+            {[
+              [50, 18], [44, 22], [38, 25], [31, 27], [24, 27], [18, 25],
+              [92, 18], [98, 22], [104, 25], [111, 27], [118, 27], [124, 25],
+            ].map(([fx, fy], i) => (
+              <rect
+                key={`gf-${i}`}
+                x={fx}
+                y={fy}
+                width="2"
+                height="2"
+                fill={i % 2 === 0 ? '#f7d046' : '#f43f5e'}
+                className="goldhall-crystal-sparkle"
+              />
+            ))}
+
+            {/* Central Crimson-Velvet & Gold Spire Column */}
+            <rect x="66" y="18" width="12" height="20" fill="#3d0b17" />
+            <rect x="68" y="18" width="8" height="20" fill="#8c6728" />
+            <rect x="70" y="20" width="4" height="16" fill="#cf2638" />
+            <rect x="62" y="36" width="20" height="5" fill="#593b16" />
+            <rect x="64" y="37" width="16" height="3" fill="#f7d046" />
+
+            {/* Wide Sweeping Double-Tier Wrought Gold Arms */}
+            <rect x="12" y="31" width="120" height="4" fill="#3d0b17" />
+            <rect x="14" y="32" width="116" height="2" fill="#e8b84b" />
+            <rect x="20" y="32" width="104" height="1" fill="#fef3a0" />
+            {/* Curved lower C-scroll gold brackets */}
+            <rect x="12" y="26" width="3" height="6" fill="#c99738" />
+            <rect x="34" y="27" width="3" height="5" fill="#c99738" />
+            <rect x="52" y="28" width="3" height="4" fill="#c99738" />
+            <rect x="89" y="28" width="3" height="4" fill="#c99738" />
+            <rect x="107" y="27" width="3" height="5" fill="#c99738" />
+            <rect x="129" y="26" width="3" height="6" fill="#c99738" />
+
+            {/* 7 Blazing Gothic Tapered Candles (Upper 2 + Lower 5) */}
+            {[
+              { x: 46, y: 12 },
+              { x: 96, y: 12 },
+              { x: 14, y: 20 },
+              { x: 36, y: 21 },
+              { x: 71, y: 21 },
+              { x: 106, y: 21 },
+              { x: 128, y: 20 },
+            ].map((c, idx) => (
+              <g key={`gc-${idx}`}>
+                <rect x={c.x - 3} y={c.y + 7} width="8" height="2" fill="#c99738" />
+                <rect x={c.x - 1} y={c.y + 3} width="4" height="4" fill="#fef3c7" />
+                <rect x={c.x} y={c.y - 3} width="2" height="3" fill="#ffffff" className="godfather-bulb-glow" />
+                <rect x={c.x - 1} y={c.y} width="4" height="3" fill="#fde047" className="godfather-bulb-glow" />
+                <rect x={c.x} y={c.y} width="2" height="2" fill="#ffffff" className="godfather-bulb-glow" />
               </g>
             ))}
-            {/* Central Crimson Ruby Jewel on Crown Band */}
-            <rect x="61" y="27" width="10" height="6" fill="#4f0a17" />
-            <rect x="63" y="28" width="6" height="4" fill="#cf2638" className="godfather-ruby-pulse" />
-            <rect x="64" y="29" width="2" height="2" fill="#fda4af" />
 
-            {/* 5 Blazing Crimson-Gold Chandelier Lamps */}
-            {[26, 46, 66, 86, 106].map((lx) => (
-              <g key={`gl-${lx}`}>
-                <rect x={lx - 3} y="33" width="6" height="3" fill="#593b16" />
-                <rect x={lx - 2} y="36" width="4" height="5" fill="#f59e0b" className="godfather-bulb-glow" />
-                <rect x={lx - 1} y="37" width="2" height="4" fill="#fef3a0" className="godfather-bulb-glow" />
-                <rect x={lx - 1} y="38" width="2" height="2" fill="#ffffff" className="godfather-bulb-glow" />
+            {/* Hanging Ruby & Gold Crystal Drops along rim */}
+            {[20, 32, 46, 96, 110, 122].map((dx, i) => (
+              <g key={`gd-${dx}`}>
+                <rect x={dx} y="35" width="2" height={i % 2 === 0 ? 6 : 9} fill="#e8b84b" />
+                <rect
+                  x={dx - 1}
+                  y={i % 2 === 0 ? 41 : 44}
+                  width="4"
+                  height="5"
+                  fill={i % 2 === 0 ? '#f43f5e' : '#fef3a0'}
+                  className="godfather-ruby-pulse"
+                />
+                <rect x={dx} y={i % 2 === 0 ? 42 : 45} width="2" height="2" fill="#ffffff" />
               </g>
             ))}
-            {/* Hanging Ruby-Gold Tassel Drop at Bottom Center */}
-            <rect x="65" y="42" width="2" height="5" fill="#e8b84b" />
-            <rect x="63" y="47" width="6" height="5" fill="#9f1239" />
-            <rect x="64" y="48" width="4" height="3" fill="#f43f5e" className="godfather-ruby-pulse" />
-            <rect x="65" y="52" width="2" height="4" fill="#f7d046" />
+
+            {/* Grand Blood-Ruby Diamond Finial suspended at Bottom Center */}
+            <rect x="71" y="41" width="2" height="6" fill="#e8b84b" />
+            <rect x="68" y="47" width="8" height="3" fill="#f7d046" />
+            <rect x="65" y="50" width="14" height="7" fill="#9f1239" />
+            <rect x="67" y="51" width="10" height="5" fill="#f43f5e" className="godfather-ruby-pulse" />
+            <rect x="69" y="52" width="4" height="3" fill="#fda4af" />
+            <rect x="68" y="57" width="8" height="4" fill="#9f1239" />
+            <rect x="70" y="61" width="4" height="4" fill="#f7d046" />
           </svg>
         ) : theme === 'penthouse' ? (
           <svg
