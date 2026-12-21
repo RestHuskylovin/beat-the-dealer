@@ -33,6 +33,9 @@ BLUE_DARK = (22, 45, 115, 255)     # #162d73 Deep cobalt
 BLUE = (31, 81, 181, 255)          # #1f51b5 Sapphire blue
 CYAN = (66, 198, 245, 255)         # #42c6f5 Electric cyan
 CYAN_PALE = (184, 242, 255, 255)   # #b8f2ff Ice glint
+PINK_DARK = (166, 42, 92, 255)     # #a62a5c Deep blossom contour
+PINK = (242, 118, 158, 255)        # #f2769e Sakura blossom pink
+PINK_HI = (255, 186, 208, 255)     # #ffbad0 Soft petal highlight
 RED = (207, 38, 56, 255)           # #cf2638 Cinnabar Red
 RED_DARK = (139, 29, 48, 255)      # #8b1d30 Deep crimson shade
 RED_BRIGHT = (240, 79, 88, 255)    # #f04f58 Red highlight
@@ -760,6 +763,76 @@ def draw_auto_table():
     return im
 
 
+def draw_four_seasons():
+    """四季花牌 (36x48): Plan B — Traditional 5-petal sakura-pink blossom with 2 emerald leaves."""
+    im = new_tile()
+    px = im.load()
+
+    cx, cy = 17.5, 20.5
+
+    # Two crisp emerald leaves below the blossom
+    leaves = [
+        (11.0, 32.5, 6.4, 3.6, -0.45),
+        (24.0, 32.5, 6.4, 3.6, 0.45),
+    ]
+    for lcx, lcy, rx, ry, ang in leaves:
+        ca, sa = math.cos(ang), math.sin(ang)
+        for y in range(25, 42):
+            for x in range(2, 34):
+                dx, dy = x - lcx, y - lcy
+                u = dx * ca - dy * sa
+                v = dx * sa + dy * ca
+                val_out = (u / (rx + 1.2)) ** 2 + (v / (ry + 1.2)) ** 2
+                val_in = (u / rx) ** 2 + (v / ry) ** 2
+                if val_out <= 1.0 and px[x, y] == CLEAR:
+                    px[x, y] = INK
+                if val_in <= 1.0:
+                    if val_in >= 0.65:
+                        px[x, y] = GREEN_DARK
+                    elif v < -0.5:
+                        px[x, y] = GREEN_BRIGHT
+                    else:
+                        px[x, y] = GREEN
+
+    # 5 plump symmetrical pink petals arranged radially
+    petal_centers = []
+    for i in range(5):
+        a = math.radians(-90 + i * 72)
+        petal_centers.append((cx + math.cos(a) * 7.6, cy + math.sin(a) * 7.6))
+
+    for pcx, pcy in petal_centers:
+        for y in range(4, 38):
+            for x in range(2, 34):
+                if math.hypot(x - pcx, y - pcy) <= 6.8:
+                    px[x, y] = INK
+
+    for pcx, pcy in petal_centers:
+        for y in range(4, 38):
+            for x in range(2, 34):
+                d = math.hypot(x - pcx, y - pcy)
+                if d <= 5.6:
+                    if d >= 4.4:
+                        px[x, y] = PINK_DARK
+                    elif (x - pcx) + (y - pcy) < -1.2:
+                        px[x, y] = PINK_HI
+                    else:
+                        px[x, y] = PINK
+
+    # Bright white-gold flower heart
+    for y in range(15, 27):
+        for x in range(12, 24):
+            d = math.hypot(x - cx, y - cy)
+            if d <= 4.0:
+                if d >= 3.0:
+                    px[x, y] = PINK_DARK
+                elif d >= 1.9:
+                    px[x, y] = GOLD_SPECULAR
+                else:
+                    px[x, y] = WHITE
+
+    return im
+
+
 def build_all():
     frames = {}
     for rarity in ("common", "uncommon", "rare", "epic", "legendary"):
@@ -933,6 +1006,9 @@ def build_all():
 
     auto_table = draw_auto_table()
     auto_table.save(os.path.join(OUT_DIR, "mj_auto_table.png"))
+
+    four_seasons = draw_four_seasons()
+    four_seasons.save(os.path.join(OUT_DIR, "mj_four_seasons.png"))
 
     et_pad = 8
     et_sheet = Image.new("RGBA", (FW + 2 * et_pad, FH + 2 * et_pad), (21, 71, 58, 255))

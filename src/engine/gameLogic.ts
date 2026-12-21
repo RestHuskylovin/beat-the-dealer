@@ -1837,11 +1837,29 @@ export function buildOnePunchPlan(
     });
   }
 
-  // Pass 2.6: Mahjong Passive Mascots (雀灵招财 & 海底捞月)
+  // Pass 2.6: Mahjong Passive Mascots (四季花牌 & 雀灵招财 & 海底捞月)
   for (let i = 0; i < 9; i++) {
     if (steps.length >= MAX_STEPS) break;
     const cid = board[i];
-    if (cid === 'mj_jade_spirit') {
+    if (cid === 'mj_four_seasons') {
+      const suitTypes = new Set<MahjongSuit>();
+      for (const occIdx of occupiedIndices) {
+        if (board[occIdx]) suitTypes.add(getSlotMahjongSuit(board[occIdx]!));
+      }
+      const kindCount = Math.max(1, suitTypes.size);
+      const f = Math.pow(1.75, kindCount);
+      mult *= f;
+      steps.push({
+        slotIndex: i,
+        kind: 'mult',
+        badge: `四季花开 ×${f.toFixed(2)}`,
+        logText: `四季花牌绽放（场上 ${kindCount} 种牌类）→ 总倍率 ×${f.toFixed(2)}！`,
+        baseAfter: base,
+        multAfter: mult,
+        critChanceAfter: critChance,
+        critMultAfter: critMult,
+      });
+    } else if (cid === 'mj_jade_spirit') {
       const f = mjMelds.meldCount > 0 ? Math.pow(3.2, mjMelds.meldCount) : 2;
       mult *= f;
       steps.push({

@@ -642,6 +642,22 @@ export const STAGE2_CARDS: CardDef[] = [
     description: '随机点亮场上非引擎/吉祥物牌 {k:3 次}，每次令总倍率 {m:×1.25}',
     flavor: '哗啦啦自动洗牌，连携根本停不下来！',
   },
+  {
+    id: 'mj_four_seasons',
+    name: '四季花牌',
+    suit: 'heart',
+    mjSuit: 'zi',
+    venue: 'mahjong',
+    rarity: 'legendary',
+    role: 'mascot',
+    symbol: '花',
+    baseDamage: 0,
+    baseCooldown: 0,
+    baseCritChance: 0,
+    baseCritMult: 2,
+    description: '{k:被动}：其他牌结算完成后，场上每有 1 种牌类（万/条/筒/字），总倍率 {m:×1.75}',
+    flavor: '春夏秋冬满堂彩，补花开局自带福运！',
+  },
 ];
 
 export const STAGE2_STARTER_OWNED = {
