@@ -626,6 +626,22 @@ export const STAGE2_CARDS: CardDef[] = [
     description: '{b:+2,500} 蓄力，{c:暴击 +45%}，{c:爆伤 ×1.85}；若场上至少有 1 组{k:面子}，爆伤改为 {c:×2.5}（放在立直格上会触发双立直效果）',
     flavor: '千点棒一拍，听牌瞬间电光四射！',
   },
+  {
+    id: 'mj_auto_table',
+    name: '全自动麻将机',
+    suit: 'club',
+    mjSuit: 'zi',
+    venue: 'mahjong',
+    rarity: 'legendary',
+    role: 'engine',
+    symbol: '麻将机',
+    baseDamage: 0,
+    baseCooldown: 1,
+    baseCritChance: 0,
+    baseCritMult: 2,
+    description: '随机点亮场上非引擎/吉祥物牌 {k:3 次}，每次令总倍率 {m:×1.25}',
+    flavor: '哗啦啦自动洗牌，连携根本停不下来！',
+  },
 ];
 
 export const STAGE2_STARTER_OWNED = {

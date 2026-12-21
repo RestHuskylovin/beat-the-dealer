@@ -520,38 +520,38 @@ def draw_red_dora_tong():
 
 
 def draw_east_token():
-    """东庄令牌 (36x48): Compact, poised crimson dealer token + jade ring + crisp ivory '庄' with generous gold margin."""
+    """东庄令牌 (36x48): Compact, poised crimson dealer token + jade ring + crisp ivory '庄' (shifted +1px down)."""
     im = new_tile()
     px = im.load()
 
-    # 1. Top jade hanging ring (y=3..7, compact & centered)
-    for y in range(3, 8):
+    # 1. Top jade hanging ring (y=4..8)
+    for y in range(4, 9):
         for x in range(15, 21):
-            on_outer = (y in (3, 7) and 16 <= x <= 19) or (x in (15, 20) and 4 <= y <= 6)
-            on_inner = (y in (4, 6) and 17 <= x <= 18) or (x in (16, 19) and y == 5)
+            on_outer = (y in (4, 8) and 16 <= x <= 19) or (x in (15, 20) and 5 <= y <= 7)
+            on_inner = (y in (5, 7) and 17 <= x <= 18) or (x in (16, 19) and y == 6)
             if on_outer:
                 px[x, y] = GREEN_DARK
             elif on_inner:
-                px[x, y] = GREEN_BRIGHT if y <= 5 else GREEN
+                px[x, y] = GREEN_BRIGHT if y <= 6 else GREEN
 
-    # 2. Sleek compact crimson octagonal token body (x=7..28, y=8..38 — leaves clean gold breathing room!)
-    for y in range(8, 39):
+    # 2. Sleek compact crimson octagonal token body (x=7..28, y=9..39)
+    for y in range(9, 40):
         for x in range(7, 29):
-            c_tl = (x - 7) + (y - 8)
-            c_tr = (28 - x) + (y - 8)
-            c_bl = (x - 7) + (38 - y)
-            c_br = (28 - x) + (38 - y)
+            c_tl = (x - 7) + (y - 9)
+            c_tr = (28 - x) + (y - 9)
+            c_bl = (x - 7) + (39 - y)
+            c_br = (28 - x) + (39 - y)
             if min(c_tl, c_tr, c_bl, c_br) < 3:
                 continue
-            if x in (7, 28) or y in (8, 38) or min(c_tl, c_tr, c_bl, c_br) == 3:
+            if x in (7, 28) or y in (9, 39) or min(c_tl, c_tr, c_bl, c_br) == 3:
                 px[x, y] = RED_DARK
             elif (
-                (x in (9, 26) and 11 <= y <= 35)
-                or (y in (10, 36) and 10 <= x <= 25)
+                (x in (9, 26) and 12 <= y <= 36)
+                or (y in (11, 37) and 10 <= x <= 25)
                 or min(c_tl, c_tr, c_bl, c_br) == 5
             ):
                 px[x, y] = GOLD_BRIGHT
-            elif x == 8 or y == 9:
+            elif x == 8 or y == 10:
                 px[x, y] = RED_BRIGHT
             else:
                 px[x, y] = RED
@@ -568,7 +568,7 @@ def draw_east_token():
                 if y + 1 < 20 and px_c[x, y + 1][3] == 0:
                     px_c[x, y + 1] = IVORY_SHADE
             break
-    im.alpha_composite(char_img, (10, 14))
+    im.alpha_composite(char_img, (10, 15))
     return im
 
 
@@ -720,6 +720,46 @@ def draw_riichi_stick():
     return im
 
 
+def draw_auto_table():
+    """全自动麻将机 (36x48): Minimalist Plan A — sleek steel bezel, clean emerald felt & glowing white-cyan shuffle button."""
+    im = new_tile()
+    px = im.load()
+
+    for y in range(9, 37):
+        for x in range(4, 32):
+            if x in (4, 31) and y in (9, 36):
+                continue
+            if x in (4, 31) or y in (9, 36) or (x in (5, 30) and y in (10, 35)):
+                px[x, y] = INK
+            elif x in (5, 6, 29, 30) or y in (10, 11, 34, 35):
+                if x == 5 or y == 10:
+                    px[x, y] = SILVER
+                elif x == 30 or y == 35:
+                    px[x, y] = SLATE
+                else:
+                    px[x, y] = SLATE_LIGHT
+            elif x in (7, 28) or y in (12, 33):
+                px[x, y] = INK
+            else:
+                px[x, y] = GREEN_BRIGHT if (x + y < 38) else GREEN
+
+    cx, cy = 17.5, 22.5
+    for y in range(16, 30):
+        for x in range(11, 25):
+            d = math.hypot(x - cx, y - cy)
+            if d <= 5.9:
+                if d >= 4.7:
+                    px[x, y] = INK
+                elif d >= 3.4:
+                    px[x, y] = WHITE if y < 23 else SILVER
+                else:
+                    px[x, y] = CYAN if (x + y < 40) else BLUE
+
+    px[16, 21] = WHITE
+    px[17, 21] = CYAN_PALE
+    return im
+
+
 def build_all():
     frames = {}
     for rarity in ("common", "uncommon", "rare", "epic", "legendary"):
@@ -863,13 +903,13 @@ def build_all():
     tiles["mj_fa"] = draw_honor("發", GREEN, GREEN_DARK)
     tiles["mj_bai"] = draw_bai()
 
-    # 5. Stage 2 Gold Card #1: 赤宝牌 (Compact, centered Red 5-Bamboo matching original visual footprint!)
+    # 5. Stage 2 Gold Card #1: 赤宝牌 (Compact Red 5-Bamboo shifted +1px down for golden centering!)
     red_dora_tiao5 = new_tile()
-    draw_bamboo_stick(red_dora_tiao5, 6, 4, is_red=True)
-    draw_bamboo_stick(red_dora_tiao5, 23, 4, is_red=True)
-    draw_bamboo_stick(red_dora_tiao5, 14, 15, is_red=True)
-    draw_bamboo_stick(red_dora_tiao5, 6, 26, is_red=True)
-    draw_bamboo_stick(red_dora_tiao5, 23, 26, is_red=True)
+    draw_bamboo_stick(red_dora_tiao5, 6, 5, is_red=True)
+    draw_bamboo_stick(red_dora_tiao5, 23, 5, is_red=True)
+    draw_bamboo_stick(red_dora_tiao5, 14, 16, is_red=True)
+    draw_bamboo_stick(red_dora_tiao5, 6, 27, is_red=True)
+    draw_bamboo_stick(red_dora_tiao5, 23, 27, is_red=True)
     red_dora_tiao5.save(os.path.join(OUT_DIR, "mj_red_dora.png"))
 
     # Render 6x preview of 赤宝牌 (红五条) on the Pure-Gold 3D Mahjong frame
@@ -890,6 +930,9 @@ def build_all():
 
     riichi_stick = draw_riichi_stick()
     riichi_stick.save(os.path.join(OUT_DIR, "mj_riichi_stick.png"))
+
+    auto_table = draw_auto_table()
+    auto_table.save(os.path.join(OUT_DIR, "mj_auto_table.png"))
 
     et_pad = 8
     et_sheet = Image.new("RGBA", (FW + 2 * et_pad, FH + 2 * et_pad), (21, 71, 58, 255))

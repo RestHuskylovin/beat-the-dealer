@@ -1692,6 +1692,25 @@ export function buildOnePunchPlan(
         );
         return;
       }
+      case 'mj_auto_table': {
+        const candidates = occupiedIndices.filter(
+          (i) => i !== idx && !isNonTriggerableRole(board[i]) && board[i] !== 'quantum_mirror'
+        );
+        pushStep(
+          'engine',
+          '自动洗牌 ×3!',
+          `${prefix}${def.name} 启动洗牌引擎 → 随机点亮场上卡牌 3 次，每次总倍率 ×1.25！`,
+          candidates
+        );
+        if (candidates.length > 0) {
+          for (let s = 0; s < 3; s++) {
+            const pick = candidates[Math.floor(Math.random() * candidates.length)];
+            mult *= 1.25;
+            resolveSlot(pick, depth + 1);
+          }
+        }
+        return;
+      }
     }
   };
 
