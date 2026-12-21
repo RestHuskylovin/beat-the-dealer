@@ -33,15 +33,12 @@ export const AlleySceneBackdrop: React.FC<AlleySceneBackdropProps> = ({
           <div className="alley-wall-depth-fog" />
         </div>
 
-        {/* Right Concrete Wall receding toward center vanishing point */}
+        {/* Right Brick Wall receding toward center vanishing point */}
         <div className="alley-3d-wall alley-wall-right">
           <div className="alley-wall-texture" />
           <div className="alley-wall-pipe" />
           <div className="alley-wall-depth-fog" />
         </div>
-
-        {/* Subtle Dark Alley Floor Plane receding beneath the 3D Poker Table */}
-        <div className="alley-3d-floor" />
       </div>
 
       {/* 2. Swinging, Flickering Industrial Hanging Lamp at Top Center */}
