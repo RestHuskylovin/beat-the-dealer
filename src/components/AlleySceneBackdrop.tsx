@@ -10,34 +10,41 @@ interface AlleySceneBackdropProps {
 }
 
 /**
- * Stage 1-1 "街头巷尾" (Back-Alley Concrete Room)
- * High-detail 16-bit pixel-art one-point perspective backdrop layered with
- * real-time animated swinging/flickering industrial lamp, volumetric cone,
- * subtle arcade/neon ambient pulse, and drifting dust motes.
+ * Stage 1-1 "街头巷尾" (Dark Concrete Alley — Minimalist 3D Perspective Walls + Swinging Lamp)
+ * True CSS 3D left & right concrete walls receding along the exact same one-point perspective
+ * as the 3D poker table, matching UI pixel precision, kept dark & understated for pure atmosphere.
  */
 export const AlleySceneBackdrop: React.FC<AlleySceneBackdropProps> = ({
   shakeTier,
   overdriveTier = 0,
-  appVersion = 'v0.25.1',
 }) => {
   return (
     <div
       className={`alley-scene-backdrop ${shakeTier > 0 ? 'lamp-hit-swing' : ''} od-ambient-${overdriveTier}`}
       aria-hidden="true"
     >
-      {/* 1. True One-Point Perspective 16-bit Pixel Art Alley Backdrop */}
-      <img
-        className="alley-bg-img"
-        src={`assets/scenes/stage1_alley.webp?v=${appVersion}`}
-        alt=""
-        draggable={false}
-      />
+      {/* 1. True CSS 3D Perspective Concrete Alley Walls (receding cleanly into deep darkness) */}
+      <div className="alley-3d-stage">
+        {/* Left Concrete Wall receding toward center vanishing point */}
+        <div className="alley-3d-wall alley-wall-left">
+          <div className="alley-wall-texture" />
+          {/* Subtle dark drainpipe & wall grime receding in perspective */}
+          <div className="alley-wall-pipe" />
+          <div className="alley-wall-depth-fog" />
+        </div>
 
-      {/* 2. Subtle Live Ambient Glow Pulses over the Arcade CRT & OPEN Neon Sign */}
-      <div className="alley-ambient-arcade-glow" />
-      <div className="alley-ambient-neon-glow" />
+        {/* Right Concrete Wall receding toward center vanishing point */}
+        <div className="alley-3d-wall alley-wall-right">
+          <div className="alley-wall-texture" />
+          <div className="alley-wall-pipe" />
+          <div className="alley-wall-depth-fog" />
+        </div>
 
-      {/* 3. Swinging, Flickering Industrial Hanging Lamp at Top Center */}
+        {/* Subtle Dark Alley Floor Plane receding beneath the 3D Poker Table */}
+        <div className="alley-3d-floor" />
+      </div>
+
+      {/* 2. Swinging, Flickering Industrial Hanging Lamp at Top Center */}
       <div className="alley-lamp-pivot">
         <div className="alley-lamp-cone" />
         <svg
@@ -68,7 +75,7 @@ export const AlleySceneBackdrop: React.FC<AlleySceneBackdropProps> = ({
         </svg>
       </div>
 
-      {/* 4. Subtle Floating Alley Dust Motes inside the Lamp Cone */}
+      {/* 3. Subtle Floating Alley Dust Motes inside the Lamp Cone */}
       <div className="alley-dust-layer">
         <span className="alley-mote m1" />
         <span className="alley-mote m2" />
@@ -78,7 +85,7 @@ export const AlleySceneBackdrop: React.FC<AlleySceneBackdropProps> = ({
         <span className="alley-mote m6" />
       </div>
 
-      {/* 5. Soft Edge Vignette to keep foreground Boss & 3x3 Board crisp */}
+      {/* 4. Deep Atmospheric Vignette */}
       <div className="alley-vignette" />
     </div>
   );
