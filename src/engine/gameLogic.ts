@@ -1623,6 +1623,34 @@ export function buildOnePunchPlan(
         pushStep('mult', `赤宝 ×${f.toFixed(2)}`, `${prefix}${def.name}（${mjMelds.meldCount} 组面子）总倍率 ×${f.toFixed(2)}`);
         return;
       }
+      case 'mj_east_token': {
+        mult *= 2.8;
+        const isEastSeat = idx === 5; // #6 格（中右东位）
+        if (!isEastSeat) {
+          pushStep('mult', '东庄 ×2.80', `${prefix}${def.name} 总倍率 ×2.80（移至东位 #6 可摸牌库紫+底牌）`);
+          return;
+        }
+        const onBoardSet = new Set(board.filter((c): c is string => Boolean(c)));
+        const drawPool = Object.keys(owned).filter((cid) => {
+          if (cid === 'mj_east_token' || onBoardSet.has(cid)) return false;
+          const d = CARD_MAP[cid];
+          if (!d || d.venue !== 'mahjong' || d.role === 'mascot') return false;
+          return d.rarity === 'epic' || d.rarity === 'legendary' || d.rarity === 'mythic';
+        });
+        if (drawPool.length === 0) {
+          pushStep('mult', '东庄 ×2.80', `${prefix}${def.name} 坐镇东位 #6！总倍率 ×2.80（牌库暂无未上阵紫+底牌）`);
+          return;
+        }
+        const drawnId = drawPool[Math.floor(Math.random() * drawPool.length)];
+        const drawnDef = CARD_MAP[drawnId];
+        pushStep(
+          'engine',
+          `东庄摸牌·${drawnDef.name}`,
+          `${prefix}${def.name} 坐镇东位 #6！总倍率 ×2.80，从牌库摸出【${drawnDef.name}】触发！`
+        );
+        resolveSlot(idx, depth + 1, false, drawnId);
+        return;
+      }
     }
   };
 

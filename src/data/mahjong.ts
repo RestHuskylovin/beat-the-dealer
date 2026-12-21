@@ -578,6 +578,22 @@ export const STAGE2_CARDS: CardDef[] = [
     description: '总倍率 {m:×3.60}；场上每有 1 组{k:已成排面子}，总倍率额外 {m:×1.25}',
     flavor: '一抹赤红闪金光，不凑面子只加番！',
   },
+  {
+    id: 'mj_east_token',
+    name: '东庄令牌',
+    suit: 'spade',
+    mjSuit: 'zi',
+    venue: 'mahjong',
+    rarity: 'legendary',
+    role: 'engine',
+    symbol: '庄',
+    baseDamage: 0,
+    baseCooldown: 1,
+    baseCritChance: 0,
+    baseCritMult: 2,
+    description: '总倍率 {m:×2.80}；位于{k:东位 #6} 时，从牌库已拥有且未上阵的{k:紫色及以上}牌中随机摸 1 张触发其效果',
+    flavor: '坐镇东家先起手，牌库底牌随手摸！',
+  },
 ];
 
 export const STAGE2_STARTER_OWNED = {

@@ -511,6 +511,65 @@ def draw_red_dora_tong():
     return im
 
 
+def draw_east_token():
+    """东庄令牌 (36x48): Crimson octagonal/rounded classical dealer token + jade hanging ring + crisp ivory '庄'."""
+    im = new_tile()
+    px = im.load()
+
+    # 1. Top jade hanging ring (x=14..21, y=2..7)
+    for y in range(2, 8):
+        for x in range(14, 22):
+            on_outer = (y in (2, 7) and 15 <= x <= 20) or (x in (14, 21) and 3 <= y <= 6)
+            on_inner = (y in (3, 6) and 16 <= x <= 19) or (x in (15, 20) and 4 <= y <= 5)
+            if on_outer:
+                px[x, y] = GREEN_DARK
+            elif on_inner:
+                px[x, y] = GREEN_BRIGHT if y <= 4 else GREEN
+
+    # 2. Crimson octagonal/chamfered classical wooden-jade token body (x=5..30, y=8..43)
+    for y in range(8, 44):
+        for x in range(5, 31):
+            # Chamfered corners (cut 3px diagonals at 4 corners for authentic token silhouette!)
+            c_tl = (x - 5) + (y - 8)
+            c_tr = (30 - x) + (y - 8)
+            c_bl = (x - 5) + (43 - y)
+            c_br = (30 - x) + (43 - y)
+            if min(c_tl, c_tr, c_bl, c_br) < 3:
+                continue
+            # Outer dark crimson/ink border
+            if x in (5, 30) or y in (8, 43) or min(c_tl, c_tr, c_bl, c_br) == 3:
+                px[x, y] = RED_DARK
+            # Inner gold inlay trim 2px inside border
+            elif (
+                (x in (7, 28) and 11 <= y <= 40)
+                or (y in (10, 41) and 8 <= x <= 27)
+                or min(c_tl, c_tr, c_bl, c_br) == 5
+            ):
+                px[x, y] = GOLD_BRIGHT
+            # Bright crimson highlight on top-left interior edge
+            elif x == 6 or y == 9:
+                px[x, y] = RED_BRIGHT
+            # Rich crimson body
+            else:
+                px[x, y] = RED
+
+    # 3. Plump, ultra-crisp carved ivory '庄' centered with generous crimson breathing room
+    char_img = render_carved_char("庄", 18, IVORY_BRIGHT, IVORY_SHADE, 18, 22, threshold=56, widen=1.02)
+    px_c = char_img.load()
+    # Gently thicken any 1px-thin middle horizontal bar in '土' so every stroke looks plump!
+    for y in range(10, 15):
+        filled = [x for x in range(18) if px_c[x, y][3] > 0]
+        if len(filled) >= 8:
+            for x in filled:
+                if px_c[x, y] == IVORY_SHADE:
+                    px_c[x, y] = IVORY_BRIGHT
+                if y + 1 < 22 and px_c[x, y + 1][3] == 0:
+                    px_c[x, y + 1] = IVORY_SHADE
+            break
+    im.alpha_composite(char_img, (9, 15))
+    return im
+
+
 def build_all():
     frames = {}
     for rarity in ("common", "uncommon", "rare", "epic", "legendary"):
@@ -671,6 +730,18 @@ def build_all():
     rd_sheet.alpha_composite(card, (rd_pad, rd_pad))
     rd_preview_path = "/Users/dudu/.gemini/antigravity/brain/43616d72-3593-4476-a23c-f2d167508660/red_dora_preview_6x.png"
     rd_sheet.resize((rd_sheet.width * 6, rd_sheet.height * 6), Image.Resampling.NEAREST).save(rd_preview_path)
+
+    # 6. Stage 2 Gold Card #2: 东庄令牌 (Plan A: Crimson classical token + jade ring + ivory '庄')
+    east_token = draw_east_token()
+    east_token.save(os.path.join(OUT_DIR, "mj_east_token.png"))
+
+    et_pad = 8
+    et_sheet = Image.new("RGBA", (FW + 2 * et_pad, FH + 2 * et_pad), (21, 71, 58, 255))
+    et_card = frames["legendary"].copy()
+    et_card.alpha_composite(east_token, (6, 2))
+    et_sheet.alpha_composite(et_card, (et_pad, et_pad))
+    et_preview_path = "/Users/dudu/.gemini/antigravity/brain/43616d72-3593-4476-a23c-f2d167508660/east_token_preview_6x.png"
+    et_sheet.resize((et_sheet.width * 6, et_sheet.height * 6), Image.Resampling.NEAREST).save(et_preview_path)
 
     for k, img in tiles.items():
         img.save(os.path.join(OUT_DIR, f"{k}.png"))
