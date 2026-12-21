@@ -1565,7 +1565,15 @@ body {
 }
 
 .speed-btn {
-  padding: 0 14px;
+  width: 44px;
+  min-width: 44px;
+  max-width: 44px;
+  padding: 0 !important;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  font-variant-numeric: tabular-nums;
   border-radius: 12px;
   border: 1px solid rgba(255, 255, 255, 0.16);
   background: var(--panel-2);
@@ -6222,8 +6230,7 @@ body {
 .pack-btn:active,
 .fight-btn:active,
 .speed-btn:active {
-  transform: translateY(2px) !important;
-  box-shadow: 0 1px 0 #050811 !important;
+  transform: none !important;
 }
 
 .hud-card,
