@@ -8695,7 +8695,8 @@ body {
   width: 23vw;
   min-width: 185px;
   max-width: 340px;
-  opacity: 0.9;
+  opacity: 0.72;
+  filter: brightness(0.66) saturate(0.85);
   background-repeat: no-repeat;
   background-size: 100% 100%;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='124' height='360' viewBox='0 0 124 360' shape-rendering='crispEdges'%3E%3Crect width='124' height='360' fill='%230b0a0f'/%3E%3C!-- Outer leading edge of the open door (x=0..8, facing outward) --%3E%3Crect x='0' y='0' width='6' height='360' fill='%231e1a26'/%3E%3Crect x='6' y='0' width='2' height='360' fill='%239a722c'/%3E%3C!-- Grand Brass Door Handle near the OUTER edge (x=12..24) --%3E%3Crect x='12' y='164' width='12' height='42' fill='%233d2a10'/%3E%3Crect x='14' y='166' width='8' height='38' fill='%238c6728'/%3E%3Crect x='16' y='170' width='4' height='30' fill='%23e2b24c'/%3E%3Crect x='15' y='168' width='6' height='4' fill='%23f7d046'/%3E%3Crect x='15' y='198' width='6' height='4' fill='%23f7d046'/%3E%3C!-- Giant Upper Carved Recessed Panel --%3E%3Crect x='28' y='24' width='74' height='158' fill='%23121018'/%3E%3Crect x='28' y='24' width='74' height='3' fill='%238c6728'/%3E%3Crect x='28' y='179' width='74' height='3' fill='%234f3814'/%3E%3Crect x='28' y='24' width='3' height='158' fill='%238c6728'/%3E%3Crect x='99' y='24' width='3' height='158' fill='%234f3814'/%3E%3Crect x='35' y='34' width='60' height='138' fill='none' stroke='%23594017' stroke-width='2'/%3E%3Crect x='35' y='34' width='10' height='3' fill='%23b58736'/%3E%3Crect x='35' y='34' width='3' height='10' fill='%23b58736'/%3E%3Crect x='85' y='34' width='10' height='3' fill='%23b58736'/%3E%3Crect x='92' y='34' width='3' height='10' fill='%23b58736'/%3E%3C!-- Giant Lower Carved Recessed Panel --%3E%3Crect x='28' y='200' width='74' height='136' fill='%23121018'/%3E%3Crect x='28' y='200' width='74' height='3' fill='%23785822'/%3E%3Crect x='28' y='333' width='74' height='3' fill='%23453112'/%3E%3Crect x='28' y='200' width='3' height='136' fill='%23785822'/%3E%3Crect x='99' y='200' width='3' height='136' fill='%23453112'/%3E%3Crect x='35' y='210' width='60' height='116' fill='none' stroke='%234a3514' stroke-width='2'/%3E%3C!-- Inner Doorway Jamb & Hinges (x=108..124, inside edge bordering the dark VIP room) --%3E%3Crect x='108' y='0' width='3' height='360' fill='%23050508'/%3E%3Crect x='111' y='0' width='11' height='360' fill='%2316141e'/%3E%3Crect x='111' y='0' width='2' height='360' fill='%23594017'/%3E%3Crect x='122' y='0' width='2' height='360' fill='%23030306'/%3E%3C!-- Upper & Lower Heavy Brass Door Hinges --%3E%3Crect x='104' y='54' width='12' height='22' fill='%234a3312'/%3E%3Crect x='106' y='56' width='8' height='18' fill='%239a722c'/%3E%3Crect x='109' y='54' width='3' height='22' fill='%23d4a442'/%3E%3Crect x='104' y='262' width='12' height='22' fill='%234a3312'/%3E%3Crect x='106' y='264' width='8' height='18' fill='%239a722c'/%3E%3Crect x='109' y='262' width='3' height='22' fill='%23d4a442'/%3E%3C/svg%3E");
@@ -8705,15 +8706,15 @@ body {
 
 .vip-corner-door.left {
   left: 0;
-  mask-image: linear-gradient(90deg, rgba(0, 0, 0, 0.94) 0%, rgba(0, 0, 0, 0.85) 78%, transparent 100%);
-  -webkit-mask-image: linear-gradient(90deg, rgba(0, 0, 0, 0.94) 0%, rgba(0, 0, 0, 0.85) 78%, transparent 100%);
+  mask-image: linear-gradient(90deg, rgba(0, 0, 0, 0.88) 0%, rgba(0, 0, 0, 0.46) 48%, rgba(0, 0, 0, 0.14) 78%, transparent 100%);
+  -webkit-mask-image: linear-gradient(90deg, rgba(0, 0, 0, 0.88) 0%, rgba(0, 0, 0, 0.46) 48%, rgba(0, 0, 0, 0.14) 78%, transparent 100%);
 }
 
 .vip-corner-door.right {
   right: 0;
   transform: scaleX(-1);
-  mask-image: linear-gradient(90deg, rgba(0, 0, 0, 0.94) 0%, rgba(0, 0, 0, 0.85) 78%, transparent 100%);
-  -webkit-mask-image: linear-gradient(90deg, rgba(0, 0, 0, 0.94) 0%, rgba(0, 0, 0, 0.85) 78%, transparent 100%);
+  mask-image: linear-gradient(90deg, rgba(0, 0, 0, 0.88) 0%, rgba(0, 0, 0, 0.46) 48%, rgba(0, 0, 0, 0.14) 78%, transparent 100%);
+  -webkit-mask-image: linear-gradient(90deg, rgba(0, 0, 0, 0.88) 0%, rgba(0, 0, 0, 0.46) 48%, rgba(0, 0, 0, 0.14) 78%, transparent 100%);
 }
 
 /* Warm champagne-gold ambient mist along VIP doorway pillars */
