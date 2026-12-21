@@ -1,7 +1,7 @@
 import React from 'react';
 
 interface AlleySceneBackdropProps {
-  /** Sub-stage index within Stage 1 (0=Alley, 1=Tavern, 2=Club, 3=Neon, 4=VIP Gate, 5+=Golden VIP Hall) */
+  /** Sub-stage index within Stage 1 (0=Alley, 1=Tavern, 2=Club, 3=Neon, 4=VIP, 5=GoldHall, 6+=Penthouse) */
   stageIdx?: number;
   /** 0 = idle gentle sway, 1..5 = punch impact violent lamp & cable swing */
   shakeTier: number;
@@ -23,18 +23,20 @@ export const AlleySceneBackdrop: React.FC<AlleySceneBackdropProps> = ({
   shakeTier,
   overdriveTier = 0,
 }) => {
-  const theme: 'alley' | 'tavern' | 'club' | 'neon' | 'vip' | 'goldhall' =
-    stageIdx >= 5
-      ? 'goldhall'
-      : stageIdx === 4
-        ? 'vip'
-        : stageIdx === 3
-          ? 'neon'
-          : stageIdx === 2
-            ? 'club'
-            : stageIdx === 1
-              ? 'tavern'
-              : 'alley';
+  const theme: 'alley' | 'tavern' | 'club' | 'neon' | 'vip' | 'goldhall' | 'penthouse' =
+    stageIdx >= 6
+      ? 'penthouse'
+      : stageIdx === 5
+        ? 'goldhall'
+        : stageIdx === 4
+          ? 'vip'
+          : stageIdx === 3
+            ? 'neon'
+            : stageIdx === 2
+              ? 'club'
+              : stageIdx === 1
+                ? 'tavern'
+                : 'alley';
 
   return (
     <div
@@ -44,7 +46,14 @@ export const AlleySceneBackdrop: React.FC<AlleySceneBackdropProps> = ({
       aria-hidden="true"
     >
       {/* 1. Far Left & Right Atmospheric Corner Shadows */}
-      {theme === 'goldhall' ? (
+      {theme === 'penthouse' ? (
+        <>
+          <div className="penthouse-corner-window left" />
+          <div className="penthouse-corner-window right" />
+          <div className="penthouse-ambient-glow left" />
+          <div className="penthouse-ambient-glow right" />
+        </>
+      ) : theme === 'goldhall' ? (
         <>
           <div className="goldhall-corner-pillar left" />
           <div className="goldhall-corner-pillar right" />
@@ -88,7 +97,28 @@ export const AlleySceneBackdrop: React.FC<AlleySceneBackdropProps> = ({
 
       {/* 2. Top Overhead Draping / Hanging Elements */}
       <div className="alley-overhead-rig">
-        {theme === 'goldhall' ? (
+        {theme === 'penthouse' ? (
+          <svg
+            className="alley-cables-svg penthouse-ornaments-svg"
+            viewBox="0 0 1200 180"
+            preserveAspectRatio="none"
+            shapeRendering="crispEdges"
+          >
+            {/* Subtle modern recessed gold-accent penthouse ceiling spotlights (left & right) */}
+            <g className="penthouse-downlight">
+              <rect x="274" y="0" width="24" height="5" fill="#1e2538" />
+              <rect x="278" y="4" width="16" height="3" fill="#e8b84b" />
+              <rect x="281" y="7" width="10" height="2" fill="#fef3a0" />
+              <polygon points="279,9 293,9 322,135 250,135" fill="rgba(186, 230, 253, 0.05)" />
+            </g>
+            <g className="penthouse-downlight">
+              <rect x="902" y="0" width="24" height="5" fill="#1e2538" />
+              <rect x="906" y="4" width="16" height="3" fill="#e8b84b" />
+              <rect x="909" y="7" width="10" height="2" fill="#fef3a0" />
+              <polygon points="907,9 921,9 950,135 878,135" fill="rgba(186, 230, 253, 0.05)" />
+            </g>
+          </svg>
+        ) : theme === 'goldhall' ? (
           <svg
             className="alley-cables-svg goldhall-ornaments-svg"
             viewBox="0 0 1200 180"
@@ -400,7 +430,9 @@ export const AlleySceneBackdrop: React.FC<AlleySceneBackdropProps> = ({
 
       {/* 3. Overhead Center Lamp */}
       <div className="alley-lamp-pivot">
-        {theme === 'goldhall' ? (
+        {theme === 'penthouse' ? (
+          <div className="alley-lamp-cone penthouse-cone" />
+        ) : theme === 'goldhall' ? (
           <div className="alley-lamp-cone goldhall-cone" />
         ) : theme === 'vip' ? (
           <div className="alley-lamp-cone vip-cone" />
@@ -414,7 +446,50 @@ export const AlleySceneBackdrop: React.FC<AlleySceneBackdropProps> = ({
         ) : (
           <div className={`alley-lamp-cone ${theme === 'tavern' ? 'tavern-cone' : ''}`} />
         )}
-        {theme === 'goldhall' ? (
+        {theme === 'penthouse' ? (
+          <svg
+            className="alley-lamp-svg penthouse-lamp-svg"
+            viewBox="0 0 132 58"
+            shapeRendering="crispEdges"
+          >
+            {/* Ultra-luxury Penthouse Sleek Ceiling Plate & 4 Fine Steel Suspension Wires */}
+            <rect x="44" y="0" width="44" height="3" fill="#1e2538" />
+            <rect x="48" y="1" width="36" height="1" fill="#e8b84b" />
+            <rect x="26" y="3" width="1" height="23" fill="#475569" />
+            <rect x="48" y="3" width="1" height="14" fill="#475569" />
+            <rect x="83" y="3" width="1" height="14" fill="#475569" />
+            <rect x="105" y="3" width="1" height="23" fill="#475569" />
+
+            {/* Upper Sleek Gold & Crystal Halo Ring (elliptical pixel silhouette) */}
+            <rect x="34" y="15" width="64" height="4" fill="#3d2a12" />
+            <rect x="36" y="16" width="60" height="2" fill="#e8b84b" />
+            <rect x="40" y="18" width="52" height="2" fill="#fef9c3" className="penthouse-halo-glow" />
+            <rect x="46" y="19" width="40" height="1" fill="#ffffff" className="penthouse-halo-glow" />
+
+            {/* Lower Wide Grand Luxury Halo Ring */}
+            <rect x="12" y="25" width="108" height="5" fill="#2b1e0d" />
+            <rect x="14" y="26" width="104" height="3" fill="#d4a442" />
+            <rect x="18" y="26" width="96" height="1" fill="#fef3a0" />
+            {/* Bright Cool-Champagne LED Ring Underglow */}
+            <rect x="16" y="29" width="100" height="3" fill="#e0f2fe" className="penthouse-halo-glow" />
+            <rect x="24" y="30" width="84" height="2" fill="#ffffff" className="penthouse-halo-glow" />
+
+            {/* Delicate Floating Crystal Prisms Suspended Below the Outer Halo */}
+            {[22, 38, 54, 66, 78, 94, 110].map((cx, i) => (
+              <g key={`ph-${cx}`}>
+                <rect x={cx} y="32" width="1" height={i === 3 ? 12 : i % 2 === 0 ? 5 : 8} fill="#94a3b8" />
+                <rect
+                  x={cx - 1}
+                  y={i === 3 ? 44 : i % 2 === 0 ? 37 : 40}
+                  width="3"
+                  height="4"
+                  fill={i === 3 ? '#ffffff' : '#bae6fd'}
+                  className="goldhall-crystal-sparkle"
+                />
+              </g>
+            ))}
+          </svg>
+        ) : theme === 'goldhall' ? (
           <svg
             className="alley-lamp-svg goldhall-lamp-svg"
             viewBox="0 0 128 64"
