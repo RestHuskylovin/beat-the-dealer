@@ -252,13 +252,16 @@ export const AlleySceneBackdrop: React.FC<AlleySceneBackdropProps> = ({
         )}
       </div>
 
-      {/* 3. Swinging Overhead Center Lamp */}
+      {/* 3. Overhead Center Lamp (1-1 & 1-2 sway; 1-3 rigid twin-rod casino bar lamp with dual cones!) */}
       <div className="alley-lamp-pivot">
-        <div
-          className={`alley-lamp-cone ${
-            theme === 'club' ? 'club-cone' : theme === 'tavern' ? 'tavern-cone' : ''
-          }`}
-        />
+        {theme === 'club' ? (
+          <>
+            <div className="alley-lamp-cone club-cone-left" />
+            <div className="alley-lamp-cone club-cone-right" />
+          </>
+        ) : (
+          <div className={`alley-lamp-cone ${theme === 'tavern' ? 'tavern-cone' : ''}`} />
+        )}
         {theme === 'club' ? (
           <svg
             className="alley-lamp-svg club-lamp-svg"
