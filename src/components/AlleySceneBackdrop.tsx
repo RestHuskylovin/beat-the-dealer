@@ -102,20 +102,26 @@ export const AlleySceneBackdrop: React.FC<AlleySceneBackdropProps> = ({
             className="alley-cables-svg penthouse-ornaments-svg"
             viewBox="0 0 1200 180"
             preserveAspectRatio="none"
-            shapeRendering="crispEdges"
           >
-            {/* Subtle modern recessed gold-accent penthouse ceiling spotlights (left & right) */}
+            <defs>
+              <radialGradient id="phSpotSoft" cx="50%" cy="0%" r="100%">
+                <stop offset="0%" stopColor="#bae6fd" stopOpacity="0.14" />
+                <stop offset="45%" stopColor="#bae6fd" stopOpacity="0.045" />
+                <stop offset="100%" stopColor="#bae6fd" stopOpacity="0" />
+              </radialGradient>
+            </defs>
+            {/* Soft, feathered recessed penthouse downlights (zero hard triangle edges!) */}
             <g className="penthouse-downlight">
-              <rect x="274" y="0" width="24" height="5" fill="#1e2538" />
-              <rect x="278" y="4" width="16" height="3" fill="#e8b84b" />
-              <rect x="281" y="7" width="10" height="2" fill="#fef3a0" />
-              <polygon points="279,9 293,9 322,135 250,135" fill="rgba(186, 230, 253, 0.05)" />
+              <ellipse cx="286" cy="12" rx="68" ry="96" fill="url(#phSpotSoft)" />
+              <rect x="276" y="0" width="20" height="4" fill="#1e2538" />
+              <rect x="280" y="3" width="12" height="2" fill="#e8b84b" />
+              <rect x="282" y="5" width="8" height="2" fill="#fef3a0" opacity="0.85" />
             </g>
             <g className="penthouse-downlight">
-              <rect x="902" y="0" width="24" height="5" fill="#1e2538" />
-              <rect x="906" y="4" width="16" height="3" fill="#e8b84b" />
-              <rect x="909" y="7" width="10" height="2" fill="#fef3a0" />
-              <polygon points="907,9 921,9 950,135 878,135" fill="rgba(186, 230, 253, 0.05)" />
+              <ellipse cx="914" cy="12" rx="68" ry="96" fill="url(#phSpotSoft)" />
+              <rect x="904" y="0" width="20" height="4" fill="#1e2538" />
+              <rect x="908" y="3" width="12" height="2" fill="#e8b84b" />
+              <rect x="910" y="5" width="8" height="2" fill="#fef3a0" opacity="0.85" />
             </g>
           </svg>
         ) : theme === 'goldhall' ? (
