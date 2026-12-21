@@ -4288,6 +4288,134 @@ body {
 }
 
 /* ============================================================================
+   1x / 2x / 4x SPEED BUTTON COLORS, 3-STEP ONBOARDING BAR & ALL-CLEAR REPORT
+   ============================================================================ */
+.speed-btn.speed-2x {
+  border-color: #42c6f5 !important;
+  color: #b8f2ff !important;
+  background: rgba(14, 116, 144, 0.38) !important;
+}
+
+.speed-btn.speed-4x {
+  border-color: #f7d046 !important;
+  color: #fef3a0 !important;
+  background: rgba(180, 83, 9, 0.45) !important;
+  box-shadow: 0 0 12px rgba(247, 208, 70, 0.35);
+}
+
+.onboarding-banner {
+  position: fixed;
+  top: 54px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 45;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 12px;
+  background: #0c1222;
+  border: 2px solid #f7d046;
+  border-radius: 6px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.82);
+  max-width: min(92vw, 620px);
+}
+
+.onboarding-step-pill {
+  flex-shrink: 0;
+  padding: 2px 7px;
+  border-radius: 4px;
+  background: #e89c2e;
+  color: #181425;
+  font-size: 11px;
+  font-weight: 900;
+}
+
+.onboarding-text {
+  font-size: 12.5px;
+  color: #fbf5e6;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.onboarding-skip-btn {
+  flex-shrink: 0;
+  padding: 2px 8px;
+  border-radius: 4px;
+  border: 1px solid #475569;
+  background: transparent;
+  color: #94a3b8;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.onboarding-skip-btn:hover {
+  border-color: #cbd5e1;
+  color: #ffffff;
+}
+
+.guide-pulse {
+  animation: guidePulseRing 1.15s ease-in-out infinite !important;
+}
+
+@keyframes guidePulseRing {
+  0%, 100% {
+    box-shadow: 0 0 0 0 rgba(247, 208, 70, 0.78), 0 0 14px rgba(247, 208, 70, 0.45);
+  }
+  50% {
+    box-shadow: 0 0 0 6px rgba(247, 208, 70, 0), 0 0 22px rgba(247, 208, 70, 0.85);
+  }
+}
+
+.all-clear-summary-box.highlight-report {
+  padding: 12px;
+}
+
+.highlight-report-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.highlight-stat-cell {
+  background: rgba(11, 16, 30, 0.85);
+  border: 1.5px solid #262b44;
+  border-radius: 4px;
+  padding: 7px 9px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  text-align: left;
+}
+
+.highlight-stat-cell.best {
+  border-color: rgba(247, 208, 70, 0.6);
+  background: rgba(45, 29, 8, 0.55);
+}
+
+.highlight-stat-label {
+  font-size: 10.5px;
+  color: #94a3b8;
+}
+
+.highlight-stat-val {
+  font-size: 14px;
+  font-weight: 900;
+  color: #fbf5e6;
+}
+
+.highlight-stat-cell.best .highlight-stat-val {
+  color: #f7d046;
+  font-size: 16px;
+}
+
+.next-venue-go-btn {
+  background: linear-gradient(135deg, #0f766e, #19874c) !important;
+  border-color: #38b764 !important;
+  color: #fef3a0 !important;
+}
+
+/* ============================================================================
    BESPOKE 5-CARD MYTHIC TRIGGER FX (v0.11.0)
    Fast (~0.32s), crisp pixel-art micro-animations per Mythic card!
    ============================================================================ */

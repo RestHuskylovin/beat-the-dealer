@@ -42,7 +42,9 @@ import { soundFX } from './utils/sound';
 import { useRollingNumber } from './utils/useRollingNumber';
 
 const SAVE_KEY = 'beat_the_dealer_onepunch_v2';
-const APP_VERSION = 'v0.28.5';
+const APP_VERSION = 'v0.29.0';
+const SPEED_STORAGE_KEY = 'btd_speed_mult';
+const ONBOARDING_STORAGE_KEY = 'btd_onboarding_done';
 
 function getCardFrameUrl(def: { rarity: Rarity; venue?: VenueKey }): string {
   if (
@@ -64,6 +66,8 @@ interface VenueRunSnapshot {
   maxStageIdxReached: number;
   punchesLeft: number;
   runBestDamage: number;
+  runPunchCount?: number;
+  runCardUsage?: Record<string, number>;
   runFailed: boolean;
 }
 
@@ -86,6 +90,8 @@ interface SaveState {
   punchesLeft: number;
   bestDamage: number;
   runBestDamage: number;
+  runPunchCount?: number;
+  runCardUsage?: Record<string, number>;
   totalRuns: number;
   runFailed: boolean;
   autoDustLow: boolean;
@@ -131,6 +137,8 @@ const INITIAL_SAVE: SaveState = {
   punchesLeft: 3,
   bestDamage: 0,
   runBestDamage: 0,
+  runPunchCount: 0,
+  runCardUsage: {},
   totalRuns: 0,
   runFailed: false,
   autoDustLow: false,
@@ -317,7 +325,45 @@ export default function App() {
   const [multiSellMode, setMultiSellMode] = useState(false);
   const [multiSellIds, setMultiSellIds] = useState<string[]>([]);
   const [muted, setMuted] = useState(false);
-  const [speedMult, setSpeedMult] = useState<1 | 2>(1);
+  const [speedMult, setSpeedMult] = useState<1 | 2 | 4>(() => {
+    try {
+      const v = Number(localStorage.getItem(SPEED_STORAGE_KEY));
+      if (v === 2 || v === 4) return v;
+    } catch {
+      // ignore
+    }
+    return 1;
+  });
+  const [onboardingDone, setOnboardingDone] = useState<boolean>(() => {
+    try {
+      if (localStorage.getItem(ONBOARDING_STORAGE_KEY) === '1') return true;
+    } catch {
+      // ignore
+    }
+    return false;
+  });
+  const [onboardingSeenCollection, setOnboardingSeenCollection] = useState(false);
+
+  const cycleSpeedMult = () => {
+    setSpeedMult((prev) => {
+      const next: 1 | 2 | 4 = prev === 1 ? 2 : prev === 2 ? 4 : 1;
+      try {
+        localStorage.setItem(SPEED_STORAGE_KEY, String(next));
+      } catch {
+        // ignore
+      }
+      return next;
+    });
+  };
+
+  const completeOnboarding = () => {
+    setOnboardingDone(true);
+    try {
+      localStorage.setItem(ONBOARDING_STORAGE_KEY, '1');
+    } catch {
+      // ignore
+    }
+  };
   const [hoveredCard, setHoveredCard] = useState<{
     cardId?: string;
     stickerId?: StickerId;
@@ -377,7 +423,7 @@ export default function App() {
   });
   const [lastPunchDamage, setLastPunchDamage] = useState(0);
 
-  const rollDurationMs = speedMult === 2 ? 65 : 115;
+  const rollDurationMs = speedMult === 4 ? 32 : speedMult === 2 ? 65 : 115;
   const shownBase = useRollingNumber(dispBase, rollDurationMs);
   const shownMult = useRollingNumber(dispMult, rollDurationMs);
   const shownCritMult = useRollingNumber(dispCritMult, rollDurationMs);
@@ -682,6 +728,8 @@ export default function App() {
     maxStageIdxReached: 0,
     punchesLeft: 3 + (talents.extra_punches ?? 0),
     runBestDamage: 0,
+    runPunchCount: 0,
+    runCardUsage: {},
     runFailed: false,
   });
 
@@ -723,6 +771,8 @@ export default function App() {
         maxStageIdxReached: prev.maxStageIdxReached,
         punchesLeft: prev.punchesLeft,
         runBestDamage: prev.runBestDamage,
+        runPunchCount: prev.runPunchCount ?? 0,
+        runCardUsage: prev.runCardUsage ?? {},
         runFailed: prev.runFailed,
       };
       const nextRuns: Partial<Record<VenueKey, VenueRunSnapshot>> = {
@@ -774,6 +824,8 @@ export default function App() {
         maxStageIdxReached: loadedTarget.maxStageIdxReached,
         punchesLeft: loadedTarget.punchesLeft,
         runBestDamage: loadedTarget.runBestDamage,
+        runPunchCount: loadedTarget.runPunchCount ?? 0,
+        runCardUsage: loadedTarget.runCardUsage ?? {},
         runFailed: loadedTarget.runFailed,
       };
     });
@@ -853,7 +905,8 @@ export default function App() {
       activeVenue,
       save.punchesLeft === 1
     );
-    const stepDelay = speedMult === 2 ? 135 : 290;
+    const stepDelay = speedMult === 4 ? 62 : speedMult === 2 ? 135 : 290;
+    if (!onboardingDone) completeOnboarding();
 
     setIsPunching(true);
     setBossBrokenThisRun(false);
@@ -947,31 +1000,22 @@ export default function App() {
                     : prev;
             return [...filtered, newFx];
           });
+          const ttlScale = speedMult === 4 ? 0.42 : speedMult === 2 ? 0.62 : 1;
           const ttl =
             step.mythicFxCardId === 'crazy_joker'
-              ? speedMult === 2
-                ? 440
-                : 720
+              ? Math.round(720 * ttlScale)
               : step.mythicFxCardId === 'lucky_cat'
-                ? speedMult === 2
-                  ? 320
-                  : 520
+                ? Math.round(520 * ttlScale)
                 : step.mythicFxCardId === 'fate_dice' ||
                     step.mythicFxCardId === 'slot_machine' ||
                     step.mirrorCardId === 'slot_machine'
-                  ? speedMult === 2
-                    ? 460
-                    : 760
+                  ? Math.round(760 * ttlScale)
                   : step.mythicFxCardId === 'overcrit_nova' || step.mythicFxCardId === 'pack_god_hand'
-                  ? speedMult === 2
-                    ? 380
-                    : 640
+                  ? Math.round(640 * ttlScale)
                   : (step.mythicFxCardId === 'thousand_mask' && step.mimicGoldId) ||
                       (step.mythicFxCardId === 'quantum_mirror' && step.mirrorCardId)
-                    ? stepDelay + 120
-                    : speedMult === 2
-                      ? 280
-                      : 460;
+                    ? stepDelay + (speedMult === 4 ? 65 : 120)
+                    : Math.round(460 * ttlScale);
           const clrTid = window.setTimeout(() => {
             setMythicFxList((prev) => prev.filter((item) => item.id !== fxId));
           }, ttl);
@@ -1009,7 +1053,7 @@ export default function App() {
     });
 
     // Brief dramatic pause before THE PUNCH!
-    const punchTime = plan.steps.length * stepDelay + (speedMult === 2 ? 120 : 240);
+    const punchTime = plan.steps.length * stepDelay + (speedMult === 4 ? 65 : speedMult === 2 ? 120 : 240);
     const punchTid = window.setTimeout(() => {
       setActiveSlot(null);
       setLinkedSlots([]);
@@ -1092,6 +1136,18 @@ export default function App() {
       const totalGoldDrop = rewardPacks.gold + bonusGold + (wagerRewards?.gold ?? 0);
       const totalMythicDrop = rewardPacks.mythic + bonusMythic + (wagerRewards?.mythic ?? 0);
 
+      const nextUsageDelta: Record<string, number> = {};
+      save.board.forEach((cid) => {
+        if (cid) nextUsageDelta[cid] = (nextUsageDelta[cid] ?? 0) + 1;
+      });
+      const mergeUsage = (prevUsage?: Record<string, number>) => {
+        const merged: Record<string, number> = { ...(prevUsage ?? {}) };
+        for (const [cid, cnt] of Object.entries(nextUsageDelta)) {
+          merged[cid] = (merged[cid] ?? 0) + cnt;
+        }
+        return merged;
+      };
+
       if (isDefeat) {
         // Defeat penalty: Talents & Dex are permanently kept, unspent Dust & leftover Packs reset to 0!
         const nextRunBest = Math.max(save.runBestDamage, plan.finalDamage);
@@ -1104,6 +1160,8 @@ export default function App() {
           punchesLeft: 0,
           bestDamage: Math.max(prev.bestDamage, plan.finalDamage),
           runBestDamage: nextRunBest,
+          runPunchCount: (prev.runPunchCount ?? 0) + 1,
+          runCardUsage: mergeUsage(prev.runCardUsage),
           totalRuns: prev.totalRuns + 1,
           runFailed: true,
         }));
@@ -1133,6 +1191,8 @@ export default function App() {
           punchesLeft: remainingAfter,
           bestDamage: Math.max(prev.bestDamage, plan.finalDamage),
           runBestDamage: Math.max(prev.runBestDamage, plan.finalDamage),
+          runPunchCount: (prev.runPunchCount ?? 0) + 1,
+          runCardUsage: mergeUsage(prev.runCardUsage),
           totalRuns: prev.totalRuns + 1,
         }));
       }
@@ -1403,7 +1463,8 @@ export default function App() {
       prev ? prev.map((c, idx) => (idx === cardIdx ? { ...c, phase: 'upgrading' } : c)) : null
     );
 
-    let cursorMs = 80;
+    const packSpeedFactor = speedMult === 4 ? 0.36 : speedMult === 2 ? 0.62 : 1;
+    let cursorMs = Math.round(80 * packSpeedFactor);
     for (let t = 1; t <= targetTier; t++) {
       const stepTime = cursorMs;
       const tierVal = t;
@@ -1425,10 +1486,11 @@ export default function App() {
         );
       }, stepTime);
       packTimersRef.current.push(tid);
-      cursorMs += tierVal >= 5 ? 1150 : tierVal === 4 ? 950 : tierVal === 3 ? 740 : tierVal === 2 ? 580 : 520;
+      const rawStep = tierVal >= 5 ? 1150 : tierVal === 4 ? 950 : tierVal === 3 ? 740 : tierVal === 2 ? 580 : 520;
+      cursorMs += Math.round(rawStep * packSpeedFactor);
     }
 
-    const flipTime = cursorMs + (targetTier > 0 ? 340 : 40);
+    const flipTime = cursorMs + Math.round((targetTier > 0 ? 340 : 40) * packSpeedFactor);
     const flipTid = window.setTimeout(() => {
       soundFX.playCardFlip(res.rarity);
       setRevealCards((prev) => {
@@ -1602,7 +1664,8 @@ export default function App() {
         done: false,
       });
 
-      let cursorMs = 450;
+      const packSpeedFactor = speedMult === 4 ? 0.36 : speedMult === 2 ? 0.62 : 1;
+      let cursorMs = Math.round(450 * packSpeedFactor);
       featured.forEach((res, cardIdx) => {
         const targetTier = RARITY_LIST.indexOf(res.rarity);
         for (let t = 1; t <= targetTier; t++) {
@@ -1629,10 +1692,11 @@ export default function App() {
             );
           }, stepTime);
           packTimersRef.current.push(tid);
-          cursorMs += tierVal >= 5 ? 1150 : tierVal === 4 ? 950 : tierVal === 3 ? 740 : tierVal === 2 ? 580 : 520;
+          const rawStep = tierVal >= 5 ? 1150 : tierVal === 4 ? 950 : tierVal === 3 ? 740 : tierVal === 2 ? 580 : 520;
+          cursorMs += Math.round(rawStep * packSpeedFactor);
         }
 
-        const flipTime = cursorMs + 380;
+        const flipTime = cursorMs + Math.round(380 * packSpeedFactor);
         const flipTid = window.setTimeout(() => {
           soundFX.playCardFlip(res.rarity);
           setBulkShowcase((prev) =>
@@ -1649,8 +1713,8 @@ export default function App() {
         packTimersRef.current.push(flipTid);
         cursorMs =
           cardIdx === featured.length - 1
-            ? flipTime + 240
-            : flipTime + (targetTier >= 4 ? 820 : 560);
+            ? flipTime + Math.round(240 * packSpeedFactor)
+            : flipTime + Math.round((targetTier >= 4 ? 820 : 560) * packSpeedFactor);
       });
 
       const doneTid = window.setTimeout(() => {
@@ -1957,6 +2021,7 @@ export default function App() {
   }, [save.talents, save.dust]);
 
   const toggleDrawerTab = (tab: 'packs' | 'collection' | 'talents') => {
+    if (tab === 'collection') setOnboardingSeenCollection(true);
     if (drawerOpen && activeTab === tab) {
       setDrawerOpen(false);
       setMultiSellMode(false);
@@ -1995,6 +2060,44 @@ export default function App() {
 
   const stage1Run = activeVenue === 'poker' ? save : save.venueRuns?.poker;
   const stage2Run = activeVenue === 'mahjong' ? save : save.venueRuns?.mahjong;
+
+  // Lightweight 3-step first-time onboarding hint (auto-completes on first punch)
+  const onboardingStep: 0 | 1 | 2 | 3 =
+    screen === 'game' &&
+    !onboardingDone &&
+    save.totalRuns === 0 &&
+    save.bossStageIdx === 0 &&
+    !stageUpEvent &&
+    !defeatEvent
+      ? Object.keys(save.owned).length <= 3 && totalPacks > 0
+        ? 1
+        : !onboardingSeenCollection
+          ? 2
+          : 3
+      : 0;
+
+  // Compute Run MVP card for Stage Clear Highlight Report
+  const mvpCardDef = useMemo(() => {
+    const usage = save.runCardUsage ?? {};
+    const entries = Object.entries(usage).filter(([id]) => Boolean(CARD_MAP[id]));
+    if (entries.length === 0) {
+      const firstBoardId = save.board.find((id) => Boolean(id && CARD_MAP[id]));
+      return firstBoardId ? CARD_MAP[firstBoardId] : null;
+    }
+    const rarityRank: Record<Rarity, number> = {
+      common: 1,
+      uncommon: 2,
+      rare: 3,
+      epic: 4,
+      legendary: 5,
+      mythic: 6,
+    };
+    entries.sort((a, b) => {
+      if (b[1] !== a[1]) return b[1] - a[1];
+      return rarityRank[CARD_MAP[b[0]].rarity] - rarityRank[CARD_MAP[a[0]].rarity];
+    });
+    return CARD_MAP[entries[0][0]] ?? null;
+  }, [save.runCardUsage, save.board]);
 
   return (
     <div
@@ -2128,6 +2231,27 @@ export default function App() {
           </button>
         </div>
       </header>
+
+      {/* Lightweight Non-Blocking 3-Step New Player Onboarding Bar */}
+      {onboardingStep > 0 && (
+        <div className="onboarding-banner" role="status">
+          <span className="onboarding-step-pill">新手引导 {onboardingStep}/3</span>
+          <span className="onboarding-text">
+            {onboardingStep === 1
+              ? '先点击右侧「卡包」按钮，拆开你的新手卡包！'
+              : onboardingStep === 2
+                ? '点击右侧「阵容」将新卡牌拖入棋盘格子（可直接替换或填满空位）！'
+                : '万事俱备！点击左侧「蓄力出拳！」一拳轰飞发牌员！'}
+          </span>
+          <button
+            className="onboarding-skip-btn"
+            onClick={completeOnboarding}
+            title="不再显示新手引导"
+          >
+            跳过
+          </button>
+        </div>
+      )}
 
       <div className={`game-stage ${drawerOpen ? 'drawer-shifted mobile-scroll-locked' : ''}`}>
         {/* Left HUD Column: Scoreboard, Synergy, Punch Counter & Controls */}
@@ -2308,7 +2432,7 @@ export default function App() {
                 </button>
               ) : (
                 <button
-                  className="fight-btn"
+                  className={`fight-btn ${onboardingStep === 3 ? 'guide-pulse' : ''}`}
                   style={{ marginTop: 0 }}
                   onClick={triggerOnePunch}
                   disabled={
@@ -2336,9 +2460,9 @@ export default function App() {
                 </button>
               )}
               <button
-                className="speed-btn"
-                onClick={() => setSpeedMult((s) => (s === 1 ? 2 : 1))}
-                title="切换逐格结算速度"
+                className={`speed-btn ${speedMult === 4 ? 'speed-4x' : speedMult === 2 ? 'speed-2x' : ''}`}
+                onClick={cycleSpeedMult}
+                title="切换结算与拆包倍速 (1× / 2× / 4×)"
               >
                 {speedMult}×
               </button>
@@ -2390,16 +2514,33 @@ export default function App() {
 
                 {stageUpEvent.isAllClear ? (
                   <>
-                    <div className="all-clear-summary-box">
-                      <div className="all-clear-row">
-                        <span>本轮最高一拳</span>
-                        <strong>{formatNumber(save.runBestDamage)}</strong>
-                      </div>
-                      <div className="all-clear-row">
-                        <span>本馆图鉴收集</span>
-                        <strong>
-                          {venueUnlockedDex.length} / {venueCards.length}
-                        </strong>
+                    <div className="all-clear-summary-box highlight-report">
+                      <div className="highlight-report-grid">
+                        <div className="highlight-stat-cell best">
+                          <span className="highlight-stat-label">本局最高一拳</span>
+                          <strong className="highlight-stat-val">{formatNumber(save.runBestDamage)}</strong>
+                        </div>
+                        <div className="highlight-stat-cell">
+                          <span className="highlight-stat-label">总出拳数</span>
+                          <strong className="highlight-stat-val">{save.runPunchCount ?? 1} 拳</strong>
+                        </div>
+                        <div className="highlight-stat-cell">
+                          <span className="highlight-stat-label">MVP 王牌卡</span>
+                          <strong
+                            className="highlight-stat-val"
+                            style={{
+                              color: mvpCardDef ? RARITY_META[mvpCardDef.rarity].color : '#f8fafc',
+                            }}
+                          >
+                            {mvpCardDef ? mvpCardDef.name : '—'}
+                          </strong>
+                        </div>
+                        <div className="highlight-stat-cell">
+                          <span className="highlight-stat-label">本馆图鉴收集</span>
+                          <strong className="highlight-stat-val">
+                            {venueUnlockedDex.length} / {venueCards.length}
+                          </strong>
+                        </div>
                       </div>
                       <div className="all-clear-next-hint">
                         {activeVenue === 'mahjong' ? (
@@ -2408,13 +2549,24 @@ export default function App() {
                           </>
                         ) : (
                           <>
-                            下一场馆：<strong>第二关 · 东方雀神馆（现已开放！）</strong>
+                            已解锁下一场馆：<strong>第二关 · 东方雀神馆</strong>
                           </>
                         )}
                       </div>
                     </div>
 
                     <div className="all-clear-actions">
+                      {activeVenue === 'poker' && (
+                        <button
+                          className="fight-btn stage-up-go-btn next-venue-go-btn"
+                          onClick={() => {
+                            setStageUpEvent(null);
+                            switchToVenue('mahjong', false);
+                          }}
+                        >
+                          <PixelIcon name="crown" size={16} /> 前往第二大关 · 东方雀神馆 →
+                        </button>
+                      )}
                       <button
                         className="fight-btn stage-up-go-btn"
                         onClick={startNewRoguelikeRun}
@@ -2851,7 +3003,7 @@ export default function App() {
         <div className="right-edge-dock">
           <button
             key={`dock-packs-${packTabPulse}`}
-            className={`edge-tab ${drawerOpen && activeTab === 'packs' ? 'active' : ''} ${packTabPulse > 0 ? 'pack-pulse' : ''}`}
+            className={`edge-tab ${drawerOpen && activeTab === 'packs' ? 'active' : ''} ${packTabPulse > 0 ? 'pack-pulse' : ''} ${onboardingStep === 1 ? 'guide-pulse' : ''}`}
             onClick={() => toggleDrawerTab('packs')}
             title="狂撕卡包"
           >
@@ -2861,7 +3013,7 @@ export default function App() {
           </button>
 
           <button
-            className={`edge-tab ${drawerOpen && activeTab === 'collection' ? 'active' : ''}`}
+            className={`edge-tab ${drawerOpen && activeTab === 'collection' ? 'active' : ''} ${onboardingStep === 2 ? 'guide-pulse' : ''}`}
             onClick={() => toggleDrawerTab('collection')}
             title="阵容与卡库"
           >
