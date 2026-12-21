@@ -610,6 +610,22 @@ export const STAGE2_CARDS: CardDef[] = [
     description: '{b:+1,200} 蓄力，并将当前总蓄力 {b:×2.8}；若场上{k:没有面子}，改为 {b:×4.8}',
     flavor: '不吃不碰紧闭大门，全凭一手硬实力！',
   },
+  {
+    id: 'mj_riichi_stick',
+    name: '立直棒',
+    suit: 'diamond',
+    mjSuit: 'zi',
+    venue: 'mahjong',
+    rarity: 'legendary',
+    role: 'damage',
+    symbol: '立直',
+    baseDamage: 2500,
+    baseCooldown: 1,
+    baseCritChance: 0.45,
+    baseCritMult: 2.5,
+    description: '{b:+2,500} 蓄力，{c:暴击 +45%}，{c:爆伤 ×1.85}；若场上至少有 1 组{k:面子}，爆伤改为 {c:×2.5}（放在立直格上会触发双立直效果）',
+    flavor: '千点棒一拍，听牌瞬间电光四射！',
+  },
 ];
 
 export const STAGE2_STARTER_OWNED = {

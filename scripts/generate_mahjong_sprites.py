@@ -28,6 +28,11 @@ SLATE = (38, 43, 68, 255)          # #262b44
 SLATE_LIGHT = (96, 108, 136, 255)  # #606c88 Roof tile highlight
 WOOD_DARK = (92, 40, 22, 255)      # #5c2816 Dark palace timber
 WOOD_MID = (138, 64, 34, 255)      # #8a4022 Warm timber lintel
+SILVER = (168, 182, 204, 255)      # #a8b6cc Cool silver highlight
+BLUE_DARK = (22, 45, 115, 255)     # #162d73 Deep cobalt
+BLUE = (31, 81, 181, 255)          # #1f51b5 Sapphire blue
+CYAN = (66, 198, 245, 255)         # #42c6f5 Electric cyan
+CYAN_PALE = (184, 242, 255, 255)   # #b8f2ff Ice glint
 RED = (207, 38, 56, 255)           # #cf2638 Cinnabar Red
 RED_DARK = (139, 29, 48, 255)      # #8b1d30 Deep crimson shade
 RED_BRIGHT = (240, 79, 88, 255)    # #f04f58 Red highlight
@@ -640,6 +645,87 @@ def draw_menqianqing():
     return im
 
 
+def draw_riichi_stick():
+    """立直棒 (36x48): Sleek extended 45° diagonal ivory Riichi stick + single electric-cyan lightning bolt & spark."""
+    im = new_tile()
+    px = im.load()
+
+    for y in range(2, 46):
+        for x in range(1, 35):
+            dx = x - 17.5
+            dy = y - 23.5
+            along = dx * 0.62 - dy * 0.785
+            perp = dx * 0.785 + dy * 0.62
+            if abs(along) <= 21.2 and abs(perp) <= 3.9:
+                end_dist = max(0.0, abs(along) - 18.2)
+                if abs(along) > 18.2 and (end_dist * end_dist + perp * perp) > 3.9 * 3.9:
+                    continue
+                is_edge = (
+                    abs(perp) > 2.8
+                    or abs(along) > 19.9
+                    or (abs(along) > 18.2 and (end_dist * end_dist + perp * perp) > 2.8 * 2.8)
+                )
+                if is_edge:
+                    px[x, y] = INK
+                elif perp > 1.5:
+                    px[x, y] = SILVER
+                elif perp < -1.5:
+                    px[x, y] = WHITE
+                else:
+                    px[x, y] = IVORY_BRIGHT
+
+    # Classic iconic tiny crimson 1000-pt center dot
+    for y in range(21, 27):
+        for x in range(15, 21):
+            d2 = (x - 17.5) ** 2 + (y - 23.5) ** 2
+            if d2 <= 4.2:
+                px[x, y] = RED_DARK if (x >= 18 and y >= 24) else RED
+            elif d2 <= 5.8 and px[x, y] != CLEAR:
+                px[x, y] = SILVER
+
+    # Subtle cool-blue end-band inlays
+    for sign in (-1, 1):
+        for y in range(2, 46):
+            for x in range(1, 35):
+                dx = x - 17.5
+                dy = y - 23.5
+                along = dx * 0.62 - dy * 0.785
+                perp = dx * 0.785 + dy * 0.62
+                if abs(along - sign * 14.0) <= 0.8 and abs(perp) <= 2.6:
+                    px[x, y] = BLUE if perp > 0.5 else CYAN
+
+    # Single crisp electric-cyan Z-bolt (top-left)
+    bolt_rows = [
+        "....BB.",
+        "...BCB.",
+        "..BCWB.",
+        ".BCWCB.",
+        "BCWCCBB",
+        "BBCCWCB",
+        "..BCWB.",
+        "..BCB..",
+        ".BCB...",
+        ".BB....",
+    ]
+    bmap = {"B": BLUE_DARK, "C": CYAN, "W": WHITE}
+    for ry, row in enumerate(bolt_rows):
+        for rx, ch in enumerate(row):
+            if ch in bmap:
+                px[5 + rx, 7 + ry] = bmap[ch]
+
+    # Balanced cool-cyan spark (bottom-right)
+    cx, cy = 27, 34
+    for sx, sy, c in [
+        (cx, cy - 3, BLUE), (cx, cy - 2, CYAN), (cx, cy - 1, CYAN_PALE),
+        (cx, cy, WHITE), (cx, cy + 1, CYAN_PALE), (cx, cy + 2, CYAN), (cx, cy + 3, BLUE),
+        (cx - 3, cy, BLUE), (cx - 2, cy, CYAN), (cx - 1, cy, CYAN_PALE),
+        (cx + 1, cy, CYAN_PALE), (cx + 2, cy, CYAN), (cx + 3, cy, BLUE),
+    ]:
+        px[sx, sy] = c
+
+    return im
+
+
 def build_all():
     frames = {}
     for rarity in ("common", "uncommon", "rare", "epic", "legendary"):
@@ -807,6 +893,9 @@ def build_all():
 
     menqianqing = draw_menqianqing()
     menqianqing.save(os.path.join(OUT_DIR, "mj_menqianqing.png"))
+
+    riichi_stick = draw_riichi_stick()
+    riichi_stick.save(os.path.join(OUT_DIR, "mj_riichi_stick.png"))
 
     et_pad = 8
     et_sheet = Image.new("RGBA", (FW + 2 * et_pad, FH + 2 * et_pad), (21, 71, 58, 255))

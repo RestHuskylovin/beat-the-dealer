@@ -679,19 +679,36 @@ export function buildOnePunchPlan(
               critMultAfter: critMult,
             });
           } else if (slotSticker === 'mj_riichi') {
-            critChance += 0.3;
-            critMult += 1.6;
-            if (isLastPunch) mult *= 2.5;
-            steps.push({
-              slotIndex: idx,
-              kind: 'mult',
-              badge: isLastPunch ? '立直绝杀 ×2.5' : '立直 暴+30%',
-              logText: `贴纸【立直格】触发 → 暴击率 +30%、爆伤 +1.6${isLastPunch ? '，最后一拳总倍率 ×2.5' : ''}！`,
-              baseAfter: base,
-              multAfter: mult,
-              critChanceAfter: critChance,
-              critMultAfter: critMult,
-            });
+            const isDoubleRiichi = cid === 'mj_riichi_stick';
+            if (isDoubleRiichi) {
+              critChance += 0.4;
+              critMult += 2.4;
+              mult *= 2.5;
+              steps.push({
+                slotIndex: idx,
+                kind: 'mult',
+                badge: '双立直！×2.5',
+                logText: '彩蛋【双立直！】触发 → 暴击率 +40%、爆伤 +2.4，无视最后一拳限制，总倍率 ×2.5！',
+                baseAfter: base,
+                multAfter: mult,
+                critChanceAfter: critChance,
+                critMultAfter: critMult,
+              });
+            } else {
+              critChance += 0.3;
+              critMult += 1.6;
+              if (isLastPunch) mult *= 2.5;
+              steps.push({
+                slotIndex: idx,
+                kind: 'mult',
+                badge: isLastPunch ? '立直绝杀 ×2.5' : '立直 暴+30%',
+                logText: `贴纸【立直格】触发 → 暴击率 +30%、爆伤 +1.6${isLastPunch ? '，最后一拳总倍率 ×2.5' : ''}！`,
+                baseAfter: base,
+                multAfter: mult,
+                critChanceAfter: critChance,
+                critMultAfter: critMult,
+              });
+            }
           } else if (slotSticker === 'mj_wind') {
             const cnt = mjMelds.slotMeldCounts[idx] ?? 0;
             if (cnt > 0) {
@@ -1659,6 +1676,19 @@ export function buildOnePunchPlan(
           'base',
           `门清 蓄×${factor.toFixed(1)}${noMelds ? '!' : ''}`,
           `${prefix}${def.name} +1,200 蓄力，当前总蓄力 ×${factor.toFixed(1)}${noMelds ? '（无面子觉醒！）' : ''}`
+        );
+        return;
+      }
+      case 'mj_riichi_stick': {
+        const hasMeld = mjMelds.meldCount >= 1;
+        const cmFactor = hasMeld ? 2.5 : 1.85;
+        base += 2500;
+        critChance += 0.45;
+        critMult *= cmFactor;
+        pushStep(
+          'mult',
+          `立直 伤×${cmFactor}`,
+          `${prefix}${def.name} +2,500 蓄力，暴击 +45%，爆伤 ×${cmFactor}${hasMeld ? '（成排立直！）' : ''}`
         );
         return;
       }
