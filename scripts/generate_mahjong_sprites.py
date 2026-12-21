@@ -520,51 +520,45 @@ def draw_red_dora_tong():
 
 
 def draw_east_token():
-    """东庄令牌 (36x48): Crimson octagonal/rounded classical dealer token + jade hanging ring + crisp ivory '庄'."""
+    """东庄令牌 (36x48): Crimson octagonal classical dealer token + jade ring + ivory '庄' (centered cleanly above bevel)."""
     im = new_tile()
     px = im.load()
 
-    # 1. Top jade hanging ring (x=14..21, y=2..7)
-    for y in range(2, 8):
+    # 1. Top jade hanging ring (shifted up 2px: y=0..5)
+    for y in range(0, 6):
         for x in range(14, 22):
-            on_outer = (y in (2, 7) and 15 <= x <= 20) or (x in (14, 21) and 3 <= y <= 6)
-            on_inner = (y in (3, 6) and 16 <= x <= 19) or (x in (15, 20) and 4 <= y <= 5)
+            on_outer = (y in (0, 5) and 15 <= x <= 20) or (x in (14, 21) and 1 <= y <= 4)
+            on_inner = (y in (1, 4) and 16 <= x <= 19) or (x in (15, 20) and 2 <= y <= 3)
             if on_outer:
                 px[x, y] = GREEN_DARK
             elif on_inner:
-                px[x, y] = GREEN_BRIGHT if y <= 4 else GREEN
+                px[x, y] = GREEN_BRIGHT if y <= 2 else GREEN
 
-    # 2. Crimson octagonal/chamfered classical wooden-jade token body (x=5..30, y=8..43)
-    for y in range(8, 44):
+    # 2. Crimson octagonal/chamfered classical token body (shifted up 2px: x=5..30, y=6..40)
+    for y in range(6, 41):
         for x in range(5, 31):
-            # Chamfered corners (cut 3px diagonals at 4 corners for authentic token silhouette!)
-            c_tl = (x - 5) + (y - 8)
-            c_tr = (30 - x) + (y - 8)
-            c_bl = (x - 5) + (43 - y)
-            c_br = (30 - x) + (43 - y)
+            c_tl = (x - 5) + (y - 6)
+            c_tr = (30 - x) + (y - 6)
+            c_bl = (x - 5) + (40 - y)
+            c_br = (30 - x) + (40 - y)
             if min(c_tl, c_tr, c_bl, c_br) < 3:
                 continue
-            # Outer dark crimson/ink border
-            if x in (5, 30) or y in (8, 43) or min(c_tl, c_tr, c_bl, c_br) == 3:
+            if x in (5, 30) or y in (6, 40) or min(c_tl, c_tr, c_bl, c_br) == 3:
                 px[x, y] = RED_DARK
-            # Inner gold inlay trim 2px inside border
             elif (
-                (x in (7, 28) and 11 <= y <= 40)
-                or (y in (10, 41) and 8 <= x <= 27)
+                (x in (7, 28) and 9 <= y <= 37)
+                or (y in (8, 38) and 8 <= x <= 27)
                 or min(c_tl, c_tr, c_bl, c_br) == 5
             ):
                 px[x, y] = GOLD_BRIGHT
-            # Bright crimson highlight on top-left interior edge
-            elif x == 6 or y == 9:
+            elif x == 6 or y == 7:
                 px[x, y] = RED_BRIGHT
-            # Rich crimson body
             else:
                 px[x, y] = RED
 
-    # 3. Plump, ultra-crisp carved ivory '庄' centered with generous crimson breathing room
+    # 3. Plump, ultra-crisp carved ivory '庄' centered inside token (y=12..34)
     char_img = render_carved_char("庄", 18, IVORY_BRIGHT, IVORY_SHADE, 18, 22, threshold=56, widen=1.02)
     px_c = char_img.load()
-    # Gently thicken any 1px-thin middle horizontal bar in '土' so every stroke looks plump!
     for y in range(10, 15):
         filled = [x for x in range(18) if px_c[x, y][3] > 0]
         if len(filled) >= 8:
@@ -574,7 +568,7 @@ def draw_east_token():
                 if y + 1 < 22 and px_c[x, y + 1][3] == 0:
                     px_c[x, y + 1] = IVORY_SHADE
             break
-    im.alpha_composite(char_img, (9, 15))
+    im.alpha_composite(char_img, (9, 13))
     return im
 
 
@@ -869,13 +863,13 @@ def build_all():
     tiles["mj_fa"] = draw_honor("發", GREEN, GREEN_DARK)
     tiles["mj_bai"] = draw_bai()
 
-    # 5. Stage 2 Gold Card #1: 赤宝牌 (Traditional all-crimson 5-Bamboo 红五条 on Pure-Gold 3D Mahjong block!)
+    # 5. Stage 2 Gold Card #1: 赤宝牌 (Traditional all-crimson 5-Bamboo 红五条 — lifted 2px for crisp vertical centering!)
     red_dora_tiao5 = new_tile()
-    draw_bamboo_stick(red_dora_tiao5, 5, 5, is_red=True)
-    draw_bamboo_stick(red_dora_tiao5, 24, 5, is_red=True)
-    draw_bamboo_stick(red_dora_tiao5, 14, 17, is_red=True)
-    draw_bamboo_stick(red_dora_tiao5, 5, 30, is_red=True)
-    draw_bamboo_stick(red_dora_tiao5, 24, 30, is_red=True)
+    draw_bamboo_stick(red_dora_tiao5, 5, 3, is_red=True)
+    draw_bamboo_stick(red_dora_tiao5, 24, 3, is_red=True)
+    draw_bamboo_stick(red_dora_tiao5, 14, 15, is_red=True)
+    draw_bamboo_stick(red_dora_tiao5, 5, 28, is_red=True)
+    draw_bamboo_stick(red_dora_tiao5, 24, 28, is_red=True)
     red_dora_tiao5.save(os.path.join(OUT_DIR, "mj_red_dora.png"))
 
     # Render 6x preview of 赤宝牌 (红五条) on the Pure-Gold 3D Mahjong frame

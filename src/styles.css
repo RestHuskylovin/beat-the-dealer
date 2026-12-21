@@ -7751,19 +7751,22 @@ body {
     0 0 14px rgba(52, 211, 153, 0.52) !important;
 }
 
-/* Pure Transparent 36x48 Pixel Mahjong Sprite centered above the bottom 3D Jade Bevel */
+/* Pure Transparent 36x48 Pixel Mahjong Sprite locked 1:1 to preview coordinates (6/48, 2/64, 36/48, 48/64) */
 .mj-tile-face {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding-bottom: 14%;
+  position: relative;
+  width: 100%;
+  height: 100%;
+  padding: 0;
 }
 
 .mj-tile-sprite {
+  position: absolute;
+  left: 12.5%;
+  top: 3.125%;
   width: 75%;
   height: 75%;
   display: block;
-  object-fit: contain;
+  object-fit: fill;
   image-rendering: pixelated;
   pointer-events: none;
   user-select: none;
