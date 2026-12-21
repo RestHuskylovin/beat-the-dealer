@@ -7881,7 +7881,7 @@ body {
   50% { transform: scale(1.18); opacity: 1; }
 }
 
-/* Stage 2 Mythic Trigger FX #1: 天胡 (Dual-Tier: Normal Sky Beam vs Awakened #1 First-Punch Thunder Seal!) */
+/* Stage 2 Mythic Trigger FX #1: 天胡 (Plan 1: Puffy Pixel Cloud Drift — Tier 1 Warm Gold Cloud vs Tier 2 Rainbow Cloud + Mini Bolt!) */
 .mfx-tianhu-stage {
   position: absolute;
   inset: 0;
@@ -7889,157 +7889,165 @@ body {
   display: flex;
   align-items: center;
   justify-content: center;
+  overflow: visible;
 }
 
-.mfx-tianhu-beam {
+.mfx-tianhu-cloud-wrap {
   position: absolute;
-  bottom: 34%;
+  top: -32%;
   left: 50%;
-  width: 44%;
-  height: 155%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
   transform: translateX(-50%);
-  background: linear-gradient(
-    to top,
-    rgba(255, 250, 212, 0.92) 0%,
-    rgba(252, 211, 77, 0.72) 32%,
-    rgba(108, 228, 255, 0.32) 70%,
-    rgba(255, 255, 255, 0) 100%
-  );
-  animation: mfxTianhuBeam 0.44s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation: mfxTianhuCloudDrift 0.48s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
-.mfx-tianhu-stage.is-awakened .mfx-tianhu-beam {
-  width: 76%;
-  height: 195%;
-  background: linear-gradient(
-    to top,
-    rgba(255, 255, 255, 0.98) 0%,
-    rgba(253, 224, 71, 0.88) 28%,
-    rgba(244, 114, 182, 0.48) 62%,
-    rgba(56, 189, 248, 0.25) 84%,
-    rgba(255, 255, 255, 0) 100%
-  );
-  animation: mfxTianhuBeamAwakened 0.62s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+.mfx-tianhu-stage.is-awakened .mfx-tianhu-cloud-wrap {
+  top: -38%;
+  animation: mfxTianhuCloudDriftAwakened 0.66s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
-.mfx-fast .mfx-tianhu-beam {
+.mfx-fast .mfx-tianhu-cloud-wrap {
+  animation-duration: 0.28s;
+}
+.mfx-fast .mfx-tianhu-stage.is-awakened .mfx-tianhu-cloud-wrap {
+  animation-duration: 0.38s;
+}
+
+@keyframes mfxTianhuCloudDrift {
+  0% {
+    opacity: 0;
+    transform: translateX(-82%) translateY(6px) scale(0.84);
+  }
+  22% {
+    opacity: 1;
+    transform: translateX(-56%) translateY(0px) scale(1.04);
+  }
+  74% {
+    opacity: 1;
+    transform: translateX(-42%) translateY(-2px) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(-20%) translateY(-6px) scale(0.92);
+  }
+}
+
+@keyframes mfxTianhuCloudDriftAwakened {
+  0% {
+    opacity: 0;
+    transform: translateX(-85%) translateY(8px) scale(0.8);
+  }
+  20% {
+    opacity: 1;
+    transform: translateX(-54%) translateY(-1px) scale(1.08);
+  }
+  72% {
+    opacity: 1;
+    transform: translateX(-44%) translateY(-3px) scale(1.02);
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(-18%) translateY(-7px) scale(0.92);
+  }
+}
+
+.mfx-tianhu-cloud-svg {
+  width: 58px;
+  height: 34px;
+  display: block;
+  image-rendering: pixelated;
+  filter: drop-shadow(0 0 8px rgba(255, 236, 168, 0.72));
+}
+
+.mfx-tianhu-cloud-svg.is-rainbow {
+  width: 72px;
+  height: 41px;
+  filter:
+    drop-shadow(0 0 9px rgba(108, 228, 255, 0.7))
+    drop-shadow(0 0 14px rgba(248, 152, 216, 0.55));
+}
+
+.mfx-tianhu-wind {
+  position: absolute;
+  left: -20px;
+  height: 2px;
+  border-radius: 1px;
+  background: rgba(255, 248, 216, 0.78);
+  animation: mfxTianhuWind 0.46s ease-out forwards;
+}
+
+.mfx-tianhu-wind.w1 {
+  top: 34%;
+  width: 18px;
+}
+
+.mfx-tianhu-wind.w2 {
+  top: 56%;
+  left: -14px;
+  width: 12px;
+  background: rgba(253, 224, 118, 0.65);
+}
+
+.mfx-tianhu-stage.is-awakened .mfx-tianhu-wind.w1 {
+  background: rgba(188, 246, 255, 0.85);
+}
+
+.mfx-tianhu-stage.is-awakened .mfx-tianhu-wind.w2 {
+  background: rgba(252, 168, 224, 0.8);
+}
+
+@keyframes mfxTianhuWind {
+  0% { opacity: 0; transform: translateX(-8px) scaleX(0.4); }
+  25% { opacity: 0.9; transform: translateX(0) scaleX(1); }
+  100% { opacity: 0; transform: translateX(8px) scaleX(0.6); }
+}
+
+.mfx-tianhu-mini-bolt {
+  width: 22px;
+  height: 30px;
+  margin-top: -5px;
+  display: block;
+  image-rendering: pixelated;
+  filter: drop-shadow(0 0 6px rgba(253, 224, 71, 0.95));
+  animation: mfxTianhuMiniBolt 0.42s steps(4, end) forwards;
+}
+
+.mfx-fast .mfx-tianhu-mini-bolt {
   animation-duration: 0.26s;
 }
-.mfx-fast .mfx-tianhu-stage.is-awakened .mfx-tianhu-beam {
-  animation-duration: 0.36s;
-}
 
-@keyframes mfxTianhuBeam {
-  0% { opacity: 0; transform: translateX(-50%) scaleX(0.3) scaleY(0.4); }
-  22% { opacity: 1; transform: translateX(-50%) scaleX(1.08) scaleY(1); }
-  100% { opacity: 0; transform: translateX(-50%) scaleX(1.35) scaleY(1.06); }
-}
-
-@keyframes mfxTianhuBeamAwakened {
-  0% { opacity: 0; transform: translateX(-50%) scaleX(0.25) scaleY(0.35); }
-  18% { opacity: 1; transform: translateX(-50%) scaleX(1.22) scaleY(1.04); }
-  55% { opacity: 0.92; transform: translateX(-50%) scaleX(1.05) scaleY(1); }
-  100% { opacity: 0; transform: translateX(-50%) scaleX(1.5) scaleY(1.08); }
-}
-
-.mfx-tianhu-bolt {
-  position: absolute;
-  bottom: 36%;
-  left: 50%;
-  width: 48px;
-  height: 88px;
-  transform: translateX(-50%);
-  image-rendering: pixelated;
-  animation: mfxTianhuBolt 0.36s steps(4, end) forwards;
-}
-
-@keyframes mfxTianhuBolt {
-  0% { opacity: 0; transform: translateX(-50%) translateY(-22px) scale(0.9); }
-  20% { opacity: 1; transform: translateX(-50%) translateY(0) scale(1.1); }
-  55% { opacity: 0.9; transform: translateX(-50%) translateY(2px) scale(1); }
-  100% { opacity: 0; transform: translateX(-50%) translateY(4px) scale(0.85); }
-}
-
-.mfx-tianhu-ring {
-  position: absolute;
-  width: 78%;
-  height: 54%;
-  border-radius: 50%;
-  border: 3px solid #fef08a;
-  box-shadow: 0 0 12px rgba(250, 204, 21, 0.85);
-  animation: mfxTianhuRing 0.44s ease-out forwards;
-}
-
-.mfx-tianhu-stage.is-awakened .mfx-tianhu-ring {
-  border-color: #ffffff;
-  box-shadow:
-    0 0 16px rgba(253, 224, 71, 0.95),
-    0 0 26px rgba(244, 114, 182, 0.65);
-  animation-duration: 0.58s;
-}
-
-.mfx-tianhu-ring.r2 {
-  border-color: #67e8f9;
-  animation-delay: 0.08s;
-}
-
-@keyframes mfxTianhuRing {
-  0% { transform: scale(0.35); opacity: 1; }
-  100% { transform: scale(1.75); opacity: 0; }
-}
-
-.mfx-tianhu-seal {
-  position: absolute;
-  top: -34%;
-  left: 50%;
-  transform: translateX(-50%);
-  padding: 2px 10px;
-  border: 2px solid #fef08a;
-  border-radius: 4px;
-  background: linear-gradient(180deg, rgba(168, 28, 46, 0.94), rgba(102, 16, 36, 0.96));
-  color: #fef08a;
-  font-family: 'DotGothic16', monospace;
-  font-size: 18px;
-  font-weight: 900;
-  letter-spacing: 3px;
-  white-space: nowrap;
-  box-shadow:
-    0 0 14px rgba(253, 224, 71, 0.9),
-    0 0 26px rgba(244, 114, 182, 0.65);
-  animation: mfxTianhuSeal 0.62s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-}
-
-.mfx-fast .mfx-tianhu-seal {
-  animation-duration: 0.36s;
-}
-
-@keyframes mfxTianhuSeal {
-  0% { opacity: 0; transform: translateX(-50%) translateY(14px) scale(0.6); }
-  24% { opacity: 1; transform: translateX(-50%) translateY(-4px) scale(1.16); }
-  68% { opacity: 1; transform: translateX(-50%) translateY(-8px) scale(1.0); }
-  100% { opacity: 0; transform: translateX(-50%) translateY(-18px) scale(0.92); }
+@keyframes mfxTianhuMiniBolt {
+  0% { opacity: 0; transform: translateY(-6px) scale(0.8); }
+  22% { opacity: 1; transform: translateY(0) scale(1.1); }
+  62% { opacity: 0.95; transform: translateY(1px) scale(1); }
+  100% { opacity: 0; transform: translateY(3px) scale(0.85); }
 }
 
 .mfx-tianhu-star {
   position: absolute;
-  width: 8px;
-  height: 8px;
+  width: 7px;
+  height: 7px;
   background: #fef08a;
   clip-path: polygon(
     40% 0%, 60% 0%, 60% 40%, 100% 40%, 100% 60%,
     60% 60%, 60% 100%, 40% 100%, 40% 60%, 0% 60%, 0% 40%, 40% 40%
   );
-  animation: mfxTianhuStar 0.46s ease-out forwards;
+  animation: mfxTianhuStar 0.48s ease-out forwards;
 }
 
-.mfx-tianhu-star.s1 { --sx: -36px; --sy: -32px; background: #ffffff; }
-.mfx-tianhu-star.s2 { --sx: 36px; --sy: -28px; background: #fef08a; animation-delay: 0.04s; }
-.mfx-tianhu-star.s3 { --sx: -30px; --sy: 24px; background: #67e8f9; animation-delay: 0.07s; }
-.mfx-tianhu-star.s4 { --sx: 32px; --sy: 22px; background: #f472b6; animation-delay: 0.03s; }
+.mfx-tianhu-star.s1 { left: 18%; top: -18%; --sx: -12px; --sy: -10px; background: #ffffff; }
+.mfx-tianhu-star.s2 { right: 14%; top: -22%; --sx: 14px; --sy: -8px; background: #fef08a; animation-delay: 0.05s; }
+.mfx-tianhu-star.s3 { left: 46%; top: 8%; --sx: 4px; --sy: 14px; background: #fff8d6; animation-delay: 0.08s; }
+.mfx-tianhu-star.s4 { right: 20%; top: 6%; --sx: 12px; --sy: 12px; background: #67e8f9; animation-delay: 0.04s; }
+
+.mfx-tianhu-stage.is-awakened .mfx-tianhu-star.s1 { background: #c4f8ff; }
+.mfx-tianhu-stage.is-awakened .mfx-tianhu-star.s3 { background: #fc98d8; }
 
 @keyframes mfxTianhuStar {
-  0% { opacity: 1; transform: translate(0, 0) scale(0.5); }
-  40% { opacity: 1; transform: translate(calc(var(--sx) * 0.65), calc(var(--sy) * 0.65)) scale(1.2); }
+  0% { opacity: 0; transform: translate(0, 0) scale(0.4); }
+  30% { opacity: 1; transform: translate(calc(var(--sx) * 0.55), calc(var(--sy) * 0.55)) scale(1.15); }
   100% { opacity: 0; transform: translate(var(--sx), var(--sy)) scale(0.3); }
 }
 

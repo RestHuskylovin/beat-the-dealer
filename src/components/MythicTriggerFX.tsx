@@ -446,30 +446,90 @@ export const MythicTriggerFX: React.FC<MythicTriggerFXProps> = ({ event, fast = 
           </div>
         );
       })()}
-      {/* 9. 第二关彩卡 · 天胡: 双档天降金光柱 (普通档: 金色天光+云纹涟漪; 首拳#1觉醒档: 幻彩金雷+「天胡」篆印光章+双重冲击波!) */}
+      {/* 9. 第二关彩卡 · 天胡: 方案 1 蓬松像素云双档特效 (一档: 蓬松白金云轻飘 + 星点; 二档: 蓬松五彩云飘过 + 迷你像素金雷!) */}
       {effectiveCardId === 'mj_tianhu' && (() => {
         const isAwakened = event.mythicTier === 'awakened';
         return (
           <div className={`mfx-tianhu-stage ${isAwakened ? 'is-awakened' : ''}`}>
-            <div className="mfx-tianhu-beam" />
-            {isAwakened && (
-              <svg viewBox="0 0 24 44" className="mfx-tianhu-bolt" shapeRendering="crispEdges">
-                <rect x="13" y="0" width="3" height="8" fill="#ffffff" />
-                <rect x="10" y="7" width="4" height="7" fill="#fef08a" />
-                <rect x="7" y="13" width="6" height="4" fill="#ffffff" />
-                <rect x="10" y="16" width="5" height="8" fill="#fde047" />
-                <rect x="13" y="23" width="4" height="6" fill="#ffffff" />
-                <rect x="9" y="28" width="5" height="8" fill="#f59e0b" />
-                <rect x="11" y="35" width="3" height="9" fill="#ffffff" />
-              </svg>
-            )}
-            <div className="mfx-tianhu-ring" />
-            {isAwakened && <div className="mfx-tianhu-ring r2" />}
-            {isAwakened && <div className="mfx-tianhu-seal">天胡</div>}
+            <div className="mfx-tianhu-cloud-wrap">
+              {/* Gentle breeze streaks trailing behind the drifting cloud */}
+              <div className="mfx-tianhu-wind w1" />
+              <div className="mfx-tianhu-wind w2" />
+
+              {/* Crisp pixel puffy cloud ☁️ SVG */}
+              {isAwakened ? (
+                <svg viewBox="0 0 28 16" className="mfx-tianhu-cloud-svg is-rainbow" shapeRendering="crispEdges">
+                  {/* Soft purple-ink pixel outline */}
+                  <path
+                    fill="#362256"
+                    d="M12 1h6v1h2v1h1v1h2v1h2v1h1v2h1v3h-1v2h-1v1H3v-1H2v-2H1V8h1V6h2V5h2V4h2V3h2V2h2V1z"
+                  />
+                  {/* Rainbow pastel fluffy body: cyan -> violet -> pink -> gold */}
+                  {/* Left Cyan section */}
+                  <rect x="2" y="8" width="6" height="4" fill="#60deff" />
+                  <rect x="4" y="6" width="4" height="6" fill="#c4f8ff" />
+                  <rect x="3" y="11" width="5" height="2" fill="#3ea2e4" />
+                  {/* Mid-left Violet section */}
+                  <rect x="8" y="4" width="6" height="8" fill="#b686f8" />
+                  <rect x="8" y="11" width="6" height="2" fill="#9a64d8" />
+                  {/* Mid-right Pink section */}
+                  <rect x="14" y="3" width="6" height="9" fill="#fc98d8" />
+                  <rect x="14" y="11" width="6" height="2" fill="#ba62d4" />
+                  {/* Right Gold section */}
+                  <rect x="20" y="5" width="5" height="7" fill="#fde068" />
+                  <rect x="24" y="8" width="2" height="4" fill="#fde068" />
+                  <rect x="20" y="11" width="5" height="2" fill="#e8985c" />
+                  {/* Fluffy bright white/cream top dome highlights */}
+                  <rect x="12" y="2" width="6" height="2" fill="#ffffff" />
+                  <rect x="10" y="3" width="3" height="2" fill="#ffffff" />
+                  <rect x="18" y="3" width="2" height="2" fill="#fffcd6" />
+                  <rect x="6" y="5" width="4" height="2" fill="#ffffff" />
+                  <rect x="20" y="5" width="3" height="2" fill="#fffcd6" />
+                  <rect x="3" y="7" width="3" height="2" fill="#ffffff" />
+                  <rect x="23" y="7" width="2" height="2" fill="#fffcd6" />
+                </svg>
+              ) : (
+                <svg viewBox="0 0 22 13" className="mfx-tianhu-cloud-svg" shapeRendering="crispEdges">
+                  {/* Soft warm-brown outline */}
+                  <path
+                    fill="#4a3a2a"
+                    d="M8 1h5v1h2v1h1v1h2v1h2v1h1v3h-1v2h-1v1H3v-1H2V9H1V7h1V5h2V4h2V3h1V2h1V1z"
+                  />
+                  {/* Warm ivory-gold puffy body */}
+                  <rect x="2" y="7" width="18" height="3" fill="#fce8ae" />
+                  <rect x="4" y="5" width="14" height="4" fill="#fff8e2" />
+                  <rect x="7" y="3" width="8" height="4" fill="#fff8e2" />
+                  {/* Fluffy pure-white top dome rim */}
+                  <rect x="8" y="2" width="5" height="2" fill="#ffffff" />
+                  <rect x="6" y="4" width="3" height="1" fill="#ffffff" />
+                  <rect x="13" y="3" width="2" height="2" fill="#ffffff" />
+                  <rect x="4" y="5" width="3" height="2" fill="#ffffff" />
+                  <rect x="15" y="5" width="3" height="2" fill="#ffffff" />
+                  <rect x="2" y="7" width="2" height="1" fill="#ffffff" />
+                  {/* Warm soft amber belly shadow */}
+                  <rect x="3" y="10" width="16" height="1" fill="#e8c67e" />
+                </svg>
+              )}
+
+              {/* Awakened Tier 2 only: crisp mini golden pixel lightning bolt from bottom of rainbow cloud */}
+              {isAwakened && (
+                <svg viewBox="0 0 10 14" className="mfx-tianhu-mini-bolt" shapeRendering="crispEdges">
+                  <rect x="5" y="0" width="2" height="2" fill="#ffffff" />
+                  <rect x="4" y="2" width="2" height="2" fill="#fde068" />
+                  <rect x="2" y="4" width="4" height="2" fill="#ffffff" />
+                  <rect x="4" y="6" width="3" height="2" fill="#fde068" />
+                  <rect x="6" y="8" width="2" height="2" fill="#ffffff" />
+                  <rect x="4" y="10" width="2" height="2" fill="#e8ae30" />
+                  <rect x="3" y="12" width="2" height="2" fill="#ffffff" />
+                </svg>
+              )}
+            </div>
+
+            {/* Subtle floating sparkles (no weird circles!) */}
             <span className="mfx-tianhu-star s1" />
             <span className="mfx-tianhu-star s2" />
             <span className="mfx-tianhu-star s3" />
-            <span className="mfx-tianhu-star s4" />
+            {isAwakened && <span className="mfx-tianhu-star s4" />}
           </div>
         );
       })()}
