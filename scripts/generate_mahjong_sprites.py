@@ -39,12 +39,12 @@ IVORY_SHADE = (200, 192, 176, 255)  # #c8c0b0 Natural soft 3D bone-ivory shadow 
 IVORY_BEVEL = (176, 168, 152, 255)  # #b0a898 Subtle outer stone bevel
 WHITE = (255, 255, 255, 255)        # #ffffff Pure white glint
 
-# Luxury Gold Tile Face tones (for Stage 2 Legendary Mahjong tiles — exact same 3D jade backing & bevel!)
-GOLD_BRIGHT = (254, 243, 160, 255)  # #fef3a0 Specular gold edge highlight
-GOLD_FACE = (247, 208, 70, 255)     # #f7d046 Rich solid gold front face
-GOLD_MID = (224, 168, 46, 255)      # #e0a82e Recessed bottom gold surround
-GOLD_SHADE = (182, 118, 28, 255)    # #b6761c Tactile 3D gold shadow block
-GOLD_BEVEL = (146, 86, 22, 255)     # #925616 Outer bronze-gold bevel
+# Pure Luxury Gold Tile Face tones (for Stage 2 Legendary Mahjong tiles — exact same 3D jade backing & bevel!)
+GOLD_BRIGHT = (255, 234, 132, 255)  # #ffea84 Specular pure-gold edge highlight
+GOLD_FACE = (242, 188, 36, 255)     # #f2bc24 Rich pure-gold front face
+GOLD_MID = (212, 148, 22, 255)      # #d49416 Recessed bottom gold surround
+GOLD_SHADE = (166, 102, 14, 255)    # #a6660e Tactile 3D pure-gold shadow block
+GOLD_BEVEL = (132, 74, 12, 255)     # #844a0c Outer deep-gold bevel
 
 # Bold, plump, gently rounded Hiragino Sans GB W6!
 FONT_PATH = "/System/Library/Fonts/Hiragino Sans GB.ttc"
@@ -635,20 +635,16 @@ def build_all():
     tiles["mj_fa"] = draw_honor("發", GREEN, GREEN_DARK)
     tiles["mj_bai"] = draw_bai()
 
-    # 5. Stage 2 Gold Cards (Red Dora variants: 红五万 & 红五筒)
-    red_dora_wan = draw_red_dora_wan()
-    red_dora_tong = draw_red_dora_tong()
-    red_dora_wan.save(os.path.join(OUT_DIR, "mj_red_dora_wan.png"))
-    red_dora_tong.save(os.path.join(OUT_DIR, "mj_red_dora_tong.png"))
-    red_dora_tong.save(os.path.join(OUT_DIR, "mj_red_dora.png"))
+    # 5. Stage 2 Gold Card #1: 赤宝牌 (Bold carved crimson '赤' on Pure-Gold 3D Mahjong block!)
+    red_dora_chi = draw_honor("赤", RED, RED_DARK)
+    red_dora_chi.save(os.path.join(OUT_DIR, "mj_red_dora.png"))
 
-    # Render 6x side-by-side preview of 红五万 vs 红五筒 on the Gold 3D Mahjong frame
+    # Render 6x preview of 赤宝牌 on the Pure-Gold 3D Mahjong frame
     rd_pad = 8
-    rd_sheet = Image.new("RGBA", (2 * FW + 3 * rd_pad, FH + 2 * rd_pad), (21, 71, 58, 255))
-    for i, sp in enumerate((red_dora_wan, red_dora_tong)):
-        card = frames["legendary"].copy()
-        card.alpha_composite(sp, (6, 2))
-        rd_sheet.alpha_composite(card, (rd_pad + i * (FW + rd_pad), rd_pad))
+    rd_sheet = Image.new("RGBA", (FW + 2 * rd_pad, FH + 2 * rd_pad), (21, 71, 58, 255))
+    card = frames["legendary"].copy()
+    card.alpha_composite(red_dora_chi, (6, 2))
+    rd_sheet.alpha_composite(card, (rd_pad, rd_pad))
     rd_preview_path = "/Users/dudu/.gemini/antigravity/brain/43616d72-3593-4476-a23c-f2d167508660/red_dora_preview_6x.png"
     rd_sheet.resize((rd_sheet.width * 6, rd_sheet.height * 6), Image.Resampling.NEAREST).save(rd_preview_path)
 

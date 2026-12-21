@@ -42,14 +42,18 @@ import { soundFX } from './utils/sound';
 import { useRollingNumber } from './utils/useRollingNumber';
 
 const SAVE_KEY = 'beat_the_dealer_onepunch_v2';
-const APP_VERSION = 'v0.30.1';
+const APP_VERSION = 'v0.30.2';
 const SPEED_STORAGE_KEY = 'btd_speed_mult';
 const ONBOARDING_STORAGE_KEY = 'btd_onboarding_done';
 
 function getCardFrameUrl(def: { rarity: Rarity; venue?: VenueKey }): string {
   if (
     def.venue === 'mahjong' &&
-    (def.rarity === 'common' || def.rarity === 'uncommon' || def.rarity === 'rare' || def.rarity === 'epic')
+    (def.rarity === 'common' ||
+      def.rarity === 'uncommon' ||
+      def.rarity === 'rare' ||
+      def.rarity === 'epic' ||
+      def.rarity === 'legendary')
   ) {
     return `url(assets/mahjong/mj_frame_${def.rarity}.png?v=${APP_VERSION})`;
   }
