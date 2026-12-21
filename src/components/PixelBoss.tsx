@@ -38,9 +38,10 @@ const BossEyes: React.FC<{
 };
 
 /* ============================================================================
- * 1. 菜鸟发牌员 (Rookie Dealer)
- * Messy brown hair, classic emerald green dealer visor, white rolled-sleeve
- * shirt, black suspenders, slightly crooked red bowtie, clumsy card stack.
+ * 1. 菜鸟发牌员 (Rookie Dealer — Plan A: Classic Charcoal Dealer Vest)
+ * Messy brown hair, classic emerald green dealer visor, charcoal-slate dealer
+ * vest over crisp white shirt collar & rolled sleeves, slightly crooked red
+ * bowtie, clean card stack resting at table edge.
  * ========================================================================== */
 const Boss1RookieDealer: React.FC<{ isHit: boolean }> = ({ isHit }) => (
   <g>
@@ -72,37 +73,43 @@ const Boss1RookieDealer: React.FC<{ isHit: boolean }> = ({ isHit }) => (
     <rect x="21" y="21" width="5" height="1" fill="#cbd5e1" />
     <rect x="26" y="20" width="1" height="1" fill="#cbd5e1" />
 
-    {/* White rolled-sleeve shirt & black suspenders */}
-    <rect x="11" y="25" width="26" height="16" fill="#e2e8f0" />
-    <rect x="8" y="27" width="3" height="14" fill="#cbd5e1" />
-    <rect x="37" y="27" width="3" height="14" fill="#cbd5e1" />
-    <rect x="11" y="25" width="26" height="2" fill="#cbd5e1" />
-    <rect x="23" y="28" width="2" height="13" fill="#cbd5e1" opacity="0.6" />
+    {/* Rolled-sleeve light-gray shirt sleeves on outer arms */}
+    <rect x="8" y="26" width="5" height="15" fill="#cbd5e1" />
+    <rect x="9" y="26" width="3" height="2" fill="#e2e8f0" />
+    <rect x="35" y="26" width="5" height="15" fill="#cbd5e1" />
+    <rect x="36" y="26" width="3" height="2" fill="#e2e8f0" />
+    {/* Arm sleeve garter bands (classic casino dealer detail) */}
+    <rect x="8" y="32" width="5" height="1" fill="#1e293b" />
+    <rect x="35" y="32" width="5" height="1" fill="#1e293b" />
 
-    <rect x="16" y="25" width="2" height="16" fill="#1e293b" />
-    <rect x="30" y="25" width="2" height="16" fill="#1e293b" />
-    <rect x="16" y="34" width="2" height="1" fill="#fbbf24" />
-    <rect x="30" y="34" width="2" height="1" fill="#fbbf24" />
+    {/* Classic Charcoal Casino Dealer Vest */}
+    <rect x="12" y="25" width="24" height="16" fill="#262b44" />
+    <rect x="13" y="25" width="4" height="16" fill="#323957" />
+    <rect x="31" y="25" width="4" height="16" fill="#323957" />
+    {/* Vest subtle emerald trim line */}
+    <rect x="12" y="25" width="5" height="1" fill="#38b764" opacity="0.7" />
+    <rect x="31" y="25" width="5" height="1" fill="#38b764" opacity="0.7" />
+
+    {/* Crisp White Shirt V-Neck Collar inside vest */}
+    <rect x="19" y="25" width="10" height="6" fill="#f1f5f9" />
+    <rect x="21" y="31" width="6" height="2" fill="#e2e8f0" />
 
     {/* Slightly crooked red bowtie */}
     <rect x="21" y="25" width="2" height="2" fill="#e11d48" />
     <rect x="23" y="26" width="2" height="1" fill="#be123c" />
     <rect x="25" y="26" width="2" height="2" fill="#e11d48" />
 
-    {/* Rookie Nameplate Badge */}
-    <rect x="26" y="30" width="4" height="3" fill="#0f172a" />
-    <rect x="27" y="31" width="2" height="1" fill="#4ade80" />
+    {/* Neat Vest Buttons & Rookie Green Badge */}
+    <rect x="23" y="34" width="2" height="1" fill="#94a3b8" />
+    <rect x="23" y="37" width="2" height="1" fill="#94a3b8" />
+    <rect x="28" y="29" width="4" height="3" fill="#0f172a" />
+    <rect x="29" y="30" width="2" height="1" fill="#4ade80" />
 
-    {/* Hands awkwardly holding messy deck + slipping card */}
-    <rect x="7" y="36" width="5" height="4" fill="#e4d5b7" />
-    <rect x="36" y="36" width="5" height="4" fill="#e4d5b7" />
-    <rect x="4" y="33" width="5" height="6" fill="#fbf5e6" />
-    <rect x="5" y="32" width="5" height="6" fill="#e4d5b7" />
-    <rect x="6" y="33" width="4" height="5" fill="#ffffff" />
-    <rect x="7" y="34" width="2" height="2" fill="#cf2638" />
-    <rect x="38" y="32" width="4" height="6" fill="#fbf5e6" />
-    <rect x="39" y="34" width="2" height="2" fill="#181425" />
-    <rect x="41" y="30" width="3" height="4" fill="#ffffff" />
+    {/* Clean hands resting at table edge with neat small poker deck */}
+    <rect x="8" y="37" width="5" height="4" fill="#e4d5b7" />
+    <rect x="35" y="37" width="5" height="4" fill="#e4d5b7" />
+    <rect x="11" y="37" width="5" height="4" fill="#fbf5e6" />
+    <rect x="12" y="38" width="2" height="2" fill="#cf2638" />
   </g>
 );
 
@@ -236,17 +243,13 @@ const Boss3CardSharp: React.FC<{ isHit: boolean }> = ({ isHit }) => (
     <rect x="21" y="35" width="6" height="1" fill="#e89c2e" />
     <rect x="27" y="34" width="3" height="1" fill="#f7d046" />
 
-    {/* White Magician Gloves & Fanned Trick Cards */}
-    <rect x="7" y="35" width="5" height="4" fill="#f8fafc" />
-    <rect x="36" y="35" width="5" height="4" fill="#f8fafc" />
-    <rect x="2" y="29" width="4" height="5" fill="#fbf5e6" />
-    <rect x="3" y="30" width="2" height="2" fill="#cf2638" />
-    <rect x="5" y="26" width="4" height="5" fill="#ffffff" />
-    <rect x="6" y="27" width="2" height="2" fill="#181425" />
-    <rect x="42" y="29" width="4" height="5" fill="#fbf5e6" />
-    <rect x="43" y="30" width="2" height="2" fill="#181425" />
-    <rect x="39" y="26" width="4" height="5" fill="#ffffff" />
-    <rect x="40" y="27" width="2" height="2" fill="#cf2638" />
+    {/* Clean White Magician Gloves resting at table edge holding crisp Ace */}
+    <rect x="7" y="37" width="6" height="4" fill="#f8fafc" />
+    <rect x="35" y="37" width="6" height="4" fill="#f8fafc" />
+    <rect x="11" y="36" width="5" height="5" fill="#fbf5e6" />
+    <rect x="13" y="37" width="2" height="2" fill="#cf2638" />
+    <rect x="32" y="36" width="5" height="5" fill="#fbf5e6" />
+    <rect x="33" y="37" width="2" height="2" fill="#181425" />
   </g>
 );
 
@@ -436,19 +439,13 @@ const Boss6NightDealer: React.FC<{ isHit: boolean }> = ({ isHit }) => (
     <rect x="16" y="25" width="2" height="15" fill="#e89c2e" />
     <rect x="30" y="25" width="2" height="15" fill="#e89c2e" />
 
-    {/* Black-Gold Gloved Hands + Twin Floating Gold-Foil Cards */}
-    <rect x="7" y="36" width="5" height="4" fill="#181425" />
-    <rect x="7" y="36" width="5" height="1" fill="#f7d046" />
-    <rect x="36" y="36" width="5" height="4" fill="#181425" />
-    <rect x="36" y="36" width="5" height="1" fill="#f7d046" />
-
-    <rect x="2" y="28" width="5" height="7" fill="#f7d046" />
-    <rect x="3" y="29" width="3" height="5" fill="#3b0764" />
-    <rect x="4" y="30" width="1" height="3" fill="#fef3a0" />
-
-    <rect x="41" y="28" width="5" height="7" fill="#f7d046" />
-    <rect x="42" y="29" width="3" height="5" fill="#3b0764" />
-    <rect x="43" y="30" width="1" height="3" fill="#fef3a0" />
+    {/* Clean Black-Gold Gloved Hands resting smoothly at table edge */}
+    <rect x="7" y="37" width="6" height="4" fill="#181425" />
+    <rect x="7" y="37" width="6" height="1" fill="#f7d046" />
+    <rect x="9" y="39" width="2" height="1" fill="#c084fc" />
+    <rect x="35" y="37" width="6" height="4" fill="#181425" />
+    <rect x="35" y="37" width="6" height="1" fill="#f7d046" />
+    <rect x="37" y="39" width="2" height="1" fill="#c084fc" />
   </g>
 );
 
