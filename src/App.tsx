@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Volume2, VolumeX, RotateCcw, Layers, Zap, Gift, Lock, ChevronRight } from 'lucide-react';
+import { AlleySceneBackdrop } from './components/AlleySceneBackdrop';
 import { CardBack, CARD_BACK_OPTIONS, CardBackId } from './components/CardBack';
 import { ImpactEvent, ImpactFX } from './components/ImpactFX';
 import { MythicTriggerEvent, MythicTriggerFX } from './components/MythicTriggerFX';
@@ -41,7 +42,7 @@ import { soundFX } from './utils/sound';
 import { useRollingNumber } from './utils/useRollingNumber';
 
 const SAVE_KEY = 'beat_the_dealer_onepunch_v2';
-const APP_VERSION = 'v0.24.5';
+const APP_VERSION = 'v0.25.0';
 
 function getCardFrameUrl(def: { rarity: Rarity; venue?: VenueKey }): string {
   if (
@@ -2063,9 +2064,21 @@ export default function App() {
         />
       ) : (
         <>
-      {/* Overhead Hanging Lamp Spotlight & Room Vignette */}
-      <div className={`room-spotlight ${arenaShakeTier > 0 ? 'lamp-sway' : ''}`} />
-      <div className="room-vignette" />
+      {/* Overhead Hanging Lamp Spotlight & Room Vignette / Stage 1 Back-Alley Scene */}
+      {activeVenue === 'poker' ? (
+        <AlleySceneBackdrop
+          shakeTier={arenaShakeTier}
+          overdriveTier={computeOverdriveTier(
+            isPunching ? (lastPunchDamage > 0 ? lastPunchDamage : dispBase * dispMult) : lastPunchDamage,
+            bossGoal
+          )}
+        />
+      ) : (
+        <>
+          <div className={`room-spotlight ${arenaShakeTier > 0 ? 'lamp-sway' : ''}`} />
+          <div className="room-vignette" />
+        </>
+      )}
 
       {/* Top Bar */}
       <header className="topbar">
