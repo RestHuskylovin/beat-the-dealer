@@ -1,7 +1,7 @@
 import React from 'react';
 
 interface AlleySceneBackdropProps {
-  /** Sub-stage index within Stage 1 (0 = Back-Alley, 1 = Old Tavern, 2 = Underground Club, 3+ = Neon Backstreet) */
+  /** Sub-stage index within Stage 1 (0 = Alley, 1 = Tavern, 2 = Club, 3 = Neon, 4+ = VIP Gate) */
   stageIdx?: number;
   /** 0 = idle gentle sway, 1..5 = punch impact violent lamp & cable swing */
   shakeTier: number;
@@ -23,8 +23,16 @@ export const AlleySceneBackdrop: React.FC<AlleySceneBackdropProps> = ({
   shakeTier,
   overdriveTier = 0,
 }) => {
-  const theme: 'alley' | 'tavern' | 'club' | 'neon' =
-    stageIdx >= 3 ? 'neon' : stageIdx === 2 ? 'club' : stageIdx === 1 ? 'tavern' : 'alley';
+  const theme: 'alley' | 'tavern' | 'club' | 'neon' | 'vip' =
+    stageIdx >= 4
+      ? 'vip'
+      : stageIdx === 3
+        ? 'neon'
+        : stageIdx === 2
+          ? 'club'
+          : stageIdx === 1
+            ? 'tavern'
+            : 'alley';
 
   return (
     <div
@@ -34,7 +42,14 @@ export const AlleySceneBackdrop: React.FC<AlleySceneBackdropProps> = ({
       aria-hidden="true"
     >
       {/* 1. Far Left & Right Atmospheric Corner Shadows */}
-      {theme === 'neon' ? (
+      {theme === 'vip' ? (
+        <>
+          <div className="vip-corner-door left" />
+          <div className="vip-corner-door right" />
+          <div className="vip-ambient-glow left" />
+          <div className="vip-ambient-glow right" />
+        </>
+      ) : theme === 'neon' ? (
         <>
           <div className="neon-corner-shutter left" />
           <div className="neon-corner-shutter right" />
@@ -64,7 +79,39 @@ export const AlleySceneBackdrop: React.FC<AlleySceneBackdropProps> = ({
 
       {/* 2. Top Overhead Draping / Hanging Elements */}
       <div className="alley-overhead-rig">
-        {theme === 'neon' ? (
+        {theme === 'vip' ? (
+          <svg
+            className="alley-cables-svg vip-sconces-svg"
+            viewBox="0 0 1200 180"
+            preserveAspectRatio="none"
+            shapeRendering="crispEdges"
+          >
+            {/* Left subtle Art-Deco antique-gold VIP doorway sconce */}
+            <g className="vip-sconce">
+              <circle cx="256" cy="76" r="24" fill="rgba(247, 208, 70, 0.1)" />
+              <rect x="252" y="80" width="8" height="14" fill="#3d2a12" />
+              <rect x="254" y="82" width="4" height="10" fill="#a67c32" />
+              <rect x="249" y="76" width="14" height="4" fill="#6b4b1a" />
+              <rect x="250" y="77" width="12" height="2" fill="#e8b84b" />
+              {/* Warm champagne glass torch */}
+              <rect x="252" y="65" width="8" height="11" fill="#e89c2e" />
+              <rect x="253" y="66" width="6" height="8" fill="#fef3a0" />
+              <rect x="255" y="68" width="2" height="4" fill="#ffffff" />
+            </g>
+
+            {/* Right subtle Art-Deco antique-gold VIP doorway sconce */}
+            <g className="vip-sconce">
+              <circle cx="944" cy="76" r="24" fill="rgba(247, 208, 70, 0.1)" />
+              <rect x="940" y="80" width="8" height="14" fill="#3d2a12" />
+              <rect x="942" y="82" width="4" height="10" fill="#a67c32" />
+              <rect x="937" y="76" width="14" height="4" fill="#6b4b1a" />
+              <rect x="938" y="77" width="12" height="2" fill="#e8b84b" />
+              <rect x="940" y="65" width="8" height="11" fill="#e89c2e" />
+              <rect x="941" y="66" width="6" height="8" fill="#fef3a0" />
+              <rect x="943" y="68" width="2" height="4" fill="#ffffff" />
+            </g>
+          </svg>
+        ) : theme === 'neon' ? (
           <svg
             className="alley-cables-svg neon-signs-svg"
             viewBox="0 0 1200 180"
@@ -313,7 +360,9 @@ export const AlleySceneBackdrop: React.FC<AlleySceneBackdropProps> = ({
 
       {/* 3. Overhead Center Lamp */}
       <div className="alley-lamp-pivot">
-        {theme === 'neon' ? (
+        {theme === 'vip' ? (
+          <div className="alley-lamp-cone vip-cone" />
+        ) : theme === 'neon' ? (
           <div className="alley-lamp-cone neon-cone" />
         ) : theme === 'club' ? (
           <>
@@ -323,7 +372,54 @@ export const AlleySceneBackdrop: React.FC<AlleySceneBackdropProps> = ({
         ) : (
           <div className={`alley-lamp-cone ${theme === 'tavern' ? 'tavern-cone' : ''}`} />
         )}
-        {theme === 'neon' ? (
+        {theme === 'vip' ? (
+          <svg
+            className="alley-lamp-svg vip-lamp-svg"
+            viewBox="0 0 92 48"
+            shapeRendering="crispEdges"
+          >
+            {/* Ornate black-and-gold ceiling rosette & central stem */}
+            <rect x="40" y="0" width="12" height="3" fill="#4a3114" />
+            <rect x="42" y="1" width="8" height="1" fill="#e8b84b" />
+            <rect x="45" y="3" width="2" height="22" fill="#593b16" />
+            <rect x="46" y="3" width="1" height="22" fill="#f7d046" />
+            {/* Center ornate gold hub & bottom crystal finial */}
+            <rect x="41" y="24" width="10" height="6" fill="#3d2710" />
+            <rect x="42" y="25" width="8" height="4" fill="#c99738" />
+            <rect x="44" y="26" width="4" height="2" fill="#fef3a0" />
+            <rect x="44" y="30" width="4" height="3" fill="#8c6825" />
+            <rect x="45" y="33" width="2" height="3" fill="#fef3a0" />
+
+            {/* Left & Right curved black-gold chandelier arms */}
+            <rect x="16" y="26" width="25" height="2" fill="#4a3114" />
+            <rect x="17" y="27" width="24" height="1" fill="#c99738" />
+            <rect x="16" y="22" width="2" height="5" fill="#6b4b1a" />
+            <rect x="51" y="26" width="25" height="2" fill="#4a3114" />
+            <rect x="51" y="27" width="24" height="1" fill="#c99738" />
+            <rect x="74" y="22" width="2" height="5" fill="#6b4b1a" />
+
+            {/* Left Champagne Candle Shade */}
+            <rect x="12" y="22" width="10" height="2" fill="#c99738" />
+            <rect x="13" y="13" width="8" height="9" fill="#e89c2e" className="vip-bulb-glow" />
+            <rect x="14" y="14" width="6" height="7" fill="#fef3a0" className="vip-bulb-glow" />
+            <rect x="16" y="16" width="2" height="4" fill="#ffffff" className="vip-bulb-glow" />
+            <rect x="12" y="12" width="10" height="1" fill="#a67c32" />
+
+            {/* Center Champagne Candle Shade (slightly taller) */}
+            <rect x="41" y="21" width="10" height="2" fill="#e8b84b" />
+            <rect x="42" y="10" width="8" height="11" fill="#e89c2e" className="vip-bulb-glow" />
+            <rect x="43" y="11" width="6" height="9" fill="#fef3a0" className="vip-bulb-glow" />
+            <rect x="45" y="13" width="2" height="5" fill="#ffffff" className="vip-bulb-glow" />
+            <rect x="41" y="9" width="10" height="1" fill="#c99738" />
+
+            {/* Right Champagne Candle Shade */}
+            <rect x="70" y="22" width="10" height="2" fill="#c99738" />
+            <rect x="71" y="13" width="8" height="9" fill="#e89c2e" className="vip-bulb-glow" />
+            <rect x="72" y="14" width="6" height="7" fill="#fef3a0" className="vip-bulb-glow" />
+            <rect x="74" y="16" width="2" height="4" fill="#ffffff" className="vip-bulb-glow" />
+            <rect x="70" y="12" width="10" height="1" fill="#a67c32" />
+          </svg>
+        ) : theme === 'neon' ? (
           <svg
             className="alley-lamp-svg neon-lamp-svg"
             viewBox="0 0 96 42"
