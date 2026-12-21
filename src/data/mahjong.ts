@@ -560,6 +560,24 @@ export const STAGE2_CARDS: CardDef[] = [
     description: '总倍率 {m:×2.20}；同横行每有 1 张牌，总倍率额外 {m:×1.15}',
     flavor: '素面朝天，留白之处尽显锋芒。',
   },
+
+  // ---------- LEGENDARY 金 (6张 — 逐张精制中) ----------
+  {
+    id: 'mj_red_dora',
+    name: '赤宝牌',
+    suit: 'heart',
+    mjSuit: 'zi',
+    venue: 'mahjong',
+    rarity: 'legendary',
+    role: 'buff',
+    symbol: '赤五',
+    baseDamage: 0,
+    baseCooldown: 1,
+    baseCritChance: 0,
+    baseCritMult: 2,
+    description: '总倍率 {m:×3.60}；场上每有 1 组{k:已成排面子}，总倍率额外 {m:×1.25}',
+    flavor: '一抹赤红闪金光，不凑面子只加番！',
+  },
 ];
 
 export const STAGE2_STARTER_OWNED = {

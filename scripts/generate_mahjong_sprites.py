@@ -39,6 +39,13 @@ IVORY_SHADE = (200, 192, 176, 255)  # #c8c0b0 Natural soft 3D bone-ivory shadow 
 IVORY_BEVEL = (176, 168, 152, 255)  # #b0a898 Subtle outer stone bevel
 WHITE = (255, 255, 255, 255)        # #ffffff Pure white glint
 
+# Luxury Gold Tile Face tones (for Stage 2 Legendary Mahjong tiles — exact same 3D jade backing & bevel!)
+GOLD_BRIGHT = (254, 243, 160, 255)  # #fef3a0 Specular gold edge highlight
+GOLD_FACE = (247, 208, 70, 255)     # #f7d046 Rich solid gold front face
+GOLD_MID = (224, 168, 46, 255)      # #e0a82e Recessed bottom gold surround
+GOLD_SHADE = (182, 118, 28, 255)    # #b6761c Tactile 3D gold shadow block
+GOLD_BEVEL = (146, 86, 22, 255)     # #925616 Outer bronze-gold bevel
+
 # Bold, plump, gently rounded Hiragino Sans GB W6!
 FONT_PATH = "/System/Library/Fonts/Hiragino Sans GB.ttc"
 FONT_INDEX = 2  # Hiragino Sans GB W6
@@ -52,12 +59,19 @@ def generate_3d_mahjong_frame(rarity: str) -> Image.Image:
     - Sleek top-right inlaid rarity corner badge (NO black divider line!)
     """
     corner_map = {
-        "common":   None,
-        "uncommon": ((56, 183, 100, 255),  (25, 135, 76, 255)),
-        "rare":     ((66, 198, 245, 255),  (31, 81, 181, 255)),
-        "epic":     ((198, 110, 240, 255), (138, 60, 196, 255)),
+        "common":    None,
+        "uncommon":  ((56, 183, 100, 255),  (25, 135, 76, 255)),
+        "rare":      ((66, 198, 245, 255),  (31, 81, 181, 255)),
+        "epic":      ((198, 110, 240, 255), (138, 60, 196, 255)),
+        "legendary": None,
     }
     corner_colors = corner_map[rarity]
+    is_gold = rarity == "legendary"
+    c_bright = GOLD_BRIGHT if is_gold else IVORY_BRIGHT
+    c_face = GOLD_FACE if is_gold else IVORY
+    c_mid = GOLD_MID if is_gold else IVORY_MID
+    c_shade = GOLD_SHADE if is_gold else IVORY_SHADE
+    c_bevel = GOLD_BEVEL if is_gold else IVORY_BEVEL
 
     im = Image.new("RGBA", (FW, FH), CLEAR)
     px = im.load()
@@ -102,31 +116,31 @@ def generate_3d_mahjong_frame(rarity: str) -> Image.Image:
             # Thicker recessed 3D bevel strip right beside the curved green seam (8px tall) + bolder 5px dark shadow block!
             if green_depth + 1 <= y <= green_depth + 8 and 3 <= x <= FW - 4:
                 if green_depth + 2 <= y <= green_depth + 6 and 6 <= x <= FW - 7:
-                    px[x, y] = IVORY_SHADE
+                    px[x, y] = c_shade
                 else:
-                    px[x, y] = IVORY_MID
+                    px[x, y] = c_mid
                 continue
 
-            # Outer subtle stone-ivory bevels
+            # Outer subtle bevels
             if x == 1:
-                px[x, y] = IVORY_BRIGHT if y >= 13 else IVORY_MID
+                px[x, y] = c_bright if y >= 13 else c_mid
                 continue
             if x == FW - 2:
-                px[x, y] = IVORY_BEVEL
+                px[x, y] = c_bevel
                 continue
             if y == FH - 2:
-                px[x, y] = IVORY_BRIGHT
+                px[x, y] = c_bright
                 continue
 
-            # Inner slightly shaded tactile bone-ivory front face
+            # Inner tactile front face
             if y == green_depth + 9:
-                px[x, y] = IVORY_BRIGHT
+                px[x, y] = c_bright
             elif x == 2:
-                px[x, y] = IVORY_BRIGHT
+                px[x, y] = c_bright
             elif x == FW - 3:
-                px[x, y] = IVORY_MID
+                px[x, y] = c_mid
             else:
-                px[x, y] = IVORY
+                px[x, y] = c_face
 
     # Flip vertically -> bottom now has the exact curved emerald jade backing & recessed shadow bevel!
     im = im.transpose(Image.Transpose.FLIP_TOP_BOTTOM)
@@ -262,8 +276,8 @@ def draw_bamboo_stick(im: Image.Image, ox: int, oy: int, is_red: bool = False):
                     px[tx, ty] = cmap[ch]
 
 
-def draw_pin(im: Image.Image, ox: int, oy: int, main, dark, core_dot=None):
-    """Larger, bold, super-clean 11x11 double-ring Mahjong Pin (筒子): 2px outer ring + clean 1px ivory ring + plump inner circle!"""
+def draw_pin(im: Image.Image, ox: int, oy: int, main, dark, inner_ring=IVORY):
+    """Larger, bold, super-clean 11x11 double-ring Mahjong Pin (筒子): 2px outer ring + clean 1px inner ring + plump inner circle!"""
     rows = [
         "...MMMMM...",
         ".MMMMMMMMM.",
@@ -277,7 +291,7 @@ def draw_pin(im: Image.Image, ox: int, oy: int, main, dark, core_dot=None):
         ".DDDDDDDDD.",
         "...DDDDD...",
     ]
-    cmap = {"M": main, "D": dark, "I": IVORY}
+    cmap = {"M": main, "D": dark, "I": inner_ring}
     px = im.load()
     for ry, row in enumerate(rows):
         for rx, ch in enumerate(row):
@@ -450,9 +464,37 @@ def draw_pin_sm(im: Image.Image, ox: int, oy: int, main, dark):
                     px[tx, ty] = cmap[ch]
 
 
+def draw_red_dora_wan():
+    """赤五万 (36x48): Traditional all-crimson carved 五 + 萬 for Gold Red Dora tile."""
+    im = new_tile()
+    num_img = render_carved_char("五", 20, RED, RED_DARK, W, 19, threshold=50, widen=1.10)
+    px_n = num_img.load()
+    for y in range(7, 11):
+        row_filled = [x for x in range(W) if px_n[x, y][3] > 0]
+        if len(row_filled) >= 10:
+            for x in row_filled:
+                if y + 1 < 19 and px_n[x, y + 1][3] == 0:
+                    px_n[x, y + 1] = RED_DARK
+                if px_n[x, y] == RED_DARK:
+                    px_n[x, y] = RED
+            break
+    wan_img = render_carved_char("萬", 24, RED, RED_DARK, W, 24, threshold=86, widen=1.08)
+    im.alpha_composite(num_img, (0, 2))
+    im.alpha_composite(wan_img, (0, 22))
+    return im
+
+
+def draw_red_dora_tong():
+    """赤五筒 (36x48): All 5 double-ring pins in rich crimson red with warm pale-gold inner ring."""
+    im = new_tile()
+    for ox, oy in [(2, 4), (23, 4), (13, 18), (2, 32), (23, 32)]:
+        draw_pin(im, ox, oy, RED, RED_DARK, inner_ring=GOLD_BRIGHT)
+    return im
+
+
 def build_all():
     frames = {}
-    for rarity in ("common", "uncommon", "rare", "epic"):
+    for rarity in ("common", "uncommon", "rare", "epic", "legendary"):
         fr = generate_3d_mahjong_frame(rarity)
         fr.save(os.path.join(OUT_DIR, f"mj_frame_{rarity}.png"))
         frames[rarity] = fr
@@ -592,6 +634,23 @@ def build_all():
     tiles["mj_zhong"] = draw_honor("中", RED, RED_DARK)
     tiles["mj_fa"] = draw_honor("發", GREEN, GREEN_DARK)
     tiles["mj_bai"] = draw_bai()
+
+    # 5. Stage 2 Gold Cards (Red Dora variants: 红五万 & 红五筒)
+    red_dora_wan = draw_red_dora_wan()
+    red_dora_tong = draw_red_dora_tong()
+    red_dora_wan.save(os.path.join(OUT_DIR, "mj_red_dora_wan.png"))
+    red_dora_tong.save(os.path.join(OUT_DIR, "mj_red_dora_tong.png"))
+    red_dora_tong.save(os.path.join(OUT_DIR, "mj_red_dora.png"))
+
+    # Render 6x side-by-side preview of 红五万 vs 红五筒 on the Gold 3D Mahjong frame
+    rd_pad = 8
+    rd_sheet = Image.new("RGBA", (2 * FW + 3 * rd_pad, FH + 2 * rd_pad), (21, 71, 58, 255))
+    for i, sp in enumerate((red_dora_wan, red_dora_tong)):
+        card = frames["legendary"].copy()
+        card.alpha_composite(sp, (6, 2))
+        rd_sheet.alpha_composite(card, (rd_pad + i * (FW + rd_pad), rd_pad))
+    rd_preview_path = "/Users/dudu/.gemini/antigravity/brain/43616d72-3593-4476-a23c-f2d167508660/red_dora_preview_6x.png"
+    rd_sheet.resize((rd_sheet.width * 6, rd_sheet.height * 6), Image.Resampling.NEAREST).save(rd_preview_path)
 
     for k, img in tiles.items():
         img.save(os.path.join(OUT_DIR, f"{k}.png"))

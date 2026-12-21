@@ -1616,6 +1616,13 @@ export function buildOnePunchPlan(
         pushStep('mult', `白板 ×${f.toFixed(2)}`, `${prefix}${def.name}（同行 ${rowCnt} 张）总倍率 ×${f.toFixed(2)}`);
         return;
       }
+      // Legendary: 第二关金卡
+      case 'mj_red_dora': {
+        const f = 3.6 * Math.pow(1.25, mjMelds.meldCount);
+        mult *= f;
+        pushStep('mult', `赤宝 ×${f.toFixed(2)}`, `${prefix}${def.name}（${mjMelds.meldCount} 组面子）总倍率 ×${f.toFixed(2)}`);
+        return;
+      }
     }
   };
 
