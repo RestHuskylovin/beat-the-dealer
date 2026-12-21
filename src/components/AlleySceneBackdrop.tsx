@@ -1,9 +1,9 @@
-import React from 'react';
+import React, { useEffect, useRef } from 'react';
 
 interface AlleySceneBackdropProps {
   /** Sub-stage index within Stage 1 (0=Alley, 1=Tavern, 2=Club, 3=Neon, 4=VIP, 5=GoldHall, 6=Penthouse, 7+=Godfather) */
   stageIdx?: number;
-  /** 0 = idle gentle sway, 1..5 = punch impact violent lamp & cable swing */
+  /** 0 = idle gentle sway, 1..5 = punch impact impulse into damped pendulum physics */
   shakeTier: number;
   /** Current overdrive tier (0..4) subtly intensifies ambient tension */
   overdriveTier?: number;
@@ -40,11 +40,73 @@ export const AlleySceneBackdrop: React.FC<AlleySceneBackdropProps> = ({
                   ? 'tavern'
                   : 'alley';
 
+  const isSwingingLamp = theme === 'alley' || theme === 'tavern';
+  const lampPivotRef = useRef<HTMLDivElement | null>(null);
+  const cablesRef = useRef<SVGSVGElement | null>(null);
+  const physRef = useRef({
+    angle: -1.8, // degrees
+    vel: 0,      // deg/s
+    prevShakeTier: 0,
+    phase: 0,
+  });
+
+  // Inject smooth physical momentum impulse whenever a punch lands (never aborts mid-swing!)
+  useEffect(() => {
+    const p = physRef.current;
+    if (isSwingingLamp && shakeTier > 0 && p.prevShakeTier === 0) {
+      const dir = p.vel >= 0 ? 1 : -1;
+      const impulse = (18 + shakeTier * 7.5) * dir;
+      p.vel += impulse;
+    }
+    p.prevShakeTier = shakeTier;
+  }, [shakeTier, isSwingingLamp]);
+
+  // Real damped pendulum loop for Stage 1-1 & 1-2: smoothly slows down back to gentle idle sway!
+  useEffect(() => {
+    if (!isSwingingLamp) {
+      if (lampPivotRef.current) lampPivotRef.current.style.transform = '';
+      if (cablesRef.current) cablesRef.current.style.transform = '';
+      return;
+    }
+    let rafId = 0;
+    let lastTs = performance.now();
+
+    const tick = (now: number) => {
+      const dt = Math.min(0.05, Math.max(0.001, (now - lastTs) / 1000));
+      lastTs = now;
+      const p = physRef.current;
+      p.phase += dt * 1.15;
+
+      // Natural pendulum stiffness + smooth air-resistance damping + gentle idle breeze target
+      const idleTarget = Math.sin(p.phase) * 2.0;
+      const k = 14.5;       // spring restoring force
+      const damping = 1.45; // gradual slow-down decay over ~3.5s
+      const accel = -k * (p.angle - idleTarget) - damping * p.vel;
+      p.vel += accel * dt;
+      p.angle += p.vel * dt;
+
+      // Clamp extreme angles safely
+      if (p.angle > 18) { p.angle = 18; p.vel *= -0.5; }
+      if (p.angle < -18) { p.angle = -18; p.vel *= -0.5; }
+
+      if (lampPivotRef.current) {
+        lampPivotRef.current.style.transform = `rotate(${p.angle.toFixed(2)}deg)`;
+      }
+      if (cablesRef.current) {
+        const sagPx = Math.min(6, Math.abs(p.angle) * 0.38);
+        cablesRef.current.style.transform = `translateY(${sagPx.toFixed(2)}px)`;
+      }
+
+      rafId = requestAnimationFrame(tick);
+    };
+
+    rafId = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(rafId);
+  }, [isSwingingLamp]);
+
   return (
     <div
-      className={`alley-scene-backdrop theme-${theme} ${
-        shakeTier > 0 ? 'lamp-hit-swing' : ''
-      } od-ambient-${overdriveTier}`}
+      className={`alley-scene-backdrop theme-${theme} od-ambient-${overdriveTier}`}
       aria-hidden="true"
     >
       {/* 1. Far Left & Right Atmospheric Corner Shadows */}
@@ -362,6 +424,7 @@ export const AlleySceneBackdrop: React.FC<AlleySceneBackdropProps> = ({
           </svg>
         ) : theme === 'tavern' ? (
           <svg
+            ref={cablesRef}
             className="alley-cables-svg tavern-lights-svg"
             viewBox="0 0 1200 180"
             preserveAspectRatio="none"
@@ -421,6 +484,7 @@ export const AlleySceneBackdrop: React.FC<AlleySceneBackdropProps> = ({
           </svg>
         ) : (
           <svg
+            ref={cablesRef}
             className="alley-cables-svg"
             viewBox="0 0 1200 180"
             preserveAspectRatio="none"
@@ -483,7 +547,7 @@ export const AlleySceneBackdrop: React.FC<AlleySceneBackdropProps> = ({
       </div>
 
       {/* 3. Overhead Center Lamp */}
-      <div className="alley-lamp-pivot">
+      <div ref={lampPivotRef} className="alley-lamp-pivot">
         {theme === 'godfather' ? (
           <div className="alley-lamp-cone godfather-cone" />
         ) : theme === 'penthouse' ? (
