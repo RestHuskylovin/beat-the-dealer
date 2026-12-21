@@ -42,7 +42,7 @@ import { soundFX } from './utils/sound';
 import { useRollingNumber } from './utils/useRollingNumber';
 
 const SAVE_KEY = 'beat_the_dealer_onepunch_v2';
-const APP_VERSION = 'v0.29.0';
+const APP_VERSION = 'v0.29.1';
 const SPEED_STORAGE_KEY = 'btd_speed_mult';
 const ONBOARDING_STORAGE_KEY = 'btd_onboarding_done';
 
@@ -2241,7 +2241,7 @@ export default function App() {
               ? '先点击右侧「卡包」按钮，拆开你的新手卡包！'
               : onboardingStep === 2
                 ? '点击右侧「阵容」将新卡牌拖入棋盘格子（可直接替换或填满空位）！'
-                : '万事俱备！点击左侧「蓄力出拳！」一拳轰飞发牌员！'}
+                : '最初只有 3 次出拳机会，每次独立结算（非累加），单拳打穿护盾即通关！点左侧「蓄力出拳！」'}
           </span>
           <button
             className="onboarding-skip-btn"
@@ -2404,12 +2404,12 @@ export default function App() {
           {/* Roguelike Punch Counter & Big Punch Action */}
           <div className="hud-card hud-action-card">
             <div className={`punch-counter-bar hud-punch-counter ${save.punchesLeft <= 1 ? 'danger' : ''}`}>
-              <div style={{ fontSize: 12, fontWeight: 700 }}>
+              <div style={{ fontSize: 12, fontWeight: 700 }} title="每次出拳独立结算（非累加），单拳伤害达到护盾目标即通关">
                 {save.runFailed
                   ? '本轮已失败'
                   : save.punchesLeft === 1
-                    ? '最后一拳！破不了盾就出局！'
-                    : `本关剩余：${save.punchesLeft} / ${maxPunches} 拳`}
+                    ? '最后一拳！单拳破不了盾就出局！'
+                    : `本关剩余：${save.punchesLeft} / ${maxPunches} 拳（独立结算）`}
               </div>
               <div className="punch-pips">
                 {Array.from({ length: maxPunches }).map((_, i) => (
