@@ -9,7 +9,7 @@ import { BossStage, CardDef, StickerDef, StickerId } from '../types';
  *   Epic (7):      东风、南风、西风、北风、红中、发财、白板 (全套风牌与三元牌)
  */
 export const STAGE2_CARDS: CardDef[] = [
-  // ---------- COMMON (12): 基础中张 ----------
+  // ---------- COMMON (12): 基础中张 (Aligned with Stage 1 Common!) ----------
   {
     id: 'mj_wan_2',
     name: '二万',
@@ -19,11 +19,11 @@ export const STAGE2_CARDS: CardDef[] = [
     rarity: 'common',
     role: 'damage',
     symbol: '二万',
-    baseDamage: 240,
+    baseDamage: 170,
     baseCooldown: 1,
     baseCritChance: 0.1,
     baseCritMult: 2,
-    description: '{b:+240} 基础蓄力；若位于{k:已成排面子}中，额外 {b:+240}',
+    description: '{b:+170} 基础蓄力；若位于{k:已成排面子}中，额外 {b:+110}',
     flavor: '两万起手，稳扎稳打。',
   },
   {
@@ -35,11 +35,11 @@ export const STAGE2_CARDS: CardDef[] = [
     rarity: 'common',
     role: 'damage',
     symbol: '三万',
-    baseDamage: 250,
+    baseDamage: 160,
     baseCooldown: 1,
     baseCritChance: 0.1,
     baseCritMult: 2,
-    description: '{b:+250} 基础蓄力；同竖列每有 1 张万子，额外 {b:+120}',
+    description: '{b:+160} 基础蓄力；同竖列每有 1 张万子，额外 {b:+65}',
     flavor: '三万连列，步步为营。',
   },
   {
@@ -51,11 +51,11 @@ export const STAGE2_CARDS: CardDef[] = [
     rarity: 'common',
     role: 'damage',
     symbol: '四万',
-    baseDamage: 280,
+    baseDamage: 165,
     baseCooldown: 1,
-    baseCritChance: 0.12,
+    baseCritChance: 0.1,
     baseCritMult: 2,
-    description: '{b:+280} 基础蓄力；同横行每有 1 张万子，额外 {b:+110}',
+    description: '{b:+165} 基础蓄力；同横行每有 1 张万子，额外 {b:+60}',
     flavor: '四平八稳，万子连排。',
   },
   {
@@ -67,11 +67,11 @@ export const STAGE2_CARDS: CardDef[] = [
     rarity: 'common',
     role: 'damage',
     symbol: '八万',
-    baseDamage: 260,
+    baseDamage: 180,
     baseCooldown: 1,
-    baseCritChance: 0.12,
+    baseCritChance: 0.1,
     baseCritMult: 2,
-    description: '{b:+260} 基础蓄力；若位于第 3 排（#7~#9），基础蓄力 {b:×1.35}',
+    description: '{b:+180} 基础蓄力；若位于第 3 排（#7~#9），额外 {b:+115}',
     flavor: '八万压阵，后排发力。',
   },
   {
@@ -83,11 +83,11 @@ export const STAGE2_CARDS: CardDef[] = [
     rarity: 'common',
     role: 'damage',
     symbol: '二条',
-    baseDamage: 210,
+    baseDamage: 150,
     baseCooldown: 1,
-    baseCritChance: 0.15,
+    baseCritChance: 0.12,
     baseCritMult: 2,
-    description: '{b:+210} 蓄力，{c:暴击 +15%}；同横行每有 1 张条子，额外 {b:+110}',
+    description: '{b:+150} 蓄力，{c:暴击 +12%}；同横行每有 1 张条子，额外 {b:+55}',
     flavor: '双竹并立，手气渐顺。',
   },
   {
@@ -99,11 +99,11 @@ export const STAGE2_CARDS: CardDef[] = [
     rarity: 'common',
     role: 'damage',
     symbol: '三条',
-    baseDamage: 200,
+    baseDamage: 155,
     baseCooldown: 1,
-    baseCritChance: 0.15,
+    baseCritChance: 0.12,
     baseCritMult: 2,
-    description: '{b:+200} 蓄力，{c:暴击 +15%}；若位于{k:已成排面子}中，改为 {c:暴击 +30%}',
+    description: '{b:+155} 蓄力，{c:暴击 +12%}；若位于{k:已成排面子}中，改为 {c:暴击 +22%}',
     flavor: '三竹成林，顺风起势。',
   },
   {
@@ -119,7 +119,7 @@ export const STAGE2_CARDS: CardDef[] = [
     baseCooldown: 1,
     baseCritChance: 0,
     baseCritMult: 2,
-    description: '总倍率 {m:×1.5}；若位于中间行（#4~#6），改为 {m:×2.0}',
+    description: '总倍率 {m:×1.35}；若位于中间行（#4~#6），改为 {m:×1.55}',
     flavor: '四竹成方，进退自如。',
   },
   {
@@ -135,7 +135,7 @@ export const STAGE2_CARDS: CardDef[] = [
     baseCooldown: 1,
     baseCritChance: 0,
     baseCritMult: 2,
-    description: '总倍率 {m:×1.55}；同竖列每有 1 张条子，总倍率 {m:+0.35}',
+    description: '同竖列每有 1 张条子，总倍率 {m:+0.35×}',
     flavor: '八竹交错，列阵翻番。',
   },
   {
@@ -149,9 +149,9 @@ export const STAGE2_CARDS: CardDef[] = [
     symbol: '二筒',
     baseDamage: 0,
     baseCooldown: 1,
-    baseCritChance: 0.12,
+    baseCritChance: 0.1,
     baseCritMult: 2,
-    description: '总倍率 {m:×1.45}，{c:暴击 +12%}',
+    description: '总倍率 {m:×1.30}，{c:暴击 +10%}',
     flavor: '双钱入袋，轻巧灵活。',
   },
   {
@@ -167,7 +167,7 @@ export const STAGE2_CARDS: CardDef[] = [
     baseCooldown: 1,
     baseCritChance: 0,
     baseCritMult: 2,
-    description: '同横行每有 1 张牌，总倍率 {m:+0.5}',
+    description: '同横行每有 1 张牌，总倍率 {m:+0.30×}',
     flavor: '三枚铜钱叮当作响。',
   },
   {
@@ -179,11 +179,11 @@ export const STAGE2_CARDS: CardDef[] = [
     rarity: 'common',
     role: 'damage',
     symbol: '四筒',
-    baseDamage: 230,
+    baseDamage: 150,
     baseCooldown: 1,
-    baseCritChance: 0.2,
-    baseCritMult: 2.2,
-    description: '{b:+230} 蓄力，{c:暴击 +20%}，{c:爆伤 +0.4}',
+    baseCritChance: 0.14,
+    baseCritMult: 2,
+    description: '{b:+150} 蓄力，{c:暴击 +14%}，{c:爆伤 +0.35×}',
     flavor: '四方来财，暴击见喜。',
   },
   {
@@ -195,15 +195,15 @@ export const STAGE2_CARDS: CardDef[] = [
     rarity: 'common',
     role: 'damage',
     symbol: '八筒',
-    baseDamage: 240,
+    baseDamage: 155,
     baseCooldown: 1,
-    baseCritChance: 0.15,
-    baseCritMult: 2.2,
-    description: '{b:+240} 蓄力，{c:爆伤 +0.5}；若同横行有其他筒子，改为 {c:爆伤 +0.9}',
+    baseCritChance: 0.12,
+    baseCritMult: 2,
+    description: '{b:+155} 蓄力，{c:爆伤 +0.40×}；若同横行有其他筒子，改为 {c:爆伤 +0.65×}',
     flavor: '八方聚宝，重击连发。',
   },
 
-  // ---------- UNCOMMON (9): 进阶中张 ----------
+  // ---------- UNCOMMON (9): 进阶中张 (Aligned with Stage 1 Uncommon!) ----------
   {
     id: 'mj_wan_5',
     name: '五万',
@@ -213,11 +213,11 @@ export const STAGE2_CARDS: CardDef[] = [
     rarity: 'uncommon',
     role: 'damage',
     symbol: '五万',
-    baseDamage: 540,
+    baseDamage: 240,
     baseCooldown: 1,
     baseCritChance: 0.12,
     baseCritMult: 2,
-    description: '{b:+540} 蓄力；场上每有 1 组{k:已成排面子}，额外 {b:+280}',
+    description: '{b:+240} 蓄力；场上每有 1 组{k:已成排面子}，额外 {b:+110}',
     flavor: '中坚万子，越成排越凶猛。',
   },
   {
@@ -233,7 +233,7 @@ export const STAGE2_CARDS: CardDef[] = [
     baseCooldown: 1,
     baseCritChance: 0,
     baseCritMult: 2,
-    description: '场上每有 1 张{k:万子}，总倍率 {m:×1.25}',
+    description: '场上每有 1 张{k:万子}，总倍率 {m:+0.32×}',
     flavor: '六六大顺，万字成行。',
   },
   {
@@ -245,11 +245,11 @@ export const STAGE2_CARDS: CardDef[] = [
     rarity: 'uncommon',
     role: 'damage',
     symbol: '七万',
-    baseDamage: 520,
+    baseDamage: 220,
     baseCooldown: 1,
     baseCritChance: 0.15,
     baseCritMult: 2,
-    description: '{b:+520} 蓄力；场上每有 1 张{k:万子}，额外 {b:+160}',
+    description: '{b:+220} 蓄力；场上每有 1 张{k:万子}，额外 {b:+75}',
     flavor: '七万齐聚，蓄力暴涨。',
   },
   {
@@ -265,7 +265,7 @@ export const STAGE2_CARDS: CardDef[] = [
     baseCooldown: 1,
     baseCritChance: 0,
     baseCritMult: 2,
-    description: '总倍率 {m:×1.8}；若位于{k:已成排面子}中，改为 {m:×2.7}',
+    description: '总倍率 {m:×1.50}；若位于{k:已成排面子}中，改为 {m:×1.85}',
     flavor: '五竹成林，借势翻番。',
   },
   {
@@ -281,7 +281,7 @@ export const STAGE2_CARDS: CardDef[] = [
     baseCooldown: 1,
     baseCritChance: 0,
     baseCritMult: 2,
-    description: '总倍率 {m:×1.9}；场上每有 1 张{k:条子}，总倍率额外 {m:×1.18}',
+    description: '场上每有 1 张{k:条子}，总倍率 {m:+0.35×}',
     flavor: '六竹青翠，连排成势。',
   },
   {
@@ -293,11 +293,11 @@ export const STAGE2_CARDS: CardDef[] = [
     rarity: 'uncommon',
     role: 'damage',
     symbol: '七条',
-    baseDamage: 460,
+    baseDamage: 210,
     baseCooldown: 1,
-    baseCritChance: 0.25,
-    baseCritMult: 2.3,
-    description: '{b:+460} 蓄力，{c:暴击 +25%}；若同横行有其他条子，基础蓄力 {b:×1.45}',
+    baseCritChance: 0.18,
+    baseCritMult: 2.2,
+    description: '{b:+210} 蓄力，{c:暴击 +18%}；若同横行有其他条子，额外 {b:+130}',
     flavor: '七竹连翠，势如破竹。',
   },
   {
@@ -313,7 +313,7 @@ export const STAGE2_CARDS: CardDef[] = [
     baseCooldown: 1,
     baseCritChance: 0,
     baseCritMult: 2,
-    description: '{c:暴击 +25%}，{c:爆伤 +0.7}；同竖列每有 1 张牌，{c:爆伤 +0.3}',
+    description: '{c:暴击 +18%}，{c:爆伤 +0.45×}；同竖列每有 1 张牌，{c:爆伤 +0.20×}',
     flavor: '五筒居中，稳如老狗。',
   },
   {
@@ -327,9 +327,9 @@ export const STAGE2_CARDS: CardDef[] = [
     symbol: '六筒',
     baseDamage: 0,
     baseCooldown: 1,
-    baseCritChance: 0.28,
-    baseCritMult: 2.3,
-    description: '{c:暴击 +28%}，{c:爆伤 +0.8}；场上每有 1 张{k:筒子}，总倍率 {m:×1.18}',
+    baseCritChance: 0.16,
+    baseCritMult: 2.2,
+    description: '{c:暴击 +16%}，{c:爆伤 +0.45×}；场上每有 1 张{k:筒子}，总倍率 {m:+0.22×}',
     flavor: '六筒连珠，钱势滔滔。',
   },
   {
@@ -345,11 +345,11 @@ export const STAGE2_CARDS: CardDef[] = [
     baseCooldown: 1,
     baseCritChance: 0,
     baseCritMult: 2,
-    description: '场上每有 1 组{k:已成排面子}，总倍率 {m:×1.6}',
+    description: '场上每有 1 组{k:已成排面子}，总倍率 {m:+0.55×}',
     flavor: '七星连珠，每成一排便翻番。',
   },
 
-  // ---------- RARE (6): 全套幺九牌 ----------
+  // ---------- RARE (6): 全套幺九牌 (Aligned with Stage 1 Rare!) ----------
   {
     id: 'mj_wan_1',
     name: '一万',
@@ -359,11 +359,11 @@ export const STAGE2_CARDS: CardDef[] = [
     rarity: 'rare',
     role: 'damage',
     symbol: '一万',
-    baseDamage: 1200,
+    baseDamage: 720,
     baseCooldown: 1,
     baseCritChance: 0.15,
     baseCritMult: 2.2,
-    description: '{b:+1,200} 蓄力；若位于第 1 排（#1~#3），基础蓄力 {b:×1.6}',
+    description: '{b:+720} 蓄力；若位于第 1 排（#1~#3），额外 {b:+480}',
     flavor: '幺九起头，先声夺人。',
   },
   {
@@ -375,11 +375,11 @@ export const STAGE2_CARDS: CardDef[] = [
     rarity: 'rare',
     role: 'damage',
     symbol: '九万',
-    baseDamage: 1400,
+    baseDamage: 850,
     baseCooldown: 1,
     baseCritChance: 0.15,
     baseCritMult: 2.2,
-    description: '{b:+1,400} 蓄力；每凑成 1 组{k:万子或三色面子}，基础蓄力 {b:×1.55}',
+    description: '{b:+850} 蓄力；每凑成 1 组{k:万子或三色面子}，额外 {b:+420}',
     flavor: '九万压桌，气吞山河。',
   },
   {
@@ -393,9 +393,9 @@ export const STAGE2_CARDS: CardDef[] = [
     symbol: '幺鸡',
     baseDamage: 0,
     baseCooldown: 1,
-    baseCritChance: 0.35,
-    baseCritMult: 2.5,
-    description: '{c:暴击 +35%}，{c:爆伤 +1.2}；若已成排面子 ≥2 组，改为 {c:爆伤 ×1.8}',
+    baseCritChance: 0.25,
+    baseCritMult: 2.4,
+    description: '{c:暴击 +25%}，{c:爆伤 +0.85×}；若已成排面子 ≥2 组，改为 {c:爆伤 +1.60×}',
     flavor: '别小看这只小鸟，关键时刻专胡绝张。',
   },
   {
@@ -411,7 +411,7 @@ export const STAGE2_CARDS: CardDef[] = [
     baseCooldown: 1,
     baseCritChance: 0,
     baseCritMult: 2,
-    description: '场上每有 1 组{k:已成排面子}，总倍率 {m:×1.9}',
+    description: '场上每有 1 组{k:已成排面子}，总倍率 {m:+0.85×}；若 ≥2 组面子，再额外 {m:×1.35}',
     flavor: '九竹凌云，满排暴涨。',
   },
   {
@@ -447,7 +447,7 @@ export const STAGE2_CARDS: CardDef[] = [
     flavor: '九筒贯通，上下呼应。',
   },
 
-  // ---------- EPIC (7): 全套风牌与字牌（三元牌） ----------
+  // ---------- EPIC (7): 全套风牌与字牌（三元牌）(Aligned with Stage 1 Epic!) ----------
   {
     id: 'mj_east',
     name: '东风',
@@ -461,7 +461,7 @@ export const STAGE2_CARDS: CardDef[] = [
     baseCooldown: 1,
     baseCritChance: 0,
     baseCritMult: 2,
-    description: '立即点亮{k:同一横行}所有其他非引擎/非吉祥物牌各 {m:1 次}，总倍率 {m:×1.6}',
+    description: '立即点亮{k:同一横行}所有其他非引擎/非吉祥物牌各 {m:1 次}，总倍率 {m:×1.35}',
     flavor: '东风起，横扫整排！',
   },
   {
@@ -477,7 +477,7 @@ export const STAGE2_CARDS: CardDef[] = [
     baseCooldown: 1,
     baseCritChance: 0,
     baseCritMult: 2,
-    description: '立即点亮{k:同一竖列}所有其他非引擎/非吉祥物牌各 {m:1 次}，总倍率 {m:×1.6}',
+    description: '立即点亮{k:同一竖列}所有其他非引擎/非吉祥物牌各 {m:1 次}，总倍率 {m:×1.35}',
     flavor: '南风起，纵贯全列！',
   },
   {
@@ -491,9 +491,9 @@ export const STAGE2_CARDS: CardDef[] = [
     symbol: '西',
     baseDamage: 0,
     baseCooldown: 1,
-    baseCritChance: 0.35,
+    baseCritChance: 0.28,
     baseCritMult: 2.5,
-    description: '{c:暴击 +35%}，{c:爆伤 ×1.6}；每有 1 张{k:字牌}，总倍率 {m:×1.45}',
+    description: '{c:暴击 +28%}，{c:爆伤 ×1.35}；每有 1 张{k:字牌}，总倍率 {m:+0.75×}',
     flavor: '西风劲吹，专找破绽。',
   },
   {
@@ -509,7 +509,7 @@ export const STAGE2_CARDS: CardDef[] = [
     baseCooldown: 1,
     baseCritChance: 0,
     baseCritMult: 2,
-    description: '场上每有 1 张{k:字牌}，总倍率 {m:×1.65}',
+    description: '总倍率 {m:×1.60}；场上每有 1 张{k:字牌}，总倍率额外 {m:×1.18}',
     flavor: '朔风凛冽，字牌齐鸣。',
   },
   {
@@ -523,9 +523,9 @@ export const STAGE2_CARDS: CardDef[] = [
     symbol: '中',
     baseDamage: 0,
     baseCooldown: 1,
-    baseCritChance: 0.25,
+    baseCritChance: 0.2,
     baseCritMult: 2.5,
-    description: '总倍率 {m:×4.5}，{c:暴击 +25%}；场上每有 1 组{k:已成排面子}，总倍率额外 {m:×1.35}',
+    description: '总倍率 {m:×2.50}，{c:暴击 +20%}；场上每有 1 组{k:已成排面子}，总倍率额外 {m:×1.18}',
     flavor: '红中一出，满堂喝彩。',
   },
   {
@@ -537,11 +537,11 @@ export const STAGE2_CARDS: CardDef[] = [
     rarity: 'epic',
     role: 'damage',
     symbol: '發',
-    baseDamage: 3200,
+    baseDamage: 1800,
     baseCooldown: 1,
-    baseCritChance: 0.2,
-    baseCritMult: 2.5,
-    description: '{b:+3,200} 蓄力；场上每有 1 组{k:已成排面子}，基础蓄力 {b:×1.45}',
+    baseCritChance: 0.18,
+    baseCritMult: 2.4,
+    description: '{b:+1,800} 蓄力；场上每有 1 组{k:已成排面子}，基础蓄力 {b:×1.22}',
     flavor: '恭喜发财，今天发牌员买单！',
   },
   {
@@ -557,15 +557,15 @@ export const STAGE2_CARDS: CardDef[] = [
     baseCooldown: 1,
     baseCritChance: 0,
     baseCritMult: 2,
-    description: '总倍率 {m:×3.6}；同横行每有 1 张牌，总倍率额外 {m:×1.35}',
+    description: '总倍率 {m:×2.20}；同横行每有 1 张牌，总倍率额外 {m:×1.15}',
     flavor: '素面朝天，留白之处尽显锋芒。',
   },
 ];
 
 export const STAGE2_STARTER_OWNED = {
   mj_wan_2: { cardId: 'mj_wan_2', level: 1, copies: 0, totalPulled: 1 },
-  mj_tiao_2: { cardId: 'mj_tiao_2', level: 1, copies: 0, totalPulled: 1 },
-  mj_tong_2: { cardId: 'mj_tong_2', level: 1, copies: 0, totalPulled: 1 },
+  mj_tiao_3: { cardId: 'mj_tiao_3', level: 1, copies: 0, totalPulled: 1 },
+  mj_tong_4: { cardId: 'mj_tong_4', level: 1, copies: 0, totalPulled: 1 },
 };
 
 export const STAGE2_STARTER_BOARD: (string | null)[] = [
@@ -573,8 +573,8 @@ export const STAGE2_STARTER_BOARD: (string | null)[] = [
   null,
   null,
   'mj_wan_2',
-  'mj_tiao_2',
-  'mj_tong_2',
+  'mj_tiao_3',
+  'mj_tong_4',
   null,
   null,
   null,

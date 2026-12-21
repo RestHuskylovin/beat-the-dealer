@@ -42,7 +42,7 @@ import { soundFX } from './utils/sound';
 import { useRollingNumber } from './utils/useRollingNumber';
 
 const SAVE_KEY = 'beat_the_dealer_onepunch_v2';
-const APP_VERSION = 'v0.29.5';
+const APP_VERSION = 'v0.30.0';
 const SPEED_STORAGE_KEY = 'btd_speed_mult';
 const ONBOARDING_STORAGE_KEY = 'btd_onboarding_done';
 
@@ -122,7 +122,7 @@ const INITIAL_SAVE: SaveState = {
   activeVenue: 'poker',
   owned: { ...STARTER_OWNED },
   unlockedDex: ['spade_2', 'heart_3', 'club_4'],
-  unlockedDex2: ['mj_wan_2', 'mj_tiao_2', 'mj_tong_3'],
+  unlockedDex2: ['mj_wan_2', 'mj_tiao_3', 'mj_tong_4'],
   board: [...STARTER_BOARD],
   boardStickers: [...EMPTY_STICKERS],
   activeWagerId: null,
@@ -652,7 +652,7 @@ export default function App() {
   const venueCards = activeVenue === 'mahjong' ? STAGE2_CARDS : STAGE1_CARDS;
   const venueBosses = activeVenue === 'mahjong' ? STAGE2_BOSSES : BOSS_STAGES;
   const venueUnlockedDex = useMemo(
-    () => (activeVenue === 'mahjong' ? (save.unlockedDex2 ?? ['mj_wan_2', 'mj_tiao_2', 'mj_tong_3']).filter((id) => Boolean(CARD_MAP[id])) : save.unlockedDex),
+    () => (activeVenue === 'mahjong' ? (save.unlockedDex2 ?? ['mj_wan_2', 'mj_tiao_3', 'mj_tong_4']).filter((id) => Boolean(CARD_MAP[id])) : save.unlockedDex),
     [activeVenue, save.unlockedDex, save.unlockedDex2]
   );
 
@@ -782,7 +782,7 @@ export default function App() {
       };
       const targetDex =
         targetVenue === 'mahjong'
-          ? (prev.unlockedDex2 ?? ['mj_wan_2', 'mj_tiao_2', 'mj_tong_3']).filter((id) => Boolean(CARD_MAP[id]))
+          ? (prev.unlockedDex2 ?? ['mj_wan_2', 'mj_tiao_3', 'mj_tong_4']).filter((id) => Boolean(CARD_MAP[id]))
           : prev.unlockedDex;
       const targetDexBonus = computeDexBonuses(targetDex);
 
@@ -2182,7 +2182,7 @@ export default function App() {
               stage2Run && (stage2Run.bossStageIdx > 0 || Object.keys(stage2Run.owned).length > 3)
             ),
             runFailed: Boolean(stage2Run?.runFailed),
-            unlockedDexCount: (save.unlockedDex2 ?? ['mj_wan_2', 'mj_tiao_2', 'mj_tong_3']).filter((id) => Boolean(CARD_MAP[id])).length,
+            unlockedDexCount: (save.unlockedDex2 ?? ['mj_wan_2', 'mj_tiao_3', 'mj_tong_4']).filter((id) => Boolean(CARD_MAP[id])).length,
             totalDexCount: STAGE2_CARDS.length,
             bestDamage: save.bestDamage,
             cleared: Boolean(save.stage2Cleared),
