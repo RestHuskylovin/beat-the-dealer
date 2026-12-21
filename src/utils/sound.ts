@@ -92,11 +92,12 @@ class SoundFX {
     totalSteps: number,
     overdriveTier: 0 | 1 | 2 | 3 | 4
   ): number {
+    // Distribute the climb smoothly across ALL steps so long cascades (15~30+ hits)
+    // climb gradually and keep rising all the way to the very last trigger instead of flatlining early!
     const progress = totalSteps <= 1 ? 0.5 : Math.min(1, stepIdx / Math.max(1, totalSteps - 1));
-    const stepLift = Math.min(14, stepIdx * 1.15);
-    const progressLift = progress * 4;
-    const odLift = overdriveTier * 2;
-    return Math.min(24, Math.round(stepLift + progressLift + odLift));
+    const stepRange = Math.min(18, 6 + Math.log2(Math.max(1, totalSteps)) * 3.2);
+    const maxClimb = Math.min(24, stepRange + overdriveTier * 1.5);
+    return Number((progress * maxClimb).toFixed(2));
   }
 
   playStep(

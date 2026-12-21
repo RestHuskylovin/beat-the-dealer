@@ -42,7 +42,7 @@ import { soundFX } from './utils/sound';
 import { useRollingNumber } from './utils/useRollingNumber';
 
 const SAVE_KEY = 'beat_the_dealer_onepunch_v2';
-const APP_VERSION = 'v0.25.7';
+const APP_VERSION = 'v0.26.0';
 
 function getCardFrameUrl(def: { rarity: Rarity; venue?: VenueKey }): string {
   if (
@@ -1193,14 +1193,19 @@ export default function App() {
         const isFinalClear = nextIdx >= venueBosses.length;
         const nextBoss = venueBosses[Math.min(nextIdx, venueBosses.length - 1)];
 
+        const clearItems: string[] = [];
+        if (bonusBasic > 0) clearItems.push(`+${bonusBasic} 纸包`);
+        if (bonusGold > 0) clearItems.push(`+${bonusGold} 镀金包`);
+        if (bonusMythic > 0) clearItems.push(`+${bonusMythic} 彩光神包`);
+        if (speedBonusDust > 0) clearItems.push(`+${speedBonusDust} 尘`);
+
         const bonusParts: string[] = [];
+        if (clearItems.length > 0) {
+          bonusParts.push(`破盾奖励：${clearItems.join(' ')}`);
+        }
         if (activeWager && wagerRewards) {
           bonusParts.push(`对赌【${activeWager.name}】胜利：${formatWagerRewardText(activeWager, save.bossStageIdx)}`);
         }
-        if (speedBonusPacks > 0) bonusParts.push(`速通赏金 +${speedBonusPacks}纸包 +${speedBonusDust}尘`);
-        if (bonusBasic - speedBonusPacks > 0) bonusParts.push(`+${bonusBasic - speedBonusPacks} 纸包`);
-        if (bonusGold > 0) bonusParts.push(`+${bonusGold} 镀金包`);
-        if (bonusMythic > 0) bonusParts.push(`+${bonusMythic} 彩光神包`);
 
         const nextWagerChoices = isFinalClear ? [] : rollWagerChoicesForStage(nextIdx);
         const stageTid = window.setTimeout(() => {
@@ -2067,6 +2072,7 @@ export default function App() {
       {/* Overhead Hanging Lamp Spotlight & Room Vignette / Stage 1 Back-Alley Scene */}
       {activeVenue === 'poker' ? (
         <AlleySceneBackdrop
+          stageIdx={save.bossStageIdx}
           shakeTier={arenaShakeTier}
           appVersion={APP_VERSION}
           overdriveTier={computeOverdriveTier(
@@ -2729,9 +2735,8 @@ export default function App() {
                 const isUnlocked = unlockedSlots.has(idx);
                 if (!isUnlocked) {
                   return (
-                    <div key={idx} className="board-slot locked">
-                      <Lock size={18} />
-                      <span style={{ fontSize: 11, marginTop: 4 }}>天赋树解锁</span>
+                    <div key={idx} className="board-slot locked" title="可在天赋树中解锁此格">
+                      <Lock size={20} />
                     </div>
                   );
                 }
