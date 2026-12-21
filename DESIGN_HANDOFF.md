@@ -1,4 +1,4 @@
-# 暴打发牌员 (Beat The Dealer) — 最新核心设计备忘录 (`v0.31.1`)
+# 暴打发牌员 (Beat The Dealer) — 最新核心设计备忘录 (`v0.31.2`)
 
 > 供每次上下文压缩后 1 秒对齐进度、线上部署地址、版本状态、已上线核心系统、锁定规范与后续开发蓝图。
 
@@ -9,7 +9,7 @@
 - **GitHub 仓库与永久试玩网址**：
   - 仓库：`https://github.com/RestHuskylovin/beat-the-dealer`
   - **永久公网试玩链接（GitHub Pages）**：`https://resthuskylovin.github.io/beat-the-dealer/`（`main` 分支自动部署，约 30 秒生效）。
-- **当前最新版本标签**：**`v0.31.1`**（左上角常驻像素版本号铭牌 `APP_VERSION`，每次发版必须同步递增，且所有 `public/assets/mahjong/*.png` 必须拼 `?v=${APP_VERSION}` 缓存穿透）。
+- **当前最新版本标签**：**`v0.31.2`**（左上角常驻像素版本号铭牌 `APP_VERSION`，每次发版必须同步递增，且所有 `public/assets/mahjong/*.png` 必须拼 `?v=${APP_VERSION}` 缓存穿透）。
 - **测试工具**：屏幕右下角半透明 `🔧` 开发者测试面板（点击弹出：一键解锁当前场馆全卡牌 + 50K 尘 + 各包 ×10 + **1-1 ~ 1-8 快捷跳关按钮**）。
 
 ## 2. 协作与视觉硬规范（必须严格遵守）
