@@ -42,7 +42,7 @@ import { soundFX } from './utils/sound';
 import { useRollingNumber } from './utils/useRollingNumber';
 
 const SAVE_KEY = 'beat_the_dealer_onepunch_v2';
-const APP_VERSION = 'v0.30.12';
+const APP_VERSION = 'v0.30.13';
 const MAHJONG_KIND_LABEL: Record<string, string> = {
   wan: '万子',
   tiao: '条子',
@@ -59,7 +59,8 @@ function getCardFrameUrl(def: { rarity: Rarity; venue?: VenueKey }): string {
       def.rarity === 'uncommon' ||
       def.rarity === 'rare' ||
       def.rarity === 'epic' ||
-      def.rarity === 'legendary')
+      def.rarity === 'legendary' ||
+      def.rarity === 'mythic')
   ) {
     return `url(assets/mahjong/mj_frame_${def.rarity}.png?v=${APP_VERSION})`;
   }

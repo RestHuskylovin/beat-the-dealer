@@ -71,6 +71,92 @@ def generate_3d_mahjong_frame(rarity: str) -> Image.Image:
       with the green backing & seam gently curving UP at both left/right edges!
     - Sleek top-right inlaid rarity corner badge (NO black divider line!)
     """
+    if rarity in ("mythic", "obsidian_reserve"):
+        im = Image.new("RGBA", (FW, FH), CLEAR)
+        px = im.load()
+        is_pearl = rarity == "mythic"
+        c_spec = (255, 255, 255, 255) if is_pearl else (184, 242, 255, 255)
+        c_edge = (246, 232, 255, 255) if is_pearl else (198, 134, 248, 255)
+        c_mid = (168, 132, 214, 255) if is_pearl else (50, 36, 78, 255)
+        c_shade = (146, 108, 194, 255) if is_pearl else (38, 26, 62, 255)
+        c_bevel = (128, 92, 176, 255) if is_pearl else (30, 20, 50, 255)
+
+        def in_rr(x, y, x0, y0, x1, y1, r):
+            if x < x0 or x > x1 or y < y0 or y > y1:
+                return False
+            dx = max(x0 + r - x, 0, x - (x1 - r))
+            dy = max(y0 + r - y, 0, y - (y1 - r))
+            return (dx * dx + dy * dy) <= (r * r + 0.5)
+
+        for y in range(FH):
+            for x in range(FW):
+                if not in_rr(x, y, 0, 0, FW - 1, FH - 1, 4):
+                    continue
+                if not in_rr(x, y, 1, 1, FW - 2, FH - 2, 3):
+                    px[x, y] = INK
+                    continue
+                dist_edge = min(x, FW - 1 - x)
+                green_depth = 6 if dist_edge <= 2 else (5 if dist_edge <= 4 else 4)
+                if y <= green_depth:
+                    if y == 1:
+                        px[x, y] = GREEN_DARK
+                    elif y <= green_depth - 1:
+                        px[x, y] = GREEN
+                    else:
+                        px[x, y] = GREEN_BRIGHT if (5 <= x <= FW - 6) else GREEN
+                    continue
+                if green_depth + 1 <= y <= green_depth + 8 and 3 <= x <= FW - 4:
+                    px[x, y] = c_shade if (green_depth + 2 <= y <= green_depth + 6 and 6 <= x <= FW - 7) else c_mid
+                    continue
+                if x == 1:
+                    px[x, y] = c_edge if y >= 13 else c_mid
+                    continue
+                if x == FW - 2:
+                    px[x, y] = c_bevel
+                    continue
+                if y == FH - 2:
+                    px[x, y] = c_edge
+                    continue
+                if y == green_depth + 9 or x == 2:
+                    px[x, y] = c_spec
+                elif x == FW - 3:
+                    px[x, y] = c_mid
+                else:
+                    diag = x + (FH - 1 - y)
+                    if is_pearl:
+                        if 18 <= diag <= 20:
+                            px[x, y] = (255, 252, 240, 255)
+                        elif 14 <= diag <= 26:
+                            px[x, y] = (246, 152, 206, 255)
+                        elif 27 <= diag <= 41:
+                            px[x, y] = (178, 128, 236, 255)
+                        elif 42 <= diag <= 54:
+                            px[x, y] = (108, 210, 248, 255)
+                        elif 55 <= diag <= 57:
+                            px[x, y] = (255, 255, 255, 255)
+                        elif 58 <= diag <= 68:
+                            px[x, y] = (252, 224, 146, 255)
+                        elif 69 <= diag <= 82:
+                            px[x, y] = (236, 138, 198, 255)
+                        else:
+                            px[x, y] = (164, 122, 228, 255)
+                    else:
+                        if 20 <= diag <= 22:
+                            px[x, y] = (184, 242, 255, 255)
+                        elif 17 <= diag <= 26:
+                            px[x, y] = (54, 118, 198, 255)
+                        elif 38 <= diag <= 48:
+                            px[x, y] = (36, 22, 58, 255)
+                        elif 55 <= diag <= 57:
+                            px[x, y] = (255, 196, 232, 255)
+                        elif 52 <= diag <= 62:
+                            px[x, y] = (168, 56, 142, 255)
+                        elif 75 <= diag <= 84:
+                            px[x, y] = (46, 86, 148, 255)
+                        else:
+                            px[x, y] = (46, 32, 74, 255)
+        return im.transpose(Image.Transpose.FLIP_TOP_BOTTOM)
+
     corner_map = {
         "common":    None,
         "uncommon":  ((56, 183, 100, 255),  (25, 135, 76, 255)),
@@ -835,7 +921,7 @@ def draw_four_seasons():
 
 def build_all():
     frames = {}
-    for rarity in ("common", "uncommon", "rare", "epic", "legendary"):
+    for rarity in ("common", "uncommon", "rare", "epic", "legendary", "mythic", "obsidian_reserve"):
         fr = generate_3d_mahjong_frame(rarity)
         fr.save(os.path.join(OUT_DIR, f"mj_frame_{rarity}.png"))
         frames[rarity] = fr
