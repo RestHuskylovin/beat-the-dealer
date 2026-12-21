@@ -28,75 +28,70 @@ export const AlleySceneBackdrop: React.FC<AlleySceneBackdropProps> = ({
       <div className="alley-corner-brick left" />
       <div className="alley-corner-brick right" />
 
-      {/* 2. Rough, Asymmetrical Tangled Overhead Industrial Wires (NO ceiling beam overlapping topbar!) */}
+      {/* 2. Natural Overhead Hanging Cables draped from the ceiling (not forced to screen edges) */}
       <div className="alley-overhead-rig">
         <svg
           className="alley-cables-svg"
           viewBox="0 0 1200 180"
           preserveAspectRatio="none"
         >
-          {/* Left uneven saggy wire bundle (kinked & taped, asymmetric anchor) */}
+          {/* Left-side ceiling-to-ceiling loose draping wires */}
           <path
-            d="M -10,56 C 95,92 185,112 290,94 C 385,78 470,48 594,14"
+            d="M 185,-4 C 245,86 355,96 455,-4"
             fill="none"
             stroke="#0b0d14"
-            strokeWidth="3.2"
+            strokeWidth="2.8"
           />
           <path
-            d="M -10,56 C 95,92 185,112 290,94 C 385,78 470,48 594,14"
+            d="M 185,-4 C 245,86 355,96 455,-4"
             fill="none"
-            stroke="#2a3145"
-            strokeWidth="1.2"
-            strokeDasharray="18 6 9 4"
+            stroke="#2a2d3a"
+            strokeWidth="1"
+            strokeDasharray="16 7 10 5"
           />
-          {/* Secondary thinner slack wire drooping lower & crossing over */}
           <path
-            d="M -10,74 C 110,136 230,148 345,102 C 425,70 505,54 596,18"
+            d="M 240,-4 C 310,118 465,104 596,-4"
             fill="none"
-            stroke="#131724"
+            stroke="#12151f"
             strokeWidth="1.8"
           />
-          {/* Tiny snapped / dangling frayed wire end on left */}
+          {/* Short loose wire end hanging naturally on left */}
           <path
-            d="M 218,104 C 224,122 216,136 226,148"
+            d="M 332,68 C 338,94 328,112 336,128"
             fill="none"
-            stroke="#1d2233"
+            stroke="#1b1f2c"
             strokeWidth="1.5"
           />
-          {/* Small electrical tape wraps holding the left wire bundle */}
-          <rect x="148" y="96" width="6" height="4" fill="#3a4466" transform="rotate(14 151 98)" />
-          <rect x="336" y="83" width="6" height="4" fill="#3a4466" transform="rotate(-18 339 85)" />
+          <rect x="328" y="64" width="6" height="4" fill="#3a3f52" transform="rotate(8 331 66)" />
 
-          {/* Right uneven drooping cable (different curve & height for natural lived-in look) */}
+          {/* Right-side ceiling-to-ceiling loose draping wires (asymmetric spacing) */}
           <path
-            d="M 1210,44 C 1095,88 995,126 870,104 C 770,86 690,46 606,14"
+            d="M 604,-4 C 710,92 840,108 935,-4"
             fill="none"
             stroke="#0b0d14"
-            strokeWidth="3"
+            strokeWidth="2.8"
           />
           <path
-            d="M 1210,44 C 1095,88 995,126 870,104 C 770,86 690,46 606,14"
+            d="M 604,-4 C 710,92 840,108 935,-4"
             fill="none"
-            stroke="#282f42"
-            strokeWidth="1.1"
-            strokeDasharray="14 5 22 6"
+            stroke="#2a2d3a"
+            strokeWidth="1"
+            strokeDasharray="14 6 20 6"
           />
-          {/* Tighter upper feeder wire on right */}
           <path
-            d="M 1210,68 C 1080,102 975,92 840,78 C 755,69 685,40 605,18"
+            d="M 760,-4 C 835,76 945,88 1025,-4"
             fill="none"
-            stroke="#141826"
+            stroke="#131621"
             strokeWidth="1.6"
           />
-          {/* Small sagging loop + tape clip on right */}
+          {/* Small hanging loop & loose wire tail on right */}
           <path
-            d="M 948,108 C 962,126 984,124 996,104"
+            d="M 852,66 C 846,88 858,104 850,118"
             fill="none"
-            stroke="#1a2030"
-            strokeWidth="1.5"
+            stroke="#1a1e2b"
+            strokeWidth="1.4"
           />
-          <rect x="868" y="101" width="6" height="4" fill="#3a4466" transform="rotate(11 871 103)" />
-          <rect x="1032" y="85" width="6" height="4" fill="#3a4466" transform="rotate(-14 1035 87)" />
+          <rect x="849" y="62" width="6" height="4" fill="#3a3f52" transform="rotate(-12 852 64)" />
         </svg>
       </div>
 
