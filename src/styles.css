@@ -4166,10 +4166,119 @@ body {
   transition: opacity 0.18s ease, transform 0.15s ease, border-color 0.15s ease;
 }
 
-.dev-unlock-btn:hover {
-  opacity: 0.95;
-  border-color: rgba(251, 191, 36, 0.55);
+.dev-unlock-btn:hover,
+.dev-unlock-btn.open {
+  opacity: 0.96;
+  border-color: rgba(251, 191, 36, 0.65);
   transform: scale(1.06);
+}
+
+.dev-menu-popover {
+  position: fixed;
+  right: 10px;
+  bottom: 46px;
+  z-index: 40;
+  width: 256px;
+  padding: 10px;
+  background: #0b101e;
+  border: 2px solid #e89c2e;
+  border-radius: 6px;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.85);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.dev-menu-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 12px;
+  font-weight: 800;
+  color: #f7d046;
+}
+
+.dev-menu-close {
+  background: transparent;
+  border: none;
+  color: #94a3b8;
+  font-size: 16px;
+  line-height: 1;
+  cursor: pointer;
+  padding: 0 4px;
+}
+
+.dev-menu-close:hover {
+  color: #ffffff;
+}
+
+.dev-action-unlock {
+  width: 100%;
+  padding: 6px 8px;
+  border-radius: 4px;
+  border: 1px solid #38b764;
+  background: #0f3624;
+  color: #a7f070;
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: filter 0.12s ease;
+}
+
+.dev-action-unlock:hover {
+  filter: brightness(1.18);
+}
+
+.dev-stage-label {
+  font-size: 11px;
+  color: #94a3b8;
+}
+
+.dev-stage-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 5px;
+}
+
+.dev-stage-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1px;
+  padding: 5px 7px;
+  border-radius: 4px;
+  border: 1px solid #262b44;
+  background: #141b30;
+  color: #e2e8f0;
+  cursor: pointer;
+  text-align: left;
+  transition: border-color 0.12s ease, background 0.12s ease;
+}
+
+.dev-stage-btn:hover {
+  border-color: #f7d046;
+  background: #1d2642;
+}
+
+.dev-stage-btn.active {
+  border-color: #f7d046;
+  background: #2c2010;
+  color: #fef3a0;
+}
+
+.dev-stage-num {
+  font-size: 10px;
+  color: #f7d046;
+  font-weight: 800;
+}
+
+.dev-stage-name {
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
 }
 
 /* ============================================================================
@@ -9070,19 +9179,19 @@ body {
   pointer-events: none;
 }
 
-/* Left Wall: Deep Crimson Velvet Paneling + Mona-Lisa-Style 3/4 Side-Glance Smiling Godfather Oil Portrait matching Boss 8 (mini ruby crown fedora, shadowed molten-gold gaze, silver mustache, crimson-lined gold-epaulette coat & red rose, NO cigar) */
+/* Left Wall: Clean Deep Crimson Velvet & Mahogany Wainscoting + Classic Baroque Twin-Candle Gold Wall Sconce (No portrait!) */
 .godfather-corner-wall.left {
   left: 0;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='360' viewBox='0 0 140 360' shape-rendering='crispEdges'%3E%3Crect width='140' height='360' fill='%2316060b'/%3E%3Crect x='0' y='0' width='12' height='360' fill='%23290b14'/%3E%3Crect x='12' y='0' width='2' height='360' fill='%238c6728'/%3E%3Crect x='24' y='0' width='10' height='360' fill='%23210911' opacity='0.6'/%3E%3Crect x='54' y='0' width='10' height='360' fill='%23210911' opacity='0.6'/%3E%3Crect x='84' y='0' width='10' height='360' fill='%23210911' opacity='0.6'/%3E%3Crect x='0' y='262' width='140' height='98' fill='%231c0d09'/%3E%3Crect x='0' y='260' width='140' height='4' fill='%238c6728'/%3E%3Crect x='16' y='276' width='96' height='68' fill='%23120806'/%3E%3Crect x='16' y='276' width='96' height='2' fill='%236e501f'/%3E%3Crect x='16' y='342' width='96' height='2' fill='%234a3312'/%3E%3Crect x='18' y='74' width='94' height='162' fill='%233d2710'/%3E%3Crect x='20' y='76' width='90' height='158' fill='%23b58736'/%3E%3Crect x='22' y='78' width='86' height='154' fill='%23e8b84b'/%3E%3Crect x='25' y='81' width='80' height='148' fill='%23593b16'/%3E%3Crect x='20' y='76' width='6' height='6' fill='%23fef3a0'/%3E%3Crect x='104' y='76' width='6' height='6' fill='%23fef3a0'/%3E%3Crect x='20' y='228' width='6' height='6' fill='%23fef3a0'/%3E%3Crect x='104' y='228' width='6' height='6' fill='%23fef3a0'/%3E%3Crect x='27' y='83' width='76' height='144' fill='%2314080b'/%3E%3Crect x='33' y='92' width='64' height='96' fill='%23291114'/%3E%3Crect x='40' y='100' width='50' height='74' fill='%233d1b18'/%3E%3Crect x='48' y='108' width='34' height='54' fill='%2352271c' opacity='0.75'/%3E%3Crect x='61' y='158' width='14' height='16' fill='%233d2c28'/%3E%3Cpolygon points='29,227 32,177 54,168 80,171 95,181 96,227' fill='%2314111d'/%3E%3Cpolygon points='32,177 54,168 56,173 35,182' fill='%23e89c2e'/%3E%3Cpolygon points='80,171 95,181 94,185 78,175' fill='%23c99738'/%3E%3Crect x='31' y='182' width='4' height='45' fill='%23261f2e'/%3E%3Cpolygon points='58,168 79,170 73,208' fill='%23e4d5b7'/%3E%3Cpolygon points='61,169 76,171 72,196' fill='%23fbf5e6'/%3E%3Crect x='63' y='175' width='12' height='5' fill='%23181425'/%3E%3Crect x='67' y='176' width='4' height='3' fill='%23f7d046'/%3E%3Cpolygon points='58,168 46,180 67,214 72,208' fill='%238b1d30'/%3E%3Cpolygon points='79,170 87,181 75,212 72,208' fill='%236b1424'/%3E%3Crect x='51' y='186' width='8' height='7' fill='%23cf2638'/%3E%3Crect x='53' y='187' width='4' height='4' fill='%23f04f58'/%3E%3Crect x='54' y='193' width='3' height='4' fill='%2319874c'/%3E%3Crect x='53' y='128' width='27' height='33' fill='%231b1521'/%3E%3Crect x='56' y='157' width='22' height='6' fill='%2314101a'/%3E%3Crect x='54' y='138' width='6' height='15' fill='%23e89c2e' opacity='0.24'/%3E%3Crect x='75' y='138' width='5' height='16' fill='%230d0a12'/%3E%3Crect x='49' y='130' width='5' height='16' fill='%2394a3b8'/%3E%3Crect x='53' y='128' width='27' height='7' fill='%230b0912'/%3E%3Crect x='59' y='136' width='6' height='3' fill='%23f7d046'/%3E%3Crect x='62' y='136' width='2' height='2' fill='%23ffffff'/%3E%3Crect x='71' y='136' width='6' height='3' fill='%23f7d046'/%3E%3Crect x='74' y='136' width='2' height='2' fill='%23fef3a0'/%3E%3Crect x='58' y='147' width='19' height='4' fill='%23cbd5e1'/%3E%3Crect x='60' y='147' width='14' height='2' fill='%23f8fafc'/%3E%3Crect x='56' y='149' width='3' height='3' fill='%2394a3b8'/%3E%3Crect x='76' y='149' width='3' height='3' fill='%2394a3b8'/%3E%3Crect x='63' y='154' width='9' height='2' fill='%23cbd5e1' opacity='0.85'/%3E%3Crect x='61' y='153' width='2' height='2' fill='%23cbd5e1' opacity='0.7'/%3E%3Crect x='72' y='153' width='3' height='2' fill='%23cbd5e1' opacity='0.7'/%3E%3Crect x='59' y='90' width='4' height='5' fill='%23f7d046'/%3E%3Crect x='64' y='88' width='4' height='7' fill='%23fef3a0'/%3E%3Crect x='69' y='90' width='4' height='5' fill='%23f7d046'/%3E%3Crect x='57' y='94' width='18' height='4' fill='%23e89c2e'/%3E%3Crect x='64' y='95' width='4' height='2' fill='%23cf2638'/%3E%3Crect x='46' y='98' width='38' height='25' fill='%2314111d'/%3E%3Crect x='50' y='98' width='10' height='20' fill='%23262033'/%3E%3Crect x='46' y='117' width='38' height='6' fill='%23cf2638'/%3E%3Crect x='46' y='121' width='38' height='2' fill='%23f7d046'/%3E%3Crect x='33' y='123' width='64' height='6' fill='%230d0a14'/%3E%3Crect x='37' y='123' width='56' height='2' fill='%23e89c2e' opacity='0.55'/%3E%3Crect x='50' y='228' width='30' height='6' fill='%238c6728'/%3E%3Crect x='52' y='229' width='26' height='4' fill='%23f7d046'/%3E%3Crect x='55' y='230' width='20' height='2' fill='%23593b16'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='360' viewBox='0 0 140 360' shape-rendering='crispEdges'%3E%3Crect width='140' height='360' fill='%2316060b'/%3E%3Crect x='0' y='0' width='12' height='360' fill='%23290b14'/%3E%3Crect x='12' y='0' width='2' height='360' fill='%238c6728'/%3E%3Crect x='24' y='0' width='10' height='360' fill='%23210911' opacity='0.6'/%3E%3Crect x='54' y='0' width='10' height='360' fill='%23210911' opacity='0.6'/%3E%3Crect x='84' y='0' width='10' height='360' fill='%23210911' opacity='0.6'/%3E%3Crect x='0' y='262' width='140' height='98' fill='%231c0d09'/%3E%3Crect x='0' y='260' width='140' height='4' fill='%238c6728'/%3E%3Crect x='16' y='276' width='96' height='68' fill='%23120806'/%3E%3Crect x='16' y='276' width='96' height='2' fill='%236e501f'/%3E%3Crect x='16' y='342' width='96' height='2' fill='%234a3312'/%3E%3C!-- Subtle Recessed Crimson Velvet Wall Panel Trim --%3E%3Crect x='24' y='78' width='82' height='158' fill='%231c070d'/%3E%3Crect x='24' y='78' width='82' height='2' fill='%236e501f'/%3E%3Crect x='24' y='234' width='82' height='2' fill='%234a3312'/%3E%3Crect x='24' y='78' width='2' height='158' fill='%236e501f'/%3E%3Crect x='104' y='78' width='2' height='158' fill='%234a3312'/%3E%3C!-- Baroque Twin-Candle Gold Wall Sconce --%3E%3Ccircle cx='65' cy='128' r='34' fill='%23f59e0b' opacity='0.09'/%3E%3Ccircle cx='65' cy='126' r='20' fill='%23fde047' opacity='0.12'/%3E%3Crect x='58' y='136' width='14' height='34' fill='%23593b16'/%3E%3Crect x='60' y='138' width='10' height='30' fill='%23b58736'/%3E%3Crect x='62' y='142' width='6' height='22' fill='%23e8b84b'/%3E%3Crect x='64' y='146' width='2' height='14' fill='%23cf2638'/%3E%3Crect x='62' y='170' width='6' height='6' fill='%238c6728'/%3E%3Crect x='64' y='176' width='2' height='5' fill='%23e8b84b'/%3E%3C!-- Sweeping Twin Brass Candle Arms --%3E%3Crect x='42' y='148' width='46' height='4' fill='%238c6728'/%3E%3Crect x='44' y='149' width='42' height='2' fill='%23f7d046'/%3E%3Crect x='42' y='138' width='4' height='12' fill='%23b58736'/%3E%3Crect x='84' y='138' width='4' height='12' fill='%23b58736'/%3E%3C!-- Left & Right Candle Cups & Ivory Wax Candles --%3E%3Crect x='39' y='136' width='10' height='3' fill='%23e8b84b'/%3E%3Crect x='42' y='124' width='4' height='12' fill='%23fbf5e6'/%3E%3Crect x='43' y='124' width='2' height='12' fill='%23ffffff'/%3E%3Crect x='42' y='118' width='4' height='5' fill='%23f7d046'/%3E%3Crect x='43' y='116' width='2' height='5' fill='%23fef3a0'/%3E%3Crect x='81' y='136' width='10' height='3' fill='%23e8b84b'/%3E%3Crect x='84' y='124' width='4' height='12' fill='%23fbf5e6'/%3E%3Crect x='85' y='124' width='2' height='12' fill='%23ffffff'/%3E%3Crect x='84' y='118' width='4' height='5' fill='%23f7d046'/%3E%3Crect x='85' y='116' width='2' height='5' fill='%23fef3a0'/%3E%3C/svg%3E");
   mask-image: linear-gradient(90deg, rgba(0, 0, 0, 0.94) 0%, rgba(0, 0, 0, 0.62) 56%, rgba(0, 0, 0, 0.16) 86%, transparent 100%);
   -webkit-mask-image: linear-gradient(90deg, rgba(0, 0, 0, 0.94) 0%, rgba(0, 0, 0, 0.62) 56%, rgba(0, 0, 0, 0.16) 86%, transparent 100%);
 }
 
-/* Right Wall: Mirrored Mona-Lisa-Style 3/4 Godfather Self-Portrait facing inward toward the opposite side */
+/* Right Wall: Mirrored Crimson Velvet Paneling + Baroque Twin-Candle Gold Wall Sconce */
 .godfather-corner-wall.right {
   right: 0;
   transform: scaleX(-1);
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='360' viewBox='0 0 140 360' shape-rendering='crispEdges'%3E%3Crect width='140' height='360' fill='%2316060b'/%3E%3Crect x='0' y='0' width='12' height='360' fill='%23290b14'/%3E%3Crect x='12' y='0' width='2' height='360' fill='%238c6728'/%3E%3Crect x='24' y='0' width='10' height='360' fill='%23210911' opacity='0.6'/%3E%3Crect x='54' y='0' width='10' height='360' fill='%23210911' opacity='0.6'/%3E%3Crect x='84' y='0' width='10' height='360' fill='%23210911' opacity='0.6'/%3E%3Crect x='0' y='262' width='140' height='98' fill='%231c0d09'/%3E%3Crect x='0' y='260' width='140' height='4' fill='%238c6728'/%3E%3Crect x='16' y='276' width='96' height='68' fill='%23120806'/%3E%3Crect x='16' y='276' width='96' height='2' fill='%236e501f'/%3E%3Crect x='16' y='342' width='96' height='2' fill='%234a3312'/%3E%3Crect x='18' y='74' width='94' height='162' fill='%233d2710'/%3E%3Crect x='20' y='76' width='90' height='158' fill='%23b58736'/%3E%3Crect x='22' y='78' width='86' height='154' fill='%23e8b84b'/%3E%3Crect x='25' y='81' width='80' height='148' fill='%23593b16'/%3E%3Crect x='20' y='76' width='6' height='6' fill='%23fef3a0'/%3E%3Crect x='104' y='76' width='6' height='6' fill='%23fef3a0'/%3E%3Crect x='20' y='228' width='6' height='6' fill='%23fef3a0'/%3E%3Crect x='104' y='228' width='6' height='6' fill='%23fef3a0'/%3E%3Crect x='27' y='83' width='76' height='144' fill='%2314080b'/%3E%3Crect x='33' y='92' width='64' height='96' fill='%23291114'/%3E%3Crect x='40' y='100' width='50' height='74' fill='%233d1b18'/%3E%3Crect x='48' y='108' width='34' height='54' fill='%2352271c' opacity='0.75'/%3E%3Crect x='61' y='158' width='14' height='16' fill='%233d2c28'/%3E%3Cpolygon points='29,227 32,177 54,168 80,171 95,181 96,227' fill='%2314111d'/%3E%3Cpolygon points='32,177 54,168 56,173 35,182' fill='%23e89c2e'/%3E%3Cpolygon points='80,171 95,181 94,185 78,175' fill='%23c99738'/%3E%3Crect x='31' y='182' width='4' height='45' fill='%23261f2e'/%3E%3Cpolygon points='58,168 79,170 73,208' fill='%23e4d5b7'/%3E%3Cpolygon points='61,169 76,171 72,196' fill='%23fbf5e6'/%3E%3Crect x='63' y='175' width='12' height='5' fill='%23181425'/%3E%3Crect x='67' y='176' width='4' height='3' fill='%23f7d046'/%3E%3Cpolygon points='58,168 46,180 67,214 72,208' fill='%238b1d30'/%3E%3Cpolygon points='79,170 87,181 75,212 72,208' fill='%236b1424'/%3E%3Crect x='51' y='186' width='8' height='7' fill='%23cf2638'/%3E%3Crect x='53' y='187' width='4' height='4' fill='%23f04f58'/%3E%3Crect x='54' y='193' width='3' height='4' fill='%2319874c'/%3E%3Crect x='53' y='128' width='27' height='33' fill='%231b1521'/%3E%3Crect x='56' y='157' width='22' height='6' fill='%2314101a'/%3E%3Crect x='54' y='138' width='6' height='15' fill='%23e89c2e' opacity='0.24'/%3E%3Crect x='75' y='138' width='5' height='16' fill='%230d0a12'/%3E%3Crect x='49' y='130' width='5' height='16' fill='%2394a3b8'/%3E%3Crect x='53' y='128' width='27' height='7' fill='%230b0912'/%3E%3Crect x='59' y='136' width='6' height='3' fill='%23f7d046'/%3E%3Crect x='62' y='136' width='2' height='2' fill='%23ffffff'/%3E%3Crect x='71' y='136' width='6' height='3' fill='%23f7d046'/%3E%3Crect x='74' y='136' width='2' height='2' fill='%23fef3a0'/%3E%3Crect x='58' y='147' width='19' height='4' fill='%23cbd5e1'/%3E%3Crect x='60' y='147' width='14' height='2' fill='%23f8fafc'/%3E%3Crect x='56' y='149' width='3' height='3' fill='%2394a3b8'/%3E%3Crect x='76' y='149' width='3' height='3' fill='%2394a3b8'/%3E%3Crect x='63' y='154' width='9' height='2' fill='%23cbd5e1' opacity='0.85'/%3E%3Crect x='61' y='153' width='2' height='2' fill='%23cbd5e1' opacity='0.7'/%3E%3Crect x='72' y='153' width='3' height='2' fill='%23cbd5e1' opacity='0.7'/%3E%3Crect x='59' y='90' width='4' height='5' fill='%23f7d046'/%3E%3Crect x='64' y='88' width='4' height='7' fill='%23fef3a0'/%3E%3Crect x='69' y='90' width='4' height='5' fill='%23f7d046'/%3E%3Crect x='57' y='94' width='18' height='4' fill='%23e89c2e'/%3E%3Crect x='64' y='95' width='4' height='2' fill='%23cf2638'/%3E%3Crect x='46' y='98' width='38' height='25' fill='%2314111d'/%3E%3Crect x='50' y='98' width='10' height='20' fill='%23262033'/%3E%3Crect x='46' y='117' width='38' height='6' fill='%23cf2638'/%3E%3Crect x='46' y='121' width='38' height='2' fill='%23f7d046'/%3E%3Crect x='33' y='123' width='64' height='6' fill='%230d0a14'/%3E%3Crect x='37' y='123' width='56' height='2' fill='%23e89c2e' opacity='0.55'/%3E%3Crect x='50' y='228' width='30' height='6' fill='%238c6728'/%3E%3Crect x='52' y='229' width='26' height='4' fill='%23f7d046'/%3E%3Crect x='55' y='230' width='20' height='2' fill='%23593b16'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='360' viewBox='0 0 140 360' shape-rendering='crispEdges'%3E%3Crect width='140' height='360' fill='%2316060b'/%3E%3Crect x='0' y='0' width='12' height='360' fill='%23290b14'/%3E%3Crect x='12' y='0' width='2' height='360' fill='%238c6728'/%3E%3Crect x='24' y='0' width='10' height='360' fill='%23210911' opacity='0.6'/%3E%3Crect x='54' y='0' width='10' height='360' fill='%23210911' opacity='0.6'/%3E%3Crect x='84' y='0' width='10' height='360' fill='%23210911' opacity='0.6'/%3E%3Crect x='0' y='262' width='140' height='98' fill='%231c0d09'/%3E%3Crect x='0' y='260' width='140' height='4' fill='%238c6728'/%3E%3Crect x='16' y='276' width='96' height='68' fill='%23120806'/%3E%3Crect x='16' y='276' width='96' height='2' fill='%236e501f'/%3E%3Crect x='16' y='342' width='96' height='2' fill='%234a3312'/%3E%3Crect x='24' y='78' width='82' height='158' fill='%231c070d'/%3E%3Crect x='24' y='78' width='82' height='2' fill='%236e501f'/%3E%3Crect x='24' y='234' width='82' height='2' fill='%234a3312'/%3E%3Crect x='24' y='78' width='2' height='158' fill='%236e501f'/%3E%3Crect x='104' y='78' width='2' height='158' fill='%234a3312'/%3E%3Ccircle cx='65' cy='128' r='34' fill='%23f59e0b' opacity='0.09'/%3E%3Ccircle cx='65' cy='126' r='20' fill='%23fde047' opacity='0.12'/%3E%3Crect x='58' y='136' width='14' height='34' fill='%23593b16'/%3E%3Crect x='60' y='138' width='10' height='30' fill='%23b58736'/%3E%3Crect x='62' y='142' width='6' height='22' fill='%23e8b84b'/%3E%3Crect x='64' y='146' width='2' height='14' fill='%23cf2638'/%3E%3Crect x='62' y='170' width='6' height='6' fill='%238c6728'/%3E%3Crect x='64' y='176' width='2' height='5' fill='%23e8b84b'/%3E%3Crect x='42' y='148' width='46' height='4' fill='%238c6728'/%3E%3Crect x='44' y='149' width='42' height='2' fill='%23f7d046'/%3E%3Crect x='42' y='138' width='4' height='12' fill='%23b58736'/%3E%3Crect x='84' y='138' width='4' height='12' fill='%23b58736'/%3E%3Crect x='39' y='136' width='10' height='3' fill='%23e8b84b'/%3E%3Crect x='42' y='124' width='4' height='12' fill='%23fbf5e6'/%3E%3Crect x='43' y='124' width='2' height='12' fill='%23ffffff'/%3E%3Crect x='42' y='118' width='4' height='5' fill='%23f7d046'/%3E%3Crect x='43' y='116' width='2' height='5' fill='%23fef3a0'/%3E%3Crect x='81' y='136' width='10' height='3' fill='%23e8b84b'/%3E%3Crect x='84' y='124' width='4' height='12' fill='%23fbf5e6'/%3E%3Crect x='85' y='124' width='2' height='12' fill='%23ffffff'/%3E%3Crect x='84' y='118' width='4' height='5' fill='%23f7d046'/%3E%3Crect x='85' y='116' width='2' height='5' fill='%23fef3a0'/%3E%3C/svg%3E");
   mask-image: linear-gradient(90deg, rgba(0, 0, 0, 0.94) 0%, rgba(0, 0, 0, 0.62) 56%, rgba(0, 0, 0, 0.16) 86%, transparent 100%);
   -webkit-mask-image: linear-gradient(90deg, rgba(0, 0, 0, 0.94) 0%, rgba(0, 0, 0, 0.62) 56%, rgba(0, 0, 0, 0.16) 86%, transparent 100%);
 }

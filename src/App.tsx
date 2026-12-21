@@ -42,7 +42,7 @@ import { soundFX } from './utils/sound';
 import { useRollingNumber } from './utils/useRollingNumber';
 
 const SAVE_KEY = 'beat_the_dealer_onepunch_v2';
-const APP_VERSION = 'v0.28.1';
+const APP_VERSION = 'v0.28.2';
 
 function getCardFrameUrl(def: { rarity: Rarity; venue?: VenueKey }): string {
   if (
@@ -394,6 +394,7 @@ export default function App() {
   const [stageUpEvent, setStageUpEvent] = useState<StageUpEvent | null>(null);
   const [defeatEvent, setDefeatEvent] = useState<DefeatEvent | null>(null);
   const [bossEnterTick, setBossEnterTick] = useState(0);
+  const [devMenuOpen, setDevMenuOpen] = useState(false);
 
   const packCanvasRef = useRef<HTMLCanvasElement | null>(null);
   const packParticlesRef = useRef<PackParticle[]>([]);
@@ -1878,6 +1879,24 @@ export default function App() {
       maxStageIdxReached: Math.max(prev.maxStageIdxReached ?? 0, 7),
     }));
     setLastBattleBanner(`测试模式已激活：本馆全 ${venueCards.length} 张卡牌与图鉴已解锁，并附赠 +50K 卡尘及各卡包 ×10！`);
+    soundFX.playUpgrade();
+  };
+
+  const triggerDevJumpStage = (targetIdx: number) => {
+    if (isPunching) return;
+    const clamped = Math.max(0, Math.min(targetIdx, BOSS_STAGES.length - 1));
+    setSave((prev) => ({
+      ...prev,
+      bossStageIdx: clamped,
+      punchesLeft: maxPunches,
+      activeWagerId: null,
+      maxStageIdxReached: Math.max(prev.maxStageIdxReached ?? 0, clamped),
+    }));
+    setBossBrokenThisRun(false);
+    setStageUpEvent(null);
+    setRunCleared(false);
+    setLastPunchDamage(0);
+    setBossEnterTick((t) => t + 1);
     soundFX.playUpgrade();
   };
 
@@ -3839,15 +3858,50 @@ export default function App() {
         </div>
       </div>
 
-      {/* Discreet Bottom-Right Dev/GM Unlock Button */}
+      {/* Discreet Bottom-Right Dev/GM Menu & Stage Switcher */}
       {screen === 'game' && (
-        <button
-          className="dev-unlock-btn"
-          onClick={triggerDevUnlockAll}
-          title="开发者测试入口"
-        >
-          🔧
-        </button>
+        <div className="dev-tools-wrap">
+          {devMenuOpen && (
+            <div className="dev-menu-popover">
+              <div className="dev-menu-header">
+                <span>开发者测试面板</span>
+                <button
+                  className="dev-menu-close"
+                  onClick={() => setDevMenuOpen(false)}
+                  aria-label="关闭"
+                >
+                  ×
+                </button>
+              </div>
+              <button
+                className="dev-action-unlock"
+                onClick={triggerDevUnlockAll}
+              >
+                解锁全卡 + 50K尘 + 各包×10
+              </button>
+              <div className="dev-stage-label">快速跳转关卡（1~8关）</div>
+              <div className="dev-stage-grid">
+                {BOSS_STAGES.map((st, idx) => (
+                  <button
+                    key={st.stage}
+                    className={`dev-stage-btn ${save.bossStageIdx === idx ? 'active' : ''}`}
+                    onClick={() => triggerDevJumpStage(idx)}
+                  >
+                    <span className="dev-stage-num">1-{st.stage}</span>
+                    <span className="dev-stage-name">{st.name}</span>
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+          <button
+            className={`dev-unlock-btn ${devMenuOpen ? 'open' : ''}`}
+            onClick={() => setDevMenuOpen((v) => !v)}
+            title="开发者测试面板"
+          >
+            🔧
+          </button>
+        </div>
       )}
 
       {/* Physical Held Card Floating Under Cursor/Finger (Full-opacity real card + velocity tilt + deep shadow!) */}

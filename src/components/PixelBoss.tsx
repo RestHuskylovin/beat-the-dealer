@@ -107,72 +107,86 @@ const Boss1RookieDealer: React.FC<{ isHit: boolean }> = ({ isHit }) => (
 );
 
 /* ============================================================================
- * 2. 街角记牌手 (Alley Card Counter)
- * Low-pulled newsboy flat cap, glowing emerald magnifying monocle + chain,
- * toothpick in mouth, upturned olive trench coat collar, notepad & pencil.
+ * 2. 街角记牌手 (Alley Card Counter — Redesigned in crisp Boss 4/5/6 style!)
+ * Sleek tailored charcoal-brown flat cap with gold clasp, sharp silver-gold
+ * glowing emerald counting monocle + chain, crisp warm-amber upturned trench
+ * coat over white shirt & jade tie, holding bright tally notepad & fanned cards.
  * ========================================================================== */
 const Boss2CardCounter: React.FC<{ isHit: boolean }> = ({ isHit }) => (
   <g>
-    {/* Vintage Newsboy Flat Cap */}
-    <rect x="13" y="6" width="22" height="4" fill="#5c4033" />
-    <rect x="15" y="5" width="18" height="2" fill="#7c5844" />
-    <rect x="23" y="4" width="2" height="1" fill="#3e2723" />
-    <rect x="11" y="10" width="24" height="2" fill="#3e2723" />
-    <rect x="12" y="10" width="14" height="1" fill="#8b654e" opacity="0.5" />
+    {/* Crisp Tailored Flat Cap with clean silhouette & amber highlight */}
+    <rect x="13" y="5" width="22" height="5" fill="#4a3122" />
+    <rect x="15" y="4" width="18" height="2" fill="#7c5238" />
+    <rect x="16" y="4" width="8" height="1" fill="#a8734d" />
+    {/* Cap brim + gold side clasp */}
+    <rect x="10" y="10" width="26" height="2" fill="#261810" />
+    <rect x="12" y="10" width="14" height="1" fill="#8b5e3c" />
+    <rect x="33" y="8" width="2" height="2" fill="#f7d046" />
+    {/* Neat dark sideburns under cap */}
+    <rect x="14" y="12" width="2" height="4" fill="#3a2519" />
+    <rect x="32" y="12" width="2" height="4" fill="#3a2519" />
 
-    {/* Sharp shadowed face */}
-    <rect x="15" y="12" width="18" height="12" fill="#11131e" />
-    <rect x="15" y="19" width="2" height="4" fill="#4ade80" opacity="0.22" />
-    <rect x="31" y="19" width="2" height="4" fill="#4ade80" opacity="0.22" />
+    {/* Clean Shadowed Face */}
+    <rect x="16" y="12" width="16" height="11" fill="#141624" />
+    <rect x="16" y="18" width="2" height="4" fill="#38b764" opacity="0.32" />
+    <rect x="30" y="18" width="2" height="4" fill="#f7d046" opacity="0.28" />
 
+    {/* Left eye: sharp emerald glint; Right eye: crisp gold-rimmed glowing monocle */}
     {isHit ? (
-      <BossEyes isHit={true} lx={18} rx={27} ey={15} colorL="#4ade80" />
+      <BossEyes isHit={true} lx={18} rx={26} ey={15} colorL="#4ade80" />
     ) : (
       <>
-        <rect x="18" y="16" width="4" height="1" fill="#a7f070" />
-        <rect x="19" y="15" width="2" height="1" fill="#19874c" />
-        <rect x="26" y="13" width="5" height="5" fill="#166534" />
-        <rect x="27" y="14" width="3" height="3" fill="#4ade80" />
-        <rect x="28" y="14" width="1" height="1" fill="#ffffff" />
-        <rect x="26" y="13" width="5" height="1" fill="#facc15" />
-        <rect x="26" y="17" width="5" height="1" fill="#facc15" />
-        <rect x="31" y="15" width="1" height="4" fill="#e89c2e" />
-        <rect x="32" y="19" width="1" height="5" fill="#e89c2e" />
+        <rect x="18" y="15" width="3" height="2" fill="#38b764" />
+        <rect x="19" y="15" width="1" height="1" fill="#ffffff" />
+        {/* Crisp Gold-Rimmed Emerald Analyzer Monocle */}
+        <rect x="25" y="13" width="6" height="6" fill="#f7d046" />
+        <rect x="26" y="14" width="4" height="4" fill="#166534" />
+        <rect x="26" y="14" width="3" height="3" fill="#4ade80" />
+        <rect x="27" y="14" width="1" height="1" fill="#ffffff" />
+        {/* Dangling monocle chain */}
+        <rect x="31" y="16" width="1" height="3" fill="#e89c2e" />
+        <rect x="32" y="19" width="1" height="5" fill="#f7d046" />
       </>
     )}
 
-    {/* Mouth + Toothpick */}
-    <rect x="20" y="21" width="6" height="1" fill="#cbd5e1" />
-    <rect x="26" y="21" width="4" height="1" fill="#fef3a0" />
-    <rect x="30" y="20" width="2" height="1" fill="#fef3a0" />
+    {/* Confident sly smirk */}
+    <rect x="20" y="20" width="6" height="1" fill="#e2e8f0" />
+    <rect x="26" y="19" width="1" height="1" fill="#a7f070" />
 
-    {/* Upturned Olive Trench Coat */}
-    <rect x="9" y="25" width="30" height="16" fill="#2d3b2d" />
-    <rect x="6" y="28" width="3" height="13" fill="#233023" />
-    <rect x="39" y="28" width="3" height="13" fill="#233023" />
-    <rect x="12" y="22" width="5" height="6" fill="#3f523e" />
-    <rect x="31" y="22" width="5" height="6" fill="#3f523e" />
-    <rect x="13" y="22" width="3" height="1" fill="#6b8468" />
-    <rect x="32" y="22" width="3" height="1" fill="#6b8468" />
-    <rect x="18" y="25" width="12" height="7" fill="#7c2d12" />
-    <rect x="20" y="26" width="8" height="1" fill="#facc15" opacity="0.7" />
-    <rect x="20" y="29" width="8" height="1" fill="#facc15" opacity="0.7" />
-    <rect x="23" y="25" width="2" height="7" fill="#9a3412" />
-    <rect x="21" y="34" width="2" height="2" fill="#181425" />
-    <rect x="26" y="34" width="2" height="2" fill="#181425" />
+    {/* Structured Warm-Amber Brown Detective Trench Coat */}
+    <rect x="6" y="24" width="36" height="17" fill="#7c4a26" />
+    <rect x="3" y="27" width="3" height="14" fill="#593318" />
+    <rect x="42" y="27" width="3" height="14" fill="#593318" />
+    {/* Crisp shoulder epaulettes */}
+    <rect x="6" y="24" width="9" height="2" fill="#b47542" />
+    <rect x="33" y="24" width="9" height="2" fill="#b47542" />
+    <rect x="13" y="24" width="2" height="2" fill="#f7d046" />
+    <rect x="33" y="24" width="2" height="2" fill="#f7d046" />
+    {/* Sharp upturned dark-brown coat lapels */}
+    <rect x="13" y="22" width="4" height="6" fill="#9e6234" />
+    <rect x="31" y="22" width="4" height="6" fill="#9e6234" />
+    <rect x="15" y="25" width="4" height="15" fill="#4a2a14" />
+    <rect x="29" y="25" width="4" height="15" fill="#4a2a14" />
 
-    {/* Notepad & Pencil */}
-    <rect x="4" y="32" width="8" height="8" fill="#fbf5e6" />
-    <rect x="3" y="32" width="1" height="8" fill="#9e5320" />
-    <rect x="5" y="34" width="5" height="1" fill="#cf2638" />
-    <rect x="5" y="36" width="4" height="1" fill="#1f51b5" />
-    <rect x="5" y="38" width="5" height="1" fill="#181425" />
-    <rect x="10" y="36" width="3" height="4" fill="#d6c2a1" />
+    {/* Crisp White Shirt + Emerald Tie + Gold Tie Clip */}
+    <rect x="19" y="24" width="10" height="16" fill="#f1f5f9" />
+    <rect x="23" y="25" width="2" height="14" fill="#19874c" />
+    <rect x="22" y="24" width="4" height="2" fill="#38b764" />
+    <rect x="22" y="31" width="4" height="1" fill="#f7d046" />
 
-    <rect x="35" y="36" width="4" height="4" fill="#d6c2a1" />
-    <rect x="38" y="31" width="2" height="7" fill="#facc15" />
-    <rect x="38" y="30" width="2" height="1" fill="#f43f5e" />
-    <rect x="38" y="38" width="2" height="1" fill="#181425" />
+    {/* Left hand: Crisp White Card-Counting Notepad; Right hand: Fanned Marked Cards */}
+    <rect x="3" y="31" width="8" height="9" fill="#fbf5e6" />
+    <rect x="2" y="31" width="1" height="9" fill="#4a2a14" />
+    <rect x="4" y="33" width="5" height="1" fill="#cf2638" />
+    <rect x="4" y="35" width="4" height="1" fill="#19874c" />
+    <rect x="4" y="37" width="5" height="1" fill="#181425" />
+    <rect x="9" y="36" width="4" height="4" fill="#e4d5b7" />
+
+    <rect x="35" y="36" width="4" height="4" fill="#e4d5b7" />
+    <rect x="38" y="30" width="4" height="6" fill="#fbf5e6" />
+    <rect x="39" y="31" width="2" height="2" fill="#cf2638" />
+    <rect x="41" y="28" width="4" height="6" fill="#ffffff" />
+    <rect x="42" y="29" width="2" height="2" fill="#19874c" />
   </g>
 );
 
