@@ -1,7 +1,7 @@
 import React from 'react';
 
 interface AlleySceneBackdropProps {
-  /** Sub-stage index within Stage 1 (0=Alley, 1=Tavern, 2=Club, 3=Neon, 4=VIP, 5=GoldHall, 6+=Penthouse) */
+  /** Sub-stage index within Stage 1 (0=Alley, 1=Tavern, 2=Club, 3=Neon, 4=VIP, 5=GoldHall, 6=Penthouse, 7+=Godfather) */
   stageIdx?: number;
   /** 0 = idle gentle sway, 1..5 = punch impact violent lamp & cable swing */
   shakeTier: number;
@@ -23,20 +23,22 @@ export const AlleySceneBackdrop: React.FC<AlleySceneBackdropProps> = ({
   shakeTier,
   overdriveTier = 0,
 }) => {
-  const theme: 'alley' | 'tavern' | 'club' | 'neon' | 'vip' | 'goldhall' | 'penthouse' =
-    stageIdx >= 6
-      ? 'penthouse'
-      : stageIdx === 5
-        ? 'goldhall'
-        : stageIdx === 4
-          ? 'vip'
-          : stageIdx === 3
-            ? 'neon'
-            : stageIdx === 2
-              ? 'club'
-              : stageIdx === 1
-                ? 'tavern'
-                : 'alley';
+  const theme: 'alley' | 'tavern' | 'club' | 'neon' | 'vip' | 'goldhall' | 'penthouse' | 'godfather' =
+    stageIdx >= 7
+      ? 'godfather'
+      : stageIdx === 6
+        ? 'penthouse'
+        : stageIdx === 5
+          ? 'goldhall'
+          : stageIdx === 4
+            ? 'vip'
+            : stageIdx === 3
+              ? 'neon'
+              : stageIdx === 2
+                ? 'club'
+                : stageIdx === 1
+                  ? 'tavern'
+                  : 'alley';
 
   return (
     <div
@@ -46,7 +48,14 @@ export const AlleySceneBackdrop: React.FC<AlleySceneBackdropProps> = ({
       aria-hidden="true"
     >
       {/* 1. Far Left & Right Atmospheric Corner Shadows */}
-      {theme === 'penthouse' ? (
+      {theme === 'godfather' ? (
+        <>
+          <div className="godfather-corner-wall left" />
+          <div className="godfather-corner-wall right" />
+          <div className="godfather-ambient-glow left" />
+          <div className="godfather-ambient-glow right" />
+        </>
+      ) : theme === 'penthouse' ? (
         <>
           <div className="penthouse-corner-window left" />
           <div className="penthouse-corner-window right" />
@@ -97,7 +106,43 @@ export const AlleySceneBackdrop: React.FC<AlleySceneBackdropProps> = ({
 
       {/* 2. Top Overhead Draping / Hanging Elements */}
       <div className="alley-overhead-rig">
-        {theme === 'penthouse' ? (
+        {theme === 'godfather' ? (
+          <svg
+            className="alley-cables-svg godfather-ornaments-svg"
+            viewBox="0 0 1200 180"
+            preserveAspectRatio="none"
+            shapeRendering="crispEdges"
+          >
+            {/* Left dark crimson & gold Mafia family crest banner tucked cleanly below topbar */}
+            <g className="godfather-banner">
+              <rect x="242" y="48" width="44" height="4" fill="#8c6728" />
+              <rect x="244" y="49" width="40" height="2" fill="#e8b84b" />
+              <polygon points="246,52 282,52 282,118 264,132 246,118" fill="#2b0811" />
+              <polygon points="249,54 279,54 279,115 264,127 249,115" fill="#420c19" />
+              <rect x="249" y="54" width="30" height="2" fill="#b58736" />
+              {/* Small gold crown crest on banner */}
+              <rect x="256" y="74" width="16" height="8" fill="#c99738" />
+              <rect x="256" y="70" width="3" height="4" fill="#f7d046" />
+              <rect x="262" y="68" width="4" height="6" fill="#f7d046" />
+              <rect x="269" y="70" width="3" height="4" fill="#f7d046" />
+              <rect x="263" y="76" width="2" height="3" fill="#cf2638" />
+            </g>
+
+            {/* Right dark crimson & gold Mafia family crest banner */}
+            <g className="godfather-banner">
+              <rect x="914" y="48" width="44" height="4" fill="#8c6728" />
+              <rect x="916" y="49" width="40" height="2" fill="#e8b84b" />
+              <polygon points="918,52 954,52 954,118 936,132 918,118" fill="#2b0811" />
+              <polygon points="921,54 951,54 951,115 936,127 921,115" fill="#420c19" />
+              <rect x="921" y="54" width="30" height="2" fill="#b58736" />
+              <rect x="928" y="74" width="16" height="8" fill="#c99738" />
+              <rect x="928" y="70" width="3" height="4" fill="#f7d046" />
+              <rect x="934" y="68" width="4" height="6" fill="#f7d046" />
+              <rect x="941" y="70" width="3" height="4" fill="#f7d046" />
+              <rect x="935" y="76" width="2" height="3" fill="#cf2638" />
+            </g>
+          </svg>
+        ) : theme === 'penthouse' ? (
           <svg
             className="alley-cables-svg penthouse-ornaments-svg"
             viewBox="0 0 1200 180"
@@ -436,7 +481,9 @@ export const AlleySceneBackdrop: React.FC<AlleySceneBackdropProps> = ({
 
       {/* 3. Overhead Center Lamp */}
       <div className="alley-lamp-pivot">
-        {theme === 'penthouse' ? (
+        {theme === 'godfather' ? (
+          <div className="alley-lamp-cone godfather-cone" />
+        ) : theme === 'penthouse' ? (
           <div className="alley-lamp-cone penthouse-cone" />
         ) : theme === 'goldhall' ? (
           <div className="alley-lamp-cone goldhall-cone" />
@@ -452,7 +499,58 @@ export const AlleySceneBackdrop: React.FC<AlleySceneBackdropProps> = ({
         ) : (
           <div className={`alley-lamp-cone ${theme === 'tavern' ? 'tavern-cone' : ''}`} />
         )}
-        {theme === 'penthouse' ? (
+        {theme === 'godfather' ? (
+          <svg
+            className="alley-lamp-svg godfather-lamp-svg"
+            viewBox="0 0 132 62"
+            shapeRendering="crispEdges"
+          >
+            {/* Heavy Black-Iron & Gold Chain Mount */}
+            <rect x="52" y="0" width="28" height="3" fill="#2b0811" />
+            <rect x="55" y="1" width="22" height="2" fill="#c99738" />
+            <rect x="64" y="3" width="4" height="14" fill="#3d2710" />
+            <rect x="65" y="3" width="2" height="14" fill="#e8b84b" />
+            {/* Diagonal support chains to the imperial crown rim */}
+            <rect x="56" y="12" width="3" height="3" fill="#8c6728" />
+            <rect x="49" y="16" width="3" height="3" fill="#8c6728" />
+            <rect x="42" y="20" width="3" height="3" fill="#8c6728" />
+            <rect x="73" y="12" width="3" height="3" fill="#8c6728" />
+            <rect x="80" y="16" width="3" height="3" fill="#8c6728" />
+            <rect x="87" y="20" width="3" height="3" fill="#8c6728" />
+
+            {/* Imperial Godfather Crown Ring (Spiked Black-Gold Gothic Crown!) */}
+            <rect x="20" y="26" width="92" height="7" fill="#1a090d" />
+            <rect x="22" y="27" width="88" height="5" fill="#7a541c" />
+            <rect x="24" y="28" width="84" height="2" fill="#e8b84b" />
+            {/* Crown Spikes along the upper rim */}
+            {[24, 42, 62, 82, 100].map((sx, idx) => (
+              <g key={`sp-${sx}`}>
+                <rect x={sx} y={idx === 2 ? 17 : 20} width={idx === 2 ? 8 : 6} height={idx === 2 ? 9 : 6} fill="#a67c32" />
+                <rect x={sx + 1} y={idx === 2 ? 15 : 18} width={idx === 2 ? 6 : 4} height="3" fill="#f7d046" />
+                <rect x={sx + 2} y={idx === 2 ? 19 : 22} width="2" height="2" fill="#cf2638" />
+              </g>
+            ))}
+            {/* Central Crimson Ruby Jewel on Crown Band */}
+            <rect x="61" y="27" width="10" height="6" fill="#4f0a17" />
+            <rect x="63" y="28" width="6" height="4" fill="#cf2638" className="godfather-ruby-pulse" />
+            <rect x="64" y="29" width="2" height="2" fill="#fda4af" />
+
+            {/* 5 Blazing Crimson-Gold Chandelier Lamps */}
+            {[26, 46, 66, 86, 106].map((lx) => (
+              <g key={`gl-${lx}`}>
+                <rect x={lx - 3} y="33" width="6" height="3" fill="#593b16" />
+                <rect x={lx - 2} y="36" width="4" height="5" fill="#f59e0b" className="godfather-bulb-glow" />
+                <rect x={lx - 1} y="37" width="2" height="4" fill="#fef3a0" className="godfather-bulb-glow" />
+                <rect x={lx - 1} y="38" width="2" height="2" fill="#ffffff" className="godfather-bulb-glow" />
+              </g>
+            ))}
+            {/* Hanging Ruby-Gold Tassel Drop at Bottom Center */}
+            <rect x="65" y="42" width="2" height="5" fill="#e8b84b" />
+            <rect x="63" y="47" width="6" height="5" fill="#9f1239" />
+            <rect x="64" y="48" width="4" height="3" fill="#f43f5e" className="godfather-ruby-pulse" />
+            <rect x="65" y="52" width="2" height="4" fill="#f7d046" />
+          </svg>
+        ) : theme === 'penthouse' ? (
           <svg
             className="alley-lamp-svg penthouse-lamp-svg"
             viewBox="0 0 132 58"

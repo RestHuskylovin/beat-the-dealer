@@ -9033,3 +9033,131 @@ body {
     display: none;
   }
 }
+
+/* ==================== v0.27.0 STAGE 1-8 GODFATHER SANCTUM ("教父密室") ==================== */
+.alley-scene-backdrop.theme-godfather {
+  background: radial-gradient(
+    ellipse 56% 58% at 50% 42%,
+    rgba(38, 12, 18, 0.56) 0%,
+    rgba(9, 4, 7, 0.98) 58%,
+    #030103 100%
+  );
+}
+
+/* Rigid imperial crown chandelier & family banners */
+.alley-scene-backdrop.theme-godfather .alley-lamp-pivot,
+.alley-scene-backdrop.theme-godfather.lamp-hit-swing .alley-lamp-pivot,
+.godfather-ornaments-svg {
+  animation: none !important;
+  transform: none !important;
+}
+
+/* Godfather Study Walls:
+   Left Wall: Dark Mahogany & Crimson Study Panel with Hanging Fedora Top Hat + Tailored Pinstripe Suit Jacket (with Red Rose!)
+   Right Wall: Dark Mahogany & Crimson Study Panel with Framed Ace Plaque + Mounted Gilded Godfather Scepter! */
+.godfather-corner-wall {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 24vw;
+  min-width: 195px;
+  max-width: 360px;
+  opacity: 0.84;
+  filter: brightness(0.76) saturate(0.95);
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+  image-rendering: pixelated;
+  pointer-events: none;
+}
+
+.godfather-corner-wall.left {
+  left: 0;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='136' height='360' viewBox='0 0 136 360' shape-rendering='crispEdges'%3E%3C!-- Dark Mahogany & Oxblood Study Wall Backing --%3E%3Crect width='136' height='360' fill='%2312070a'/%3E%3Crect x='8' y='18' width='112' height='324' fill='%231b0a0f'/%3E%3Crect x='8' y='18' width='112' height='2' fill='%236e501f'/%3E%3Crect x='8' y='340' width='112' height='2' fill='%234a3312'/%3E%3Crect x='8' y='18' width='2' height='324' fill='%236e501f'/%3E%3Crect x='118' y='18' width='2' height='324' fill='%234a3312'/%3E%3C!-- Brass Wall Coat Rack Rail --%3E%3Crect x='22' y='108' width='82' height='5' fill='%233d2810'/%3E%3Crect x='24' y='109' width='78' height='2' fill='%23c99738'/%3E%3C!-- Classic Mafia Fedora / Top Hat hanging on upper peg --%3E%3Crect x='56' y='52' width='14' height='4' fill='%238c6728'/%3E%3Crect x='38' y='62' width='48' height='26' fill='%2316141e'/%3E%3Crect x='42' y='58' width='40' height='6' fill='%23232030'/%3E%3C!-- Crimson-Gold Hatband --%3E%3Crect x='38' y='80' width='48' height='5' fill='%238b1d30'/%3E%3Crect x='38' y='80' width='48' height='1' fill='%23e8b84b'/%3E%3C!-- Wide Fedora Brim --%3E%3Crect x='24' y='85' width='76' height='6' fill='%230d0c12'/%3E%3Crect x='28' y='85' width='68' height='2' fill='%232f2b3f'/%3E%3C!-- Wooden Suit Hanger on Rack --%3E%3Crect x='61' y='113' width='4' height='9' fill='%23c99738'/%3E%3Cpolygon points='63,120 30,136 96,136' fill='%23593818'/%3E%3Cpolygon points='63,122 36,135 90,135' fill='%238c5a28'/%3E%3C!-- Tailored Mafia Black Pinstripe Suit Jacket --%3E%3Crect x='26' y='136' width='74' height='132' fill='%2312131c'/%3E%3C!-- Suit Shoulders & Sleeves --%3E%3Crect x='16' y='140' width='14' height='118' fill='%230e0f17'/%3E%3Crect x='96' y='140' width='14' height='118' fill='%230e0f17'/%3E%3C!-- Crisp White Dress Shirt V & Crimson Tie --%3E%3Cpolygon points='48,136 78,136 63,186' fill='%23d8d2c5'/%3E%3Crect x='60' y='140' width='6' height='42' fill='%238b1d30'/%3E%3Crect x='61' y='142' width='2' height='36' fill='%23cf2638'/%3E%3C!-- Satin Suit Lapels --%3E%3Cpolygon points='46,136 38,144 58,192 62,186' fill='%231f2233'/%3E%3Cpolygon points='80,136 88,144 68,192 64,186' fill='%231f2233'/%3E%3C!-- Subtle Pinstripes on Jacket --%3E%3Crect x='34' y='144' width='1' height='120' fill='%23292d42' opacity='0.65'/%3E%3Crect x='44' y='162' width='1' height='102' fill='%23292d42' opacity='0.65'/%3E%3Crect x='81' y='162' width='1' height='102' fill='%23292d42' opacity='0.65'/%3E%3Crect x='91' y='144' width='1' height='120' fill='%23292d42' opacity='0.65'/%3E%3C!-- Iconic Godfather Red Rose Boutonniere on Left Lapel! --%3E%3Crect x='74' y='154' width='8' height='7' fill='%23cf2638'/%3E%3Crect x='76' y='155' width='4' height='4' fill='%23f43f5e'/%3E%3Crect x='76' y='161' width='3' height='4' fill='%2319874c'/%3E%3C!-- Gold Suit Buttons & Pocket Square --%3E%3Crect x='61' y='204' width='4' height='4' fill='%23c99738'/%3E%3Crect x='61' y='224' width='4' height='4' fill='%23c99738'/%3E%3Crect x='76' y='176' width='12' height='3' fill='%238b1d30'/%3E%3C/svg%3E");
+  mask-image: linear-gradient(90deg, rgba(0, 0, 0, 0.9) 0%, rgba(0, 0, 0, 0.5) 52%, rgba(0, 0, 0, 0.14) 82%, transparent 100%);
+  -webkit-mask-image: linear-gradient(90deg, rgba(0, 0, 0, 0.9) 0%, rgba(0, 0, 0, 0.5) 52%, rgba(0, 0, 0, 0.14) 82%, transparent 100%);
+}
+
+.godfather-corner-wall.right {
+  right: 0;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='136' height='360' viewBox='0 0 136 360' shape-rendering='crispEdges'%3E%3C!-- Dark Mahogany & Oxblood Study Wall Backing --%3E%3Crect width='136' height='360' fill='%2312070a'/%3E%3Crect x='16' y='18' width='112' height='324' fill='%231b0a0f'/%3E%3Crect x='16' y='18' width='112' height='2' fill='%234a3312'/%3E%3Crect x='16' y='340' width='112' height='2' fill='%236e501f'/%3E%3Crect x='16' y='18' width='2' height='324' fill='%234a3312'/%3E%3Crect x='126' y='18' width='2' height='324' fill='%236e501f'/%3E%3C!-- Framed Gilded Ace-of-Spades Wall Portrait Plaque (upper right) --%3E%3Crect x='44' y='44' width='56' height='74' fill='%23593b16'/%3E%3Crect x='46' y='46' width='52' height='70' fill='%23b58736'/%3E%3Crect x='50' y='50' width='44' height='62' fill='%2319080d'/%3E%3C!-- Crisp Gold Spade inside Framed Portrait --%3E%3Crect x='71' y='64' width='2' height='3' fill='%23d4a442'/%3E%3Crect x='68' y='67' width='8' height='3' fill='%23d4a442'/%3E%3Crect x='64' y='70' width='16' height='4' fill='%23d4a442'/%3E%3Crect x='62' y='74' width='20' height='7' fill='%23d4a442'/%3E%3Crect x='64' y='81' width='6' height='3' fill='%23d4a442'/%3E%3Crect x='74' y='81' width='6' height='3' fill='%23d4a442'/%3E%3Crect x='70' y='81' width='4' height='10' fill='%23d4a442'/%3E%3Crect x='66' y='91' width='12' height='3' fill='%23d4a442'/%3E%3C!-- Velvet-Backed Wall Plaque Holding the Gilded Godfather Scepter! --%3E%3Crect x='40' y='138' width='66' height='178' fill='%232e0913'/%3E%3Crect x='40' y='138' width='66' height='2' fill='%238c6728'/%3E%3Crect x='40' y='314' width='66' height='2' fill='%238c6728'/%3E%3Crect x='40' y='138' width='2' height='178' fill='%236e501f'/%3E%3Crect x='104' y='138' width='2' height='178' fill='%236e501f'/%3E%3C!-- Wall Mount Brass Brackets --%3E%3Crect x='62' y='182' width='22' height='5' fill='%238c6728'/%3E%3Crect x='62' y='262' width='22' height='5' fill='%238c6728'/%3E%3C!-- Upright Royal Godfather Scepter / Cane (Gold Crown Orb + Ruby + Obsidian Shaft) --%3E%3C!-- Scepter Crown Finial --%3E%3Crect x='67' y='146' width='12' height='4' fill='%23f7d046'/%3E%3Crect x='63' y='150' width='20' height='14' fill='%23c99738'/%3E%3Crect x='65' y='152' width='16' height='10' fill='%23e8b84b'/%3E%3Crect x='69' y='154' width='8' height='6' fill='%23cf2638'/%3E%3Crect x='71' y='155' width='3' height='3' fill='%23fda4af'/%3E%3C!-- Collar Ring --%3E%3Crect x='66' y='164' width='14' height='5' fill='%238c6728'/%3E%3Crect x='68' y='165' width='10' height='3' fill='%23fef3a0'/%3E%3C!-- Scepter Obsidian & Gold-Inlaid Shaft --%3E%3Crect x='70' y='169' width='6' height='128' fill='%2312101a'/%3E%3Crect x='71' y='169' width='2' height='128' fill='%23332d42'/%3E%3Crect x='69' y='198' width='8' height='4' fill='%23d4a442'/%3E%3Crect x='69' y='238' width='8' height='4' fill='%23d4a442'/%3E%3Crect x='69' y='294' width='8' height='10' fill='%23c99738'/%3E%3Crect x='71' y='304' width='4' height='4' fill='%23fef3a0'/%3E%3C/svg%3E");
+  mask-image: linear-gradient(270deg, rgba(0, 0, 0, 0.9) 0%, rgba(0, 0, 0, 0.5) 52%, rgba(0, 0, 0, 0.14) 82%, transparent 100%);
+  -webkit-mask-image: linear-gradient(270deg, rgba(0, 0, 0, 0.9) 0%, rgba(0, 0, 0, 0.5) 52%, rgba(0, 0, 0, 0.14) 82%, transparent 100%);
+}
+
+/* Deep Crimson-Velvet & Molten-Gold Sanctum Ambient Glow */
+.godfather-ambient-glow {
+  position: absolute;
+  top: 10%;
+  width: 26vw;
+  height: 54vh;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.godfather-ambient-glow.left {
+  left: -4vw;
+  background: radial-gradient(ellipse at 20% 45%, rgba(190, 18, 60, 0.18) 0%, rgba(234, 179, 8, 0.07) 52%, transparent 78%);
+}
+
+.godfather-ambient-glow.right {
+  right: -4vw;
+  background: radial-gradient(ellipse at 80% 45%, rgba(190, 18, 60, 0.18) 0%, rgba(234, 179, 8, 0.07) 52%, transparent 78%);
+}
+
+.godfather-banner {
+  opacity: 0.88;
+}
+
+.godfather-lamp-svg {
+  left: -136px;
+  width: 272px;
+  height: 128px;
+  filter: drop-shadow(0 6px 24px rgba(225, 29, 72, 0.32)) drop-shadow(0 0 16px rgba(251, 191, 36, 0.28));
+}
+
+.alley-lamp-cone.godfather-cone {
+  left: -430px;
+  top: 60px;
+  width: 860px;
+  height: 660px;
+  background: radial-gradient(
+    ellipse 58% 66% at 50% 8%,
+    rgba(254, 243, 199, 0.25) 0%,
+    rgba(225, 29, 72, 0.13) 34%,
+    rgba(180, 83, 9, 0.05) 62%,
+    transparent 82%
+  );
+  clip-path: polygon(34% 0%, 66% 0%, 98% 100%, 2% 100%);
+  animation: vipWarmShimmer 4.8s ease-in-out infinite alternate;
+}
+
+.godfather-bulb-glow {
+  animation: vipWarmShimmer 4.8s ease-in-out infinite alternate;
+}
+
+.godfather-ruby-pulse {
+  animation: godfatherRubyGlow 2.6s ease-in-out infinite alternate;
+}
+
+.theme-godfather .alley-mote {
+  width: 3px;
+  height: 3px;
+  background: #fda4af;
+  box-shadow: 0 0 8px rgba(244, 63, 94, 0.8), 0 0 10px rgba(251, 191, 36, 0.6);
+}
+
+@keyframes godfatherRubyGlow {
+  0% { filter: brightness(0.85); }
+  100% { filter: brightness(1.3); }
+}
+
+@media (max-width: 820px) {
+  .godfather-lamp-svg {
+    left: -86px;
+    width: 172px;
+    height: 82px;
+  }
+  .godfather-ornaments-svg {
+    display: none;
+  }
+}
