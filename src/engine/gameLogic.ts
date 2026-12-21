@@ -1651,6 +1651,17 @@ export function buildOnePunchPlan(
         resolveSlot(idx, depth + 1, false, drawnId);
         return;
       }
+      case 'mj_menqianqing': {
+        const noMelds = mjMelds.meldCount === 0;
+        const factor = noMelds ? 4.8 : 2.8;
+        base = (base + 1200) * factor;
+        pushStep(
+          'base',
+          `门清 蓄×${factor.toFixed(1)}${noMelds ? '!' : ''}`,
+          `${prefix}${def.name} +1,200 蓄力，当前总蓄力 ×${factor.toFixed(1)}${noMelds ? '（无面子觉醒！）' : ''}`
+        );
+        return;
+      }
     }
   };
 

@@ -25,6 +25,9 @@ CLEAR = (0, 0, 0, 0)
 INK = (24, 20, 37, 255)            # #181425 Deep Ink Outline & Shadow
 CHARCOAL = (46, 52, 76, 255)       # #2e344c Rich carved charcoal body (gives 東南西北 & 一~九 the same 2-tone depth as 中/發!)
 SLATE = (38, 43, 68, 255)          # #262b44
+SLATE_LIGHT = (96, 108, 136, 255)  # #606c88 Roof tile highlight
+WOOD_DARK = (92, 40, 22, 255)      # #5c2816 Dark palace timber
+WOOD_MID = (138, 64, 34, 255)      # #8a4022 Warm timber lintel
 RED = (207, 38, 56, 255)           # #cf2638 Cinnabar Red
 RED_DARK = (139, 29, 48, 255)      # #8b1d30 Deep crimson shade
 RED_BRIGHT = (240, 79, 88, 255)    # #f04f58 Red highlight
@@ -570,6 +573,73 @@ def draw_east_token():
     return im
 
 
+def draw_menqianqing():
+    """门前清 (36x48): Closed Classical Chinese Crimson Double Doors with Swept Eaves, Gold Knocker Rings & Studs."""
+    im = new_tile()
+    px = im.load()
+
+    # 1. Swept dark-jade/charcoal classical pagoda eaves (y=5..12)
+    for x in range(8, 28):
+        px[x, 5] = INK
+        px[x, 6] = CHARCOAL
+    px[5, 6] = INK; px[6, 6] = CHARCOAL; px[7, 6] = CHARCOAL
+    px[28, 6] = CHARCOAL; px[29, 6] = CHARCOAL; px[30, 6] = INK
+    for x in range(4, 32):
+        px[x, 7] = INK if x in (4, 31) else CHARCOAL
+        px[x, 8] = INK if x in (4, 31) else (SLATE_LIGHT if x % 3 == 0 else CHARCOAL)
+    for x in range(2, 34):
+        px[x, 9] = INK if x in (2, 33) else GREEN_DARK
+        px[x, 10] = INK if x in (2, 33) else GREEN
+    px[1, 8] = INK; px[2, 8] = GREEN_BRIGHT; px[3, 8] = GREEN
+    px[34, 8] = INK; px[33, 8] = GREEN_BRIGHT; px[32, 8] = GREEN
+    for x in range(5, 31):
+        px[x, 11] = INK if x in (5, 30) else WOOD_DARK
+        px[x, 12] = INK if x in (5, 30) else WOOD_MID
+
+    # 2. Outer dark-wood door frame + Closed Crimson Double Doors (x=6..29, y=13..41)
+    for y in range(13, 42):
+        for x in range(6, 30):
+            if x in (6, 29):
+                px[x, y] = INK
+            elif x in (7, 28) or y == 13:
+                px[x, y] = WOOD_DARK
+            elif x in (17, 18):
+                px[x, y] = RED_DARK if x == 17 else INK
+            elif x == 8 or x == 19:
+                px[x, y] = RED_BRIGHT
+            elif x == 16 or x == 27 or y == 41:
+                px[x, y] = RED_DARK
+            else:
+                px[x, y] = RED
+
+    # 3. Rows of golden palace door studs (门钉)
+    for sy in (16, 20, 35, 38):
+        for sx in (10, 13, 21, 24):
+            px[sx, sy] = GOLD_SPECULAR
+            px[sx + 1, sy] = GOLD_BRIGHT
+
+    # 4. Twin symmetrical gold knocker rings (门环)
+    for cx in (13, 22):
+        for y in range(25, 28):
+            for x in range(cx - 1, cx + 2):
+                px[x, y] = INK
+        px[cx, 26] = GOLD_SPECULAR
+        for x in range(cx - 1, cx + 2):
+            px[x, 28] = GOLD_BRIGHT
+            px[x, 31] = GOLD_BRIGHT
+        px[cx - 1, 29] = GOLD_SPECULAR; px[cx + 1, 29] = GOLD_BRIGHT
+        px[cx - 1, 30] = GOLD_BRIGHT; px[cx + 1, 30] = GOLD_BRIGHT
+        px[cx, 29] = RED_DARK; px[cx, 30] = RED_DARK
+
+    # 5. Stone threshold step at bottom (y=42..44)
+    for x in range(4, 32):
+        px[x, 42] = INK if x in (4, 31) else IVORY_BRIGHT
+        px[x, 43] = INK if x in (4, 31) else IVORY_SHADE
+        px[x, 44] = INK
+
+    return im
+
+
 def build_all():
     frames = {}
     for rarity in ("common", "uncommon", "rare", "epic", "legendary"):
@@ -731,9 +801,12 @@ def build_all():
     rd_preview_path = "/Users/dudu/.gemini/antigravity/brain/43616d72-3593-4476-a23c-f2d167508660/red_dora_preview_6x.png"
     rd_sheet.resize((rd_sheet.width * 6, rd_sheet.height * 6), Image.Resampling.NEAREST).save(rd_preview_path)
 
-    # 6. Stage 2 Gold Card #2: 东庄令牌 (Plan A: Crimson classical token + jade ring + ivory '庄')
+    # 6. Stage 2 Gold Card #2: 东庄令牌 & #3: 门前清
     east_token = draw_east_token()
     east_token.save(os.path.join(OUT_DIR, "mj_east_token.png"))
+
+    menqianqing = draw_menqianqing()
+    menqianqing.save(os.path.join(OUT_DIR, "mj_menqianqing.png"))
 
     et_pad = 8
     et_sheet = Image.new("RGBA", (FW + 2 * et_pad, FH + 2 * et_pad), (21, 71, 58, 255))

@@ -594,6 +594,22 @@ export const STAGE2_CARDS: CardDef[] = [
     description: '总倍率 {m:×2.80}；位于{k:东位 #6} 时，从牌库已拥有且未上阵的{k:紫色及以上}牌中随机摸 1 张触发其效果',
     flavor: '坐镇东家先起手，牌库底牌随手摸！',
   },
+  {
+    id: 'mj_menqianqing',
+    name: '门前清',
+    suit: 'heart',
+    mjSuit: 'zi',
+    venue: 'mahjong',
+    rarity: 'legendary',
+    role: 'damage',
+    symbol: '门清',
+    baseDamage: 1200,
+    baseCooldown: 1,
+    baseCritChance: 0.2,
+    baseCritMult: 2,
+    description: '{b:+1,200} 蓄力，并将当前总蓄力 {b:×2.8}；若场上{k:没有面子}，改为 {b:×4.8}',
+    flavor: '不吃不碰紧闭大门，全凭一手硬实力！',
+  },
 ];
 
 export const STAGE2_STARTER_OWNED = {
