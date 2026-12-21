@@ -10,10 +10,9 @@ interface AlleySceneBackdropProps {
 }
 
 /**
- * Stage 1 "街头扑克局" — Buckshot-Roulette-Inspired Dark Underground Framing:
- * - Pure pitch-dark abyss behind Boss & below the table (zero perspective clash!)
- * - Subtle dark brick texture fading softly into pure darkness at far left/right corners
- * - Overhead dark beam + naturally sagging pixel cables spanning the top
+ * Stage 1 "街头扑克局" — Dark Underground Framing:
+ * - Large weathered brick masonry peeking softly from far left/right shadows
+ * - Asymmetrical, rough, weathered overhead industrial cables (thin tangled bundles + loose wire end)
  * - Beat-up, crooked, swinging & flickering industrial hanging lamp + warm volumetric cone + dust motes
  */
 export const AlleySceneBackdrop: React.FC<AlleySceneBackdropProps> = ({
@@ -25,71 +24,79 @@ export const AlleySceneBackdrop: React.FC<AlleySceneBackdropProps> = ({
       className={`alley-scene-backdrop ${shakeTier > 0 ? 'lamp-hit-swing' : ''} od-ambient-${overdriveTier}`}
       aria-hidden="true"
     >
-      {/* 1. Ultra-dark faded weathered brick shadows lurking only at the outermost edges */}
+      {/* 1. Larger weathered dark-red brick masonry softly emerging from far left/right edges */}
       <div className="alley-corner-brick left" />
       <div className="alley-corner-brick right" />
 
-      {/* 2. Top Underground Ceiling Beam & Naturally Sagging Black Cables */}
+      {/* 2. Rough, Asymmetrical Tangled Overhead Industrial Wires (NO ceiling beam overlapping topbar!) */}
       <div className="alley-overhead-rig">
-        <div className="alley-ceiling-beam" />
         <svg
           className="alley-cables-svg"
           viewBox="0 0 1200 180"
           preserveAspectRatio="none"
         >
-          {/* Left sagging thick cable + thin secondary wire */}
+          {/* Left uneven saggy wire bundle (kinked & taped, asymmetric anchor) */}
           <path
-            d="M -20,16 Q 210,128 588,18"
+            d="M -10,56 C 95,92 185,112 290,94 C 385,78 470,48 594,14"
             fill="none"
-            stroke="#06080f"
-            strokeWidth="7"
-            strokeLinecap="round"
+            stroke="#0b0d14"
+            strokeWidth="3.2"
           />
           <path
-            d="M -20,16 Q 210,128 588,18"
+            d="M -10,56 C 95,92 185,112 290,94 C 385,78 470,48 594,14"
             fill="none"
-            stroke="#1b2132"
-            strokeWidth="2.5"
-            strokeLinecap="round"
+            stroke="#2a3145"
+            strokeWidth="1.2"
+            strokeDasharray="18 6 9 4"
           />
+          {/* Secondary thinner slack wire drooping lower & crossing over */}
           <path
-            d="M -10,44 Q 170,152 440,20"
+            d="M -10,74 C 110,136 230,148 345,102 C 425,70 505,54 596,18"
             fill="none"
-            stroke="#080a12"
-            strokeWidth="3.5"
-            strokeLinecap="round"
+            stroke="#131724"
+            strokeWidth="1.8"
           />
-          {/* Right sagging thick cable + thin secondary wire */}
+          {/* Tiny snapped / dangling frayed wire end on left */}
           <path
-            d="M 1220,16 Q 990,128 612,18"
+            d="M 218,104 C 224,122 216,136 226,148"
             fill="none"
-            stroke="#06080f"
-            strokeWidth="7"
-            strokeLinecap="round"
+            stroke="#1d2233"
+            strokeWidth="1.5"
           />
+          {/* Small electrical tape wraps holding the left wire bundle */}
+          <rect x="148" y="96" width="6" height="4" fill="#3a4466" transform="rotate(14 151 98)" />
+          <rect x="336" y="83" width="6" height="4" fill="#3a4466" transform="rotate(-18 339 85)" />
+
+          {/* Right uneven drooping cable (different curve & height for natural lived-in look) */}
           <path
-            d="M 1220,16 Q 990,128 612,18"
+            d="M 1210,44 C 1095,88 995,126 870,104 C 770,86 690,46 606,14"
             fill="none"
-            stroke="#1b2132"
-            strokeWidth="2.5"
-            strokeLinecap="round"
-          />
-          <path
-            d="M 1210,44 Q 1030,152 760,20"
-            fill="none"
-            stroke="#080a12"
-            strokeWidth="3.5"
-            strokeLinecap="round"
-          />
-          {/* Far-center loose dipping wire behind the lamp */}
-          <path
-            d="M 320,12 Q 600,92 880,12"
-            fill="none"
-            stroke="#0b0e18"
+            stroke="#0b0d14"
             strokeWidth="3"
-            strokeLinecap="round"
-            opacity="0.85"
           />
+          <path
+            d="M 1210,44 C 1095,88 995,126 870,104 C 770,86 690,46 606,14"
+            fill="none"
+            stroke="#282f42"
+            strokeWidth="1.1"
+            strokeDasharray="14 5 22 6"
+          />
+          {/* Tighter upper feeder wire on right */}
+          <path
+            d="M 1210,68 C 1080,102 975,92 840,78 C 755,69 685,40 605,18"
+            fill="none"
+            stroke="#141826"
+            strokeWidth="1.6"
+          />
+          {/* Small sagging loop + tape clip on right */}
+          <path
+            d="M 948,108 C 962,126 984,124 996,104"
+            fill="none"
+            stroke="#1a2030"
+            strokeWidth="1.5"
+          />
+          <rect x="868" y="101" width="6" height="4" fill="#3a4466" transform="rotate(11 871 103)" />
+          <rect x="1032" y="85" width="6" height="4" fill="#3a4466" transform="rotate(-14 1035 87)" />
         </svg>
       </div>
 
