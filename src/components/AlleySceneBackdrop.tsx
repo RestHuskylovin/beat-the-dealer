@@ -1,7 +1,7 @@
 import React from 'react';
 
 interface AlleySceneBackdropProps {
-  /** Sub-stage index within Stage 1 (0 = Back-Alley, 1 = Old Tavern, 2+ = Underground Poker Club) */
+  /** Sub-stage index within Stage 1 (0 = Back-Alley, 1 = Old Tavern, 2 = Underground Club, 3+ = Neon Backstreet) */
   stageIdx?: number;
   /** 0 = idle gentle sway, 1..5 = punch impact violent lamp & cable swing */
   shakeTier: number;
@@ -15,15 +15,16 @@ interface AlleySceneBackdropProps {
  * Stage 1 Progressive Underground Atmospheric Backdrops (Buckshot-style zero-clash framing):
  * - stageIdx === 0 (1-1 街头巷尾): Warm clay-brown weathered brick shadows + ceiling-draped wires + rusty iron lamp
  * - stageIdx === 1 (1-2 暗巷旧酒馆): Dark walnut wood paneling & bottle shelf shadows + dim tavern string lights + chain-hung emerald/brass bar pendant lamp
- * - stageIdx >= 2  (1-3 地下牌室): Deep burgundy diamond poker wallpaper + dark crimson velvet drapes with antique gold trim + twin-rod wide casino table lamp
+ * - stageIdx === 2 (1-3 地下牌室): Deep burgundy diamond poker wallpaper + dark crimson velvet drapes + rigid twin-rod casino bar lamp with dual cones
+ * - stageIdx >= 3  (1-4 霓虹后街): Corrugated midnight metal roll-up shutters + dim hanging mini neon signs (♠ / 24H) + fixed dual cyber neon tubes + fine night drizzle
  */
 export const AlleySceneBackdrop: React.FC<AlleySceneBackdropProps> = ({
   stageIdx = 0,
   shakeTier,
   overdriveTier = 0,
 }) => {
-  const theme: 'alley' | 'tavern' | 'club' =
-    stageIdx >= 2 ? 'club' : stageIdx === 1 ? 'tavern' : 'alley';
+  const theme: 'alley' | 'tavern' | 'club' | 'neon' =
+    stageIdx >= 3 ? 'neon' : stageIdx === 2 ? 'club' : stageIdx === 1 ? 'tavern' : 'alley';
 
   return (
     <div
@@ -33,7 +34,14 @@ export const AlleySceneBackdrop: React.FC<AlleySceneBackdropProps> = ({
       aria-hidden="true"
     >
       {/* 1. Far Left & Right Atmospheric Corner Shadows */}
-      {theme === 'club' ? (
+      {theme === 'neon' ? (
+        <>
+          <div className="neon-corner-shutter left" />
+          <div className="neon-corner-shutter right" />
+          <div className="neon-ambient-glow left" />
+          <div className="neon-ambient-glow right" />
+        </>
+      ) : theme === 'club' ? (
         <>
           <div className="club-corner-wallpaper left" />
           <div className="club-corner-wallpaper right" />
@@ -54,15 +62,71 @@ export const AlleySceneBackdrop: React.FC<AlleySceneBackdropProps> = ({
         </>
       )}
 
-      {/* 2. Top Overhead Draping Elements */}
+      {/* 2. Top Overhead Draping / Hanging Elements */}
       <div className="alley-overhead-rig">
-        {theme === 'club' ? (
+        {theme === 'neon' ? (
+          <svg
+            className="alley-cables-svg neon-signs-svg"
+            viewBox="0 0 1200 180"
+            preserveAspectRatio="none"
+            shapeRendering="crispEdges"
+          >
+            {/* Left hanging dim cyan pixel neon mini-sign ("♠") */}
+            <g className="neon-sign-left">
+              <rect x="278" y="0" width="2" height="54" fill="#1b2436" />
+              <rect x="316" y="0" width="2" height="54" fill="#1b2436" />
+              <rect x="272" y="54" width="52" height="40" fill="#080c16" />
+              <rect x="274" y="56" width="48" height="36" fill="#0e1626" />
+              {/* Cyan neon border */}
+              <rect x="274" y="56" width="48" height="2" fill="#38bdf8" />
+              <rect x="274" y="90" width="48" height="2" fill="#38bdf8" />
+              <rect x="274" y="56" width="2" height="36" fill="#38bdf8" />
+              <rect x="320" y="56" width="2" height="36" fill="#38bdf8" />
+              {/* Crisp pixel Spade inside */}
+              <rect x="297" y="63" width="2" height="2" fill="#7dd3fc" />
+              <rect x="295" y="65" width="6" height="2" fill="#7dd3fc" />
+              <rect x="293" y="67" width="10" height="2" fill="#7dd3fc" />
+              <rect x="291" y="69" width="14" height="3" fill="#7dd3fc" />
+              <rect x="290" y="72" width="16" height="4" fill="#7dd3fc" />
+              <rect x="291" y="76" width="6" height="2" fill="#7dd3fc" />
+              <rect x="299" y="76" width="6" height="2" fill="#7dd3fc" />
+              <rect x="297" y="76" width="2" height="6" fill="#7dd3fc" />
+              <rect x="294" y="82" width="8" height="2" fill="#7dd3fc" />
+            </g>
+
+            {/* Right hanging dim magenta pixel neon mini-sign ("24H") */}
+            <g className="neon-sign-right">
+              <rect x="880" y="0" width="2" height="58" fill="#1b2436" />
+              <rect x="930" y="0" width="2" height="58" fill="#1b2436" />
+              <rect x="872" y="58" width="68" height="34" fill="#080c16" />
+              <rect x="874" y="60" width="64" height="30" fill="#190e1e" />
+              {/* Magenta neon border */}
+              <rect x="874" y="60" width="64" height="2" fill="#f472b6" />
+              <rect x="874" y="88" width="64" height="2" fill="#f472b6" />
+              <rect x="874" y="60" width="2" height="30" fill="#f472b6" />
+              <rect x="936" y="60" width="2" height="30" fill="#f472b6" />
+              {/* Pixel "2" */}
+              <rect x="884" y="68" width="10" height="2" fill="#f9a8d4" />
+              <rect x="892" y="70" width="2" height="4" fill="#f9a8d4" />
+              <rect x="884" y="74" width="10" height="2" fill="#f9a8d4" />
+              <rect x="884" y="76" width="2" height="4" fill="#f9a8d4" />
+              <rect x="884" y="80" width="10" height="2" fill="#f9a8d4" />
+              {/* Pixel "4" */}
+              <rect x="900" y="68" width="2" height="8" fill="#f9a8d4" />
+              <rect x="908" y="68" width="2" height="14" fill="#f9a8d4" />
+              <rect x="900" y="74" width="10" height="2" fill="#f9a8d4" />
+              {/* Pixel "H" */}
+              <rect x="916" y="68" width="2" height="14" fill="#f9a8d4" />
+              <rect x="924" y="68" width="2" height="14" fill="#f9a8d4" />
+              <rect x="916" y="74" width="10" height="2" fill="#f9a8d4" />
+            </g>
+          </svg>
+        ) : theme === 'club' ? (
           <svg
             className="alley-cables-svg club-drapes-svg"
             viewBox="0 0 1200 180"
             preserveAspectRatio="none"
           >
-            {/* Left dark crimson velvet swag drape with muted antique gold trim */}
             <path
               d="M -10,-4 L 415,-4 C 365,58 260,82 140,74 C 65,69 20,96 -10,126 Z"
               fill="#1d070e"
@@ -71,7 +135,6 @@ export const AlleySceneBackdrop: React.FC<AlleySceneBackdropProps> = ({
               d="M -10,-4 L 365,-4 C 315,44 225,64 115,58 C 55,54 15,74 -10,98 Z"
               fill="#2b0b15"
             />
-            {/* Subtle velvet fold highlights */}
             <path
               d="M 70,-4 Q 115,40 165,60"
               fill="none"
@@ -86,7 +149,6 @@ export const AlleySceneBackdrop: React.FC<AlleySceneBackdropProps> = ({
               strokeWidth="2.5"
               opacity="0.6"
             />
-            {/* Muted antique gold braided trim along drape hem */}
             <path
               d="M -10,126 C 20,96 65,69 140,74 C 260,82 365,58 415,-4"
               fill="none"
@@ -96,7 +158,6 @@ export const AlleySceneBackdrop: React.FC<AlleySceneBackdropProps> = ({
               opacity="0.78"
             />
 
-            {/* Right dark crimson velvet swag drape (symmetric) */}
             <path
               d="M 1210,-4 L 785,-4 C 835,58 940,82 1060,74 C 1135,69 1180,96 1210,126 Z"
               fill="#1d070e"
@@ -134,14 +195,12 @@ export const AlleySceneBackdrop: React.FC<AlleySceneBackdropProps> = ({
             viewBox="0 0 1200 180"
             preserveAspectRatio="none"
           >
-            {/* Left ceiling-draped tavern bulb string */}
             <path
               d="M 160,-4 C 245,86 385,92 520,-4"
               fill="none"
               stroke="#140f0c"
               strokeWidth="2.4"
             />
-            {/* Right ceiling-draped tavern bulb string */}
             <path
               d="M 675,-4 C 805,92 945,88 1045,-4"
               fill="none"
@@ -252,9 +311,11 @@ export const AlleySceneBackdrop: React.FC<AlleySceneBackdropProps> = ({
         )}
       </div>
 
-      {/* 3. Overhead Center Lamp (1-1 & 1-2 sway; 1-3 rigid twin-rod casino bar lamp with dual cones!) */}
+      {/* 3. Overhead Center Lamp */}
       <div className="alley-lamp-pivot">
-        {theme === 'club' ? (
+        {theme === 'neon' ? (
+          <div className="alley-lamp-cone neon-cone" />
+        ) : theme === 'club' ? (
           <>
             <div className="alley-lamp-cone club-cone-left" />
             <div className="alley-lamp-cone club-cone-right" />
@@ -262,55 +323,73 @@ export const AlleySceneBackdrop: React.FC<AlleySceneBackdropProps> = ({
         ) : (
           <div className={`alley-lamp-cone ${theme === 'tavern' ? 'tavern-cone' : ''}`} />
         )}
-        {theme === 'club' ? (
+        {theme === 'neon' ? (
+          <svg
+            className="alley-lamp-svg neon-lamp-svg"
+            viewBox="0 0 96 42"
+            shapeRendering="crispEdges"
+          >
+            {/* Rigid steel ceiling mounts */}
+            <rect x="18" y="0" width="6" height="3" fill="#262b44" />
+            <rect x="72" y="0" width="6" height="3" fill="#262b44" />
+            {/* Steel suspension rods */}
+            <rect x="20" y="3" width="2" height="19" fill="#3a4466" />
+            <rect x="74" y="3" width="2" height="19" fill="#3a4466" />
+            {/* Industrial dark steel lamp housing */}
+            <rect x="8" y="21" width="80" height="5" fill="#181425" />
+            <rect x="10" y="22" width="76" height="3" fill="#262b44" />
+            <rect x="12" y="22" width="72" height="1" fill="#526085" />
+            {/* End caps */}
+            <rect x="6" y="24" width="4" height="10" fill="#181425" />
+            <rect x="7" y="25" width="2" height="8" fill="#3a4466" />
+            <rect x="86" y="24" width="4" height="10" fill="#181425" />
+            <rect x="87" y="25" width="2" height="8" fill="#3a4466" />
+            {/* Back magenta neon tube */}
+            <rect x="10" y="26" width="76" height="3" fill="#f472b6" className="neon-tube-pink" />
+            <rect x="12" y="27" width="72" height="1" fill="#fbcfe8" className="neon-tube-pink" />
+            {/* Front primary electric cyan neon tube */}
+            <rect x="10" y="30" width="76" height="4" fill="#38bdf8" className="neon-tube-cyan" />
+            <rect x="12" y="31" width="72" height="2" fill="#e0f2fe" className="neon-tube-cyan" />
+          </svg>
+        ) : theme === 'club' ? (
           <svg
             className="alley-lamp-svg club-lamp-svg"
             viewBox="0 0 88 46"
             shapeRendering="crispEdges"
           >
-            {/* Twin dark-brass ceiling mounts */}
             <rect x="20" y="0" width="8" height="3" fill="#4a3114" />
             <rect x="21" y="1" width="6" height="1" fill="#c99738" />
             <rect x="60" y="0" width="8" height="3" fill="#4a3114" />
             <rect x="61" y="1" width="6" height="1" fill="#c99738" />
-            {/* Twin vertical brass suspension rods */}
             <rect x="23" y="3" width="2" height="17" fill="#6b491c" />
             <rect x="24" y="3" width="1" height="17" fill="#d9a848" />
             <rect x="63" y="3" width="2" height="17" fill="#6b491c" />
             <rect x="64" y="3" width="1" height="17" fill="#d9a848" />
-            {/* Horizontal brass crossbar connecting the twin shades */}
             <rect x="14" y="19" width="60" height="3" fill="#3d2810" />
             <rect x="15" y="20" width="58" height="1" fill="#e8b84b" />
-            {/* Ornate center diamond medallion on crossbar */}
             <rect x="41" y="17" width="6" height="6" fill="#4a3114" />
             <rect x="42" y="18" width="4" height="4" fill="#f7d046" />
             <rect x="43" y="19" width="2" height="2" fill="#8b1d30" />
 
-            {/* Left Wide Emerald-Green Casino Shade */}
             <rect x="12" y="22" width="24" height="3" fill="#071f17" />
             <rect x="13" y="23" width="22" height="2" fill="#13523a" />
             <rect x="7" y="25" width="34" height="6" fill="#071f17" />
             <rect x="8" y="25" width="32" height="5" fill="#19874c" />
             <rect x="11" y="26" width="8" height="2" fill="#38b764" />
             <rect x="23" y="25" width="1" height="5" fill="#071f17" />
-            {/* Brass lower rim */}
             <rect x="5" y="31" width="38" height="2" fill="#4a3114" />
             <rect x="6" y="31" width="36" height="1" fill="#f7d046" />
-            {/* Focused warm-white underglow */}
             <rect x="10" y="33" width="28" height="2" fill="#fef3a0" className="club-bulb-glow" />
             <rect x="19" y="34" width="10" height="3" fill="#ffffff" className="club-bulb-glow" />
 
-            {/* Right Wide Emerald-Green Casino Shade */}
             <rect x="52" y="22" width="24" height="3" fill="#071f17" />
             <rect x="53" y="23" width="22" height="2" fill="#13523a" />
             <rect x="47" y="25" width="34" height="6" fill="#071f17" />
             <rect x="48" y="25" width="32" height="5" fill="#19874c" />
             <rect x="51" y="26" width="8" height="2" fill="#38b764" />
             <rect x="63" y="25" width="1" height="5" fill="#071f17" />
-            {/* Brass lower rim */}
             <rect x="45" y="31" width="38" height="2" fill="#4a3114" />
             <rect x="46" y="31" width="36" height="1" fill="#f7d046" />
-            {/* Focused warm-white underglow */}
             <rect x="50" y="33" width="28" height="2" fill="#fef3a0" className="club-bulb-glow" />
             <rect x="59" y="34" width="10" height="3" fill="#ffffff" className="club-bulb-glow" />
           </svg>
@@ -376,7 +455,7 @@ export const AlleySceneBackdrop: React.FC<AlleySceneBackdropProps> = ({
         )}
       </div>
 
-      {/* 4. Subtle Floating Dust Motes inside the Lamp Cone */}
+      {/* 4. Subtle Floating Dust Motes / Fine Neon Drizzle inside the Lamp Cone */}
       <div className="alley-dust-layer">
         <span className="alley-mote m1" />
         <span className="alley-mote m2" />
