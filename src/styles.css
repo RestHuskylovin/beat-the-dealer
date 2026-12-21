@@ -510,8 +510,8 @@ body {
 
 .pixel-boss-figure {
   position: relative;
-  width: 132px;
-  height: 114px;
+  width: 144px;
+  height: 126px;
   display: flex;
   align-items: flex-end;
   justify-content: center;
@@ -520,19 +520,49 @@ body {
   transition: transform 0.12s ease;
 }
 
+.pixel-boss-figure.boss-panic {
+  animation: bossPanicTremble 0.16s ease-in-out infinite;
+}
+
 .pixel-boss-figure.boss-hit {
+  animation: none;
   transform: translateY(-10px) scale(1.06) rotate(-3deg);
   filter: brightness(2.6);
 }
 
 .pixel-boss-figure.boss-broken {
-  opacity: 0.72;
-  transform: translateY(6px) rotate(4deg);
+  animation: none;
+  opacity: 0.78;
+  transform: translateY(6px) rotate(5deg);
 }
 
 @keyframes bossBreathe {
   0%, 100% { transform: translate3d(0, 0px, 0); }
   50% { transform: translate3d(0, -3px, 0); }
+}
+
+@keyframes bossPanicTremble {
+  0%, 100% { transform: translate3d(-1.5px, 0px, 0); }
+  50% { transform: translate3d(1.5px, -1px, 0); }
+}
+
+.boss-sweat-group {
+  animation: bossSweatDrop 0.65s steps(3, end) infinite;
+}
+
+@keyframes bossSweatDrop {
+  0% { transform: translateY(0px); opacity: 1; }
+  75% { transform: translateY(3px); opacity: 0.9; }
+  100% { transform: translateY(4px); opacity: 0.2; }
+}
+
+.boss-dizzy-stars {
+  animation: bossDizzyPulse 0.9s steps(2, end) infinite;
+}
+
+@keyframes bossDizzyPulse {
+  0%, 100% { transform: translateX(-1px); opacity: 1; }
+  50% { transform: translateX(1px); opacity: 0.65; }
 }
 
 .boss-aura {
@@ -545,9 +575,10 @@ body {
 .pixel-boss-svg {
   position: relative;
   z-index: 1;
-  width: 128px;
-  height: 112px;
+  width: 144px;
+  height: 126px;
   image-rendering: pixelated;
+  filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.72));
 }
 
 .dealer-speech-bubble {
@@ -6095,10 +6126,12 @@ body {
   border-radius: 3px;
 }
 
-.stage-up-boss-preview .pixel-boss-stage {
-  transform: scale(0.54);
+.stage-up-boss-preview .pixel-boss-stage,
+.stage-up-boss-preview .pixel-boss-figure {
+  transform: scale(0.52);
   transform-origin: center center;
   margin: 0 !important;
+  animation: none;
 }
 
 .stage-up-next-info {

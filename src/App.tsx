@@ -42,7 +42,7 @@ import { soundFX } from './utils/sound';
 import { useRollingNumber } from './utils/useRollingNumber';
 
 const SAVE_KEY = 'beat_the_dealer_onepunch_v2';
-const APP_VERSION = 'v0.27.4';
+const APP_VERSION = 'v0.28.0';
 
 function getCardFrameUrl(def: { rarity: Rarity; venue?: VenueKey }): string {
   if (
@@ -2615,6 +2615,14 @@ export default function App() {
                   stageIdx={save.bossStageIdx}
                   isHit={arenaShakeTier > 0}
                   isBroken={bossBrokenThisRun}
+                  overdriveTier={computeOverdriveTier(
+                    isPunching
+                      ? lastPunchDamage > 0
+                        ? lastPunchDamage
+                        : dispBase * dispMult
+                      : lastPunchDamage,
+                    bossGoal
+                  )}
                 />
               </div>
               <div className="dealer-speech-bubble">
