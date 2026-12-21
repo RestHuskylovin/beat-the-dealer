@@ -38,12 +38,12 @@ interface SeatDef {
 const STAGE_CROWD_COUNT = [0, 0, 0, 1, 2, 4, 5, 7] as const;
 
 const CROWD_SEATS: SeatDef[] = [
-  // #1 (Stage 4): Mid-left Gentleman leaning in close beside the table rim
+  // #1 (Stage 4): Mid-left Gentleman leaning in beside the table
   {
     id: 0,
     side: 'left',
-    leftPct: 7,
-    topPx: 192,
+    leftPct: 0,
+    topPx: 178,
     depth: 'mid',
     archetype: 'gentleman',
     coatColor: '#254e82',
@@ -59,12 +59,12 @@ const CROWD_SEATS: SeatDef[] = [
     brokenText: 'KO!',
   },
 
-  // #2 (Stage 5): Mid-right Velvet Lady leaning in close across the table flank
+  // #2 (Stage 5): Mid-right Velvet Lady across the table flank
   {
     id: 1,
     side: 'right',
-    leftPct: 93,
-    topPx: 192,
+    leftPct: 100,
+    topPx: 178,
     depth: 'mid',
     archetype: 'lady',
     coatColor: '#9f1d45',
@@ -80,12 +80,12 @@ const CROWD_SEATS: SeatDef[] = [
     brokenText: '!!',
   },
 
-  // #3 (Stage 6): Far-left Leather Biker behind the table rim
+  // #3 (Stage 6): Far-left Leather Biker behind the table rim (head & chest 100% clear)
   {
     id: 2,
     side: 'left',
-    leftPct: 18,
-    topPx: 74,
+    leftPct: 13,
+    topPx: 54,
     depth: 'far',
     archetype: 'biker',
     coatColor: '#6b3a24',
@@ -105,8 +105,8 @@ const CROWD_SEATS: SeatDef[] = [
   {
     id: 3,
     side: 'right',
-    leftPct: 83,
-    topPx: 74,
+    leftPct: 89,
+    topPx: 54,
     depth: 'far',
     archetype: 'vip',
     coatColor: '#6b2737',
@@ -122,12 +122,12 @@ const CROWD_SEATS: SeatDef[] = [
     brokenText: '★',
   },
 
-  // #5 (Stage 7): Near-left Paparazzi hugging foreground table corner
+  // #5 (Stage 7): Near-left Paparazzi in foreground table corner
   {
     id: 4,
     side: 'left',
-    leftPct: 3,
-    topPx: 326,
+    leftPct: -5,
+    topPx: 322,
     depth: 'near',
     archetype: 'paparazzi',
     coatColor: '#2c5e6e',
@@ -144,12 +144,12 @@ const CROWD_SEATS: SeatDef[] = [
     hasFlash: true,
   },
 
-  // #6 (Stage 8+): Near-right Emerald Hoodie Gambler hugging foreground corner
+  // #6 (Stage 8+): Near-right Emerald Hoodie Gambler in foreground corner
   {
     id: 5,
     side: 'right',
-    leftPct: 97,
-    topPx: 326,
+    leftPct: 105,
+    topPx: 322,
     depth: 'near',
     archetype: 'hoodie',
     coatColor: '#1b6b52',
@@ -169,8 +169,8 @@ const CROWD_SEATS: SeatDef[] = [
   {
     id: 6,
     side: 'left',
-    leftPct: 4,
-    topPx: 126,
+    leftPct: -9,
+    topPx: 112,
     depth: 'far',
     archetype: 'vip',
     coatColor: '#5b3a78',
