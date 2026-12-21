@@ -42,7 +42,7 @@ import { soundFX } from './utils/sound';
 import { useRollingNumber } from './utils/useRollingNumber';
 
 const SAVE_KEY = 'beat_the_dealer_onepunch_v2';
-const APP_VERSION = 'v0.29.3';
+const APP_VERSION = 'v0.29.4';
 const SPEED_STORAGE_KEY = 'btd_speed_mult';
 const ONBOARDING_STORAGE_KEY = 'btd_onboarding_done';
 
@@ -2620,14 +2620,24 @@ export default function App() {
                             switchToVenue('mahjong', false);
                           }}
                         >
-                          <PixelIcon name="crown" size={16} /> 前往第二大关 · 东方雀神馆 →
+                          前往第二大关 · 东方雀神馆
                         </button>
                       )}
                       <button
                         className="fight-btn stage-up-go-btn"
                         onClick={startNewRoguelikeRun}
                       >
-                        <PixelIcon name="flame" size={16} /> 开启新一轮挑战（继承卡尘/天赋/图鉴）
+                        开启新一轮挑战（继承卡尘/天赋/图鉴）
+                      </button>
+                      <button
+                        className="sticker-skip-btn"
+                        style={{ width: '100%' }}
+                        onClick={() => {
+                          setStageUpEvent(null);
+                          transitionToScreen('hub', '暴打发牌员', 'BEAT THE DEALER');
+                        }}
+                      >
+                        返回主页
                       </button>
                     </div>
                   </>
