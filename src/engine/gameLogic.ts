@@ -216,7 +216,7 @@ export function evaluateMahjongSynergy(
   if (maxNumericSuit >= 6 && total === maxNumericSuit) {
     return {
       name: '清一色',
-      desc: `场上 ${total} 张牌全为同一门花色，出拳倍率 ×5.8`,
+      desc: `场上 ${total} 张牌全为同一种类，出拳倍率 ×5.8`,
       multiplier: 5.8,
     };
   }

@@ -42,7 +42,13 @@ import { soundFX } from './utils/sound';
 import { useRollingNumber } from './utils/useRollingNumber';
 
 const SAVE_KEY = 'beat_the_dealer_onepunch_v2';
-const APP_VERSION = 'v0.30.3';
+const APP_VERSION = 'v0.30.4';
+const MAHJONG_KIND_LABEL: Record<string, string> = {
+  wan: '万子',
+  tiao: '条子',
+  tong: '筒子',
+  zi: '字牌',
+};
 const SPEED_STORAGE_KEY = 'btd_speed_mult';
 const ONBOARDING_STORAGE_KEY = 'btd_onboarding_done';
 
@@ -2430,7 +2436,7 @@ export default function App() {
               {activeVenue === 'mahjong' && (
                 <div className="synergy-meld-rule-box">
                   <div className="synergy-meld-rule-title">面子规则（横行 / 竖列 3 格）</div>
-                  <div>1. 同门顺子：同花色万/条/筒且点数连续（如 四五六万）</div>
+                  <div>1. 同门顺子：同种类万/条/筒且点数连续（如 四五六万）</div>
                   <div>2. 三色同刻：点数相同的万+条+筒（如 五万/五条/五筒）</div>
                   <div className="synergy-meld-rule-note">字牌不计入面子，赖子格可补缺任意数牌</div>
                 </div>
@@ -3886,7 +3892,11 @@ export default function App() {
                                   >
                                     <div className="dex-locked-q">{isHiddenMythic ? '？？？' : '?'}</div>
                                     <div className="dex-locked-sub">
-                                      {isHiddenMythic ? '未知神话' : `${SUIT_META[def.suit].icon} 待收集`}
+                                      {isHiddenMythic
+                                        ? '未知神话'
+                                        : def.venue === 'mahjong'
+                                          ? `${MAHJONG_KIND_LABEL[def.mjSuit ?? 'zi']} 待收集`
+                                          : `${SUIT_META[def.suit].icon} 待收集`}
                                     </div>
                                   </div>
                                 )}
@@ -4299,7 +4309,11 @@ export default function App() {
                   <RichDesc text={def.description} />
                 </div>
                 <div className="tooltip-meta">
-                  <span>花色：{SUIT_META[def.suit].icon} {SUIT_META[def.suit].name}</span>
+                  <span>
+                    {def.venue === 'mahjong'
+                      ? `种类：${MAHJONG_KIND_LABEL[def.mjSuit ?? 'zi']}`
+                      : `花色：${SUIT_META[def.suit].icon} ${SUIT_META[def.suit].name}`}
+                  </span>
                   <span>
                     {typeof hoveredCard.slotIdx === 'number'
                       ? `槽位 #${hoveredCard.slotIdx + 1}`

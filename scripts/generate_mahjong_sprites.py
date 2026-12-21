@@ -39,12 +39,14 @@ IVORY_SHADE = (200, 192, 176, 255)  # #c8c0b0 Natural soft 3D bone-ivory shadow 
 IVORY_BEVEL = (176, 168, 152, 255)  # #b0a898 Subtle outer stone bevel
 WHITE = (255, 255, 255, 255)        # #ffffff Pure white glint
 
-# Pure Luxury Gold Tile Face tones (softened tactile 3D shadow — matches ivory tile subtlety!)
-GOLD_BRIGHT = (255, 236, 138, 255)  # #ffec8a Specular pure-gold edge highlight
-GOLD_FACE = (242, 190, 38, 255)     # #f2be26 Rich pure-gold front face
-GOLD_MID = (228, 174, 34, 255)      # #e4ae22 Soft recessed bottom gold surround
-GOLD_SHADE = (206, 150, 26, 255)    # #ce961a Gentle, natural 3D gold shadow block
-GOLD_BEVEL = (190, 134, 22, 255)    # #be8616 Subtle outer gold bevel
+# Brushed Metallic Gold Tile Face tones (45° alternating champagne-gold sheen + warm amber-gold + deep antique gold!)
+GOLD_SPECULAR = (255, 248, 206, 255) # #fff8ce Crisp metallic white-gold specular glint
+GOLD_BRIGHT = (246, 218, 122, 255)   # #f6da7a Champagne-gold metallic sheen band
+GOLD_FACE = (222, 168, 52, 255)      # #dea834 Rich warm metallic gold body
+GOLD_DEEP = (196, 140, 36, 255)      # #c48c24 Deeper antique-gold alternating band
+GOLD_MID = (204, 150, 44, 255)       # #cc962c Recessed bottom gold surround
+GOLD_SHADE = (176, 122, 30, 255)     # #b07a1e Gentle 3D metallic gold shadow block
+GOLD_BEVEL = (158, 108, 26, 255)     # #9e6c1a Subtle outer antique-gold bevel
 
 # Bold, plump, gently rounded Hiragino Sans GB W6!
 FONT_PATH = "/System/Library/Fonts/Hiragino Sans GB.ttc"
@@ -134,11 +136,28 @@ def generate_3d_mahjong_frame(rarity: str) -> Image.Image:
 
             # Inner tactile front face
             if y == green_depth + 9:
-                px[x, y] = c_bright
+                px[x, y] = GOLD_SPECULAR if is_gold else c_bright
             elif x == 2:
-                px[x, y] = c_bright
+                px[x, y] = GOLD_SPECULAR if is_gold else c_bright
             elif x == FW - 3:
                 px[x, y] = c_mid
+            elif is_gold:
+                # 45° diagonal alternating metallic gold sheen bands (authentic polished gold bar feel!)
+                diag = x + (FH - 1 - y)
+                if 20 <= diag <= 22:
+                    px[x, y] = GOLD_SPECULAR
+                elif 17 <= diag <= 26:
+                    px[x, y] = GOLD_BRIGHT
+                elif 36 <= diag <= 46:
+                    px[x, y] = GOLD_DEEP
+                elif 56 <= diag <= 58:
+                    px[x, y] = GOLD_SPECULAR
+                elif 53 <= diag <= 62:
+                    px[x, y] = GOLD_BRIGHT
+                elif 74 <= diag <= 84:
+                    px[x, y] = GOLD_DEEP
+                else:
+                    px[x, y] = GOLD_FACE
             else:
                 px[x, y] = c_face
 
