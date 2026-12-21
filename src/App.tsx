@@ -42,7 +42,7 @@ import { soundFX } from './utils/sound';
 import { useRollingNumber } from './utils/useRollingNumber';
 
 const SAVE_KEY = 'beat_the_dealer_onepunch_v2';
-const APP_VERSION = 'v0.25.0';
+const APP_VERSION = 'v0.25.1';
 
 function getCardFrameUrl(def: { rarity: Rarity; venue?: VenueKey }): string {
   if (
@@ -2068,6 +2068,7 @@ export default function App() {
       {activeVenue === 'poker' ? (
         <AlleySceneBackdrop
           shakeTier={arenaShakeTier}
+          appVersion={APP_VERSION}
           overdriveTier={computeOverdriveTier(
             isPunching ? (lastPunchDamage > 0 ? lastPunchDamage : dispBase * dispMult) : lastPunchDamage,
             bossGoal
