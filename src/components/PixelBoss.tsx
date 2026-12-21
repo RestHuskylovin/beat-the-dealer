@@ -45,21 +45,15 @@ const BossEyes: React.FC<{
  * ========================================================================== */
 const Boss1RookieDealer: React.FC<{ isHit: boolean }> = ({ isHit }) => (
   <g>
-    {/* Classic Street Baseball Cap (Deep Emerald Crown + Sleek Extended Front Brim) */}
-    <rect x="23" y="4" width="2" height="1" fill="#4ade80" />
-    <rect x="17" y="5" width="14" height="2" fill="#166534" />
-    <rect x="15" y="7" width="18" height="4" fill="#14532d" />
-    {/* Cap front panel subtle highlight & crisp white mini-spade logo */}
-    <rect x="17" y="6" width="8" height="4" fill="#19874c" />
-    <rect x="23" y="7" width="2" height="2" fill="#fbf5e6" />
-    <rect x="22" y="8" width="4" height="1" fill="#fbf5e6" />
-    {/* Extended dark-charcoal duckbill visor brim angled cleanly to the side */}
-    <rect x="14" y="10" width="24" height="2" fill="#0f172a" />
-    <rect x="24" y="11" width="15" height="2" fill="#1e293b" />
-    <rect x="25" y="11" width="12" height="1" fill="#38b764" opacity="0.7" />
-    {/* Youthful brown hair peeking cleanly from sides under cap */}
-    <rect x="14" y="11" width="2" height="4" fill="#7c4a2d" />
-    <rect x="32" y="12" width="2" height="3" fill="#7c4a2d" />
+    {/* Clean, crisp compact charcoal pork-pie dealer hat with thin emerald band */}
+    <rect x="16" y="5" width="16" height="5" fill="#1e2436" />
+    <rect x="17" y="5" width="6" height="4" fill="#2d364d" />
+    <rect x="16" y="9" width="16" height="1" fill="#38b764" />
+    <rect x="12" y="10" width="24" height="2" fill="#141826" />
+    <rect x="13" y="10" width="22" height="1" fill="#334155" />
+    {/* Neat dark hair edge under hat */}
+    <rect x="15" y="12" width="1" height="3" fill="#4a3122" />
+    <rect x="32" y="12" width="1" height="3" fill="#4a3122" />
 
     {/* Shadowed face */}
     <rect x="16" y="13" width="16" height="11" fill="#181425" />
