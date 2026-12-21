@@ -623,7 +623,7 @@ export const BOSS_STAGES: BossStage[] = [
   {
     stage: 1,
     name: '菜鸟发牌员',
-    title: '第一道封印 · 街头巷尾',
+    title: '第一关 · 街头巷尾',
     hpGoal: 1_500,
     avatar: '🕶️',
     tauntIdle: [
@@ -637,7 +637,7 @@ export const BOSS_STAGES: BossStage[] = [
   {
     stage: 2,
     name: '街角记牌手',
-    title: '第二道封印 · 后巷酒馆',
+    title: '第二关 · 后巷酒馆',
     hpGoal: 30_000,
     avatar: '🃏',
     tauntIdle: '“我算准了你这几拳绝对破不了我的盾。”',
@@ -647,7 +647,7 @@ export const BOSS_STAGES: BossStage[] = [
   {
     stage: 3,
     name: '老千荷官',
-    title: '第三道封印 · 地下牌室',
+    title: '第三关 · 地下牌室',
     hpGoal: 260_000,
     avatar: '🎩',
     tauntIdle: '“拳数用完就滚出牌桌吧！”',
@@ -657,7 +657,7 @@ export const BOSS_STAGES: BossStage[] = [
   {
     stage: 4,
     name: '红心大亨',
-    title: '第四道封印 · 霓虹后街',
+    title: '第四关 · 霓虹后街',
     hpGoal: 8_000_000,
     avatar: '🤑',
     tauntIdle: '“一拳打不出八百万，别想碰我的镀金卡包。”',
@@ -667,7 +667,7 @@ export const BOSS_STAGES: BossStage[] = [
   {
     stage: 5,
     name: '黑桃护卫长',
-    title: '第五道封印 · 贵宾室大门',
+    title: '第五关 · 贵宾室大门',
     hpGoal: 85_000_000,
     avatar: '🛡️',
     tauntIdle: '“八千五百万重盾，没点出高阶棋盘和天赋休想踏进这里。”',
@@ -677,7 +677,7 @@ export const BOSS_STAGES: BossStage[] = [
   {
     stage: 6,
     name: '暗夜庄家',
-    title: '第六道封印 · 黄金贵宾厅',
+    title: '第六关 · 黄金贵宾厅',
     hpGoal: 8_000_000_000,
     avatar: '😈',
     tauntIdle: '“八十亿铁壁，跨过我才配见识真正的彩光神包！”',
@@ -687,7 +687,7 @@ export const BOSS_STAGES: BossStage[] = [
   {
     stage: 7,
     name: '霓虹大老板',
-    title: '第七道封印 · 顶层豪赌厅',
+    title: '第七关 · 顶层豪赌厅',
     hpGoal: 40_000_000_000_000,
     avatar: '🦁',
     tauntIdle: '“40T 万亿级重盾，没成型彩卡核爆阵休想掀翻我的桌子！”',
@@ -697,7 +697,7 @@ export const BOSS_STAGES: BossStage[] = [
   {
     stage: 8,
     name: '街头扑克教父',
-    title: '终极封印 · 教父密室',
+    title: '第八关 · 教父密室',
     hpGoal: 2_000_000_000_000_000,
     avatar: '👑',
     tauntIdle: '“凡人，你能在这间密室里一拳轰出 2000T 的终极核爆吗？”',

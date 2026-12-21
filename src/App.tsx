@@ -42,7 +42,7 @@ import { soundFX } from './utils/sound';
 import { useRollingNumber } from './utils/useRollingNumber';
 
 const SAVE_KEY = 'beat_the_dealer_onepunch_v2';
-const APP_VERSION = 'v0.29.2';
+const APP_VERSION = 'v0.29.3';
 const SPEED_STORAGE_KEY = 'btd_speed_mult';
 const ONBOARDING_STORAGE_KEY = 'btd_onboarding_done';
 
@@ -241,6 +241,7 @@ interface StageUpEvent {
   bonusText: string;
   isAllClear: boolean;
   wagerChoices: WagerId[];
+  autoOpenSummary?: string;
 }
 
 const TALENT_PIXEL_ICON: Record<string, PixelIconName> = {
@@ -1246,13 +1247,61 @@ export default function App() {
         const nextWagerChoices = isFinalClear ? [] : rollWagerChoicesForStage(nextIdx);
         const stageTid = window.setTimeout(() => {
           setSelectedNextWagerId(null);
+          let autoOpenSummary: string | undefined;
           if (isFinalClear) {
             setRunCleared(true);
-            setSave((prev) =>
-              activeVenue === 'mahjong'
-                ? { ...prev, stage2Cleared: true }
-                : { ...prev, stage1Cleared: true }
-            );
+            // Auto-open all remaining packs (including final-stage drops) directly into Dex & Dust!
+            const finalPacks = {
+              basic: save.packs.basic + totalBasicDrop,
+              gold: save.packs.gold + totalGoldDrop,
+              mythic: save.packs.mythic + totalMythicDrop,
+            };
+            const autoPackCount = finalPacks.basic + finalPacks.gold + finalPacks.mythic;
+            const luckyLv = (save.talents.lucky_pull ?? 0) + dexBonus.extraLuckyLv;
+            const nextOwned: Record<string, OwnedCard> = {};
+            for (const [k, v] of Object.entries(save.owned)) {
+              nextOwned[k] = { ...v };
+            }
+            const nextDexSet = new Set(venueUnlockedDex);
+            let newDexCount = 0;
+            let autoDustEarned = 0;
+
+            const rollAllTier = (tier: PackTier, count: number) => {
+              for (let i = 0; i < count * 3; i++) {
+                const cid = rollCardFromPack(tier, luckyLv, activeVenue);
+                const def = CARD_MAP[cid];
+                if (!def) continue;
+                if (!nextDexSet.has(cid)) {
+                  nextDexSet.add(cid);
+                  newDexCount += 1;
+                }
+                const existing = nextOwned[cid];
+                if (!existing) {
+                  nextOwned[cid] = { cardId: cid, level: 1, copies: 0, totalPulled: 1 };
+                } else {
+                  existing.totalPulled += 1;
+                  autoDustEarned += RARITY_META[def.rarity].dust;
+                }
+              }
+            };
+
+            if (autoPackCount > 0) {
+              rollAllTier('basic', finalPacks.basic);
+              rollAllTier('gold', finalPacks.gold);
+              rollAllTier('mythic', finalPacks.mythic);
+              autoOpenSummary = `已自动开启剩余 ${autoPackCount} 个卡包：新收录 ${newDexCount} 张图鉴，转化 +${formatNumber(autoDustEarned)} 卡尘`;
+            }
+            const nextDexArr = Array.from(nextDexSet);
+
+            setSave((prev) => ({
+              ...prev,
+              ...(activeVenue === 'mahjong'
+                ? { stage2Cleared: true, unlockedDex2: nextDexArr }
+                : { stage1Cleared: true, unlockedDex: nextDexArr }),
+              owned: nextOwned,
+              packs: { basic: 0, gold: 0, mythic: 0 },
+              dust: prev.dust + autoDustEarned,
+            }));
           }
           setStageUpEvent({
             clearedName: currentBoss.name,
@@ -1267,6 +1316,7 @@ export default function App() {
             bonusText: bonusParts.join(' · '),
             isAllClear: isFinalClear,
             wagerChoices: nextWagerChoices,
+            autoOpenSummary,
           });
           setIsPunching(false);
         }, finalOverdrive >= 4 ? 1550 : 1380);
@@ -2543,6 +2593,11 @@ export default function App() {
                           </strong>
                         </div>
                       </div>
+                      {stageUpEvent.autoOpenSummary && (
+                        <div className="all-clear-auto-open-note">
+                          {stageUpEvent.autoOpenSummary}
+                        </div>
+                      )}
                       <div className="all-clear-next-hint">
                         {activeVenue === 'mahjong' ? (
                           <>
@@ -2574,19 +2629,6 @@ export default function App() {
                       >
                         <PixelIcon name="flame" size={16} /> 开启新一轮挑战（继承卡尘/天赋/图鉴）
                       </button>
-                      {totalPacks > 0 && (
-                        <button
-                          className="sticker-skip-btn"
-                          style={{ width: '100%' }}
-                          onClick={() => {
-                            setStageUpEvent(null);
-                            setActiveTab('packs');
-                            setDrawerOpen(true);
-                          }}
-                        >
-                          先拆完剩余 {totalPacks} 个卡包再重开
-                        </button>
-                      )}
                     </div>
                   </>
                 ) : (
@@ -2715,7 +2757,7 @@ export default function App() {
               <div className="defeat-title">拳数耗尽 · 被发牌员踢出牌桌！</div>
               <div className="defeat-stats">
                 <div>
-                  止步于：<strong>第 {defeatEvent.stageNum} 道封印 · {defeatEvent.bossName}</strong>
+                  止步于：<strong>第 {defeatEvent.stageNum} 关 · {defeatEvent.bossName}</strong>
                 </div>
                 <div>
                   本轮最高一拳：<strong>{formatNumber(defeatEvent.runBest)}</strong>
@@ -3087,15 +3129,15 @@ export default function App() {
                     disabled={isRevealing || save.packs.basic <= 0}
                     onClick={() => openPacks('basic', 1)}
                   >
-                    单撕 (3张)
+                    开包
                   </button>
                   <button
                     className="pack-btn"
                     disabled={isRevealing || !canBulkBasic || save.packs.basic <= 0}
                     onClick={() => canBulkBasic && openPacks('basic', save.packs.basic, true)}
-                    title={canBulkBasic ? '一键全撕所有街头纸包' : '历史到达第 4 关永久解锁纸包全撕'}
+                    title={canBulkBasic ? '一键开启所有街头纸包' : '历史到达第 4 关永久解锁纸包一键开包'}
                   >
-                    {canBulkBasic ? `全撕 (${save.packs.basic})` : '🔒 第4关解锁'}
+                    {canBulkBasic ? `一键开包 (${save.packs.basic})` : '🔒 第4关解锁'}
                   </button>
                 </div>
 
@@ -3110,15 +3152,15 @@ export default function App() {
                     disabled={isRevealing || save.packs.gold <= 0}
                     onClick={() => openPacks('gold', 1)}
                   >
-                    单撕 (高金率)
+                    开包
                   </button>
                   <button
                     className="pack-btn"
                     disabled={isRevealing || !canBulkGold || save.packs.gold <= 0}
                     onClick={() => canBulkGold && openPacks('gold', save.packs.gold, true)}
-                    title={canBulkGold ? '一键全撕所有镀金卡包' : '历史到达第 7 关永久解锁金包全撕'}
+                    title={canBulkGold ? '一键开启所有镀金卡包' : '历史到达第 7 关永久解锁金包一键开包'}
                   >
-                    {canBulkGold ? `全撕 (${save.packs.gold})` : '🔒 第7关解锁'}
+                    {canBulkGold ? `一键开包 (${save.packs.gold})` : '🔒 第7关解锁'}
                   </button>
                 </div>
 
@@ -3133,15 +3175,15 @@ export default function App() {
                     disabled={isRevealing || save.packs.mythic <= 0}
                     onClick={() => openPacks('mythic', 1)}
                   >
-                    单撕 (超高彩率)
+                    开包
                   </button>
                   <button
                     className="pack-btn"
                     disabled={isRevealing || !canBulkMythic || save.packs.mythic <= 0}
                     onClick={() => canBulkMythic && openPacks('mythic', save.packs.mythic, true)}
-                    title={canBulkMythic ? '一键全撕所有彩光神包' : '历史到达第 8 关永久解锁彩包全撕'}
+                    title={canBulkMythic ? '一键开启所有彩光神包' : '历史到达第 8 关永久解锁彩包一键开包'}
                   >
-                    {canBulkMythic ? `全撕 (${save.packs.mythic})` : '🔒 第8关解锁'}
+                    {canBulkMythic ? `一键开包 (${save.packs.mythic})` : '🔒 第8关解锁'}
                   </button>
                 </div>
               </div>
@@ -3275,7 +3317,7 @@ export default function App() {
                     </div>
                   ) : (
                     <div style={{ textAlign: 'center', padding: '42px 12px', color: '#64748b', fontSize: 13 }}>
-                      点击上方「单撕 (3张)」体验逐张变色进阶 + 3D 翻牌！<br />
+                      点击上方「开包」体验逐张变色进阶 + 3D 翻牌！<br />
                       重复卡自动升星并附赠卡尘，一拳轰爆发牌员可掉落大量镀金包与彩光神包。
                     </div>
                   )}
