@@ -534,70 +534,72 @@ export const MythicTriggerFX: React.FC<MythicTriggerFXProps> = ({ event, fast = 
         );
       })()}
 
-      {/* 10. 第二关彩卡 · 海底捞月: 纯像素海浪明月双档特效 (一档: 碧蓝卷浪涌出 + 清亮弯月浮升; 二档: 幻彩鎏金大浪 + 璀璨明月升空 + 彩色星花!) */}
+      {/* 10. 第二关彩卡 · 海底捞月: 纯像素海浪明月双档特效 (加粗放大月亮 + 下沉贴脚浪花，零遮挡字幕!) */}
       {effectiveCardId === 'mj_haidi' && (() => {
         const isAwakened = event.mythicTier === 'awakened';
         return (
           <div className={`mfx-haidi-stage ${isAwakened ? 'is-awakened' : ''}`}>
-            {/* Rising luminous pixel moon */}
+            {/* Rising luminous pixel moon with crisp bold outline */}
             <div className="mfx-haidi-moon-wrap">
               {isAwakened ? (
-                <svg viewBox="0 0 18 18" className="mfx-haidi-moon-svg is-full" shapeRendering="crispEdges">
-                  {/* Crisp dark ink outline around radiant full moon */}
+                <svg viewBox="0 0 22 22" className="mfx-haidi-moon-svg is-full" shapeRendering="crispEdges">
+                  {/* Bold 2px dark ink outline around radiant full moon */}
                   <path
-                    fill="#181425"
-                    d="M6 1h6v1h2v1h1v2h1v6h-1v2h-1v1h-2v1H6v-1H4v-1H3v-2H2V5h1V3h1V2h2V1z"
+                    fill="#100c1c"
+                    d="M7 1h8v1h2v1h2v2h1v2h1v8h-1v2h-1v2h-2v1h-2v1H7v-1H5v-1H3v-2H2v-2H1V7h1V5h1V3h2V2h2V1z"
                   />
                   {/* Luminous prismatic golden-rose full moon */}
-                  <rect x="6" y="2" width="6" height="12" fill="#fde068" />
-                  <rect x="4" y="3" width="10" height="10" fill="#fde068" />
-                  <rect x="3" y="5" width="12" height="6" fill="#fde068" />
+                  <rect x="7" y="3" width="8" height="16" fill="#fde068" />
+                  <rect x="5" y="4" width="12" height="14" fill="#fde068" />
+                  <rect x="4" y="5" width="14" height="12" fill="#fde068" />
+                  <rect x="3" y="7" width="16" height="8" fill="#fde068" />
                   {/* Inner bright white-gold glow */}
-                  <rect x="5" y="3" width="6" height="6" fill="#fffcd6" />
-                  <rect x="4" y="5" width="5" height="4" fill="#ffffff" />
-                  <rect x="6" y="4" width="3" height="2" fill="#ffffff" />
+                  <rect x="6" y="4" width="7" height="7" fill="#fffcd6" />
+                  <rect x="4" y="6" width="7" height="6" fill="#fffcd6" />
+                  <rect x="5" y="5" width="5" height="5" fill="#ffffff" />
+                  <rect x="6" y="4" width="4" height="2" fill="#ffffff" />
                   {/* Warm rose-gold lower crescent tint */}
-                  <rect x="7" y="11" width="6" height="2" fill="#f87171" />
-                  <rect x="10" y="9" width="4" height="3" fill="#fb923c" />
-                  <rect x="12" y="6" width="2" height="4" fill="#f472b6" />
+                  <rect x="9" y="15" width="7" height="3" fill="#f88080" />
+                  <rect x="12" y="12" width="5" height="4" fill="#fb9c58" />
+                  <rect x="15" y="9" width="3" height="5" fill="#f472b6" />
                 </svg>
               ) : (
-                <svg viewBox="0 0 16 16" className="mfx-haidi-moon-svg" shapeRendering="crispEdges">
-                  {/* Smooth golden crescent moon */}
+                <svg viewBox="0 0 22 22" className="mfx-haidi-moon-svg" shapeRendering="crispEdges">
+                  {/* Bold 2px dark ink outline around larger crisp crescent moon */}
                   <path
-                    fill="#181425"
-                    d="M7 1h4v1h2v2h1v6h-1v2h-2v1H9v1H5v-1H3v-2H2V9h4v1h3V8h1V5H9V3H7V1z"
+                    fill="#100c1c"
+                    d="M8 1h6v1h2v1h2v2h1v2h1v7h-1v2h-1v2h-2v1h-2v1H6v-1H4v-1H2v-2H1v-4h5v1h4v-1h1V9h-1V6H8V4H7V2h1V1z"
                   />
-                  <rect x="8" y="2" width="3" height="2" fill="#ffffff" />
-                  <rect x="10" y="4" width="3" height="5" fill="#fffcd6" />
-                  <rect x="11" y="4" width="2" height="4" fill="#ffffff" />
-                  <rect x="9" y="9" width="3" height="2" fill="#fde068" />
-                  <rect x="4" y="10" width="7" height="2" fill="#fde068" />
-                  <rect x="5" y="12" width="5" height="1" fill="#e8ae30" />
+                  {/* Crisp bright white-gold crescent fill */}
+                  <rect x="9" y="3" width="5" height="2" fill="#ffffff" />
+                  <rect x="11" y="5" width="5" height="2" fill="#ffffff" />
+                  <rect x="12" y="7" width="6" height="6" fill="#fffcd6" />
+                  <rect x="14" y="7" width="4" height="6" fill="#ffffff" />
+                  <rect x="11" y="13" width="6" height="2" fill="#fde068" />
+                  <rect x="4" y="14" width="12" height="2" fill="#fde068" />
+                  <rect x="5" y="16" width="10" height="2" fill="#fde068" />
+                  <rect x="7" y="18" width="6" height="1" fill="#e8ae30" />
                 </svg>
               )}
             </div>
 
-            {/* Surging pixel ocean wave across bottom of tile */}
+            {/* Sleek ocean wave tucked cleanly at the very bottom foot of tile (never overlaps badge!) */}
             <div className="mfx-haidi-wave-wrap">
-              <svg viewBox="0 0 32 12" className="mfx-haidi-wave-svg" shapeRendering="crispEdges">
+              <svg viewBox="0 0 40 10" className="mfx-haidi-wave-svg" shapeRendering="crispEdges">
                 <path
-                  fill="#181425"
-                  d="M4 1h5v1h2v1h1v2H9V4H7v2h2v1h7V6h4V5h4v1h3v1h2v4H1V5h1V3h1V2h1V1z"
+                  fill="#100c1c"
+                  d="M5 0h6v1h2v1h2v2h-4V3H8v2h3v1h12V4h6V3h5v1h3v1h2v4H1V4h1V2h1V1h2V0z"
                 />
                 {/* Wave body */}
-                <rect x="2" y="6" width="26" height="4" fill={isAwakened ? '#4338ca' : '#1e56b2'} />
-                <rect x="2" y="8" width="26" height="2" fill={isAwakened ? '#312e81' : '#142c70'} />
-                <rect x="3" y="4" width="6" height="4" fill={isAwakened ? '#38bdf8' : '#3498e0'} />
-                <rect x="4" y="2" width="5" height="2" fill="#ffffff" />
-                <rect x="9" y="3" width="2" height="1" fill="#caf6ff" />
-                {/* Crest foam along right wave */}
-                <rect x="16" y="6" width="11" height="1" fill="#ffffff" />
-                <rect x="20" y="5" width="4" height="1" fill="#ffffff" />
-                <rect x="15" y="7" width="12" height="1" fill={isAwakened ? '#f472b6' : '#caf6ff'} />
-                {/* Shimmering moon reflection */}
-                <rect x="14" y="8" width="6" height="1" fill="#fffcd6" />
-                <rect x="16" y="9" width="3" height="1" fill="#fde068" />
+                <rect x="2" y="5" width="36" height="3" fill={isAwakened ? '#4338ca' : '#1e56b2'} />
+                <rect x="3" y="7" width="34" height="2" fill={isAwakened ? '#312e81' : '#142c70'} />
+                <rect x="3" y="3" width="7" height="3" fill={isAwakened ? '#38bdf8' : '#3498e0'} />
+                <rect x="5" y="1" width="6" height="2" fill="#ffffff" />
+                <rect x="11" y="2" width="2" height="1" fill="#caf6ff" />
+                {/* Right crest foam */}
+                <rect x="23" y="4" width="12" height="1" fill="#ffffff" />
+                <rect x="28" y="3" width="6" height="1" fill="#ffffff" />
+                <rect x="22" y="5" width="15" height="1" fill={isAwakened ? '#f472b6' : '#caf6ff'} />
               </svg>
             </div>
 

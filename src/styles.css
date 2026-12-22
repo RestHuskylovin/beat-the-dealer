@@ -8064,14 +8064,14 @@ body {
 
 .mfx-haidi-moon-wrap {
   position: absolute;
-  top: -16%;
+  top: -28%;
   left: 50%;
   transform: translateX(-50%);
   animation: mfxHaidiMoonRise 0.5s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
 .mfx-haidi-stage.is-awakened .mfx-haidi-moon-wrap {
-  top: -28%;
+  top: -32%;
   animation: mfxHaidiMoonRiseAwakened 0.68s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
@@ -8085,11 +8085,11 @@ body {
 @keyframes mfxHaidiMoonRise {
   0% {
     opacity: 0;
-    transform: translateX(-50%) translateY(24px) scale(0.7);
+    transform: translateX(-50%) translateY(20px) scale(0.75);
   }
   30% {
     opacity: 1;
-    transform: translateX(-50%) translateY(0px) scale(1.06);
+    transform: translateX(-50%) translateY(0px) scale(1.04);
   }
   74% {
     opacity: 1;
@@ -8104,48 +8104,48 @@ body {
 @keyframes mfxHaidiMoonRiseAwakened {
   0% {
     opacity: 0;
-    transform: translateX(-50%) translateY(32px) scale(0.6);
+    transform: translateX(-50%) translateY(26px) scale(0.68);
   }
   26% {
     opacity: 1;
-    transform: translateX(-50%) translateY(-2px) scale(1.14);
+    transform: translateX(-50%) translateY(-2px) scale(1.1);
   }
   72% {
     opacity: 1;
-    transform: translateX(-50%) translateY(-6px) scale(1.04);
+    transform: translateX(-50%) translateY(-6px) scale(1.02);
   }
   100% {
     opacity: 0;
-    transform: translateX(-50%) translateY(-14px) scale(0.92);
+    transform: translateX(-50%) translateY(-12px) scale(0.92);
   }
 }
 
 .mfx-haidi-moon-svg {
-  width: 38px;
-  height: 38px;
+  width: 46px;
+  height: 46px;
   display: block;
   image-rendering: pixelated;
-  filter: drop-shadow(0 0 8px rgba(253, 224, 114, 0.85));
+  filter: drop-shadow(0 0 4px rgba(253, 224, 114, 0.55));
 }
 
 .mfx-haidi-moon-svg.is-full {
-  width: 48px;
-  height: 48px;
+  width: 50px;
+  height: 50px;
   filter:
-    drop-shadow(0 0 10px rgba(253, 224, 114, 0.95))
-    drop-shadow(0 0 16px rgba(244, 114, 182, 0.65));
+    drop-shadow(0 0 6px rgba(253, 224, 114, 0.72))
+    drop-shadow(0 0 10px rgba(244, 114, 182, 0.48));
 }
 
 .mfx-haidi-wave-wrap {
   position: absolute;
-  bottom: 4%;
+  bottom: -14%;
   left: 50%;
   transform: translateX(-50%);
   animation: mfxHaidiWaveSurge 0.5s ease-out forwards;
 }
 
 .mfx-haidi-stage.is-awakened .mfx-haidi-wave-wrap {
-  bottom: 2%;
+  bottom: -16%;
   animation: mfxHaidiWaveSurgeAwakened 0.66s ease-out forwards;
 }
 
@@ -8159,11 +8159,11 @@ body {
 @keyframes mfxHaidiWaveSurge {
   0% {
     opacity: 0;
-    transform: translateX(-58%) translateY(8px) scale(0.85);
+    transform: translateX(-58%) translateY(6px) scale(0.86);
   }
   28% {
     opacity: 1;
-    transform: translateX(-50%) translateY(0) scale(1.04);
+    transform: translateX(-50%) translateY(0) scale(1.03);
   }
   75% {
     opacity: 0.95;
@@ -8178,36 +8178,36 @@ body {
 @keyframes mfxHaidiWaveSurgeAwakened {
   0% {
     opacity: 0;
-    transform: translateX(-60%) translateY(10px) scale(0.82);
+    transform: translateX(-60%) translateY(8px) scale(0.84);
   }
   24% {
     opacity: 1;
-    transform: translateX(-50%) translateY(-2px) scale(1.14);
+    transform: translateX(-50%) translateY(-1px) scale(1.1);
   }
   72% {
     opacity: 0.96;
-    transform: translateX(-42%) translateY(0) scale(1.06);
+    transform: translateX(-42%) translateY(0) scale(1.04);
   }
   100% {
     opacity: 0;
-    transform: translateX(-34%) translateY(5px) scale(0.94);
+    transform: translateX(-34%) translateY(4px) scale(0.94);
   }
 }
 
 .mfx-haidi-wave-svg {
-  width: 72px;
-  height: 27px;
+  width: 76px;
+  height: 19px;
   display: block;
   image-rendering: pixelated;
-  filter: drop-shadow(0 0 6px rgba(56, 189, 248, 0.7));
+  filter: drop-shadow(0 0 4px rgba(56, 189, 248, 0.55));
 }
 
 .mfx-haidi-stage.is-awakened .mfx-haidi-wave-svg {
-  width: 82px;
-  height: 31px;
+  width: 84px;
+  height: 21px;
   filter:
-    drop-shadow(0 0 8px rgba(56, 189, 248, 0.85))
-    drop-shadow(0 0 12px rgba(244, 114, 182, 0.55));
+    drop-shadow(0 0 6px rgba(56, 189, 248, 0.72))
+    drop-shadow(0 0 9px rgba(244, 114, 182, 0.45));
 }
 
 .mfx-haidi-drop {
