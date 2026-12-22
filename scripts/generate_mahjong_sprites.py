@@ -1511,6 +1511,65 @@ def draw_shisanyao() -> Image.Image:
     return im
 
 
+def generate_shisanyao_fx_sprites() -> dict:
+    """
+    Generate 1:1 pixel 13-star orbit ring sprites using the EXACT white-core + 4-suit-arm
+    pixel stars from the 十三幺 tile face (with crisp 1px dark outline so they pop cleanly!).
+    """
+    fx_ink = (20, 16, 34, 230)
+    gold_spec = (255, 252, 214, 255)
+    jade_hi = (96, 232, 162, 255)
+    red_hi = (248, 86, 98, 255)
+    palette = [red_hi, jade_hi, CYAN, gold_spec]
+
+    def draw_card_star(px, sz, cx, cy, arm_col, big=False):
+        # Exact card-face pixel star: pure WHITE core + colored cardinal arms + subtle 1px ink halo
+        arms = [(0, 0)]
+        r = 2 if big else 1
+        for d in range(1, r + 1):
+            arms.extend([(d, 0), (-d, 0), (0, d), (0, -d)])
+        arm_set = set(arms)
+        # 1px crisp dark outline around star so it stands out sharply over any background
+        for dx, dy in arms:
+            for ox, oy in [(-1, 0), (1, 0), (0, -1), (0, 1)]:
+                if (dx + ox, dy + oy) not in arm_set:
+                    xx, yy = cx + dx + ox, cy + dy + oy
+                    if 0 <= xx < sz and 0 <= yy < sz and px[xx, yy][3] == 0:
+                        px[xx, yy] = fx_ink
+        # Colored arms
+        for d in range(1, r + 1):
+            c = WHITE if (big and d == 1) else arm_col
+            for ox, oy in [(d, 0), (-d, 0), (0, d), (0, -d)]:
+                xx, yy = cx + ox, cy + oy
+                if 0 <= xx < sz and 0 <= yy < sz:
+                    px[xx, yy] = c
+        # Pure white jewel core
+        if 0 <= cx < sz and 0 <= cy < sz:
+            px[cx, cy] = WHITE
+
+    def make_ring(awakened: bool) -> Image.Image:
+        sz = 44 if awakened else 38
+        c = sz // 2
+        rad = 16.5 if awakened else 14.2
+        im = Image.new("RGBA", (sz, sz), CLEAR)
+        px = im.load()
+        for i in range(13):
+            ang = -math.pi / 2 + i * (2 * math.pi / 13.0)
+            sx = int(round(c + math.cos(ang) * rad))
+            sy = int(round(c + math.sin(ang) * rad))
+            col = gold_spec if i == 0 else palette[i % 4]
+            draw_card_star(px, sz, sx, sy, col, big=(awakened and i % 2 == 0))
+        if awakened:
+            # Radiant white-gold centerpiece star in Tier 2
+            draw_card_star(px, sz, c, c, gold_spec, big=True)
+        return im
+
+    return {
+        "fx_shisanyao_ring_1.png": make_ring(False),
+        "fx_shisanyao_ring_2.png": make_ring(True),
+    }
+
+
 def build_all():
     frames = {}
     for rarity in ("common", "uncommon", "rare", "epic", "legendary", "mythic", "obsidian_reserve"):
@@ -1709,6 +1768,8 @@ def build_all():
     # 10. Stage 2 Mythic Card #4: 十三幺 (Plan 3: Frameless White-Gold '幺' + 13 Orbiting Suit-Colored Stars)
     shisanyao = draw_shisanyao()
     shisanyao.save(os.path.join(OUT_DIR, "mj_shisanyao.png"))
+    for fname, im_fx in generate_shisanyao_fx_sprites().items():
+        im_fx.save(os.path.join(OUT_DIR, fname))
 
     et_pad = 8
     et_sheet = Image.new("RGBA", (FW + 2 * et_pad, FH + 2 * et_pad), (21, 71, 58, 255))
