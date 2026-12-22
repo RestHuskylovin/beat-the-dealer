@@ -596,6 +596,39 @@ export const MythicTriggerFX: React.FC<MythicTriggerFXProps> = ({ event, fast = 
           </div>
         );
       })()}
+
+      {/* 12. 第二关彩卡 · 十三幺: 十三颗四色像素星升空旋转一圈 (一档: 13星优雅升空转360°; 二档国士无双: 大星环高速旋540° + 中心白金耀星!) */}
+      {effectiveCardId === 'mj_shisanyao' && (() => {
+        const isAwakened = event.mythicTier === 'awakened';
+        const palette = ['#f85662', '#60e8a2', '#4cd6fc', '#fffcd6'];
+        const radius = isAwakened ? 31 : 25;
+        return (
+          <div className={`mfx-13star-stage ${isAwakened ? 'is-awakened' : ''}`}>
+            <div className="mfx-13star-orbit">
+              {Array.from({ length: 13 }).map((_, idx) => {
+                const ang = (-Math.PI / 2) + (idx * 2 * Math.PI) / 13;
+                const sx = Math.round(Math.cos(ang) * radius);
+                const sy = Math.round(Math.sin(ang) * radius);
+                const col = idx === 0 ? '#ffffff' : palette[idx % 4];
+                return (
+                  <span
+                    key={idx}
+                    className={`mfx-13star-dot ${idx % 3 === 0 ? 'is-big' : ''}`}
+                    style={
+                      {
+                        '--sx': `${sx}px`,
+                        '--sy': `${sy}px`,
+                        '--sc': col,
+                      } as React.CSSProperties
+                    }
+                  />
+                );
+              })}
+              {isAwakened && <span className="mfx-13star-core" />}
+            </div>
+          </div>
+        );
+      })()}
     </div>
   );
 };

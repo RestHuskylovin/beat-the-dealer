@@ -1815,6 +1815,61 @@ export function buildOnePunchPlan(
         }
         return;
       }
+      case 'mj_shisanyao': {
+        const TERMINAL_OR_HONOR_IDS = new Set([
+          'mj_wan_1', 'mj_wan_9',
+          'mj_tiao_1', 'mj_tiao_9',
+          'mj_tong_1', 'mj_tong_9',
+          'mj_east', 'mj_south', 'mj_west', 'mj_north',
+          'mj_zhong', 'mj_fa', 'mj_bai',
+        ]);
+        const foundKinds = new Set<string>();
+        let wildExtra = 0;
+        for (const occIdx of occupiedIndices) {
+          const occId = board[occIdx];
+          if (!occId) continue;
+          if (TERMINAL_OR_HONOR_IDS.has(occId)) {
+            foundKinds.add(occId);
+          } else if (boardStickers?.[occIdx] === 'mj_wild' || boardStickers?.[occIdx] === 'wild_suit') {
+            wildExtra += 1;
+          }
+        }
+        const kindCount = Math.min(13, foundKinds.size + wildExtra);
+        const factor = kindCount > 0 ? Math.pow(1.55, kindCount) : 1;
+        mult *= factor;
+        const isGuoshi = kindCount >= 5;
+        if (isGuoshi) {
+          critChance += 0.5;
+          const isFirst = triggerCounts[idx] === 1;
+          if (isFirst) {
+            mult = Math.pow(Math.max(mult, 1), 1.15);
+          }
+          pushStep(
+            'mythic',
+            isFirst
+              ? `国士无双 ×${formatNumber(factor)} ^1.15!`
+              : `国士无双 ×${formatNumber(factor)}!`,
+            `${prefix}${def.name} 集齐 ${kindCount} 种幺九/字牌触发国士无双！总倍率 ×${formatNumber(factor)}，暴击 +50%${
+              isFirst ? '，首次触发总倍率升至 ^1.15' : ''
+            }！`,
+            undefined,
+            true,
+            undefined,
+            'awakened'
+          );
+        } else {
+          pushStep(
+            'mythic',
+            kindCount > 0 ? `十三幺 ×${formatNumber(factor)}` : '十三幺 ×1.0',
+            `${prefix}${def.name}（场上 ${kindCount} 种幺九/字牌）→ 总倍率 ×${formatNumber(factor)}`,
+            undefined,
+            true,
+            undefined,
+            'normal'
+          );
+        }
+        return;
+      }
     }
   };
 

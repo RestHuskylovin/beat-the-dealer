@@ -1440,6 +1440,77 @@ def generate_jingoudiao_fx_sprites() -> dict:
     }
 
 
+def draw_shisanyao() -> Image.Image:
+    """
+    Stage 2 Mythic Card #4: 十三幺 (Plan 3: Frameless Bold White-Gold '幺' + 13 Star Gems)
+    - Zero plaque frame so it never collides with 东庄令牌!
+    - Large sculpted white-gold '幺' with indigo-ink shadow + 13 orbiting 4-suit star gems
+    """
+    im = Image.new("RGBA", (W, H), CLEAR)
+    px = im.load()
+
+    gold_spec = (255, 252, 214, 255)
+    gold_hi = (253, 224, 108, 255)
+    gold_mid = (228, 168, 44, 255)
+    jade_hi = (96, 232, 162, 255)
+    red_hi = (248, 86, 98, 255)
+    indigo_hi = (86, 62, 152, 255)
+
+    # 1. Golden filigree corner brackets
+    for cx0, cy0, sx, sy in [(2, 3, 1, 1), (33, 3, -1, 1), (2, 43, 1, -1), (33, 43, -1, -1)]:
+        for i in range(5):
+            px[cx0 + sx * i, cy0] = gold_spec if i < 2 else gold_mid
+            px[cx0, cy0 + sy * i] = gold_spec if i < 2 else gold_mid
+        px[cx0 + sx * 2, cy0 + sy * 2] = gold_hi
+
+    # 2. Large frameless '幺' (size 22)
+    font = ImageFont.truetype(FONT_PATH, 22, index=FONT_INDEX)
+    tmp = Image.new("L", (48, 48), 0)
+    d = ImageDraw.Draw(tmp)
+    tb = d.textbbox((0, 0), "幺", font=font)
+    tw, th = tb[2] - tb[0], tb[3] - tb[1]
+    d.text(((48 - tw) // 2 - tb[0], (48 - th) // 2 - tb[1]), "幺", fill=255, font=font)
+    mpx = tmp.load()
+
+    yao_pts = set()
+    for y in range(48):
+        for x in range(48):
+            if mpx[x, y] > 110:
+                xx, yy = 18 - 24 + x, 23 - 24 + y
+                if 4 <= xx <= 31 and 7 <= yy <= 39:
+                    yao_pts.add((xx, yy))
+
+    for x, y in yao_pts:
+        for ox, oy in [(-1, 0), (1, 0), (0, -1), (0, 1), (0, 2)]:
+            if (x + ox, y + oy) not in yao_pts:
+                px[x + ox, y + oy] = (64, 34, 118, 235) if oy == 2 else INK
+    for x, y in yao_pts:
+        if (x, y - 1) not in yao_pts:
+            px[x, y] = WHITE
+        elif y <= 18:
+            px[x, y] = gold_spec
+        elif y <= 26:
+            px[x, y] = gold_hi
+        else:
+            px[x, y] = indigo_hi if (x + y) % 3 == 0 else gold_mid
+
+    # 3. 13 luminous 4-suit star gems orbiting around '幺'
+    star_palette = [red_hi, jade_hi, CYAN, gold_spec]
+    for i in range(13):
+        ang = -math.pi / 2 + i * (2 * math.pi / 13.0)
+        sx = int(round(18 + math.cos(ang) * 13.4))
+        sy = int(round(23 + math.sin(ang) * 15.6))
+        if 3 <= sx <= 32 and 5 <= sy <= 41:
+            col = WHITE if i == 0 else star_palette[i % 4]
+            px[sx, sy] = WHITE
+            for ox, oy in [(1, 0), (-1, 0), (0, 1), (0, -1)]:
+                if 2 <= sx + ox <= 33 and 4 <= sy + oy <= 42 and (sx + ox, sy + oy) not in yao_pts:
+                    if px[sx + ox, sy + oy][3] == 0:
+                        px[sx + ox, sy + oy] = col
+
+    return im
+
+
 def build_all():
     frames = {}
     for rarity in ("common", "uncommon", "rare", "epic", "legendary", "mythic", "obsidian_reserve"):
@@ -1634,6 +1705,10 @@ def build_all():
     jingoudiao.save(os.path.join(OUT_DIR, "mj_jingoudiao.png"))
     for fname, im_fx in generate_jingoudiao_fx_sprites().items():
         im_fx.save(os.path.join(OUT_DIR, fname))
+
+    # 10. Stage 2 Mythic Card #4: 十三幺 (Plan 3: Frameless White-Gold '幺' + 13 Orbiting Suit-Colored Stars)
+    shisanyao = draw_shisanyao()
+    shisanyao.save(os.path.join(OUT_DIR, "mj_shisanyao.png"))
 
     et_pad = 8
     et_sheet = Image.new("RGBA", (FW + 2 * et_pad, FH + 2 * et_pad), (21, 71, 58, 255))

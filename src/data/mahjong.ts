@@ -708,6 +708,22 @@ export const STAGE2_CARDS: CardDef[] = [
     description: '场上每有 1 个{k:已解锁空位}，总倍率 {m:×1.75}；若场上牌数 {k:≤ 3 张}，令其余非引擎/吉祥物牌额外再点亮 {k:1 次}',
     flavor: '独钓寒江，少牌反杀，一钩拉满全场！',
   },
+  {
+    id: 'mj_shisanyao',
+    name: '十三幺',
+    suit: 'spade',
+    mjSuit: 'zi',
+    venue: 'mahjong',
+    rarity: 'mythic',
+    role: 'buff',
+    symbol: '十三幺',
+    baseDamage: 0,
+    baseCooldown: 1,
+    baseCritChance: 0,
+    baseCritMult: 2.5,
+    description: '场上每有 1 种不同{k:幺九/字牌}（一/九万、幺鸡/九条、一/九筒、东南西北、中发白），总倍率 {m:×1.55}；种类 {k:≥ 5 种} 触发国士无双：{c:暴击 +50%}，且首次触发时总倍率升至 {m:^1.15}',
+    flavor: '十三绝张聚首，国士无双定乾坤！',
+  },
 ];
 
 export const STAGE2_STARTER_OWNED = {

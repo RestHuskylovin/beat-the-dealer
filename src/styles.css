@@ -8352,6 +8352,137 @@ body {
   100% { opacity: 0; transform: translate(var(--hx), var(--hy)) scale(0.3); }
 }
 
+/* Stage 2 Mythic Trigger FX #4: 十三幺 (13 Orbiting 4-Suit Pixel Stars Rising & Spinning Above Tile!) */
+.mfx-13star-stage {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: visible;
+}
+
+.mfx-13star-orbit {
+  position: absolute;
+  top: -22%;
+  left: 50%;
+  width: 0;
+  height: 0;
+  animation: mfx13StarRiseSpin 0.56s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.mfx-13star-stage.is-awakened .mfx-13star-orbit {
+  top: -28%;
+  animation: mfx13StarRiseSpinAwakened 0.72s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.mfx-fast .mfx-13star-orbit {
+  animation-duration: 0.32s;
+}
+.mfx-fast .mfx-13star-stage.is-awakened .mfx-13star-orbit {
+  animation-duration: 0.42s;
+}
+
+@keyframes mfx13StarRiseSpin {
+  0% {
+    opacity: 0;
+    transform: translateY(28px) scale(0.45) rotate(0deg);
+  }
+  24% {
+    opacity: 1;
+    transform: translateY(2px) scale(1.04) rotate(130deg);
+  }
+  74% {
+    opacity: 1;
+    transform: translateY(-4px) scale(1) rotate(320deg);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-14px) scale(1.18) rotate(385deg);
+  }
+}
+
+@keyframes mfx13StarRiseSpinAwakened {
+  0% {
+    opacity: 0;
+    transform: translateY(32px) scale(0.4) rotate(0deg);
+  }
+  22% {
+    opacity: 1;
+    transform: translateY(0px) scale(1.12) rotate(180deg);
+  }
+  72% {
+    opacity: 1;
+    transform: translateY(-6px) scale(1.06) rotate(470deg);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-18px) scale(1.28) rotate(560deg);
+  }
+}
+
+.mfx-13star-dot {
+  position: absolute;
+  left: -4px;
+  top: -4px;
+  width: 8px;
+  height: 8px;
+  background: var(--sc, #fffcd6);
+  transform: translate(var(--sx), var(--sy));
+  clip-path: polygon(
+    40% 0%, 60% 0%, 60% 40%, 100% 40%, 100% 60%,
+    60% 60%, 60% 100%, 40% 100%, 40% 60%, 0% 60%, 0% 40%, 40% 40%
+  );
+  filter: drop-shadow(0 0 3px var(--sc, #fffcd6));
+}
+
+.mfx-13star-dot.is-big {
+  left: -5px;
+  top: -5px;
+  width: 10px;
+  height: 10px;
+}
+
+.mfx-13star-stage.is-awakened .mfx-13star-dot {
+  left: -5px;
+  top: -5px;
+  width: 10px;
+  height: 10px;
+  filter: drop-shadow(0 0 5px var(--sc, #fffcd6));
+}
+
+.mfx-13star-stage.is-awakened .mfx-13star-dot.is-big {
+  left: -6px;
+  top: -6px;
+  width: 12px;
+  height: 12px;
+}
+
+.mfx-13star-core {
+  position: absolute;
+  left: -9px;
+  top: -9px;
+  width: 18px;
+  height: 18px;
+  background: #ffffff;
+  clip-path: polygon(
+    42% 0%, 58% 0%, 58% 42%, 100% 42%, 100% 58%,
+    58% 58%, 58% 100%, 42% 100%, 42% 58%, 0% 58%, 0% 42%, 42% 42%
+  );
+  filter:
+    drop-shadow(0 0 6px #fde068)
+    drop-shadow(0 0 12px #f472b6);
+  animation: mfx13StarCorePulse 0.72s ease-out forwards;
+}
+
+@keyframes mfx13StarCorePulse {
+  0% { transform: scale(0.2); opacity: 0; }
+  30% { transform: scale(1.25); opacity: 1; }
+  75% { transform: scale(0.95); opacity: 1; }
+  100% { transform: scale(1.4); opacity: 0; }
+}
+
 /* Standard Wan Tile: Crisp Pixel CJK (Top ink numeral + Bottom crimson 萬) */
 .mj-wan-stack {
   display: flex;
