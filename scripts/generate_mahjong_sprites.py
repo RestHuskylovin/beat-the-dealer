@@ -1248,6 +1248,198 @@ def generate_haidi_fx_sprites() -> dict:
     }
 
 
+def draw_jingoudiao() -> Image.Image:
+    """
+    Stage 2 Mythic Card #3: 金钩钓 (Plan B: Iconic Polished Pure-Gold Fishing Hook)
+    - Zero water elements so it stays 100% distinct from 海底捞月!
+    - Crisp metallic pure-gold J-hook with eyelet, taut white-gold line, razor barb & star gleam
+    """
+    im = Image.new("RGBA", (W, H), CLEAR)
+    px = im.load()
+
+    gold_spec = (255, 252, 214, 255)
+    gold_hi = (253, 224, 108, 255)
+    gold_mid = (228, 168, 44, 255)
+    gold_dk = (158, 96, 22, 255)
+
+    # 1. Golden filigree corner brackets
+    for cx0, cy0, sx, sy in [(2, 3, 1, 1), (33, 3, -1, 1), (2, 43, 1, -1), (33, 43, -1, -1)]:
+        for i in range(5):
+            px[cx0 + sx * i, cy0] = gold_spec if i < 2 else gold_mid
+            px[cx0, cy0 + sy * i] = gold_spec if i < 2 else gold_mid
+        px[cx0 + sx * 2, cy0 + sy * 2] = gold_hi
+
+    # 2. Taut white-gold fishing line descending from top (x=23, y=4..8)
+    for y in range(4, 9):
+        px[23, y] = WHITE if y % 2 == 0 else gold_spec
+
+    # 3. Bold, iconic metallic Golden J-Hook (centered cleanly in y=9..37)
+    hook = set()
+    for y in range(9, 14):
+        for x in range(21, 26):
+            if math.hypot(x - 23, y - 11) <= 2.3:
+                hook.add((x, y))
+    for y in range(13, 29):
+        for x in (22, 23, 24):
+            hook.add((x, y))
+    for deg in range(0, 198, 2):
+        rad = math.radians(deg)
+        cx_h = 17.2 + math.cos(rad) * 6.0
+        cy_h = 27.8 + math.sin(rad) * 6.4
+        for oy in (-1, 0, 1):
+            for ox in (-1, 0, 1):
+                if ox * ox + oy * oy <= 1:
+                    hook.add((int(round(cx_h)) + ox, int(round(cy_h)) + oy))
+    for pt in [
+        (11, 25), (11, 24), (11, 23), (11, 22), (11, 21), (11, 20),
+        (12, 25), (12, 24), (12, 23), (12, 22), (12, 21),
+        (10, 22), (10, 23),
+        (13, 23), (13, 24),
+    ]:
+        hook.add(pt)
+
+    for x, y in hook:
+        for ox, oy in [(-1, 0), (1, 0), (0, -1), (0, 1)]:
+            if (x + ox, y + oy) not in hook:
+                if 0 <= x + ox < W and 0 <= y + oy < H:
+                    px[x + ox, y + oy] = INK
+
+    for x, y in hook:
+        is_lt = (x - 1, y) not in hook or (x, y - 1) not in hook
+        is_rb = (x + 1, y) not in hook or (x, y + 1) not in hook
+        if is_lt:
+            px[x, y] = WHITE if (y in (11, 15, 16, 20, 21, 32)) else gold_spec
+        elif is_rb:
+            px[x, y] = gold_dk if y >= 29 else gold_mid
+        else:
+            px[x, y] = gold_hi if ((x + y) % 5 != 0) else gold_spec
+
+    px[23, 11] = INK
+
+    # 4. Razor-sharp 4-point star gleam on the barb tip + subtle golden sparkles (no water!)
+    px[10, 18] = WHITE
+    for d in (1, 2, 3):
+        c = WHITE if d == 1 else gold_spec
+        for ox, oy in [(d, 0), (-d, 0), (0, d), (0, -d)]:
+            if 0 <= 10 + ox < W and 0 <= 18 + oy < H:
+                px[10 + ox, 18 + oy] = c
+    for sx, sy, arm in [(28, 17, gold_spec), (17, 25, gold_hi), (20, 39, gold_spec)]:
+        px[sx, sy] = WHITE
+        for ox, oy in [(1, 0), (-1, 0), (0, 1), (0, -1)]:
+            px[sx + ox, sy + oy] = arm
+
+    return im
+
+
+def generate_jingoudiao_fx_sprites() -> dict:
+    """
+    Generate 1:1 pixel trigger FX sprites for 金钩钓 (uniform bold dark outline):
+    - fx_jingoudiao_hook_1.png: Tier 1 polished pure-gold fishing hook
+    - fx_jingoudiao_hook_2.png: Tier 2 prismatic golden hook cradling a radiant star gem!
+    """
+    fx_ink = (16, 12, 28, 255)
+    gold_spec = (255, 252, 214, 255)
+    gold_hi = (253, 224, 108, 255)
+    gold_mid = (228, 168, 44, 255)
+    gold_dk = (158, 96, 22, 255)
+    pink = (248, 132, 204, 255)
+    cyan_hi = (196, 248, 255, 255)
+    cyan = (76, 214, 252, 255)
+
+    def make_hook_fx(awakened: bool) -> Image.Image:
+        fw, fh = 26, 34
+        im = Image.new("RGBA", (fw, fh), CLEAR)
+        px = im.load()
+
+        # Taut fishing line from top (x=17, y=0..5)
+        for y in range(0, 6):
+            px[17, y] = WHITE if y % 2 == 0 else (cyan_hi if awakened else gold_spec)
+            px[16, y] = fx_ink
+            px[18, y] = fx_ink
+
+        pts = set()
+        # Eyelet at (17, 7)
+        for y in range(5, 10):
+            for x in range(15, 20):
+                if math.hypot(x - 17, y - 7) <= 2.1:
+                    pts.add((x, y))
+        # Shaft down x=16..18, y=9..23
+        for y in range(9, 24):
+            for x in (16, 17, 18):
+                pts.add((x, y))
+        # J-curve bottom (center (12, 23), rx=5.2, ry=5.5)
+        for deg in range(0, 198, 2):
+            rad = math.radians(deg)
+            hx = 12.0 + math.cos(rad) * 5.2
+            hy = 23.0 + math.sin(rad) * 5.5
+            for oy in (-1, 0, 1):
+                for ox in (-1, 0, 1):
+                    if ox * ox + oy * oy <= 1:
+                        pts.add((int(round(hx)) + ox, int(round(hy)) + oy))
+        # Sharp barb tip
+        for pt in [(6, 21), (6, 20), (6, 19), (6, 18), (7, 21), (7, 20), (7, 19), (5, 19), (5, 20), (8, 20)]:
+            pts.add(pt)
+
+        # Uniform bold 2px dark outline
+        for x, y in pts:
+            for oy in range(-2, 3):
+                for ox in range(-2, 3):
+                    if ox * ox + oy * oy <= 3 and (x + ox, y + oy) not in pts:
+                        xx, yy = x + ox, y + oy
+                        if 0 <= xx < fw and 0 <= yy < fh:
+                            px[xx, yy] = fx_ink
+
+        for x, y in pts:
+            is_lt = (x - 1, y) not in pts or (x, y - 1) not in pts
+            is_rb = (x + 1, y) not in pts or (x, y + 1) not in pts
+            if awakened:
+                if is_lt:
+                    px[x, y] = WHITE if y % 3 == 0 else gold_spec
+                elif is_rb:
+                    px[x, y] = pink if y >= 22 else gold_mid
+                else:
+                    px[x, y] = cyan_hi if (x + y) % 6 == 0 else gold_hi
+            else:
+                if is_lt:
+                    px[x, y] = WHITE if (y in (7, 12, 18, 26)) else gold_spec
+                elif is_rb:
+                    px[x, y] = gold_dk if y >= 24 else gold_mid
+                else:
+                    px[x, y] = gold_hi
+
+        px[17, 7] = fx_ink
+
+        # Awakened Tier 2: radiant diamond star pearl hooked right in the golden curve!
+        if awakened:
+            gx, gy = 12, 20
+            gem = set()
+            for dy in range(-4, 5):
+                for dx in range(-4, 5):
+                    if abs(dx) + abs(dy) <= 4:
+                        gem.add((gx + dx, gy + dy))
+            for x, y in gem:
+                for ox, oy in [(-1, 0), (1, 0), (0, -1), (0, 1)]:
+                    if (x + ox, y + oy) not in gem:
+                        px[x + ox, y + oy] = fx_ink
+            for x, y in gem:
+                d = abs(x - gx) + abs(y - gy)
+                if d <= 1:
+                    px[x, y] = WHITE
+                elif x < gx and y < gy:
+                    px[x, y] = cyan_hi
+                elif x >= gx and y >= gy:
+                    px[x, y] = pink
+                else:
+                    px[x, y] = cyan
+
+        return im
+
+    return {
+        "fx_jingoudiao_hook_1.png": make_hook_fx(False),
+        "fx_jingoudiao_hook_2.png": make_hook_fx(True),
+    }
+
+
 def build_all():
     frames = {}
     for rarity in ("common", "uncommon", "rare", "epic", "legendary", "mythic", "obsidian_reserve"):
@@ -1435,6 +1627,12 @@ def build_all():
 
     # 8b. Stage 2 Mythic #2 Trigger FX sprites (1:1 exact pixel parity with approved preview!)
     for fname, im_fx in generate_haidi_fx_sprites().items():
+        im_fx.save(os.path.join(OUT_DIR, fname))
+
+    # 9. Stage 2 Mythic Card #3: 金钩钓 (Plan B: Iconic Polished Pure-Gold Hook, zero water overlap!)
+    jingoudiao = draw_jingoudiao()
+    jingoudiao.save(os.path.join(OUT_DIR, "mj_jingoudiao.png"))
+    for fname, im_fx in generate_jingoudiao_fx_sprites().items():
         im_fx.save(os.path.join(OUT_DIR, fname))
 
     et_pad = 8

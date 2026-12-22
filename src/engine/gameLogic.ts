@@ -1776,6 +1776,45 @@ export function buildOnePunchPlan(
         }
         return;
       }
+      case 'mj_jingoudiao': {
+        const emptyFactor = Math.pow(1.75, emptyCount);
+        mult *= emptyFactor;
+        const isSoloHook = occupiedIndices.length <= 3;
+        const targets = isSoloHook
+          ? occupiedIndices.filter(
+              (i) => i !== idx && !isNonTriggerableRole(board[i]) && board[i] !== 'quantum_mirror'
+            )
+          : [];
+        if (isSoloHook) {
+          pushStep(
+            'mythic',
+            targets.length > 0
+              ? `金钩单吊 ×${formatNumber(emptyFactor)} +连击!`
+              : `金钩单吊 ×${formatNumber(emptyFactor)}!`,
+            `${prefix}${def.name} 触发少牌单吊（${emptyCount} 个空位）→ 总倍率 ×${formatNumber(emptyFactor)}${
+              targets.length > 0 ? `，并令其余 ${targets.length} 张牌再点亮 1 次` : ''
+            }！`,
+            targets.length > 0 ? targets : undefined,
+            true,
+            undefined,
+            'awakened'
+          );
+          for (const tIdx of targets) {
+            resolveSlot(tIdx, depth + 1);
+          }
+        } else {
+          pushStep(
+            'mythic',
+            `金钩钓 ×${formatNumber(emptyFactor)}`,
+            `${prefix}${def.name}（${emptyCount} 个已解锁空位）→ 总倍率 ×${formatNumber(emptyFactor)}`,
+            undefined,
+            true,
+            undefined,
+            'normal'
+          );
+        }
+        return;
+      }
     }
   };
 

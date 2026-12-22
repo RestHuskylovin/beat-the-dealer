@@ -570,6 +570,32 @@ export const MythicTriggerFX: React.FC<MythicTriggerFXProps> = ({ event, fast = 
           </div>
         );
       })()}
+
+      {/* 11. 第二关彩卡 · 金钩钓: 1:1 像素纯金大钩上挑双档特效 (一档: 纯金钩快挑; 二档: 幻彩金钩挑起璀璨星珠 + 星芒迸射!) */}
+      {effectiveCardId === 'mj_jingoudiao' && (() => {
+        const isAwakened = event.mythicTier === 'awakened';
+        return (
+          <div className={`mfx-hook-stage ${isAwakened ? 'is-awakened' : ''}`}>
+            <div className="mfx-hook-wrap">
+              <img
+                src={`assets/mahjong/${isAwakened ? 'fx_jingoudiao_hook_2' : 'fx_jingoudiao_hook_1'}.png?v=v0.31.6`}
+                alt=""
+                className="mfx-hook-img"
+                draggable={false}
+              />
+            </div>
+            <span className="mfx-hook-spark s1" />
+            <span className="mfx-hook-spark s2" />
+            <span className="mfx-hook-spark s3" />
+            {isAwakened && (
+              <>
+                <span className="mfx-hook-spark s4" />
+                <span className="mfx-hook-spark s5" />
+              </>
+            )}
+          </div>
+        );
+      })()}
     </div>
   );
 };

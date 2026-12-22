@@ -692,6 +692,22 @@ export const STAGE2_CARDS: CardDef[] = [
     description: '当前蓄力 {b:×2.0}，总倍率 {m:×5.0}；若为本关 {k:最后 1 拳}，改为 {c:暴击 +100%} 且总倍率升至 {m:^1.24}（保底 {m:×12}）',
     flavor: '牌山已尽，海底一摸逆转乾坤！',
   },
+  {
+    id: 'mj_jingoudiao',
+    name: '金钩钓',
+    suit: 'club',
+    mjSuit: 'zi',
+    venue: 'mahjong',
+    rarity: 'mythic',
+    role: 'engine',
+    symbol: '金钩',
+    baseDamage: 0,
+    baseCooldown: 1,
+    baseCritChance: 0,
+    baseCritMult: 2.5,
+    description: '场上每有 1 个{k:已解锁空位}，总倍率 {m:×1.75}；若场上牌数 {k:≤ 3 张}，令其余非引擎/吉祥物牌额外再点亮 {k:1 次}',
+    flavor: '独钓寒江，少牌反杀，一钩拉满全场！',
+  },
 ];
 
 export const STAGE2_STARTER_OWNED = {

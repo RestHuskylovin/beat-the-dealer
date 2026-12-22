@@ -8235,6 +8235,123 @@ body {
   100% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(0.3); }
 }
 
+/* Stage 2 Mythic Trigger FX #3: 金钩钓 (1:1 Pixel Golden Hook Yank — Tier 1 Pure Gold Hook vs Tier 2 Prismatic Star-Pearl Hook!) */
+.mfx-hook-stage {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: visible;
+}
+
+.mfx-hook-wrap {
+  position: absolute;
+  top: -34%;
+  left: 50%;
+  transform: translateX(-50%);
+  animation: mfxHookYank 0.5s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.mfx-hook-stage.is-awakened .mfx-hook-wrap {
+  top: -38%;
+  animation: mfxHookYankAwakened 0.68s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.mfx-fast .mfx-hook-wrap {
+  animation-duration: 0.3s;
+}
+.mfx-fast .mfx-hook-stage.is-awakened .mfx-hook-wrap {
+  animation-duration: 0.38s;
+}
+
+@keyframes mfxHookYank {
+  0% {
+    opacity: 0;
+    transform: translateX(-50%) translateY(-10px) rotate(6deg) scale(0.85);
+  }
+  20% {
+    opacity: 1;
+    transform: translateX(-50%) translateY(10px) rotate(-4deg) scale(1);
+  }
+  46% {
+    opacity: 1;
+    transform: translateX(-50%) translateY(-8px) rotate(8deg) scale(1.08);
+  }
+  78% {
+    opacity: 1;
+    transform: translateX(-50%) translateY(-12px) rotate(4deg) scale(1.02);
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(-50%) translateY(-22px) rotate(0deg) scale(0.9);
+  }
+}
+
+@keyframes mfxHookYankAwakened {
+  0% {
+    opacity: 0;
+    transform: translateX(-50%) translateY(-12px) rotate(8deg) scale(0.82);
+  }
+  18% {
+    opacity: 1;
+    transform: translateX(-50%) translateY(12px) rotate(-6deg) scale(1.04);
+  }
+  42% {
+    opacity: 1;
+    transform: translateX(-50%) translateY(-12px) rotate(10deg) scale(1.16);
+  }
+  76% {
+    opacity: 1;
+    transform: translateX(-50%) translateY(-16px) rotate(5deg) scale(1.06);
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(-50%) translateY(-28px) rotate(0deg) scale(0.92);
+  }
+}
+
+.mfx-hook-img {
+  width: 44px;
+  height: 58px;
+  display: block;
+  image-rendering: pixelated;
+  filter: drop-shadow(0 0 4px rgba(253, 224, 108, 0.55));
+}
+
+.mfx-hook-stage.is-awakened .mfx-hook-img {
+  width: 50px;
+  height: 66px;
+  filter:
+    drop-shadow(0 0 6px rgba(253, 224, 108, 0.72))
+    drop-shadow(0 0 10px rgba(76, 214, 252, 0.52));
+}
+
+.mfx-hook-spark {
+  position: absolute;
+  width: 7px;
+  height: 7px;
+  background: #fde068;
+  clip-path: polygon(
+    40% 0%, 60% 0%, 60% 40%, 100% 40%, 100% 60%,
+    60% 60%, 60% 100%, 40% 100%, 40% 60%, 0% 60%, 0% 40%, 40% 40%
+  );
+  animation: mfxHookSpark 0.52s ease-out forwards;
+}
+
+.mfx-hook-spark.s1 { left: 26%; top: -18%; --hx: -18px; --hy: -18px; background: #ffffff; }
+.mfx-hook-spark.s2 { right: 24%; top: -14%; --hx: 18px; --hy: -14px; background: #fde068; animation-delay: 0.06s; }
+.mfx-hook-spark.s3 { left: 50%; top: -26%; --hx: -4px; --hy: -22px; background: #fffcd6; animation-delay: 0.1s; }
+.mfx-hook-spark.s4 { left: 16%; top: -4%; --hx: -22px; --hy: -10px; background: #67e8f9; animation-delay: 0.04s; }
+.mfx-hook-spark.s5 { right: 16%; top: -4%; --hx: 22px; --hy: -10px; background: #f472b6; animation-delay: 0.08s; }
+
+@keyframes mfxHookSpark {
+  0% { opacity: 0; transform: translate(0, 0) scale(0.4); }
+  32% { opacity: 1; transform: translate(calc(var(--hx) * 0.55), calc(var(--hy) * 0.55)) scale(1.2); }
+  100% { opacity: 0; transform: translate(var(--hx), var(--hy)) scale(0.3); }
+}
+
 /* Standard Wan Tile: Crisp Pixel CJK (Top ink numeral + Bottom crimson 萬) */
 .mj-wan-stack {
   display: flex;
