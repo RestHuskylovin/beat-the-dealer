@@ -1136,6 +1136,118 @@ def draw_haidi() -> Image.Image:
     return im
 
 
+def generate_haidi_fx_sprites() -> dict:
+    """
+    Generate exact 1:1 pixel sprites for Haidi Laoyue Tier 1 / Tier 2 trigger FX,
+    matching the approved preview pixel-for-pixel (uniform 2px bold dark outline!).
+    """
+    fx_ink = (16, 12, 28, 255)
+    gold_spec = (255, 252, 214, 255)
+    gold_hi = (253, 224, 104, 255)
+    sea_deep = (20, 44, 112, 255)
+    sea_mid = (30, 86, 178, 255)
+    sea_bright = (52, 152, 224, 255)
+    sea_foam = (202, 246, 255, 255)
+    pink = (244, 114, 182, 255)
+
+    # 1. Tier 1 Bold Crescent Moon (24x24, uniform 2px outline)
+    m1 = Image.new("RGBA", (24, 24), CLEAR)
+    px1 = m1.load()
+    cx, cy = 12, 12
+    pts1 = set()
+    for y in range(-10, 11):
+        for x in range(-10, 11):
+            if math.hypot(x, y) <= 8.8 and math.hypot(x + 4.3, y + 2.2) >= 6.4:
+                pts1.add((x, y))
+    for x, y in pts1:
+        for oy in range(-2, 3):
+            for ox in range(-2, 3):
+                if ox * ox + oy * oy <= 3 and (x + ox, y + oy) not in pts1:
+                    xx, yy = cx + x + ox, cy + y + oy
+                    if 0 <= xx < 24 and 0 <= yy < 24:
+                        px1[xx, yy] = fx_ink
+    for x, y in pts1:
+        xx, yy = cx + x, cy + y
+        if 0 <= xx < 24 and 0 <= yy < 24:
+            px1[xx, yy] = WHITE if (y <= -3 or x >= 5) else (gold_spec if y <= 3 else gold_hi)
+
+    # 2. Tier 2 Bold Full Moon (24x24, uniform 2px outline)
+    m2 = Image.new("RGBA", (24, 24), CLEAR)
+    px2 = m2.load()
+    pts2 = set()
+    for y in range(-10, 11):
+        for x in range(-10, 11):
+            if math.hypot(x, y) <= 9.2:
+                pts2.add((x, y))
+    for x, y in pts2:
+        for oy in range(-2, 3):
+            for ox in range(-2, 3):
+                if ox * ox + oy * oy <= 3 and (x + ox, y + oy) not in pts2:
+                    xx, yy = cx + x + ox, cy + y + oy
+                    if 0 <= xx < 24 and 0 <= yy < 24:
+                        px2[xx, yy] = fx_ink
+    for x, y in pts2:
+        xx, yy = cx + x, cy + y
+        if 0 <= xx < 24 and 0 <= yy < 24:
+            d_hl = math.hypot(x + 3.5, y + 3.5)
+            if d_hl <= 4.5:
+                px2[xx, yy] = WHITE
+            elif d_hl <= 8.5:
+                px2[xx, yy] = gold_spec
+            elif x + y > 6:
+                px2[xx, yy] = (248, 128, 128, 255) if y > 4 else (251, 156, 88, 255)
+            else:
+                px2[xx, yy] = gold_hi
+
+    # 3 & 4. Tier 1 & Tier 2 Sleek Footer Waves (42x11)
+    wave_art = [
+        ".....XXXXX..............................",
+        "...XXXXXXXXX............................",
+        "..XXXXXXXXXXX............XXXXX..........",
+        ".XXXXXX...XXX.........XXXXXXXXXX........",
+        "XXXXXXX.............XXXXXXXXXXXXXXXX....",
+        "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX..",
+        "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+        ".XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX.",
+        "..XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX..",
+    ]
+    w_pts = set()
+    for r, row in enumerate(wave_art):
+        for c, ch in enumerate(row):
+            if ch == "X":
+                w_pts.add((1 + c, 1 + r))
+
+    def make_wave(awakened: bool) -> Image.Image:
+        im = Image.new("RGBA", (42, 11), CLEAR)
+        px = im.load()
+        for x, y in w_pts:
+            for ox, oy in [(-1, 0), (1, 0), (0, -1), (0, 1)]:
+                if (x + ox, y + oy) not in w_pts:
+                    if 0 <= x + ox < 42 and 0 <= y + oy < 11:
+                        px[x + ox, y + oy] = fx_ink
+        for x, y in w_pts:
+            is_top = (x, y - 1) not in w_pts
+            is_sub = (x, y - 2) not in w_pts
+            if is_top:
+                px[x, y] = WHITE
+            elif is_sub:
+                px[x, y] = pink if (awakened and x > 21) else sea_foam
+            elif y >= 8:
+                px[x, y] = (49, 46, 129, 255) if awakened else sea_deep
+            elif y >= 6:
+                px[x, y] = (67, 56, 202, 255) if awakened else sea_mid
+            else:
+                px[x, y] = (56, 189, 248, 255) if awakened else sea_bright
+        return im
+
+    return {
+        "fx_haidi_moon_1.png": m1,
+        "fx_haidi_moon_2.png": m2,
+        "fx_haidi_wave_1.png": make_wave(False),
+        "fx_haidi_wave_2.png": make_wave(True),
+    }
+
+
 def build_all():
     frames = {}
     for rarity in ("common", "uncommon", "rare", "epic", "legendary", "mythic", "obsidian_reserve"):
@@ -1320,6 +1432,10 @@ def build_all():
     # 8. Stage 2 Mythic Card #2: 海底捞月 (Scheme B v4: Original Smooth Crescent Moon + Lower Curling Wave)
     haidi = draw_haidi()
     haidi.save(os.path.join(OUT_DIR, "mj_haidi.png"))
+
+    # 8b. Stage 2 Mythic #2 Trigger FX sprites (1:1 exact pixel parity with approved preview!)
+    for fname, im_fx in generate_haidi_fx_sprites().items():
+        im_fx.save(os.path.join(OUT_DIR, fname))
 
     et_pad = 8
     et_sheet = Image.new("RGBA", (FW + 2 * et_pad, FH + 2 * et_pad), (21, 71, 58, 255))
