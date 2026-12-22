@@ -676,6 +676,22 @@ export const STAGE2_CARDS: CardDef[] = [
     description: '{b:+8,000} 蓄力，总倍率 {m:×4.0}；若位于 {k:#1 格} 且为本关 {k:第 1 拳}，改为总倍率 {m:×16.0} 并额外再结算 1 次左侧役种倍率',
     flavor: '起手即胡，天命所归！',
   },
+  {
+    id: 'mj_haidi',
+    name: '海底捞月',
+    suit: 'diamond',
+    mjSuit: 'zi',
+    venue: 'mahjong',
+    rarity: 'mythic',
+    role: 'buff',
+    symbol: '海底',
+    baseDamage: 0,
+    baseCooldown: 1,
+    baseCritChance: 0,
+    baseCritMult: 2.5,
+    description: '当前蓄力 {b:×2.0}，总倍率 {m:×5.0}；若为本关 {k:最后 1 拳}，改为 {c:暴击 +100%} 且总倍率升至 {m:^1.24}（保底 {m:×12}）',
+    flavor: '牌山已尽，海底一摸逆转乾坤！',
+  },
 ];
 
 export const STAGE2_STARTER_OWNED = {

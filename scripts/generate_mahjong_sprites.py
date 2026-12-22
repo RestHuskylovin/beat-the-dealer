@@ -1025,6 +1025,117 @@ def draw_tianhu() -> Image.Image:
     return im
 
 
+def draw_haidi() -> Image.Image:
+    """
+    Stage 2 Mythic Card #2: 海底捞月 (Scheme B v4: Original Smooth Crescent Moon + Lower Curling Wave)
+    - Golden filigree corner brackets
+    - Smooth luminous golden-white crescent moon at upper-right (unobstructed)
+    - Lower curling ocean wave with crisp white foam crest, deep-to-bright sea layers & golden shimmer
+    """
+    im = Image.new("RGBA", (W, H), CLEAR)
+    px = im.load()
+
+    gold_spec = (255, 252, 214, 255)
+    gold_hi = (253, 224, 114, 255)
+    gold_mid = (228, 170, 52, 255)
+    sea_deep = (20, 44, 112, 255)
+    sea_mid = (30, 86, 178, 255)
+    sea_bright = (52, 152, 224, 255)
+    sea_foam = (202, 246, 255, 255)
+
+    # 1. Golden filigree corner brackets
+    for cx0, cy0, sx, sy in [(2, 3, 1, 1), (33, 3, -1, 1), (2, 43, 1, -1), (33, 43, -1, -1)]:
+        for i in range(5):
+            px[cx0 + sx * i, cy0] = gold_spec if i < 2 else gold_mid
+            px[cx0, cy0 + sy * i] = gold_spec if i < 2 else gold_mid
+        px[cx0 + sx * 2, cy0 + sy * 2] = gold_hi
+
+    # 2. Original smooth Plan B crescent moon shifted cleanly above the lower wave
+    ccx, ccy = 21, 13
+    cres_pts = set()
+    for y in range(3, 24):
+        for x in range(10, 32):
+            d_out = math.hypot(x - ccx, y - ccy)
+            d_in = math.hypot(x - (ccx - 4.0), y - (ccy - 2.2))
+            if d_out <= 8.2 and d_in >= 6.2:
+                cres_pts.add((x, y))
+
+    for x, y in cres_pts:
+        for ox, oy in [(-1, 0), (1, 0), (0, -1), (0, 1)]:
+            if (x + ox, y + oy) not in cres_pts:
+                px[x + ox, y + oy] = INK
+    for x, y in cres_pts:
+        px[x, y] = WHITE if (y <= 9 or x >= 27) else (gold_spec if y <= 16 else gold_hi)
+
+    # Delicate sparkles near moon
+    px[17, 10] = WHITE
+    for d in (1, 2):
+        col = WHITE if d == 1 else gold_spec
+        for ox, oy in [(d, 0), (-d, 0), (0, d), (0, -d)]:
+            px[17 + ox, 10 + oy] = col
+    px[29, 7] = WHITE
+    for ox, oy in [(1, 0), (-1, 0), (0, 1), (0, -1)]:
+        px[29 + ox, 7 + oy] = CYAN_PALE
+
+    # 3. Lower curling ocean wave (y=24..39)
+    wave_art = [
+        "...XXXXX..................",
+        ".XXXXXXXXX................",
+        ".XXXXXXXXXX...............",
+        "XXXXXX...XX...............",
+        "XXXXXX....................",
+        "XXXXXXX...................",
+        "XXXXXXXX.........XXXX.....",
+        "XXXXXXXXXXX....XXXXXXXX...",
+        "XXXXXXXXXXXXXXXXXXXXXXXXX.",
+        "XXXXXXXXXXXXXXXXXXXXXXXXXX",
+        "XXXXXXXXXXXXXXXXXXXXXXXXXX",
+        "XXXXXXXXXXXXXXXXXXXXXXXXXX",
+        "XXXXXXXXXXXXXXXXXXXXXXXXXX",
+        "XXXXXXXXXXXXXXXXXXXXXXXXXX",
+        "XXXXXXXXXXXXXXXXXXXXXXXXXX",
+        ".XXXXXXXXXXXXXXXXXXXXXXXX.",
+    ]
+    wave_pts = set()
+    for r, row in enumerate(wave_art):
+        for c, ch in enumerate(row):
+            if ch == "X":
+                wave_pts.add((5 + c, 24 + r))
+
+    for x, y in wave_pts:
+        for ox, oy in [(-1, 0), (1, 0), (0, -1), (0, 1)]:
+            if (x + ox, y + oy) not in wave_pts:
+                px[x + ox, y + oy] = INK
+
+    for x, y in wave_pts:
+        is_top = (x, y - 1) not in wave_pts
+        is_foam = (y <= 28 and ((x, y - 2) not in wave_pts or (x + 1, y) not in wave_pts)) or (
+            y >= 30 and (x, y - 2) not in wave_pts
+        )
+        if is_top:
+            px[x, y] = WHITE
+        elif is_foam:
+            px[x, y] = sea_foam if y <= 28 else sea_bright
+        elif y >= 37:
+            px[x, y] = sea_deep
+        elif y >= 34:
+            px[x, y] = sea_mid
+        else:
+            px[x, y] = sea_bright if x < 14 else sea_mid
+
+    for sx, sy in [(17, 26), (15, 23)]:
+        px[sx, sy] = sea_foam
+
+    for x in range(18, 26):
+        if (x, 35) in wave_pts:
+            px[x, 35] = gold_spec if 20 <= x <= 23 else gold_hi
+    for x in range(20, 24):
+        if (x, 37) in wave_pts:
+            px[x, 37] = gold_hi
+
+    return im
+
+
 def build_all():
     frames = {}
     for rarity in ("common", "uncommon", "rare", "epic", "legendary", "mythic", "obsidian_reserve"):
@@ -1205,6 +1316,10 @@ def build_all():
     # 7. Stage 2 Mythic Card #1: 天胡 (Scheme B: Inlaid Crimson-Gold Relief + Ruyi Cloud + Gold Filigree)
     tianhu = draw_tianhu()
     tianhu.save(os.path.join(OUT_DIR, "mj_tianhu.png"))
+
+    # 8. Stage 2 Mythic Card #2: 海底捞月 (Scheme B v4: Original Smooth Crescent Moon + Lower Curling Wave)
+    haidi = draw_haidi()
+    haidi.save(os.path.join(OUT_DIR, "mj_haidi.png"))
 
     et_pad = 8
     et_sheet = Image.new("RGBA", (FW + 2 * et_pad, FH + 2 * et_pad), (21, 71, 58, 255))

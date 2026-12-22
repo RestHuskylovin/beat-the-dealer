@@ -8051,6 +8051,190 @@ body {
   100% { opacity: 0; transform: translate(var(--sx), var(--sy)) scale(0.3); }
 }
 
+/* Stage 2 Mythic Trigger FX #2: 海底捞月 (Pure Pixel Rising Moon + Surging Ocean Wave — Tier 1 Crescent vs Tier 2 Radiant Full Moon!) */
+.mfx-haidi-stage {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: visible;
+}
+
+.mfx-haidi-moon-wrap {
+  position: absolute;
+  top: -16%;
+  left: 50%;
+  transform: translateX(-50%);
+  animation: mfxHaidiMoonRise 0.5s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.mfx-haidi-stage.is-awakened .mfx-haidi-moon-wrap {
+  top: -28%;
+  animation: mfxHaidiMoonRiseAwakened 0.68s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.mfx-fast .mfx-haidi-moon-wrap {
+  animation-duration: 0.3s;
+}
+.mfx-fast .mfx-haidi-stage.is-awakened .mfx-haidi-moon-wrap {
+  animation-duration: 0.4s;
+}
+
+@keyframes mfxHaidiMoonRise {
+  0% {
+    opacity: 0;
+    transform: translateX(-50%) translateY(24px) scale(0.7);
+  }
+  30% {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0px) scale(1.06);
+  }
+  74% {
+    opacity: 1;
+    transform: translateX(-50%) translateY(-4px) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(-50%) translateY(-10px) scale(0.92);
+  }
+}
+
+@keyframes mfxHaidiMoonRiseAwakened {
+  0% {
+    opacity: 0;
+    transform: translateX(-50%) translateY(32px) scale(0.6);
+  }
+  26% {
+    opacity: 1;
+    transform: translateX(-50%) translateY(-2px) scale(1.14);
+  }
+  72% {
+    opacity: 1;
+    transform: translateX(-50%) translateY(-6px) scale(1.04);
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(-50%) translateY(-14px) scale(0.92);
+  }
+}
+
+.mfx-haidi-moon-svg {
+  width: 38px;
+  height: 38px;
+  display: block;
+  image-rendering: pixelated;
+  filter: drop-shadow(0 0 8px rgba(253, 224, 114, 0.85));
+}
+
+.mfx-haidi-moon-svg.is-full {
+  width: 48px;
+  height: 48px;
+  filter:
+    drop-shadow(0 0 10px rgba(253, 224, 114, 0.95))
+    drop-shadow(0 0 16px rgba(244, 114, 182, 0.65));
+}
+
+.mfx-haidi-wave-wrap {
+  position: absolute;
+  bottom: 4%;
+  left: 50%;
+  transform: translateX(-50%);
+  animation: mfxHaidiWaveSurge 0.5s ease-out forwards;
+}
+
+.mfx-haidi-stage.is-awakened .mfx-haidi-wave-wrap {
+  bottom: 2%;
+  animation: mfxHaidiWaveSurgeAwakened 0.66s ease-out forwards;
+}
+
+.mfx-fast .mfx-haidi-wave-wrap {
+  animation-duration: 0.3s;
+}
+.mfx-fast .mfx-haidi-stage.is-awakened .mfx-haidi-wave-wrap {
+  animation-duration: 0.38s;
+}
+
+@keyframes mfxHaidiWaveSurge {
+  0% {
+    opacity: 0;
+    transform: translateX(-58%) translateY(8px) scale(0.85);
+  }
+  28% {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0) scale(1.04);
+  }
+  75% {
+    opacity: 0.95;
+    transform: translateX(-44%) translateY(1px) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(-36%) translateY(4px) scale(0.92);
+  }
+}
+
+@keyframes mfxHaidiWaveSurgeAwakened {
+  0% {
+    opacity: 0;
+    transform: translateX(-60%) translateY(10px) scale(0.82);
+  }
+  24% {
+    opacity: 1;
+    transform: translateX(-50%) translateY(-2px) scale(1.14);
+  }
+  72% {
+    opacity: 0.96;
+    transform: translateX(-42%) translateY(0) scale(1.06);
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(-34%) translateY(5px) scale(0.94);
+  }
+}
+
+.mfx-haidi-wave-svg {
+  width: 72px;
+  height: 27px;
+  display: block;
+  image-rendering: pixelated;
+  filter: drop-shadow(0 0 6px rgba(56, 189, 248, 0.7));
+}
+
+.mfx-haidi-stage.is-awakened .mfx-haidi-wave-svg {
+  width: 82px;
+  height: 31px;
+  filter:
+    drop-shadow(0 0 8px rgba(56, 189, 248, 0.85))
+    drop-shadow(0 0 12px rgba(244, 114, 182, 0.55));
+}
+
+.mfx-haidi-drop {
+  position: absolute;
+  width: 6px;
+  height: 6px;
+  background: #caf6ff;
+  clip-path: polygon(
+    40% 0%, 60% 0%, 60% 40%, 100% 40%, 100% 60%,
+    60% 60%, 60% 100%, 40% 100%, 40% 60%, 0% 60%, 0% 40%, 40% 40%
+  );
+  animation: mfxHaidiDrop 0.52s ease-out forwards;
+}
+
+.mfx-haidi-drop.d1 { left: 24%; top: 10%; --dx: -16px; --dy: -16px; background: #ffffff; }
+.mfx-haidi-drop.d2 { right: 22%; top: 8%; --dx: 18px; --dy: -14px; background: #fde068; animation-delay: 0.05s; }
+.mfx-haidi-drop.d3 { left: 50%; top: -18%; --dx: 4px; --dy: -16px; background: #caf6ff; animation-delay: 0.08s; }
+.mfx-haidi-drop.d4 { left: 14%; bottom: 26%; --dx: -22px; --dy: -12px; background: #67e8f9; animation-delay: 0.04s; }
+.mfx-haidi-drop.d5 { right: 14%; bottom: 26%; --dx: 22px; --dy: -12px; background: #f472b6; animation-delay: 0.06s; }
+.mfx-haidi-drop.d6 { left: 50%; top: -28%; --dx: -6px; --dy: -18px; background: #fffcd6; animation-delay: 0.03s; }
+
+@keyframes mfxHaidiDrop {
+  0% { opacity: 0; transform: translate(0, 0) scale(0.4); }
+  30% { opacity: 1; transform: translate(calc(var(--dx) * 0.55), calc(var(--dy) * 0.55)) scale(1.2); }
+  100% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(0.3); }
+}
+
 /* Standard Wan Tile: Crisp Pixel CJK (Top ink numeral + Bottom crimson 萬) */
 .mj-wan-stack {
   display: flex;

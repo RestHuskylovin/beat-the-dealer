@@ -533,6 +533,88 @@ export const MythicTriggerFX: React.FC<MythicTriggerFXProps> = ({ event, fast = 
           </div>
         );
       })()}
+
+      {/* 10. 第二关彩卡 · 海底捞月: 纯像素海浪明月双档特效 (一档: 碧蓝卷浪涌出 + 清亮弯月浮升; 二档: 幻彩鎏金大浪 + 璀璨明月升空 + 彩色星花!) */}
+      {effectiveCardId === 'mj_haidi' && (() => {
+        const isAwakened = event.mythicTier === 'awakened';
+        return (
+          <div className={`mfx-haidi-stage ${isAwakened ? 'is-awakened' : ''}`}>
+            {/* Rising luminous pixel moon */}
+            <div className="mfx-haidi-moon-wrap">
+              {isAwakened ? (
+                <svg viewBox="0 0 18 18" className="mfx-haidi-moon-svg is-full" shapeRendering="crispEdges">
+                  {/* Crisp dark ink outline around radiant full moon */}
+                  <path
+                    fill="#181425"
+                    d="M6 1h6v1h2v1h1v2h1v6h-1v2h-1v1h-2v1H6v-1H4v-1H3v-2H2V5h1V3h1V2h2V1z"
+                  />
+                  {/* Luminous prismatic golden-rose full moon */}
+                  <rect x="6" y="2" width="6" height="12" fill="#fde068" />
+                  <rect x="4" y="3" width="10" height="10" fill="#fde068" />
+                  <rect x="3" y="5" width="12" height="6" fill="#fde068" />
+                  {/* Inner bright white-gold glow */}
+                  <rect x="5" y="3" width="6" height="6" fill="#fffcd6" />
+                  <rect x="4" y="5" width="5" height="4" fill="#ffffff" />
+                  <rect x="6" y="4" width="3" height="2" fill="#ffffff" />
+                  {/* Warm rose-gold lower crescent tint */}
+                  <rect x="7" y="11" width="6" height="2" fill="#f87171" />
+                  <rect x="10" y="9" width="4" height="3" fill="#fb923c" />
+                  <rect x="12" y="6" width="2" height="4" fill="#f472b6" />
+                </svg>
+              ) : (
+                <svg viewBox="0 0 16 16" className="mfx-haidi-moon-svg" shapeRendering="crispEdges">
+                  {/* Smooth golden crescent moon */}
+                  <path
+                    fill="#181425"
+                    d="M7 1h4v1h2v2h1v6h-1v2h-2v1H9v1H5v-1H3v-2H2V9h4v1h3V8h1V5H9V3H7V1z"
+                  />
+                  <rect x="8" y="2" width="3" height="2" fill="#ffffff" />
+                  <rect x="10" y="4" width="3" height="5" fill="#fffcd6" />
+                  <rect x="11" y="4" width="2" height="4" fill="#ffffff" />
+                  <rect x="9" y="9" width="3" height="2" fill="#fde068" />
+                  <rect x="4" y="10" width="7" height="2" fill="#fde068" />
+                  <rect x="5" y="12" width="5" height="1" fill="#e8ae30" />
+                </svg>
+              )}
+            </div>
+
+            {/* Surging pixel ocean wave across bottom of tile */}
+            <div className="mfx-haidi-wave-wrap">
+              <svg viewBox="0 0 32 12" className="mfx-haidi-wave-svg" shapeRendering="crispEdges">
+                <path
+                  fill="#181425"
+                  d="M4 1h5v1h2v1h1v2H9V4H7v2h2v1h7V6h4V5h4v1h3v1h2v4H1V5h1V3h1V2h1V1z"
+                />
+                {/* Wave body */}
+                <rect x="2" y="6" width="26" height="4" fill={isAwakened ? '#4338ca' : '#1e56b2'} />
+                <rect x="2" y="8" width="26" height="2" fill={isAwakened ? '#312e81' : '#142c70'} />
+                <rect x="3" y="4" width="6" height="4" fill={isAwakened ? '#38bdf8' : '#3498e0'} />
+                <rect x="4" y="2" width="5" height="2" fill="#ffffff" />
+                <rect x="9" y="3" width="2" height="1" fill="#caf6ff" />
+                {/* Crest foam along right wave */}
+                <rect x="16" y="6" width="11" height="1" fill="#ffffff" />
+                <rect x="20" y="5" width="4" height="1" fill="#ffffff" />
+                <rect x="15" y="7" width="12" height="1" fill={isAwakened ? '#f472b6' : '#caf6ff'} />
+                {/* Shimmering moon reflection */}
+                <rect x="14" y="8" width="6" height="1" fill="#fffcd6" />
+                <rect x="16" y="9" width="3" height="1" fill="#fde068" />
+              </svg>
+            </div>
+
+            {/* Crisp water spray & starlight motes */}
+            <span className="mfx-haidi-drop d1" />
+            <span className="mfx-haidi-drop d2" />
+            <span className="mfx-haidi-drop d3" />
+            {isAwakened && (
+              <>
+                <span className="mfx-haidi-drop d4" />
+                <span className="mfx-haidi-drop d5" />
+                <span className="mfx-haidi-drop d6" />
+              </>
+            )}
+          </div>
+        );
+      })()}
     </div>
   );
 };

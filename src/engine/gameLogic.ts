@@ -1747,6 +1747,35 @@ export function buildOnePunchPlan(
         }
         return;
       }
+      case 'mj_haidi': {
+        base *= 2.0;
+        if (isLastPunch) {
+          critChance += 1.0;
+          const boosted = Math.max(mult * 12, Math.pow(Math.max(mult, 1), 1.24));
+          mult = boosted;
+          pushStep(
+            'mythic',
+            '海底绝杀 ^1.24!',
+            `${prefix}${def.name} 最后一拳逆转乾坤！当前蓄力 ×2.0，暴击 +100%，总倍率升至 ^1.24（保底 ×12）！`,
+            undefined,
+            true,
+            undefined,
+            'awakened'
+          );
+        } else {
+          mult *= 5.0;
+          pushStep(
+            'mythic',
+            '海底捞月 ×5.0',
+            `${prefix}${def.name} 当前蓄力 ×2.0，总倍率 ×5.0`,
+            undefined,
+            true,
+            undefined,
+            'normal'
+          );
+        }
+        return;
+      }
     }
   };
 
@@ -1903,20 +1932,6 @@ export function buildOnePunchPlan(
         kind: 'mult',
         badge: `雀灵 ×${formatNumber(f)}`,
         logText: `雀灵招财触发（${mjMelds.meldCount} 组面子）→ 总倍率 ×${formatNumber(f)}！`,
-        baseAfter: base,
-        multAfter: mult,
-        critChanceAfter: critChance,
-        critMultAfter: critMult,
-      });
-    } else if (cid === 'mj_haidi') {
-      const stacks = Math.min(12, Math.max(1, Math.floor(activeBounceCount / 2)));
-      const f = Math.pow(2.4, stacks);
-      mult *= f;
-      steps.push({
-        slotIndex: i,
-        kind: 'mythic',
-        badge: `海底捞月 ×${formatNumber(f)}`,
-        logText: `海底捞月收官（累计 ${activeBounceCount} 跳 → ${stacks} 层）→ 总倍率 ×${formatNumber(f)}！`,
         baseAfter: base,
         multAfter: mult,
         critChanceAfter: critChance,
