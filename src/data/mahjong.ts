@@ -840,12 +840,12 @@ export const STAGE2_BOSSES: BossStage[] = [
   {
     stage: 5,
     name: '大三元护法',
-    title: '雀馆第五局 · 三元玄坛',
+    title: '雀馆第五局 · 千灯夜渡',
     hpGoal: 95_000_000,
     avatar: '🐉',
     tauntIdle: '“九千五百万铁盾，敢不敢顺手签份对赌协议？”',
     tauntHit: '“三元护体竟然被一拳打穿了？！”',
-    tauntBroken: '“三元失守……快去禀报雀圣！”',
+    tauntBroken: '“千灯皆熄……快去禀报雀圣！”',
   },
   {
     stage: 6,
