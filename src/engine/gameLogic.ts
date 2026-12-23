@@ -2081,7 +2081,7 @@ export function buildOnePunchPlan(
         });
         resolveSlot(rightIdx, 1, false);
       }
-    } else if (sticker === 'mj_kong') {
+    } else if (sticker === 'mj_kong' && mjMelds.meldSlots.has(i)) {
       const col = i % 3;
       const colTargets = [0, 1, 2]
         .map((r) => r * 3 + col)
@@ -2096,7 +2096,7 @@ export function buildOnePunchPlan(
           linkedSlots: colTargets,
           kind: 'engine',
           badge: `杠牌 ×${colTargets.length}`,
-          logText: `贴纸【杠牌格】触发 → 点亮同竖列 ${colTargets.length} 张牌！`,
+          logText: `贴纸【杠牌格】触发（已成排面子）→ 点亮同竖列 ${colTargets.length} 张牌！`,
           baseAfter: base,
           multAfter: mult,
           critChanceAfter: critChance,

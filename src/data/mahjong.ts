@@ -904,8 +904,8 @@ export const MAHJONG_STICKERS: StickerDef[] = [
     badge: '杠',
     shortTag: '杠牌',
     color: '#34d399',
-    desc: '当此格的卡牌第一次触发时，立即点亮{k:同一竖列}其他非引擎/非吉祥物牌',
-    flavor: '竖列埋了暗杠机关，一点亮就整列齐响。',
+    desc: '当此格位于{k:已成排面子}中且第一次触发时，立即点亮{k:同一竖列}其他非引擎/非吉祥物牌',
+    flavor: '竖列埋了暗杠机关，凑成面子即整列齐响。',
   },
   {
     id: 'mj_wild',
