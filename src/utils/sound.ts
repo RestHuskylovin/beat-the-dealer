@@ -84,9 +84,8 @@ class SoundFX {
   }
 
   /**
-   * Punchy "DONG!" that distributes pitch climb across all steps with a gentle
-   * acceleration curve (progress^1.25) and a per-step cap so short early-game
-   * cascades stay crisp without spiking, while long cascades climb to the very end!
+   * Punchy "DONG!" that climbs unmistakably from low to high across the cascade,
+   * building unstoppable hype toward the final climax punch!
    */
   private computeStepSemitones(
     stepIdx: number,
@@ -94,10 +93,10 @@ class SoundFX {
     overdriveTier: 0 | 1 | 2 | 3 | 4
   ): number {
     const progress = totalSteps <= 1 ? 0.5 : Math.min(1, stepIdx / Math.max(1, totalSteps - 1));
-    const curved = Math.pow(progress, 1.25);
-    const stepRange = Math.min(18, Math.max(2, (totalSteps - 1) * 1.8));
-    const maxClimb = Math.min(24, stepRange + overdriveTier * 1.5);
-    return Number((curved * maxClimb).toFixed(2));
+    const stepLift = Math.min(14, stepIdx * 1.15);
+    const progressLift = progress * 4;
+    const odLift = overdriveTier * 2;
+    return Math.min(24, Math.round(stepLift + progressLift + odLift));
   }
 
   playStep(
