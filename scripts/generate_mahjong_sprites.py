@@ -1983,6 +1983,185 @@ def generate_gang_fx_sprites() -> dict:
     }
 
 
+def draw_shibaluohan() -> Image.Image:
+    """
+    Stage 2 Mythic Card #7: 十八罗汉 (Version B: True-Circle 18 Crisp Golden Mala Beads)
+    - Perfect true circle (r=12.0) of 18 evenly-spaced non-crowded golden beads
+    - Bottom emerald jade Guru bead + compact crimson tassel
+    - Subtle golden center gleam + golden filigree corners
+    """
+    im = Image.new("RGBA", (W, H), CLEAR)
+    px = im.load()
+
+    gold_spec = (255, 252, 214, 255)
+    gold_hi = (253, 224, 108, 255)
+    gold_mid = (228, 168, 44, 255)
+    gold_dk = (158, 96, 22, 255)
+    bronze = (118, 68, 24, 255)
+    red_hi = (248, 86, 98, 255)
+    red_mid = (206, 36, 54, 255)
+    jade_hi = (96, 232, 162, 255)
+    jade_mid = (32, 168, 104, 255)
+    jade_dk = (18, 98, 66, 255)
+
+    for cx0, cy0, sx, sy in [(2, 3, 1, 1), (33, 3, -1, 1), (2, 43, 1, -1), (33, 43, -1, -1)]:
+        for i in range(5):
+            px[cx0 + sx * i, cy0] = gold_spec if i < 2 else gold_mid
+            px[cx0, cy0 + sy * i] = gold_spec if i < 2 else gold_mid
+        px[cx0 + sx * 2, cy0 + sy * 2] = gold_hi
+
+    cx_b, cy_b = 17.5, 22.0
+    ring_r = 12.0
+
+    cord = set()
+    for deg in range(0, 360):
+        rad = math.radians(deg)
+        cord.add((int(round(cx_b + math.cos(rad) * ring_r)), int(round(cy_b + math.sin(rad) * ring_r))))
+
+    beads = []
+    for i in range(18):
+        ang = math.pi / 2 + i * (2 * math.pi / 18.0)
+        beads.append((i, int(round(cx_b + math.cos(ang) * ring_r)), int(round(cy_b + math.sin(ang) * ring_r))))
+
+    all_pts = set(cord)
+    bead_map = {}
+    for i, bx, by in beads:
+        if i == 0:
+            for dy in range(-2, 3):
+                for dx in range(-2, 3):
+                    if abs(dx) + abs(dy) <= 3:
+                        pt = (bx + dx, by + dy)
+                        all_pts.add(pt)
+                        bead_map[pt] = (i, bx, by)
+        else:
+            for dy in (-1, 0, 1):
+                for dx in (-1, 0, 1):
+                    pt = (bx + dx, by + dy)
+                    all_pts.add(pt)
+                    if pt not in bead_map:
+                        bead_map[pt] = (i, bx, by)
+
+    tassel = {
+        (17, 37), (18, 37), (17, 38), (18, 38),
+        (16, 39), (17, 39), (18, 39), (19, 39),
+        (16, 40), (19, 40),
+    }
+
+    full_pts = all_pts | tassel
+    for x, y in full_pts:
+        for ox, oy in [(-1, 0), (1, 0), (0, -1), (0, 1)]:
+            if (x + ox, y + oy) not in full_pts and 0 <= x + ox < W and 0 <= y + oy < H:
+                px[x + ox, y + oy] = INK
+
+    for x, y in cord:
+        px[x, y] = bronze
+
+    for (x, y), (i, bx, by) in bead_map.items():
+        dx, dy = x - bx, y - by
+        if i == 0:
+            if dx <= -1 and dy <= -1:
+                px[x, y] = WHITE
+            elif dx <= 0 and dy <= 0:
+                px[x, y] = jade_hi
+            elif dx >= 1 or dy >= 1:
+                px[x, y] = jade_dk
+            else:
+                px[x, y] = jade_mid
+        else:
+            if dx == -1 and dy == -1:
+                px[x, y] = WHITE if (i % 3 == 0) else gold_spec
+            elif dx <= 0 and dy <= 0:
+                px[x, y] = gold_hi
+            elif dx == 1 and dy == 1:
+                px[x, y] = bronze
+            elif dx == 1 or dy == 1:
+                px[x, y] = gold_dk
+            else:
+                px[x, y] = gold_mid
+
+    for x, y in tassel:
+        px[x, y] = red_hi if y <= 38 else red_mid
+
+    px[18, 22] = WHITE
+    for d in (1, 2, 3):
+        c = WHITE if d == 1 else gold_spec
+        for ox, oy in [(d, 0), (-d, 0), (0, d), (0, -d)]:
+            px[18 + ox, 22 + oy] = c
+
+    return im
+
+
+def generate_shibaluohan_fx_sprites() -> dict:
+    """
+    Generate 1:1 pixel expanding golden mala bead ring sprites for 十八罗汉 (Plan 1: Expanding Zen Pulse, NO spin):
+    - fx_luohan_ring_1.png (40x40): Tier 1 single ring of 18 luminous golden beads
+    - fx_luohan_ring_2.png (48x48): Tier 2 double concentric golden bead array + radiant 8-point zen star!
+    """
+    fx_ink = (20, 14, 30, 235)
+    gold_spec = (255, 252, 214, 255)
+    gold_hi = (253, 224, 108, 255)
+    gold_mid = (228, 168, 44, 255)
+    jade_hi = (96, 232, 162, 255)
+
+    def draw_ring_img(sz: int, radii: list, with_star: bool) -> Image.Image:
+        im = Image.new("RGBA", (sz, sz), CLEAR)
+        px = im.load()
+        c = sz / 2.0 - 0.5
+        bead_centers = []
+        for r_idx, (rad, count) in enumerate(radii):
+            for i in range(count):
+                ang = math.pi / 2 + i * (2 * math.pi / count)
+                bx = int(round(c + math.cos(ang) * rad))
+                by = int(round(c + math.sin(ang) * rad))
+                bead_centers.append((r_idx, i, bx, by))
+
+        pts = set()
+        owner = {}
+        for r_idx, i, bx, by in bead_centers:
+            for dy in (-1, 0, 1):
+                for dx in (-1, 0, 1):
+                    pt = (bx + dx, by + dy)
+                    if 1 <= pt[0] < sz - 1 and 1 <= pt[1] < sz - 1:
+                        pts.add(pt)
+                        owner[pt] = (r_idx, i, bx, by)
+
+        for x, y in pts:
+            for ox, oy in [(-1, 0), (1, 0), (0, -1), (0, 1)]:
+                if (x + ox, y + oy) not in pts and 0 <= x + ox < sz and 0 <= y + oy < sz:
+                    px[x + ox, y + oy] = fx_ink
+
+        for (x, y), (r_idx, i, bx, by) in owner.items():
+            dx, dy = x - bx, y - by
+            is_jade = (r_idx == 0 and i == 0)
+            if is_jade:
+                px[x, y] = WHITE if (dx <= 0 and dy <= 0) else jade_hi
+            elif dx == -1 and dy == -1:
+                px[x, y] = WHITE
+            elif dx <= 0 and dy <= 0:
+                px[x, y] = gold_spec if r_idx == 0 else gold_hi
+            else:
+                px[x, y] = gold_mid
+
+        if with_star:
+            sc = sz // 2
+            # Radiant 8-point white-gold Zen star at center
+            for d in range(0, 7):
+                col = WHITE if d <= 2 else (gold_spec if d <= 4 else gold_hi)
+                for ox, oy in [(d, 0), (-d, 0), (0, d), (0, -d)]:
+                    px[sc + ox, sc + oy] = col
+            for d in range(1, 5):
+                col = WHITE if d <= 1 else (gold_spec if d <= 2 else gold_hi)
+                for ox, oy in [(d, d), (-d, d), (d, -d), (-d, -d)]:
+                    px[sc + ox, sc + oy] = col
+
+        return im
+
+    return {
+        "fx_luohan_ring_1.png": draw_ring_img(40, [(14.5, 18)], False),
+        "fx_luohan_ring_2.png": draw_ring_img(48, [(19.5, 18), (11.5, 12)], True),
+    }
+
+
 def build_all():
     frames = {}
     for rarity in ("common", "uncommon", "rare", "epic", "legendary", "mythic", "obsidian_reserve"):
@@ -2194,6 +2373,12 @@ def build_all():
     gang = draw_gangshangkaihua()
     gang.save(os.path.join(OUT_DIR, "mj_gangshangkaihua.png"))
     for fname, im_fx in generate_gang_fx_sprites().items():
+        im_fx.save(os.path.join(OUT_DIR, fname))
+
+    # 13. Stage 2 Mythic Card #7: 十八罗汉 (Version B: True-Circle 18 Golden Mala Beads + Jade Guru Bead)
+    luohan = draw_shibaluohan()
+    luohan.save(os.path.join(OUT_DIR, "mj_shibaluohan.png"))
+    for fname, im_fx in generate_shibaluohan_fx_sprites().items():
         im_fx.save(os.path.join(OUT_DIR, fname))
 
     et_pad = 8

@@ -1980,6 +1980,41 @@ export function buildOnePunchPlan(
         }
         return;
       }
+      case 'mj_shibaluohan': {
+        const melds = mjMelds.meldCount;
+        const meldFactor = melds > 0 ? Math.pow(1.85, melds) : 1;
+        mult *= meldFactor;
+        if (melds >= 3) {
+          const syn = evaluateVenueSynergy(venue, board, boardStickers, wagerRule);
+          if (syn.multiplier > 1) {
+            mult *= syn.multiplier;
+          }
+          pushStep(
+            'mythic',
+            syn.multiplier > 1
+              ? `十八罗汉 ×${formatNumber(meldFactor)} ×${syn.multiplier}!`
+              : `十八罗汉 ×${formatNumber(meldFactor)}!`,
+            `${prefix}${def.name} 佛光降世（${melds} 组面子）→ 总倍率 ×${formatNumber(meldFactor)}${
+              syn.multiplier > 1 ? `，并额外再乘以【${syn.name} ×${syn.multiplier}】` : ''
+            }！`,
+            undefined,
+            true,
+            undefined,
+            'awakened'
+          );
+        } else {
+          pushStep(
+            'mythic',
+            melds > 0 ? `十八罗汉 ×${formatNumber(meldFactor)}` : '十八罗汉 ×1.0',
+            `${prefix}${def.name}（${melds} 组面子）→ 总倍率 ×${formatNumber(meldFactor)}`,
+            undefined,
+            true,
+            undefined,
+            'normal'
+          );
+        }
+        return;
+      }
     }
   };
 
@@ -2123,19 +2158,6 @@ export function buildOnePunchPlan(
         kind: 'mult',
         badge: `四季花开 ×${f.toFixed(2)}`,
         logText: `四季花牌绽放（场上 ${kindCount} 种牌类）→ 总倍率 ×${f.toFixed(2)}！`,
-        baseAfter: base,
-        multAfter: mult,
-        critChanceAfter: critChance,
-        critMultAfter: critMult,
-      });
-    } else if (cid === 'mj_jade_spirit') {
-      const f = mjMelds.meldCount > 0 ? Math.pow(3.2, mjMelds.meldCount) : 2;
-      mult *= f;
-      steps.push({
-        slotIndex: i,
-        kind: 'mult',
-        badge: `雀灵 ×${formatNumber(f)}`,
-        logText: `雀灵招财触发（${mjMelds.meldCount} 组面子）→ 总倍率 ×${formatNumber(f)}！`,
         baseAfter: base,
         multAfter: mult,
         critChanceAfter: critChance,

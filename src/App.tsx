@@ -42,7 +42,7 @@ import { soundFX } from './utils/sound';
 import { useRollingNumber } from './utils/useRollingNumber';
 
 const SAVE_KEY = 'beat_the_dealer_onepunch_v2';
-const APP_VERSION = 'v0.31.11';
+const APP_VERSION = 'v0.32.0';
 const MAHJONG_KIND_LABEL: Record<string, string> = {
   wan: '万子',
   tiao: '条子',
@@ -1031,7 +1031,8 @@ export default function App() {
                         step.mythicFxCardId === 'mj_haidi' ||
                         step.mythicFxCardId === 'mj_jingoudiao' ||
                         step.mythicFxCardId === 'mj_shisanyao' ||
-                        step.mythicFxCardId === 'mj_jiulian'
+                        step.mythicFxCardId === 'mj_jiulian' ||
+                        step.mythicFxCardId === 'mj_shibaluohan'
                       ? Math.round((step.mythicTier === 'awakened' ? 760 : 540) * ttlScale)
                     : step.mythicFxCardId === 'overcrit_nova' || step.mythicFxCardId === 'pack_god_hand'
                   ? Math.round(640 * ttlScale)
@@ -3367,11 +3368,11 @@ export default function App() {
                     <strong style={{ fontSize: 13 }}>当前 3×3 出战阵容 ({unlockedSlots.size}/9 格)</strong>
                     <div style={{ fontSize: 11, color: '#94a3b8', marginTop: 2 }}>
                       <span style={{ color: '#7dd3fc', fontWeight: 700 }}>
-                        ♠ {synergy.name} (×{synergy.multiplier})
+                        {synergy.name} (×{synergy.multiplier})
                       </span>
                       {' · '}
                       {selectedCardId
-                        ? `👉 点上方格子放入【${CARD_MAP[selectedCardId]?.name}】`
+                        ? `点上方格子放入【${CARD_MAP[selectedCardId]?.name}】`
                         : '拖拽换位 / 点已上阵牌下阵'}
                     </div>
                   </div>

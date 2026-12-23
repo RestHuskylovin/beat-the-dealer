@@ -683,6 +683,23 @@ export const MythicTriggerFX: React.FC<MythicTriggerFXProps> = ({ event, fast = 
           </div>
         );
       })()}
+
+      {/* 15. 第二关彩卡 · 十八罗汉: 方案 1 佛珠金光舒展扩散 (不旋转! 一档单圈金珠舒展; 二档双层佛珠阵震荡扩散 + 白金八芒禅星!) */}
+      {effectiveCardId === 'mj_shibaluohan' && (() => {
+        const isAwakened = event.mythicTier === 'awakened';
+        return (
+          <div className={`mfx-luohan-stage ${isAwakened ? 'is-awakened' : ''}`}>
+            <div className="mfx-luohan-pulse-wrap">
+              <img
+                src={`assets/mahjong/${isAwakened ? 'fx_luohan_ring_2' : 'fx_luohan_ring_1'}.png?v=v0.32.0`}
+                alt=""
+                className="mfx-luohan-ring-img"
+                draggable={false}
+              />
+            </div>
+          </div>
+        );
+      })()}
     </div>
   );
 };

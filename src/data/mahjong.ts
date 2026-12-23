@@ -756,6 +756,22 @@ export const STAGE2_CARDS: CardDef[] = [
     description: '{k:被动}：本拳场上每有 1 次{k:额外再触发}，补杠令总倍率 {m:×1.32}；每累计补杠 {k:3 次}，随机再点亮场上 1 张非引擎/吉祥物牌（每拳上限 3 次）',
     flavor: '竹节逢春破势开，连杠不断花满堂！',
   },
+  {
+    id: 'mj_shibaluohan',
+    name: '十八罗汉',
+    suit: 'diamond',
+    mjSuit: 'zi',
+    venue: 'mahjong',
+    rarity: 'mythic',
+    role: 'buff',
+    symbol: '罗汉',
+    baseDamage: 0,
+    baseCooldown: 1,
+    baseCritChance: 0,
+    baseCritMult: 2.5,
+    description: '场上每有 1 组{k:已成排面子}，总倍率 {m:×1.85}；若面子 {k:≥ 3 组}，额外再乘以当前{k:左侧役种倍率}',
+    flavor: '十八金珠镇牌堂，面子成阵佛光万丈！',
+  },
 ];
 
 export const STAGE2_STARTER_OWNED = {
