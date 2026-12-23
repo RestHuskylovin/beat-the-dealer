@@ -656,6 +656,74 @@ const Boss2_1TeaBoy: React.FC<{ isHit: boolean }> = ({ isHit }) => (
   </g>
 );
 
+/* ============================================================================
+ * Stage 2-2. 摸牌盲侠 (Blind Tile Swordsman — Plan A: Bamboo Hat & White Blindfold)
+ * Wide warm bamboo conical hat, shadowed stoic face with crisp white silk blindfold
+ * & wind-blown ribbon tails, deep indigo V-overlap swordsman robe & ice-jade pendant.
+ * ========================================================================== */
+const Boss2_2BlindSwordsman: React.FC<{ isHit: boolean }> = ({ isHit }) => (
+  <g>
+    {/* Wide Bamboo Conical Hat (竹编斗笠) */}
+    <rect x="21" y="3" width="6" height="2" fill="#d4a259" />
+    <rect x="17" y="5" width="14" height="2" fill="#c28c42" />
+    <rect x="12" y="7" width="24" height="2" fill="#a97432" />
+    <rect x="7" y="9" width="34" height="3" fill="#8f5e24" />
+    {/* Crisp left slope highlight */}
+    <rect x="21" y="3" width="3" height="1" fill="#f3cf8a" />
+    <rect x="17" y="5" width="5" height="1" fill="#e6b86a" />
+    <rect x="12" y="7" width="7" height="1" fill="#d4a259" />
+    <rect x="8" y="9" width="10" height="1" fill="#c28c42" />
+    {/* Dark underside rim */}
+    <rect x="9" y="12" width="30" height="2" fill="#3b2410" />
+
+    {/* Shadowed face */}
+    <rect x="16" y="14" width="16" height="10" fill="#0f1420" />
+    <rect x="15" y="15" width="1" height="6" fill="#0f1420" />
+    <rect x="32" y="15" width="1" height="6" fill="#0f1420" />
+
+    {/* Crisp WHITE Silk Blindfold (素白缠目布) + wind-blown ribbon tails */}
+    <rect x="15" y="15" width="18" height="4" fill={isHit ? '#ffffff' : '#e2e8f0'} />
+    <rect x="16" y="15" width="16" height="1" fill="#ffffff" />
+    <rect x="16" y="18" width="16" height="1" fill={isHit ? '#e0f2fe' : '#94a3b8'} />
+    <rect x="33" y="16" width="2" height="2" fill="#cbd5e1" />
+    <rect x="35" y="17" width="3" height="2" fill="#e2e8f0" />
+    <rect x="37" y="19" width="3" height="2" fill="#94a3b8" />
+    <rect x="34" y="19" width="2" height="4" fill="#cbd5e1" />
+    <rect x="35" y="22" width="2" height="2" fill="#94a3b8" />
+
+    {/* Calm stoic mouth */}
+    <rect x="21" y="21" width="6" height="1" fill="#64748b" />
+
+    {/* Deep Indigo-Slate Swordsman Robe (靛青交领劲装) */}
+    <rect x="8" y="25" width="32" height="16" fill="#162636" />
+    <rect x="5" y="28" width="4" height="13" fill="#0e1a26" />
+    <rect x="39" y="28" width="4" height="13" fill="#0e1a26" />
+    {/* Clean silver-cyan V-overlap lapel (交领右衽) */}
+    <rect x="16" y="24" width="16" height="3" fill="#0d1824" />
+    <rect x="17" y="25" width="3" height="2" fill="#cbd5e1" />
+    <rect x="18" y="26" width="3" height="2" fill="#cbd5e1" />
+    <rect x="19" y="27" width="3" height="2" fill="#cbd5e1" />
+    <rect x="20" y="28" width="3" height="2" fill="#cbd5e1" />
+    <rect x="21" y="29" width="3" height="2" fill="#cbd5e1" />
+    <rect x="22" y="30" width="3" height="2" fill="#cbd5e1" />
+    <rect x="23" y="31" width="3" height="2" fill="#cbd5e1" />
+    <rect x="24" y="32" width="3" height="2" fill="#cbd5e1" />
+    <rect x="25" y="33" width="3" height="2" fill="#cbd5e1" />
+    <rect x="29" y="25" width="2" height="2" fill="#38bdf8" />
+    <rect x="28" y="26" width="2" height="2" fill="#38bdf8" />
+    <rect x="27" y="27" width="2" height="2" fill="#38bdf8" />
+    <rect x="26" y="28" width="2" height="2" fill="#38bdf8" />
+    <rect x="25" y="29" width="2" height="2" fill="#38bdf8" />
+    <rect x="24" y="30" width="2" height="2" fill="#38bdf8" />
+    {/* Inner dark collar */}
+    <rect x="21" y="24" width="6" height="4" fill="#0a111a" />
+    {/* Crisp ice-jade pendant on chest */}
+    <rect x="28" y="34" width="4" height="4" fill="#7dd3fc" />
+    <rect x="29" y="35" width="2" height="2" fill="#ffffff" />
+    <rect x="29" y="38" width="2" height="3" fill="#38bdf8" />
+  </g>
+);
+
 export const PixelBoss: React.FC<PixelBossProps> = ({
   stageIdx,
   isHit,
@@ -669,6 +737,8 @@ export const PixelBoss: React.FC<PixelBossProps> = ({
       switch (clampedIdx) {
         case 0:
           return <Boss2_1TeaBoy isHit={isHit} />;
+        case 1:
+          return <Boss2_2BlindSwordsman isHit={isHit} />;
         default:
           break;
       }
