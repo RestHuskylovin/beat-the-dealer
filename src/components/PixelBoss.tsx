@@ -834,25 +834,17 @@ const Boss2_4PureFlushMaster: React.FC<{ isHit: boolean }> = ({ isHit }) => (
 );
 
 /* ============================================================================
- * Stage 2-5. 大三元护法 (Three Dragons Warden — Plan C Coat/Hat + Plan B Night Lantern)
- * Crisp Feiyu-style tall dark-lacquer hat with gold emblem, shadowed face with
- * amber eyes, black & deep-crimson armored coat, and a warm night-ferry lantern
- * hanging on a slender iron staff behind his right shoulder.
+ * Stage 2-5. 大三元护法 (Three Dragons Warden — Option 1: Masked Night-Ferry Cloak)
+ * Crisp Feiyu-style tall dark-lacquer hat with gold emblem, narrowed amber eyes
+ * above a crimson-trimmed face scarf, flowing obsidian mantle with diagonal gold
+ * sash, and a warm night-ferry lantern snugly tucked behind his right shoulder.
  * ========================================================================== */
 const Boss2_5ThreeDragonsWarden: React.FC<{ isHit: boolean }> = ({ isHit }) => (
   <g>
-    {/* Slender dark-iron night-ferry lantern staff behind right shoulder */}
-    <rect x="44" y="5" width="2" height="36" fill="#1e293b" />
-    <rect x="44" y="5" width="1" height="36" fill="#334155" />
-    <rect x="41" y="5" width="5" height="2" fill="#475569" />
-    {/* Warm glowing pixel lantern */}
-    <rect x="42" y="7" width="1" height="2" fill="#94a3b8" />
-    <rect x="40" y="9" width="5" height="1" fill="#b45309" />
-    <rect x="40" y="10" width="5" height="5" fill="#f59e0b" />
-    <rect x="41" y="11" width="3" height="3" fill="#fef08a" />
-    <rect x="42" y="12" width="1" height="1" fill="#ffffff" />
-    <rect x="40" y="15" width="5" height="1" fill="#b45309" />
-    <rect x="42" y="16" width="1" height="2" fill="#e11d48" />
+    {/* Slender dark-iron night-ferry lantern staff behind right shoulder (shifted 2px closer) */}
+    <rect x="42" y="5" width="2" height="36" fill="#1e293b" />
+    <rect x="42" y="5" width="1" height="36" fill="#334155" />
+    <rect x="39" y="5" width="5" height="2" fill="#475569" />
 
     {/* Tall crisp Feiyu / Night-Warden Hat (玄黑飞鱼高冠帽) */}
     <rect x="18" y="3" width="12" height="6" fill="#141923" />
@@ -867,39 +859,68 @@ const Boss2_5ThreeDragonsWarden: React.FC<{ isHit: boolean }> = ({ isHit }) => (
     <rect x="11" y="10" width="26" height="1" fill="#2a3548" />
     <rect x="11" y="12" width="26" height="1" fill="#7f1d1d" />
 
-    {/* Shadowed face */}
-    <rect x="16" y="13" width="16" height="11" fill="#101520" />
-    <rect x="15" y="15" width="1" height="6" fill="#101520" />
-    <rect x="32" y="15" width="1" height="6" fill="#101520" />
+    {/* Upper shadowed face */}
+    <rect x="16" y="13" width="16" height="7" fill="#0f141e" />
+    <rect x="15" y="15" width="1" height="5" fill="#0f141e" />
+    <rect x="32" y="15" width="1" height="5" fill="#0f141e" />
 
-    <BossEyes isHit={isHit} lx={19} rx={26} ey={16} colorL="#f59e0b" />
+    {/* Sharp narrowed amber-gold eyes (flash white on hit) */}
+    {isHit ? (
+      <>
+        <rect x="18" y="15" width="4" height="2" fill="#ffffff" />
+        <rect x="26" y="15" width="4" height="2" fill="#ffffff" />
+      </>
+    ) : (
+      <>
+        <rect x="18" y="16" width="4" height="1" fill="#f59e0b" />
+        <rect x="20" y="16" width="2" height="1" fill="#fef08a" />
+        <rect x="26" y="16" width="4" height="1" fill="#f59e0b" />
+        <rect x="26" y="16" width="2" height="1" fill="#fef08a" />
+      </>
+    )}
 
-    {/* Subtle cold stoic mouth */}
-    <rect x="21" y="21" width="6" height="1" fill="#64748b" />
+    {/* High-collar charcoal & crimson-trimmed face scarf (蒙面高领围巾) */}
+    <rect x="15" y="19" width="18" height="5" fill="#1e293b" />
+    <rect x="16" y="19" width="16" height="1" fill="#334155" />
+    <rect x="16" y="22" width="16" height="2" fill="#131b29" />
+    <rect x="16" y="23" width="16" height="1" fill="#991b1b" />
+    {/* Trailing scarf tail on left shoulder */}
+    <rect x="12" y="24" width="5" height="9" fill="#1e293b" />
+    <rect x="13" y="25" width="3" height="7" fill="#283548" />
+    <rect x="12" y="32" width="4" height="2" fill="#991b1b" />
 
-    {/* Structured Black & Deep-Crimson Martial Coat (墨黑朱红飞鱼劲装) */}
-    <rect x="7" y="25" width="34" height="16" fill="#141923" />
-    <rect x="5" y="28" width="3" height="13" fill="#0b0f17" />
-    <rect x="40" y="28" width="3" height="13" fill="#0b0f17" />
+    {/* Flowing obsidian cloak / mantle (极简玄黑大氅) */}
+    <rect x="8" y="25" width="32" height="16" fill="#111827" />
+    <rect x="5" y="28" width="4" height="13" fill="#0b101b" />
+    <rect x="39" y="28" width="4" height="13" fill="#0b101b" />
+    <rect x="9" y="25" width="30" height="2" fill="#1b2436" />
+    <rect x="17" y="25" width="14" height="16" fill="#0c111c" />
 
-    {/* Deep crimson armored shoulder panels */}
-    <rect x="7" y="25" width="8" height="6" fill="#7f1d1d" />
-    <rect x="8" y="25" width="6" height="2" fill="#991b1b" />
-    <rect x="7" y="31" width="8" height="1" fill="#d99b26" />
-    <rect x="33" y="25" width="8" height="6" fill="#7f1d1d" />
-    <rect x="34" y="25" width="6" height="2" fill="#991b1b" />
-    <rect x="33" y="31" width="8" height="1" fill="#d99b26" />
+    {/* Diagonal thin gold sash cord across chest */}
+    <rect x="28" y="26" width="2" height="1" fill="#c9932c" />
+    <rect x="27" y="27" width="2" height="1" fill="#c9932c" />
+    <rect x="26" y="28" width="2" height="1" fill="#c9932c" />
+    <rect x="25" y="29" width="2" height="1" fill="#c9932c" />
+    <rect x="24" y="30" width="2" height="1" fill="#c9932c" />
+    <rect x="23" y="31" width="2" height="1" fill="#c9932c" />
+    <rect x="22" y="32" width="2" height="1" fill="#c9932c" />
+    <rect x="21" y="33" width="2" height="1" fill="#c9932c" />
+    <rect x="20" y="34" width="2" height="1" fill="#c9932c" />
+    <rect x="19" y="35" width="2" height="1" fill="#c9932c" />
+    <rect x="18" y="36" width="2" height="1" fill="#c9932c" />
 
-    {/* Clean dark collar & crisp gold chest trim */}
-    <rect x="17" y="24" width="14" height="3" fill="#0a0e16" />
-    <rect x="18" y="25" width="12" height="1" fill="#d99b26" />
-    {/* Center vertical crimson-gold placket */}
-    <rect x="22" y="27" width="4" height="14" fill="#7f1d1d" />
-    <rect x="21" y="27" width="1" height="14" fill="#e8b448" />
-    <rect x="26" y="27" width="1" height="14" fill="#e8b448" />
-    {/* Minimalist gold chest buckle */}
-    <rect x="20" y="34" width="8" height="3" fill="#d99b26" />
-    <rect x="22" y="35" width="4" height="1" fill="#fef08a" />
+    {/* Crisp gold cloak clasp under scarf */}
+    <rect x="22" y="25" width="4" height="2" fill="#e8b448" />
+    <rect x="23" y="25" width="2" height="1" fill="#fef08a" />
+
+    {/* Warm glowing pixel lantern (shifted 2px closer, crisp foreground) */}
+    <rect x="40" y="7" width="1" height="2" fill="#94a3b8" />
+    <rect x="38" y="9" width="5" height="1" fill="#b45309" />
+    <rect x="38" y="10" width="5" height="5" fill="#f59e0b" />
+    <rect x="39" y="11" width="3" height="3" fill="#fef08a" />
+    <rect x="40" y="12" width="1" height="1" fill="#ffffff" />
+    <rect x="38" y="15" width="5" height="1" fill="#b45309" />
+    <rect x="40" y="16" width="1" height="2" fill="#e11d48" />
   </g>
 );
 
