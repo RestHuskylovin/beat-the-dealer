@@ -43,7 +43,7 @@ import { soundFX } from './utils/sound';
 import { useRollingNumber } from './utils/useRollingNumber';
 
 const SAVE_KEY = 'beat_the_dealer_onepunch_v2';
-const APP_VERSION = 'v0.33.9';
+const APP_VERSION = 'v0.33.10';
 const MAHJONG_KIND_LABEL: Record<string, string> = {
   wan: '万子',
   tiao: '条子',
@@ -2679,6 +2679,7 @@ export default function App() {
                           stageIdx={stageUpEvent.nextStageIdx}
                           isHit={false}
                           isBroken={false}
+                          venue={activeVenue}
                         />
                       </div>
                       <div className="stage-up-next-info">
@@ -2869,6 +2870,7 @@ export default function App() {
                   stageIdx={save.bossStageIdx}
                   isHit={arenaShakeTier > 0}
                   isBroken={bossBrokenThisRun}
+                  venue={activeVenue}
                 />
               </div>
               <div className="dealer-speech-bubble">

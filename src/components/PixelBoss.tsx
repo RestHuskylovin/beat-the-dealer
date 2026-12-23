@@ -1,9 +1,11 @@
 import React from 'react';
+import { VenueKey } from '../types';
 
 interface PixelBossProps {
   stageIdx: number;
   isHit: boolean;
   isBroken: boolean;
+  venue?: VenueKey;
 }
 
 /**
@@ -595,14 +597,82 @@ const Boss8Godfather: React.FC<{ isHit: boolean }> = ({ isHit }) => (
   </g>
 );
 
+/* ============================================================================
+ * Stage 2-1. 茶楼搓牌童 (Tea House Tile Boy — Plan A: Melon Cap & Shoulder Towel)
+ * Clean crisp silhouette: indigo-jade melon cap with crimson top bead & gold band,
+ * shadowed face with glowing emerald eyes & confident smirk, dark teal Mandarin
+ * jacket with 3 gold frogs, crisp white shoulder towel, mini mahjong tile at table edge.
+ * ========================================================================== */
+const Boss2_1TeaBoy: React.FC<{ isHit: boolean }> = ({ isHit }) => (
+  <g>
+    {/* Crisp Melon Cap (瓜皮帽) with crimson top bead & gold band */}
+    <rect x="22" y="4" width="4" height="2" fill="#e11d48" />
+    <rect x="23" y="4" width="2" height="1" fill="#fda4af" />
+    <rect x="17" y="6" width="14" height="2" fill="#1e3a34" />
+    <rect x="15" y="8" width="18" height="4" fill="#132925" />
+    <rect x="17" y="7" width="5" height="3" fill="#2a5248" />
+    <rect x="15" y="11" width="18" height="1" fill="#e8b448" />
+
+    {/* Shadowed face */}
+    <rect x="16" y="12" width="16" height="12" fill="#131722" />
+    <rect x="15" y="14" width="1" height="7" fill="#131722" />
+    <rect x="32" y="14" width="1" height="7" fill="#131722" />
+    <rect x="16" y="17" width="1" height="4" fill="#2d5e4e" />
+    <rect x="31" y="17" width="1" height="4" fill="#2d5e4e" />
+
+    <BossEyes isHit={isHit} lx={19} rx={26} ey={15} colorL="#4ade80" />
+
+    {/* Confident smirk */}
+    <rect x="21" y="20" width="5" height="1" fill="#e2e8f0" />
+    <rect x="26" y="19" width="1" height="1" fill="#e2e8f0" />
+
+    {/* Mandarin jacket (青布盘扣褂) */}
+    <rect x="8" y="25" width="32" height="16" fill="#183630" />
+    <rect x="6" y="28" width="3" height="13" fill="#102622" />
+    <rect x="39" y="28" width="3" height="13" fill="#102622" />
+    {/* Standing collar & gold trim */}
+    <rect x="17" y="24" width="14" height="3" fill="#102622" />
+    <rect x="18" y="24" width="12" height="1" fill="#e8b448" />
+    {/* Center placket + 3 crisp gold frogs (盘扣) */}
+    <rect x="23" y="27" width="2" height="14" fill="#0d1d1a" />
+    <rect x="21" y="29" width="6" height="1" fill="#f5c451" />
+    <rect x="23" y="29" width="2" height="1" fill="#fef08a" />
+    <rect x="21" y="33" width="6" height="1" fill="#f5c451" />
+    <rect x="23" y="33" width="2" height="1" fill="#fef08a" />
+    <rect x="21" y="37" width="6" height="1" fill="#f5c451" />
+    <rect x="23" y="37" width="2" height="1" fill="#fef08a" />
+
+    {/* Signature crisp WHITE tea-house shoulder towel (搭肩白毛巾) */}
+    <rect x="10" y="24" width="7" height="15" fill="#f1f5f9" />
+    <rect x="11" y="24" width="5" height="2" fill="#ffffff" />
+    <rect x="10" y="36" width="7" height="2" fill="#cbd5e1" />
+    <rect x="11" y="35" width="5" height="1" fill="#38b764" />
+    <rect x="16" y="25" width="1" height="14" fill="#94a3b8" />
+
+    {/* Mini ivory mahjong tile resting on table edge */}
+    <rect x="33" y="36" width="5" height="5" fill="#f5f0dc" />
+    <rect x="33" y="39" width="5" height="2" fill="#22c55e" />
+    <rect x="35" y="37" width="2" height="1" fill="#e11d48" />
+  </g>
+);
+
 export const PixelBoss: React.FC<PixelBossProps> = ({
   stageIdx,
   isHit,
   isBroken,
+  venue = 'poker',
 }) => {
   const clampedIdx = Math.max(0, Math.min(stageIdx, 7));
 
   const renderBoss = () => {
+    if (venue === 'mahjong') {
+      switch (clampedIdx) {
+        case 0:
+          return <Boss2_1TeaBoy isHit={isHit} />;
+        default:
+          break;
+      }
+    }
     switch (clampedIdx) {
       case 0:
         return <Boss1RookieDealer isHit={isHit} />;
