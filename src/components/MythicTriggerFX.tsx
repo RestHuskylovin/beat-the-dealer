@@ -684,19 +684,32 @@ export const MythicTriggerFX: React.FC<MythicTriggerFXProps> = ({ event, fast = 
         );
       })()}
 
-      {/* 15. 第二关彩卡 · 十八罗汉: 方案 1 佛珠金光舒展扩散 (不旋转! 一档单圈金珠舒展; 二档双层佛珠阵震荡扩散 + 白金八芒禅星!) */}
-      {effectiveCardId === 'mj_shibaluohan' && (() => {
+      {/* 15. 第二关彩卡 · 绿一色: 1:1 像素翡翠玉晶/玉璧双档特效 (一档: 4颗帝王绿玉晶浮升; 二档满暴击: 发光翡翠玉璧+白绿十字玉芒+6颗玉晶迸射!) */}
+      {effectiveCardId === 'mj_lvyise' && (() => {
         const isAwakened = event.mythicTier === 'awakened';
         return (
-          <div className={`mfx-luohan-stage ${isAwakened ? 'is-awakened' : ''}`}>
-            <div className="mfx-luohan-pulse-wrap">
-              <img
-                src={`assets/mahjong/${isAwakened ? 'fx_luohan_ring_2' : 'fx_luohan_ring_1'}.png?v=v0.32.0`}
-                alt=""
-                className="mfx-luohan-ring-img"
-                draggable={false}
-              />
-            </div>
+          <div className={`mfx-jade-stage ${isAwakened ? 'is-awakened' : ''}`}>
+            {isAwakened && (
+              <div className="mfx-jade-bi-wrap">
+                <span className="mfx-jade-cross" />
+                <img
+                  src="assets/mahjong/fx_lvyise_jade.png?v=v0.32.1"
+                  alt=""
+                  className="mfx-jade-bi-img"
+                  draggable={false}
+                />
+              </div>
+            )}
+            <img src="assets/mahjong/fx_lvyise_gem.png?v=v0.32.1" alt="" className="mfx-jade-gem g1" draggable={false} />
+            <img src="assets/mahjong/fx_lvyise_gem.png?v=v0.32.1" alt="" className="mfx-jade-gem g2" draggable={false} />
+            <img src="assets/mahjong/fx_lvyise_gem.png?v=v0.32.1" alt="" className="mfx-jade-gem g3" draggable={false} />
+            <img src="assets/mahjong/fx_lvyise_gem.png?v=v0.32.1" alt="" className="mfx-jade-gem g4" draggable={false} />
+            {isAwakened && (
+              <>
+                <img src="assets/mahjong/fx_lvyise_gem.png?v=v0.32.1" alt="" className="mfx-jade-gem g5" draggable={false} />
+                <img src="assets/mahjong/fx_lvyise_gem.png?v=v0.32.1" alt="" className="mfx-jade-gem g6" draggable={false} />
+              </>
+            )}
           </div>
         );
       })()}

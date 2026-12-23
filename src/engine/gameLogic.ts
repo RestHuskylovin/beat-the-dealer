@@ -1774,7 +1774,7 @@ export function buildOnePunchPlan(
           pushStep(
             'mythic',
             syn.multiplier > 1 ? `天胡觉醒 ×16 ×${syn.multiplier}!` : '天胡觉醒 ×16!',
-            `${prefix}${def.name} 坐镇 #1 格首拳降世！+8,000 蓄力，总倍率 ×16.0${syn.multiplier > 1 ? `，并额外再结算【${syn.name} ×${syn.multiplier}】` : ''}！`,
+            `${prefix}${def.name} 坐镇 #1 格首拳降世！+8,000 蓄力，总倍率 ×16.0${syn.multiplier > 1 ? `，并额外再结算当前被动倍率【${syn.name} ×${syn.multiplier}】` : ''}！`,
             undefined,
             true,
             undefined,
@@ -1980,11 +1980,12 @@ export function buildOnePunchPlan(
         }
         return;
       }
-      case 'mj_shibaluohan': {
-        const melds = mjMelds.meldCount;
-        const meldFactor = melds > 0 ? Math.pow(1.85, melds) : 1;
-        mult *= meldFactor;
-        if (melds >= 3) {
+      case 'mj_lvyise': {
+        critChance += 0.35;
+        critMult += 1.8;
+        const critToMult = Math.max(1, critMult);
+        mult *= critToMult;
+        if (critChance >= 1.0) {
           const syn = evaluateVenueSynergy(venue, board, boardStickers, wagerRule);
           if (syn.multiplier > 1) {
             mult *= syn.multiplier;
@@ -1992,10 +1993,10 @@ export function buildOnePunchPlan(
           pushStep(
             'mythic',
             syn.multiplier > 1
-              ? `十八罗汉 ×${formatNumber(meldFactor)} ×${syn.multiplier}!`
-              : `十八罗汉 ×${formatNumber(meldFactor)}!`,
-            `${prefix}${def.name} 佛光降世（${melds} 组面子）→ 总倍率 ×${formatNumber(meldFactor)}${
-              syn.multiplier > 1 ? `，并额外再乘以【${syn.name} ×${syn.multiplier}】` : ''
+              ? `绿一色 ×${critToMult.toFixed(1)} ×${syn.multiplier}!`
+              : `绿一色 ×${critToMult.toFixed(1)}!`,
+            `${prefix}${def.name} 满暴击翡翠觉醒！暴击 +35%、爆伤 +1.8×，按当前爆伤令总倍率 ×${critToMult.toFixed(2)}${
+              syn.multiplier > 1 ? `，并额外再乘当前被动倍率【${syn.name} ×${syn.multiplier}】` : ''
             }！`,
             undefined,
             true,
@@ -2005,8 +2006,8 @@ export function buildOnePunchPlan(
         } else {
           pushStep(
             'mythic',
-            melds > 0 ? `十八罗汉 ×${formatNumber(meldFactor)}` : '十八罗汉 ×1.0',
-            `${prefix}${def.name}（${melds} 组面子）→ 总倍率 ×${formatNumber(meldFactor)}`,
+            `绿一色 ×${critToMult.toFixed(1)}`,
+            `${prefix}${def.name} 暴击 +35%、爆伤 +1.8×，按当前爆伤令总倍率 ×${critToMult.toFixed(2)}`,
             undefined,
             true,
             undefined,

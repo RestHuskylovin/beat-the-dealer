@@ -22,7 +22,7 @@ export const MahjongTileFace: React.FC<MahjongTileFaceProps> = ({ def, size = 'm
         </>
       )}
       <img
-        src={`assets/mahjong/${def.id}.png?v=v0.32.0`}
+        src={`assets/mahjong/${def.id}.png?v=v0.32.1`}
         alt={def.name}
         className="mj-tile-sprite"
         draggable={false}
