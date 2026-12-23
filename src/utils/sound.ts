@@ -84,19 +84,15 @@ class SoundFX {
   }
 
   /**
-   * Punchy "DONG!" that climbs unmistakably from low to high across the cascade,
-   * building unstoppable hype toward the final climax punch!
+   * Clean Balatro-style pitch climb: strictly +1 semitone per step (cap at +24 st / 2 octaves).
+   * Never stalls mid-combo and never jumps abruptly when overdriveTier crosses a threshold.
    */
   private computeStepSemitones(
     stepIdx: number,
-    totalSteps: number,
-    overdriveTier: 0 | 1 | 2 | 3 | 4
+    _totalSteps: number,
+    _overdriveTier: 0 | 1 | 2 | 3 | 4
   ): number {
-    const progress = totalSteps <= 1 ? 0.5 : Math.min(1, stepIdx / Math.max(1, totalSteps - 1));
-    const stepLift = Math.min(14, stepIdx * 1.15);
-    const progressLift = progress * 4;
-    const odLift = overdriveTier * 2;
-    return Math.min(24, Math.round(stepLift + progressLift + odLift));
+    return Math.min(24, Math.max(0, stepIdx));
   }
 
   playStep(
@@ -110,27 +106,27 @@ class SoundFX {
     const { ctx, out } = audio;
     const now = ctx.currentTime;
 
-    // Climbs continuously with step count + overdrive tier; stored so playPunch resolves seamlessly!
-    const progress = totalSteps <= 1 ? 0.5 : Math.min(1, stepIdx / Math.max(1, totalSteps - 1));
+    // Strictly climbs +1 semitone per step; stored so playPunch resolves seamlessly!
     const semitones = this.computeStepSemitones(stepIdx, totalSteps, overdriveTier);
+    const climbNorm = semitones / 24;
     this.lastStepSemitones = semitones;
     const pitchRatio = Math.pow(2, semitones / 12);
 
-    // 1. Thick punchy "DONG!" drum body (stays weighty while pitch climbs)
+    // 1. Consistent punchy "DONG!" drum body on every step
     const osc = ctx.createOscillator();
     const shaper = ctx.createWaveShaper();
-    shaper.curve = this.getDistortionCurve(kind === 'mythic' ? 40 : 24 + overdriveTier * 4);
+    shaper.curve = this.getDistortionCurve(kind === 'mythic' ? 36 : 24);
     const gain = ctx.createGain();
 
     osc.type = 'sine';
     const baseStart = 110 * pitchRatio;
     const baseEnd = Math.max(42, 46 * Math.pow(pitchRatio, 0.72));
-    const dur = kind === 'mythic' || kind === 'synergy' ? 0.22 : 0.14;
+    const dur = kind === 'mythic' || kind === 'synergy' ? 0.2 : 0.14;
 
     osc.frequency.setValueAtTime(baseStart * 1.45, now);
     osc.frequency.exponentialRampToValueAtTime(baseEnd, now + dur * 0.75);
 
-    gain.gain.setValueAtTime(kind === 'mythic' ? 0.48 : 0.36, now);
+    gain.gain.setValueAtTime(kind === 'mythic' ? 0.44 : 0.36, now);
     gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
 
     osc.connect(shaper);
@@ -139,9 +135,9 @@ class SoundFX {
     osc.start(now);
     osc.stop(now + dur + 0.02);
 
-    // 2. Rising brassy power-tone (makes the low -> high progression super clear & hype!)
-    const toneRoot = 130.81 * pitchRatio; // C3 climbing up to ~G4
-    const harmonics = kind === 'mythic' || kind === 'synergy' ? [1, 1.5, 2] : kind === 'mult' ? [1, 1.5] : [1];
+    // 2. Smoothly rising power-tone (consistent harmonics so base/mult/engine never feel disjointed)
+    const toneRoot = 130.81 * pitchRatio;
+    const harmonics = kind === 'mythic' || kind === 'synergy' ? [1, 1.5, 2] : [1, 1.5];
     harmonics.forEach((h, hi) => {
       const hOsc = ctx.createOscillator();
       const lp = ctx.createBiquadFilter();
@@ -150,10 +146,10 @@ class SoundFX {
       hOsc.frequency.setValueAtTime(toneRoot * h, now);
 
       lp.type = 'lowpass';
-      lp.frequency.setValueAtTime(600 + progress * 2400 + overdriveTier * 350, now);
-      lp.frequency.exponentialRampToValueAtTime(240 + progress * 650, now + 0.18);
+      lp.frequency.setValueAtTime(950 + climbNorm * 2200, now);
+      lp.frequency.exponentialRampToValueAtTime(320 + climbNorm * 650, now + 0.18);
 
-      hg.gain.setValueAtTime((kind === 'mythic' ? 0.14 : 0.1) / (hi + 1), now);
+      hg.gain.setValueAtTime((kind === 'mythic' ? 0.13 : 0.1) / (hi + 1), now);
       hg.gain.exponentialRampToValueAtTime(0.001, now + 0.19);
 
       hOsc.connect(lp);
@@ -163,15 +159,15 @@ class SoundFX {
       hOsc.stop(now + 0.21);
     });
 
-    // 2b. High-combo / Overdrive crystalline chime ping (Balatro-like rising sparkle!)
-    if (overdriveTier >= 1 || stepIdx >= 5 || kind === 'mult' || kind === 'mythic' || kind === 'synergy') {
+    // 2b. Consistent rising crystalline chime once combo builds (stepIdx >= 4), never toggling on/off by card kind
+    if (stepIdx >= 4) {
       const chime = ctx.createOscillator();
       const cg = ctx.createGain();
-      chime.type = overdriveTier >= 3 ? 'triangle' : 'sine';
+      chime.type = stepIdx >= 12 ? 'triangle' : 'sine';
       const chimeFreq = 523.25 * Math.pow(2, (semitones + 5) / 12);
       chime.frequency.setValueAtTime(chimeFreq, now);
       chime.frequency.exponentialRampToValueAtTime(chimeFreq * 1.02, now + 0.09);
-      const chimeVol = Math.min(0.16, 0.055 + overdriveTier * 0.025);
+      const chimeVol = Math.min(0.14, 0.05 + climbNorm * 0.09);
       cg.gain.setValueAtTime(chimeVol, now);
       cg.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
       chime.connect(cg);
@@ -185,10 +181,10 @@ class SoundFX {
     snap.buffer = this.makeNoiseBuffer(ctx, 0.04);
     const bp = ctx.createBiquadFilter();
     bp.type = 'bandpass';
-    bp.frequency.setValueAtTime(1200 + progress * 2200, now);
+    bp.frequency.setValueAtTime(1400 + climbNorm * 2000, now);
     bp.Q.setValueAtTime(1.4, now);
     const snapGain = ctx.createGain();
-    snapGain.gain.setValueAtTime(kind === 'engine' ? 0.24 : 0.15, now);
+    snapGain.gain.setValueAtTime(0.16, now);
     snapGain.gain.exponentialRampToValueAtTime(0.001, now + 0.038);
     snap.connect(bp);
     bp.connect(snapGain);
