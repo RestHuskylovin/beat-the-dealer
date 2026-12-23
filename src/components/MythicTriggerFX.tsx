@@ -686,18 +686,22 @@ export const MythicTriggerFX: React.FC<MythicTriggerFXProps> = ({ event, fast = 
         );
       })()}
 
-      {/* 15. 第二关彩卡 · 绿一色: 纯翡翠镜面反光双档特效 (零飘出物! 一档: 45° 玻璃种翠白扫光+高光星闪; 二档满暴击: 玉化透光+双重镜面反光+十字星辉闪!) */}
+      {/* 15. 第二关彩卡 · 绿一色: 紧贴牌面三段式翡翠反光 (滑入牌中 -> 停留 -> 叮！闪星 -> 滑出离开!) */}
       {effectiveCardId === 'mj_lvyise' && (() => {
         const isAwakened = event.mythicTier === 'awakened';
         return (
           <div className={`mfx-jade-reflect-stage ${isAwakened ? 'is-awakened' : ''}`}>
             <div className="mfx-jade-clip">
               {isAwakened && <div className="mfx-jade-transmute" />}
-              <div className="mfx-jade-sweep s1" />
-              {isAwakened && <div className="mfx-jade-sweep s2" />}
+              <div className="mfx-jade-sweep" />
             </div>
             <div className="mfx-jade-glint g-main" />
-            {isAwakened && <div className="mfx-jade-glint g-sub" />}
+            {isAwakened && (
+              <>
+                <div className="mfx-jade-glint g-sub1" />
+                <div className="mfx-jade-glint g-sub2" />
+              </>
+            )}
           </div>
         );
       })()}

@@ -42,7 +42,7 @@ import { soundFX } from './utils/sound';
 import { useRollingNumber } from './utils/useRollingNumber';
 
 const SAVE_KEY = 'beat_the_dealer_onepunch_v2';
-const APP_VERSION = 'v0.32.3';
+const APP_VERSION = 'v0.32.4';
 const MAHJONG_KIND_LABEL: Record<string, string> = {
   wan: '万子',
   tiao: '条子',
@@ -1025,7 +1025,9 @@ export default function App() {
                     step.mythicFxCardId === 'slot_machine' ||
                     step.mirrorCardId === 'slot_machine'
                   ? Math.round(760 * ttlScale)
-                  : step.mythicFxCardId === 'mj_gangshangkaihua'
+                  : step.mythicFxCardId === 'mj_lvyise'
+                    ? Math.round((step.mythicTier === 'awakened' ? 780 : 620) * ttlScale)
+                    : step.mythicFxCardId === 'mj_gangshangkaihua'
                     ? Math.round((step.mythicTier === 'awakened' ? 580 : 380) * ttlScale)
                     : step.mythicFxCardId === 'mj_tianhu' ||
                         step.mythicFxCardId === 'mj_haidi' ||
