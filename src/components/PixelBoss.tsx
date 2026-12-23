@@ -778,6 +778,61 @@ const Boss2_3KongMadam: React.FC<{ isHit: boolean }> = ({ isHit }) => (
   </g>
 );
 
+/* ============================================================================
+ * Stage 2-4. 清一色大师 (Pure Flush Master — Minimalist White-Bearded Sage v2)
+ * Pale ink-wash conical straw hat, drooping long white sage eyebrows, serene
+ * squinting emerald eyes, unified flowing silky white beard, clean collarless
+ * slate-gray sage robe.
+ * ========================================================================== */
+const Boss2_4PureFlushMaster: React.FC<{ isHit: boolean }> = ({ isHit }) => (
+  <g>
+    {/* Minimalist Pale Ink-Wash Straw Hat (素雅浅灰白竹笠) */}
+    <rect x="20" y="4" width="8" height="2" fill="#e2e8f0" />
+    <rect x="15" y="6" width="18" height="2" fill="#cbd5e1" />
+    <rect x="9" y="8" width="30" height="2" fill="#94a3b8" />
+    <rect x="5" y="10" width="38" height="2" fill="#64748b" />
+    <rect x="18" y="5" width="6" height="1" fill="#ffffff" />
+    <rect x="11" y="8" width="8" height="1" fill="#e2e8f0" />
+    <rect x="8" y="12" width="32" height="1" fill="#334155" />
+
+    {/* Long white hair wisps draping behind ears */}
+    <rect x="14" y="12" width="2" height="13" fill="#cbd5e1" />
+    <rect x="32" y="12" width="2" height="13" fill="#cbd5e1" />
+    <rect x="13" y="18" width="2" height="7" fill="#94a3b8" />
+    <rect x="33" y="18" width="2" height="7" fill="#94a3b8" />
+
+    {/* Clean shadowed face */}
+    <rect x="16" y="12" width="16" height="11" fill="#121722" />
+    {/* Iconic drooping long white sage eyebrows (长垂寿眉) */}
+    <rect x="17" y="14" width="5" height="1" fill="#f8fafc" />
+    <rect x="16" y="15" width="2" height="2" fill="#e2e8f0" />
+    <rect x="26" y="14" width="5" height="1" fill="#f8fafc" />
+    <rect x="30" y="15" width="2" height="2" fill="#e2e8f0" />
+    {/* Serene squinting smiling eyes */}
+    <rect x="19" y="16" width="3" height="1" fill={isHit ? '#ffffff' : '#6ee7b7'} />
+    <rect x="26" y="16" width="3" height="1" fill={isHit ? '#ffffff' : '#6ee7b7'} />
+
+    {/* Ultra-clean collarless slate-blue sage robe (无领青灰素袍) */}
+    <rect x="8" y="25" width="32" height="16" fill="#475569" />
+    <rect x="5" y="28" width="4" height="13" fill="#283344" />
+    <rect x="39" y="28" width="4" height="13" fill="#283344" />
+    <rect x="10" y="25" width="28" height="1" fill="#64748b" />
+
+    {/* Unified flowing silky white sage beard (合拢长须) */}
+    <rect x="19" y="19" width="10" height="2" fill="#ffffff" />
+    <rect x="22" y="20" width="4" height="1" fill="#cbd5e1" />
+    <rect x="18" y="21" width="12" height="4" fill="#f8fafc" />
+    <rect x="19" y="25" width="10" height="4" fill="#f1f5f9" />
+    <rect x="20" y="29" width="8" height="4" fill="#e2e8f0" />
+    <rect x="21" y="33" width="6" height="3" fill="#cbd5e1" />
+    <rect x="22" y="36" width="4" height="2" fill="#94a3b8" />
+    {/* Subtle vertical silky sheen */}
+    <rect x="20" y="22" width="2" height="7" fill="#ffffff" />
+    <rect x="26" y="22" width="1" height="9" fill="#cbd5e1" />
+    <rect x="23" y="25" width="2" height="8" fill="#f8fafc" />
+  </g>
+);
+
 export const PixelBoss: React.FC<PixelBossProps> = ({
   stageIdx,
   isHit,
@@ -795,6 +850,8 @@ export const PixelBoss: React.FC<PixelBossProps> = ({
           return <Boss2_2BlindSwordsman isHit={isHit} />;
         case 2:
           return <Boss2_3KongMadam isHit={isHit} />;
+        case 3:
+          return <Boss2_4PureFlushMaster isHit={isHit} />;
         default:
           break;
       }
