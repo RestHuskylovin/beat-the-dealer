@@ -10455,225 +10455,79 @@ body {
   }
 }
 
-/* ==================== v0.33.0 STAGE 2: 东方雀神馆 (2-1 竹影茶座 · Plan A) ==================== */
+/* ==================== v0.33.3 STAGE 2: 东方雀神馆 (2-1 竹影茶座 · Dark-Void Pixel Framing) ==================== */
 .mj-scene-backdrop {
-  --mj-beam-top: clamp(96px, 12vh, 124px);
-  --mj-beam-bot: clamp(360px, 49.5vh, 510px);
-  --mj-beam-h: 14px;
-  --mj-door-w: clamp(190px, 27.5vw, 410px);
   position: absolute;
   inset: 0;
   pointer-events: none;
   z-index: 0;
   overflow: hidden;
-  background: #070e0c;
-}
-
-.mj-ceiling-zone {
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: var(--mj-beam-top);
-  background: linear-gradient(180deg, #050a09 0%, #0b1412 100%);
-}
-
-.mj-wall-band {
-  position: absolute;
-  top: calc(var(--mj-beam-top) + var(--mj-beam-h));
-  left: 0;
-  right: 0;
-  height: calc(var(--mj-beam-bot) - var(--mj-beam-top) - var(--mj-beam-h));
-  overflow: hidden;
-}
-
-/* Clean dark-room void between the two grounded sliding doors */
-.mj-courtyard-view {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  left: var(--mj-door-w);
-  right: var(--mj-door-w);
   background: radial-gradient(
-    ellipse 62% 72% at 50% 42%,
-    rgba(22, 40, 35, 0.72) 0%,
-    rgba(9, 17, 15, 0.96) 66%,
-    #050a09 100%
+    ellipse 54% 56% at 50% 42%,
+    rgba(16, 30, 24, 0.44) 0%,
+    rgba(5, 10, 8, 0.98) 58%,
+    #020504 100%
   );
-  overflow: hidden;
 }
 
-/* Grounded Left & Right Sliding Xuan-Paper Lattice Doors ("门") */
-.mj-sliding-door {
+/* Pixel-crisp dark walnut shoji lattice doors with subtle backlit bamboo silhouettes fading into the void */
+.mj-corner-shoji {
   position: absolute;
   top: 0;
   bottom: 0;
-  width: var(--mj-door-w);
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
+  width: 26vw;
+  min-width: 210px;
+  max-width: 420px;
+  opacity: 0.78;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64' shape-rendering='crispEdges'%3E%3Crect width='64' height='64' fill='%23232c22'/%3E%3Crect x='2' y='2' width='28' height='28' fill='%232f3b2c'/%3E%3Crect x='34' y='2' width='28' height='28' fill='%232a3528'/%3E%3Crect x='2' y='34' width='28' height='28' fill='%232b3629'/%3E%3Crect x='34' y='34' width='28' height='28' fill='%23323e2e'/%3E%3Crect x='14' y='0' width='3' height='64' fill='%231b241c'/%3E%3Crect x='13' y='18' width='5' height='2' fill='%23161e17'/%3E%3Crect x='13' y='48' width='5' height='2' fill='%23161e17'/%3E%3Crect x='17' y='14' width='6' height='2' fill='%231a231b'/%3E%3Crect x='21' y='12' width='5' height='2' fill='%231a231b'/%3E%3Crect x='7' y='44' width='6' height='2' fill='%231a231b'/%3E%3Crect x='4' y='42' width='5' height='2' fill='%231a231b'/%3E%3Crect x='46' y='0' width='2' height='64' fill='%231d271e'/%3E%3Crect x='48' y='26' width='6' height='2' fill='%231c261d'/%3E%3Crect x='52' y='24' width='4' height='2' fill='%231c261d'/%3E%3Crect x='0' y='0' width='64' height='4' fill='%23160f0a'/%3E%3Crect x='0' y='30' width='64' height='4' fill='%23160f0a'/%3E%3Crect x='0' y='0' width='4' height='64' fill='%23160f0a'/%3E%3Crect x='30' y='0' width='4' height='64' fill='%23160f0a'/%3E%3Crect x='4' y='4' width='26' height='1' fill='%233d4b37'/%3E%3Crect x='34' y='34' width='26' height='1' fill='%233f4e39'/%3E%3Crect x='0' y='0' width='64' height='1' fill='%232e2015'/%3E%3Crect x='0' y='30' width='64' height='1' fill='%232e2015'/%3E%3C/svg%3E");
+  background-size: 112px 112px;
+  image-rendering: pixelated;
+  pointer-events: none;
 }
 
-.mj-sliding-door.left {
+.mj-corner-shoji.left {
   left: 0;
+  mask-image: radial-gradient(ellipse 96% 84% at 0% 38%, black 0%, rgba(0, 0, 0, 0.58) 42%, transparent 84%);
+  -webkit-mask-image: radial-gradient(ellipse 96% 84% at 0% 38%, black 0%, rgba(0, 0, 0, 0.58) 42%, transparent 84%);
 }
 
-.mj-sliding-door.right {
+.mj-corner-shoji.right {
   right: 0;
+  mask-image: radial-gradient(ellipse 96% 84% at 100% 38%, black 0%, rgba(0, 0, 0, 0.58) 42%, transparent 84%);
+  -webkit-mask-image: radial-gradient(ellipse 96% 84% at 100% 38%, black 0%, rgba(0, 0, 0, 0.58) 42%, transparent 84%);
 }
 
-.mj-door-paper {
-  position: relative;
-  flex: 1;
-  background: linear-gradient(180deg, rgba(46, 58, 46, 0.44) 0%, rgba(56, 68, 52, 0.34) 100%);
-  overflow: hidden;
-}
-
-.mj-door-glow {
+/* Soft warm corridor glow peeking gently from behind the far-flank shoji doors */
+.mj-flank-glow {
   position: absolute;
-  inset: 12% 10%;
-  border-radius: 50%;
+  top: 12%;
+  width: 24vw;
+  max-width: 340px;
+  height: 58%;
+  pointer-events: none;
+}
+
+.mj-flank-glow.left {
+  left: -4%;
   background: radial-gradient(
-    ellipse at 50% 48%,
-    rgba(210, 174, 108, 0.16) 0%,
-    rgba(200, 164, 98, 0.05) 56%,
+    ellipse 70% 60% at 12% 45%,
+    rgba(218, 174, 96, 0.1) 0%,
+    rgba(180, 148, 86, 0.03) 50%,
     transparent 82%
   );
-  filter: blur(12px);
 }
 
-.mj-door-bamboo {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  filter: blur(1.4px);
-}
-
-/* Crisp dark-wood Chinese lattice grid over the translucent xuan paper */
-.mj-door-lattice {
-  position: absolute;
-  inset: 0;
-  background-image:
-    linear-gradient(to right, rgba(36, 26, 18, 0.78) 2px, transparent 2px),
-    linear-gradient(to bottom, rgba(36, 26, 18, 0.78) 2px, transparent 2px);
-  background-size: 25% 33.333%;
-  background-position: -1px -1px;
-  box-shadow: inset 0 0 0 2px rgba(42, 30, 20, 0.65);
-}
-
-/* Solid wooden kickplate (裙板) at bottom of each sliding door */
-.mj-door-kickplate {
-  height: 44px;
-  flex-shrink: 0;
-  background: linear-gradient(180deg, #2d2016 0%, #231810 100%);
-  border-top: 2px solid rgba(108, 80, 52, 0.72);
-  box-shadow: inset 0 4px 10px rgba(0, 0, 0, 0.35);
-}
-
-/* Vertical wooden edge stile facing the central courtyard */
-.mj-door-stile {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  width: 10px;
-  background: linear-gradient(90deg, #231810 0%, #342418 50%, #1c130c 100%);
-  box-shadow: 0 0 12px rgba(0, 0, 0, 0.45);
-}
-
-.mj-sliding-door.left .mj-door-stile {
-  right: 0;
-  border-left: 1px solid rgba(108, 80, 52, 0.55);
-}
-
-.mj-sliding-door.right .mj-door-stile {
-  left: 0;
-  border-right: 1px solid rgba(108, 80, 52, 0.55);
-}
-
-/* Recessed brass sliding-door handle */
-.mj-door-handle {
-  position: absolute;
-  top: 52%;
-  width: 10px;
-  height: 26px;
-  border-radius: 3px;
-  background: #2c1e14;
-  border: 1.5px solid rgba(186, 142, 74, 0.75);
-  box-shadow: inset 0 1px 4px rgba(0, 0, 0, 0.65);
-}
-
-.mj-sliding-door.left .mj-door-handle {
-  right: 18px;
-}
-
-.mj-sliding-door.right .mj-door-handle {
-  left: 18px;
-}
-
-/* Continuous Horizontal Top Lintel Beam & Grounded Bottom Floor Track (上下贯通横杠) */
-.mj-beam-top {
-  position: absolute;
-  top: var(--mj-beam-top);
-  left: 0;
-  right: 0;
-  height: var(--mj-beam-h);
-  z-index: 2;
-  background: linear-gradient(180deg, #4b3624 0%, #2c1f15 45%, #1c130d 100%);
-  border-top: 1px solid rgba(124, 94, 60, 0.62);
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.52);
-}
-
-.mj-beam-bottom {
-  position: absolute;
-  top: var(--mj-beam-bot);
-  left: 0;
-  right: 0;
-  height: var(--mj-beam-h);
-  z-index: 2;
-  background: linear-gradient(180deg, #4f3926 0%, #2e2016 42%, #1d140e 100%);
-  border-top: 1.5px solid rgba(132, 100, 64, 0.68);
-  box-shadow:
-    inset 0 4px 0 rgba(14, 9, 6, 0.55),
-    0 6px 16px rgba(0, 0, 0, 0.58);
-}
-
-/* Grounded Wooden Tea-Room Floor Zone below bottom track */
-.mj-floor-zone {
-  position: absolute;
-  top: calc(var(--mj-beam-bot) + var(--mj-beam-h));
-  left: 0;
-  right: 0;
-  bottom: 0;
-  background:
-    repeating-linear-gradient(
-      180deg,
-      rgba(6, 11, 9, 0.24) 0px,
-      rgba(6, 11, 9, 0.24) 1px,
-      transparent 1px,
-      transparent 44px
-    ),
-    linear-gradient(180deg, #17231e 0%, #101915 58%, #0b120f 100%);
-}
-
-.mj-table-floor-shadow {
-  position: absolute;
-  top: -12px;
-  left: 50%;
-  transform: translateX(-50%);
-  width: min(760px, 66vw);
-  height: 92%;
-  border-radius: 36px;
+.mj-flank-glow.right {
+  right: -4%;
   background: radial-gradient(
-    ellipse 64% 58% at 50% 48%,
-    rgba(4, 10, 8, 0.58) 0%,
-    rgba(4, 10, 8, 0.28) 55%,
+    ellipse 70% 60% at 88% 45%,
+    rgba(218, 174, 96, 0.1) 0%,
+    rgba(180, 148, 86, 0.03) 50%,
     transparent 82%
   );
-  filter: blur(18px);
 }
 
-/* Overhead Swinging Bamboo Paper Lantern ("灯") */
+/* Overhead Swinging Pixel Bamboo Lantern */
 .mj-lantern-rig {
   position: absolute;
   top: 44px;
@@ -10691,49 +10545,75 @@ body {
 .mj-lantern-svg {
   position: absolute;
   top: 0;
-  left: -36px;
-  width: 72px;
-  height: 100px;
-  filter: drop-shadow(0 0 18px rgba(255, 200, 108, 0.52));
+  left: -34px;
+  width: 68px;
+  height: 102px;
+  image-rendering: pixelated;
+  filter: drop-shadow(0 0 16px rgba(248, 188, 92, 0.45));
 }
 
 .mj-lantern-cone {
   position: absolute;
-  top: 28px;
-  left: -340px;
-  width: 680px;
-  height: 78vh;
+  top: 32px;
+  left: -320px;
+  width: 640px;
+  height: 76vh;
   background: radial-gradient(
-    ellipse 48% 54% at 50% 6%,
-    rgba(255, 214, 138, 0.22) 0%,
-    rgba(255, 204, 120, 0.1) 38%,
-    rgba(255, 194, 102, 0.03) 68%,
+    ellipse 46% 52% at 50% 6%,
+    rgba(255, 206, 122, 0.18) 0%,
+    rgba(240, 186, 98, 0.08) 38%,
+    rgba(210, 160, 82, 0.02) 68%,
     transparent 92%
   );
-  filter: blur(14px);
   transition: opacity 0.35s ease;
 }
 
 .mj-scene-backdrop.od-ambient-3 .mj-lantern-cone,
 .mj-scene-backdrop.od-ambient-4 .mj-lantern-cone {
-  opacity: 1.25;
+  opacity: 1.28;
+}
+
+/* Subtle warm drifting dust motes under the lantern */
+.mj-dust-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.mj-mote {
+  position: absolute;
+  width: 2px;
+  height: 2px;
+  background: rgba(253, 224, 152, 0.55);
+  box-shadow: 0 0 4px rgba(251, 191, 36, 0.45);
+  animation: mjMoteFloat 9s ease-in-out infinite;
+}
+
+.mj-mote.m1 { left: 42%; top: 26%; animation-delay: 0s; animation-duration: 8.5s; }
+.mj-mote.m2 { left: 56%; top: 32%; animation-delay: -2.4s; animation-duration: 10s; }
+.mj-mote.m3 { left: 48%; top: 40%; animation-delay: -5.1s; animation-duration: 9.2s; }
+.mj-mote.m4 { left: 38%; top: 35%; animation-delay: -3.7s; animation-duration: 11s; }
+.mj-mote.m5 { left: 61%; top: 24%; animation-delay: -6.8s; animation-duration: 8.8s; }
+
+@keyframes mjMoteFloat {
+  0%, 100% { transform: translate(0, 0); opacity: 0.15; }
+  45% { transform: translate(6px, -14px); opacity: 0.65; }
+  80% { transform: translate(-4px, -24px); opacity: 0.25; }
 }
 
 @media (max-width: 820px) {
-  .mj-scene-backdrop {
-    --mj-beam-top: 82px;
-    --mj-beam-bot: 44vh;
-    --mj-door-w: 18vw;
+  .mj-corner-shoji {
+    width: 24vw;
+    min-width: 96px;
+    background-size: 76px 76px;
   }
   .mj-lantern-rig {
     top: 38px;
   }
   .mj-lantern-svg {
-    left: -26px;
-    width: 52px;
+    left: -24px;
+    width: 48px;
     height: 72px;
-  }
-  .mj-door-handle {
-    display: none;
   }
 }

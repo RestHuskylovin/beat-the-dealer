@@ -1,7 +1,7 @@
 import React, { useEffect, useRef } from 'react';
 
 interface MahjongSceneBackdropProps {
-  /** Sub-stage index within Stage 2 (0=TeaHouse, 1..7 to be added progressively) */
+  /** Sub-stage index within Stage 2 (0=TeaHouse, 1..7 to be expanded progressively) */
   stageIdx?: number;
   /** 0 = idle gentle sway, 1..5 = punch impact impulse into damped pendulum physics */
   shakeTier: number;
@@ -10,12 +10,11 @@ interface MahjongSceneBackdropProps {
 }
 
 /**
- * Stage 2: 东方雀神馆 Progressive Architectural Backdrops
- * - stageIdx === 0 (2-1 竹影茶座 — Plan A):
- *   Warm celadon tea-house with continuous top lintel & grounded floor threshold track,
- *   left/right sliding xuan-paper lattice doors (with wooden kickplates & brass pulls),
- *   open central moonlit bamboo courtyard ("景"), warm wooden floor under the table,
- *   and a physics-driven swinging woven bamboo lantern overhead ("灯").
+ * Stage 2: 东方雀神馆 — Dark-Void Pixel Atmospheric Backdrops (aligned with Stage 1 Buckshot-style framing)
+ * - stageIdx === 0 (2-1 竹影茶座):
+ *   Deep ink-tea dark void, pixel-crisp wooden lattice shoji doors with subtle bamboo shadows
+ *   fading naturally into darkness at the far flanks (zero hard screen-cutting bars, zero blur),
+ *   and a physics-driven swinging pixel bamboo paper lantern overhead.
  */
 export const MahjongSceneBackdrop: React.FC<MahjongSceneBackdropProps> = ({
   stageIdx = 0,
@@ -24,7 +23,7 @@ export const MahjongSceneBackdrop: React.FC<MahjongSceneBackdropProps> = ({
 }) => {
   const lanternPivotRef = useRef<HTMLDivElement | null>(null);
   const physRef = useRef({
-    angle: -1.4,
+    angle: -1.6,
     vel: 0,
     prevShakeTier: 0,
     phase: 0,
@@ -35,13 +34,13 @@ export const MahjongSceneBackdrop: React.FC<MahjongSceneBackdropProps> = ({
     const p = physRef.current;
     if (shakeTier > 0 && p.prevShakeTier === 0) {
       const dir = p.vel >= 0 ? 1 : -1;
-      const impulse = (15 + shakeTier * 6.5) * dir;
+      const impulse = (16 + shakeTier * 7) * dir;
       p.vel += impulse;
     }
     p.prevShakeTier = shakeTier;
   }, [shakeTier]);
 
-  // Real damped pendulum loop for the overhead bamboo lantern
+  // Real damped pendulum loop matching Stage 1-1 / 1-2
   useEffect(() => {
     let rafId = 0;
     let lastTs = performance.now();
@@ -50,21 +49,21 @@ export const MahjongSceneBackdrop: React.FC<MahjongSceneBackdropProps> = ({
       const dt = Math.min(0.05, Math.max(0.001, (now - lastTs) / 1000));
       lastTs = now;
       const p = physRef.current;
-      p.phase += dt * 1.05;
+      p.phase += dt * 1.1;
 
-      const idleTarget = Math.sin(p.phase) * 1.6;
-      const k = 13.5;
-      const damping = 1.5;
+      const idleTarget = Math.sin(p.phase) * 1.8;
+      const k = 14.0;
+      const damping = 1.48;
       const accel = -k * (p.angle - idleTarget) - damping * p.vel;
       p.vel += accel * dt;
       p.angle += p.vel * dt;
 
-      if (p.angle > 16) {
-        p.angle = 16;
+      if (p.angle > 17) {
+        p.angle = 17;
         p.vel *= -0.5;
       }
-      if (p.angle < -16) {
-        p.angle = -16;
+      if (p.angle < -17) {
+        p.angle = -17;
         p.vel *= -0.5;
       }
 
@@ -79,7 +78,6 @@ export const MahjongSceneBackdrop: React.FC<MahjongSceneBackdropProps> = ({
     return () => cancelAnimationFrame(rafId);
   }, []);
 
-  // Stage 2-1 Tea House is the base theme; 2-2..2-8 will be expanded individually
   const theme = stageIdx >= 0 ? 'teahouse' : 'teahouse';
 
   return (
@@ -87,101 +85,60 @@ export const MahjongSceneBackdrop: React.FC<MahjongSceneBackdropProps> = ({
       className={`mj-scene-backdrop mj-theme-${theme} od-ambient-${overdriveTier}`}
       aria-hidden="true"
     >
-      {/* 1. Upper Ceiling Zone (above top lintel beam) */}
-      <div className="mj-ceiling-zone" />
+      {/* 1. Far Left & Right Pixel-Art Shoji Lattice Doors fading softly into the dark void */}
+      <div className="mj-corner-shoji left" />
+      <div className="mj-corner-shoji right" />
+      <div className="mj-flank-glow left" />
+      <div className="mj-flank-glow right" />
 
-      {/* 2. Middle Architectural Band (between top lintel & grounded floor track) */}
-      <div className="mj-wall-band">
-        {/* Clean dark-room void between the two open sliding doors */}
-        <div className="mj-courtyard-view" />
-
-        {/* Left Grounded Sliding Shoji Door ("门") */}
-        <div className="mj-sliding-door left">
-          <div className="mj-door-paper">
-            <div className="mj-door-glow" />
-            <svg className="mj-door-bamboo" viewBox="0 0 260 280" preserveAspectRatio="xMidYMax slice">
-              <g opacity="0.34" stroke="#182b22" fill="#182b22">
-                <path d="M 96,280 L 114,8" strokeWidth="6" strokeLinecap="round" />
-                <path d="M 106,160 Q 142,146 172,164 Q 138,168 106,160 Z" stroke="none" />
-                <path d="M 106,160 Q 136,132 162,138 Q 134,154 106,160 Z" stroke="none" />
-                <path d="M 110,92 Q 72,78 44,94 Q 78,100 110,92 Z" stroke="none" />
-                <path d="M 110,92 Q 80,64 56,70 Q 84,86 110,92 Z" stroke="none" />
-              </g>
-            </svg>
-            <div className="mj-door-lattice" />
-          </div>
-          <div className="mj-door-kickplate" />
-          <div className="mj-door-stile" />
-          <div className="mj-door-handle" />
-        </div>
-
-        {/* Right Grounded Sliding Shoji Door ("门") */}
-        <div className="mj-sliding-door right">
-          <div className="mj-door-paper">
-            <div className="mj-door-glow" />
-            <svg className="mj-door-bamboo" viewBox="0 0 260 280" preserveAspectRatio="xMidYMax slice">
-              <g opacity="0.34" stroke="#182b22" fill="#182b22">
-                <path d="M 164,280 L 146,8" strokeWidth="6" strokeLinecap="round" />
-                <path d="M 154,160 Q 118,146 88,164 Q 122,168 154,160 Z" stroke="none" />
-                <path d="M 154,160 Q 124,132 98,138 Q 126,154 154,160 Z" stroke="none" />
-                <path d="M 150,92 Q 188,78 216,94 Q 182,100 150,92 Z" stroke="none" />
-                <path d="M 150,92 Q 180,64 204,70 Q 176,86 150,92 Z" stroke="none" />
-              </g>
-            </svg>
-            <div className="mj-door-lattice" />
-          </div>
-          <div className="mj-door-kickplate" />
-          <div className="mj-door-stile" />
-          <div className="mj-door-handle" />
-        </div>
-      </div>
-
-      {/* 3. Continuous Horizontal Top Lintel Beam & Grounded Bottom Floor Track (上下贯通横杠) */}
-      <div className="mj-beam-top" />
-      <div className="mj-beam-bottom" />
-
-      {/* 4. Grounded Wooden Tea-Room Floor Zone (below bottom track, behind the Mahjong table) */}
-      <div className="mj-floor-zone">
-        <div className="mj-table-floor-shadow" />
-      </div>
-
-      {/* 5. Overhead Swinging Bamboo Paper Lantern ("灯") */}
+      {/* 2. Overhead Swinging Pixel Bamboo Lantern & Focused Warm Cone */}
       <div className="mj-lantern-rig">
         <div className="mj-lantern-pivot" ref={lanternPivotRef}>
           <div className="mj-lantern-cone" />
           <svg
             className="mj-lantern-svg"
-            viewBox="0 0 80 112"
+            viewBox="0 0 64 96"
             shapeRendering="crispEdges"
           >
-            {/* Hanging cord */}
-            <rect x="38" y="0" width="4" height="22" fill="#2b1e14" />
-            <rect x="39" y="0" width="2" height="22" fill="#463222" />
-            {/* Top dark timber cap */}
-            <rect x="20" y="20" width="40" height="6" rx="2" fill="#2c1c12" />
-            <rect x="22" y="21" width="36" height="2" fill="#8c6438" />
-            {/* Warm woven bamboo lantern body */}
-            <rect x="14" y="26" width="52" height="44" rx="10" fill="#7a4218" />
-            <rect x="16" y="28" width="48" height="40" rx="8" fill="#f2b654" />
-            <rect x="22" y="32" width="36" height="32" rx="6" fill="#ffda8e" />
-            <rect x="29" y="36" width="22" height="24" rx="4" fill="#fff1c4" />
-            {/* Vertical & horizontal bamboo ribs */}
-            <rect x="27" y="27" width="2" height="42" fill="rgba(138, 76, 28, 0.55)" />
-            <rect x="39" y="27" width="2" height="42" fill="rgba(138, 76, 28, 0.55)" />
-            <rect x="51" y="27" width="2" height="42" fill="rgba(138, 76, 28, 0.55)" />
-            <rect x="16" y="38" width="48" height="2" fill="rgba(138, 76, 28, 0.42)" />
-            <rect x="16" y="48" width="48" height="2" fill="rgba(138, 76, 28, 0.42)" />
-            <rect x="16" y="58" width="48" height="2" fill="rgba(138, 76, 28, 0.42)" />
+            {/* Thin dark hanging cord from ceiling */}
+            <rect x="31" y="0" width="2" height="24" fill="#201710" />
+            <rect x="32" y="0" width="1" height="24" fill="#3a2a1d" />
+            {/* Top timber cap */}
+            <rect x="20" y="24" width="24" height="4" fill="#1e140d" />
+            <rect x="22" y="25" width="20" height="2" fill="#6b4b2a" />
+            {/* Pixel woven bamboo lantern body */}
+            <rect x="16" y="28" width="32" height="2" fill="#2a190e" />
+            <rect x="14" y="30" width="36" height="28" fill="#2a190e" />
+            <rect x="16" y="30" width="32" height="28" fill="#c77b2a" />
+            <rect x="18" y="32" width="28" height="24" fill="#e8a848" />
+            <rect x="22" y="34" width="20" height="20" fill="#fbd47c" />
+            <rect x="26" y="38" width="12" height="12" fill="#fff0be" />
+            {/* Crisp pixel bamboo ribs */}
+            <rect x="24" y="30" width="2" height="28" fill="rgba(78, 42, 16, 0.55)" />
+            <rect x="31" y="30" width="2" height="28" fill="rgba(78, 42, 16, 0.55)" />
+            <rect x="38" y="30" width="2" height="28" fill="rgba(78, 42, 16, 0.55)" />
+            <rect x="16" y="38" width="32" height="2" fill="rgba(78, 42, 16, 0.42)" />
+            <rect x="16" y="48" width="32" height="2" fill="rgba(78, 42, 16, 0.42)" />
+            <rect x="16" y="58" width="32" height="2" fill="#2a190e" />
             {/* Bottom timber cap */}
-            <rect x="22" y="70" width="36" height="6" rx="2" fill="#2c1c12" />
-            <rect x="24" y="71" width="32" height="2" fill="#7a5630" />
-            {/* Gold bead + crimson silk tassel */}
-            <rect x="37" y="76" width="6" height="6" rx="2" fill="#e8b448" />
-            <rect x="38" y="82" width="4" height="22" fill="#c63230" />
-            <rect x="37" y="96" width="6" height="10" fill="#a82422" />
-            <rect x="39" y="84" width="2" height="18" fill="#e5524c" />
+            <rect x="22" y="60" width="20" height="4" fill="#1e140d" />
+            <rect x="24" y="61" width="16" height="2" fill="#6b4b2a" />
+            {/* Gold knot + crimson pixel tassel */}
+            <rect x="30" y="64" width="4" height="4" fill="#d9a441" />
+            <rect x="31" y="68" width="2" height="14" fill="#b8322e" />
+            <rect x="30" y="76" width="4" height="8" fill="#8f2220" />
+            <rect x="31" y="70" width="1" height="12" fill="#dc4e48" />
           </svg>
         </div>
+      </div>
+
+      {/* 3. Subtle drifting warm dust motes under the lantern */}
+      <div className="mj-dust-layer">
+        <span className="mj-mote m1" />
+        <span className="mj-mote m2" />
+        <span className="mj-mote m3" />
+        <span className="mj-mote m4" />
+        <span className="mj-mote m5" />
       </div>
     </div>
   );
