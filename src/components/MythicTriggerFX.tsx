@@ -167,7 +167,10 @@ export const MythicTriggerFX: React.FC<MythicTriggerFXProps> = ({ event, fast = 
   // When Quantum Mirror morphs into a Mythic card, also play that copied Mythic card's bespoke FX!
   const effectiveCardId = cardId === 'quantum_mirror' && mirrorCardId ? mirrorCardId : cardId;
 
-  const flatSurfaceClass = effectiveCardId === 'mj_lvyise' ? 'mfx-flat-surface' : '';
+  const flatSurfaceClass =
+    effectiveCardId === 'mj_lvyise' || effectiveCardId === 'mj_shisanyao'
+      ? 'mfx-flat-surface'
+      : '';
 
   return (
     <div key={event.id} className={`mythic-trigger-fx ${speedClass} ${flatSurfaceClass}`} aria-hidden="true">
