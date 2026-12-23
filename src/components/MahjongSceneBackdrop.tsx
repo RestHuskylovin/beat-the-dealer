@@ -1,7 +1,7 @@
 import React, { useEffect, useRef } from 'react';
 
 interface MahjongSceneBackdropProps {
-  /** Sub-stage index within Stage 2 (0=TeaHouse, 1=WindPavilion, 2=CrimsonVIP, 3..7 to be expanded) */
+  /** Sub-stage index within Stage 2 (0=TeaHouse, 1=WindPavilion, 2=CrimsonVIP, 3=JadeHall, 4..7 to be expanded) */
   stageIdx?: number;
   /** 0 = idle gentle sway, 1..5 = punch impact impulse into damped pendulum physics */
   shakeTier: number;
@@ -13,15 +13,22 @@ interface MahjongSceneBackdropProps {
  * Stage 2: 东方雀神馆 — Dark-Void Pixel Atmospheric Backdrops (aligned with Stage 1 Buckshot-style framing)
  * - stageIdx === 0 (2-1 竹影茶座): Crisp straight pixel bamboo stalks + swinging bamboo paper lantern
  * - stageIdx === 1 (2-2 听风雅间): Tall folding ink-landscape pixel screens + swinging hexagonal wind lantern
- * - stageIdx === 2 (2-3 朱砂包厢): Deep crimson velvet drapes with gold tieback & cloud brocade + rigid twin-rod crimson-gold palace lantern
+ * - stageIdx === 2 (2-3 朱砂包厢): Deep crimson velvet drapes with gold tieback + twin-rod crimson-gold palace lantern
+ * - stageIdx === 3 (2-4 翡翠牌堂): Emerald jade moon-gate arch with gold rim & carved clouds + emerald-gold jade palace lantern
  */
 export const MahjongSceneBackdrop: React.FC<MahjongSceneBackdropProps> = ({
   stageIdx = 0,
   shakeTier,
   overdriveTier = 0,
 }) => {
-  const theme: 'teahouse' | 'windpavilion' | 'crimsonvip' =
-    stageIdx >= 2 ? 'crimsonvip' : stageIdx === 1 ? 'windpavilion' : 'teahouse';
+  const theme: 'teahouse' | 'windpavilion' | 'crimsonvip' | 'jadehall' =
+    stageIdx >= 3
+      ? 'jadehall'
+      : stageIdx === 2
+        ? 'crimsonvip'
+        : stageIdx === 1
+          ? 'windpavilion'
+          : 'teahouse';
 
   const isSwingingLantern = theme === 'teahouse' || theme === 'windpavilion';
   const lanternPivotRef = useRef<HTMLDivElement | null>(null);
@@ -91,7 +98,14 @@ export const MahjongSceneBackdrop: React.FC<MahjongSceneBackdropProps> = ({
       aria-hidden="true"
     >
       {/* 1. Far Left & Right Pixel Flanks fading softly into the dark void */}
-      {theme === 'crimsonvip' ? (
+      {theme === 'jadehall' ? (
+        <>
+          <div className="mj-corner-jadearch left" />
+          <div className="mj-corner-jadearch right" />
+          <div className="mj-flank-glow jade left" />
+          <div className="mj-flank-glow jade right" />
+        </>
+      ) : theme === 'crimsonvip' ? (
         <>
           <div className="mj-corner-drape left" />
           <div className="mj-corner-drape right" />
@@ -118,7 +132,59 @@ export const MahjongSceneBackdrop: React.FC<MahjongSceneBackdropProps> = ({
       <div className="mj-lantern-rig">
         <div className="mj-lantern-pivot" ref={lanternPivotRef}>
           <div className="mj-lantern-cone" />
-          {theme === 'crimsonvip' ? (
+          {theme === 'jadehall' ? (
+            <svg
+              className="mj-lantern-svg jade-lantern"
+              viewBox="0 0 96 106"
+              shapeRendering="crispEdges"
+            >
+              {/* Twin gold mounting rods */}
+              <rect x="28" y="0" width="3" height="18" fill="#523a14" />
+              <rect x="29" y="0" width="1" height="18" fill="#d4a23a" />
+              <rect x="65" y="0" width="3" height="18" fill="#523a14" />
+              <rect x="66" y="0" width="1" height="18" fill="#d4a23a" />
+              {/* Gold-inlaid emerald eaves canopy */}
+              <rect x="22" y="16" width="52" height="4" fill="#0d2e25" />
+              <rect x="14" y="20" width="68" height="5" fill="#144739" />
+              <rect x="10" y="23" width="76" height="3" fill="#c9952c" />
+              <rect x="12" y="23" width="72" height="1" fill="#fef08a" />
+              {/* Luminous glass-emerald & warm-gold core body */}
+              <rect x="18" y="26" width="60" height="38" fill="#0b2921" />
+              <rect x="20" y="28" width="56" height="34" fill="#10b981" />
+              <rect x="24" y="30" width="48" height="30" fill="#34d399" />
+              <rect x="30" y="33" width="36" height="24" fill="#a7f3d0" />
+              <rect x="38" y="37" width="20" height="16" fill="#fef9c3" />
+              {/* Crisp gold lattice ribs */}
+              <rect x="32" y="26" width="2" height="38" fill="#785316" />
+              <rect x="32" y="27" width="1" height="36" fill="#f5d37a" />
+              <rect x="47" y="26" width="2" height="38" fill="#785316" />
+              <rect x="47" y="27" width="1" height="36" fill="#f5d37a" />
+              <rect x="62" y="26" width="2" height="38" fill="#785316" />
+              <rect x="62" y="27" width="1" height="36" fill="#f5d37a" />
+              <rect x="20" y="44" width="56" height="2" fill="#b8862b" />
+              {/* Bottom gold base */}
+              <rect x="16" y="64" width="64" height="5" fill="#0d2e25" />
+              <rect x="18" y="65" width="60" height="2" fill="#d4a23a" />
+              {/* Triple jade-bead & gold silk tassels */}
+              <rect x="21" y="69" width="4" height="4" fill="#34d399" />
+              <rect x="22" y="70" width="2" height="2" fill="#a7f3d0" />
+              <rect x="22" y="73" width="2" height="16" fill="#d4a23a" />
+              <rect x="21" y="81" width="4" height="8" fill="#996518" />
+              <rect x="22" y="74" width="1" height="12" fill="#fef08a" />
+
+              <rect x="46" y="69" width="4" height="4" fill="#34d399" />
+              <rect x="47" y="70" width="2" height="2" fill="#a7f3d0" />
+              <rect x="47" y="73" width="2" height="26" fill="#d4a23a" />
+              <rect x="46" y="91" width="4" height="8" fill="#996518" />
+              <rect x="47" y="74" width="1" height="22" fill="#fef08a" />
+
+              <rect x="71" y="69" width="4" height="4" fill="#34d399" />
+              <rect x="72" y="70" width="2" height="2" fill="#a7f3d0" />
+              <rect x="72" y="73" width="2" height="16" fill="#d4a23a" />
+              <rect x="71" y="81" width="4" height="8" fill="#996518" />
+              <rect x="72" y="74" width="1" height="12" fill="#fef08a" />
+            </svg>
+          ) : theme === 'crimsonvip' ? (
             <svg
               className="mj-lantern-svg crimson-lantern"
               viewBox="0 0 96 104"
@@ -241,7 +307,7 @@ export const MahjongSceneBackdrop: React.FC<MahjongSceneBackdropProps> = ({
         </div>
       </div>
 
-      {/* 3. Subtle drifting dust / ember motes under the lantern */}
+      {/* 3. Subtle drifting dust / ember / jade motes under the lantern */}
       <div className="mj-dust-layer">
         <span className="mj-mote m1" />
         <span className="mj-mote m2" />
