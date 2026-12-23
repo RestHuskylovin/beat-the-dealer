@@ -10487,31 +10487,52 @@ body {
   overflow: hidden;
 }
 
-/* Central Open Moonlit Bamboo Courtyard ("景") */
+/* Central Open Sunlit Japanese/Oriental Courtyard Garden ("景") */
 .mj-courtyard-view {
   position: absolute;
   top: 0;
   bottom: 0;
   left: var(--mj-door-w);
   right: var(--mj-door-w);
-  background: linear-gradient(180deg, #1c352f 0%, #27473d 68%, #2e5145 100%);
+  background: linear-gradient(
+    180deg,
+    #78b2b6 0%,
+    #a8d0be 42%,
+    #d5e2bf 78%,
+    #b6cfa8 100%
+  );
   overflow: hidden;
+  box-shadow: inset 0 10px 26px rgba(18, 32, 26, 0.32);
 }
 
-.mj-courtyard-moon {
+.mj-courtyard-sun {
   position: absolute;
-  top: 12%;
-  right: 16%;
-  width: 84px;
-  height: 84px;
+  top: -12%;
+  right: 12%;
+  width: 170px;
+  height: 170px;
   border-radius: 50%;
   background: radial-gradient(
     circle,
-    rgba(244, 248, 228, 0.24) 0%,
-    rgba(226, 238, 214, 0.12) 45%,
-    rgba(226, 238, 214, 0) 75%
+    rgba(255, 250, 224, 0.72) 0%,
+    rgba(255, 240, 192, 0.34) 42%,
+    rgba(255, 232, 174, 0) 76%
   );
-  filter: blur(2px);
+  filter: blur(6px);
+}
+
+.mj-courtyard-sunbeams {
+  position: absolute;
+  inset: -10% -15%;
+  background: linear-gradient(
+    132deg,
+    transparent 24%,
+    rgba(255, 248, 214, 0.14) 36%,
+    transparent 46%,
+    rgba(255, 248, 214, 0.1) 56%,
+    transparent 68%
+  );
+  pointer-events: none;
 }
 
 .mj-courtyard-svg {
@@ -10519,19 +10540,19 @@ body {
   inset: 0;
   width: 100%;
   height: 100%;
-  filter: blur(0.8px);
+  filter: blur(0.35px);
 }
 
 .mj-courtyard-mist {
   position: absolute;
-  left: -8%;
-  right: -8%;
-  bottom: -14px;
-  height: 58px;
+  left: -6%;
+  right: -6%;
+  bottom: 6px;
+  height: 44px;
   background: radial-gradient(
-    ellipse 70% 100% at 50% 80%,
-    rgba(200, 226, 212, 0.15) 0%,
-    rgba(200, 226, 212, 0) 78%
+    ellipse 72% 100% at 50% 85%,
+    rgba(246, 250, 232, 0.24) 0%,
+    rgba(246, 250, 232, 0) 78%
   );
   filter: blur(8px);
 }
@@ -10558,21 +10579,21 @@ body {
 .mj-door-paper {
   position: relative;
   flex: 1;
-  background: linear-gradient(180deg, rgba(84, 102, 78, 0.44) 0%, rgba(102, 120, 90, 0.36) 100%);
+  background: linear-gradient(180deg, rgba(138, 152, 124, 0.56) 0%, rgba(168, 176, 144, 0.48) 100%);
   overflow: hidden;
 }
 
 .mj-door-glow {
   position: absolute;
-  inset: 10% 8%;
+  inset: 6% 6%;
   border-radius: 50%;
   background: radial-gradient(
-    ellipse at 50% 48%,
-    rgba(224, 198, 134, 0.2) 0%,
-    rgba(224, 198, 134, 0.06) 55%,
-    transparent 82%
+    ellipse at 50% 45%,
+    rgba(252, 238, 196, 0.34) 0%,
+    rgba(244, 224, 168, 0.12) 56%,
+    transparent 84%
   );
-  filter: blur(10px);
+  filter: blur(12px);
 }
 
 .mj-door-bamboo {

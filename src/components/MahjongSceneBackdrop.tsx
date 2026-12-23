@@ -92,60 +92,121 @@ export const MahjongSceneBackdrop: React.FC<MahjongSceneBackdropProps> = ({
 
       {/* 2. Middle Architectural Band (between top lintel & grounded floor track) */}
       <div className="mj-wall-band">
-        {/* Central Open Courtyard Scenery ("景" between the two open sliding doors) */}
+        {/* Central Open Sunlit Courtyard Garden ("景" — bright Japanese/Oriental backyard garden) */}
         <div className="mj-courtyard-view">
-          <div className="mj-courtyard-moon" />
+          <div className="mj-courtyard-sun" />
+          <div className="mj-courtyard-sunbeams" />
           <svg
             className="mj-courtyard-svg"
             viewBox="0 0 800 320"
             preserveAspectRatio="xMidYMax slice"
           >
-            {/* Distant misty garden wall / hill ridge */}
+            <defs>
+              <linearGradient id="mjGardenWall" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stopColor="#d8dec8" stopOpacity="0.46" />
+                <stop offset="100%" stopColor="#b5c4a8" stopOpacity="0.34" />
+              </linearGradient>
+              <linearGradient id="mjPondWater" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stopColor="#6eb4ad" stopOpacity="0.52" />
+                <stop offset="100%" stopColor="#4c8c88" stopOpacity="0.62" />
+              </linearGradient>
+              <linearGradient id="mjMossHill" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stopColor="#5e9c65" stopOpacity="0.72" />
+                <stop offset="100%" stopColor="#356847" stopOpacity="0.86" />
+              </linearGradient>
+            </defs>
+
+            {/* Distant soft sunlit hill */}
             <path
-              d="M 0,320 L 0,270 Q 110,236 220,256 Q 360,276 470,248 Q 610,218 800,258 L 800,320 Z"
-              fill="rgba(16, 36, 30, 0.56)"
+              d="M 0,248 Q 160,192 340,224 Q 540,250 700,198 Q 760,184 800,196 L 800,320 L 0,320 Z"
+              fill="rgba(118, 162, 134, 0.34)"
             />
-            {/* Left flank courtyard bamboo silhouettes (keep center open for Boss) */}
-            <g opacity="0.58" stroke="#142b23" fill="#142b23">
-              <path d="M 92,320 L 106,12" strokeWidth="6" strokeLinecap="round" />
-              <line x1="87" y1="252" x2="103" y2="252" strokeWidth="2.5" />
-              <line x1="91" y1="186" x2="107" y2="186" strokeWidth="2.5" />
-              <line x1="96" y1="120" x2="112" y2="120" strokeWidth="2.5" />
-              <line x1="100" y1="58" x2="115" y2="58" strokeWidth="2.5" />
-              {/* Leaves */}
-              <path d="M 99,186 Q 130,174 156,192 Q 126,194 99,186 Z" stroke="none" />
-              <path d="M 99,186 Q 125,160 148,166 Q 124,180 99,186 Z" stroke="none" />
-              <path d="M 103,120 Q 70,104 42,118 Q 74,126 103,120 Z" stroke="none" />
-              <path d="M 103,120 Q 75,92 54,94 Q 80,110 103,120 Z" stroke="none" />
-              <path d="M 106,58 Q 134,44 158,56 Q 130,64 106,58 Z" stroke="none" />
 
-              {/* Second fainter stalk */}
-              <g opacity="0.55">
-                <path d="M 152,320 L 140,68" strokeWidth="4.5" strokeLinecap="round" />
-                <path d="M 146,190 Q 174,178 194,194 Q 168,196 146,190 Z" stroke="none" />
-                <path d="M 143,126 Q 116,114 96,126 Q 120,132 143,126 Z" stroke="none" />
-              </g>
+            {/* Traditional low whitewashed garden wall with dark tiled eaves (白墙黛瓦) */}
+            <rect x="0" y="218" width="800" height="44" fill="url(#mjGardenWall)" />
+            <path d="M 0,218 L 800,218 L 800,226 L 0,226 Z" fill="rgba(56, 72, 68, 0.56)" />
+            <line x1="0" y1="217" x2="800" y2="217" stroke="rgba(235, 240, 222, 0.45)" strokeWidth="1.5" />
+
+            {/* Calm shallow garden pond / raked gravel reflection band */}
+            <path
+              d="M 140,276 Q 400,264 660,278 L 800,320 L 0,320 Z"
+              fill="url(#mjPondWater)"
+            />
+            {/* Soft sunlit water ripples */}
+            <line x1="210" y1="288" x2="310" y2="288" stroke="rgba(242, 250, 232, 0.34)" strokeWidth="2" strokeLinecap="round" />
+            <line x1="485" y1="294" x2="605" y2="294" stroke="rgba(242, 250, 232, 0.30)" strokeWidth="2" strokeLinecap="round" />
+            <line x1="330" y1="304" x2="430" y2="304" stroke="rgba(242, 250, 232, 0.24)" strokeWidth="1.5" strokeLinecap="round" />
+
+            {/* Left sculpted moss mound, garden stepping rocks & stone lantern (石灯笼) */}
+            <path
+              d="M 0,320 L 0,248 Q 92,232 195,264 Q 252,282 288,320 Z"
+              fill="url(#mjMossHill)"
+            />
+            {/* Rounded trimmed shrubbery (刈込) on left */}
+            <ellipse cx="52" cy="244" rx="56" ry="28" fill="rgba(72, 128, 78, 0.78)" />
+            <ellipse cx="116" cy="258" rx="44" ry="20" fill="rgba(96, 152, 92, 0.74)" />
+            {/* Garden rock */}
+            <path d="M 178,284 Q 194,268 214,274 Q 226,282 220,294 L 174,294 Z" fill="rgba(94, 108, 98, 0.72)" />
+            {/* Classic Yukimi-style stone lantern (石灯笼) */}
+            <g opacity="0.86">
+              <rect x="140" y="256" width="12" height="26" rx="2" fill="#9ca899" />
+              <rect x="134" y="278" width="24" height="6" rx="2" fill="#7c8a7c" />
+              <rect x="136" y="242" width="20" height="14" rx="2" fill="#b4bfb0" />
+              {/* Warm tiny lantern glow window */}
+              <rect x="142" y="245" width="8" height="8" rx="1" fill="#ffe7a6" opacity="0.92" />
+              {/* Curved stone pagoda roof */}
+              <path d="M 124,244 Q 146,228 168,244 L 163,247 L 129,247 Z" fill="#829082" />
+              <circle cx="146" cy="233" r="3" fill="#9ca899" />
             </g>
 
-            {/* Right flank courtyard bamboo silhouettes */}
-            <g opacity="0.58" stroke="#142b23" fill="#142b23">
-              <path d="M 708,320 L 692,16" strokeWidth="6" strokeLinecap="round" />
-              <line x1="696" y1="252" x2="712" y2="252" strokeWidth="2.5" />
-              <line x1="692" y1="186" x2="708" y2="186" strokeWidth="2.5" />
-              <line x1="688" y1="120" x2="704" y2="120" strokeWidth="2.5" />
-              <line x1="684" y1="58" x2="700" y2="58" strokeWidth="2.5" />
-              <path d="M 700,186 Q 668,172 642,190 Q 672,194 700,186 Z" stroke="none" />
-              <path d="M 700,186 Q 672,158 650,164 Q 674,178 700,186 Z" stroke="none" />
-              <path d="M 696,120 Q 728,104 756,118 Q 724,126 696,120 Z" stroke="none" />
-              <path d="M 696,120 Q 722,90 744,94 Q 718,110 696,120 Z" stroke="none" />
-              <path d="M 692,58 Q 664,44 640,56 Q 668,64 692,58 Z" stroke="none" />
+            {/* Right sculpted moss mound, trimmed bushes & warm maple / foliage branch */}
+            <path
+              d="M 800,320 L 800,244 Q 700,226 602,262 Q 544,284 510,320 Z"
+              fill="url(#mjMossHill)"
+            />
+            <ellipse cx="746" cy="244" rx="62" ry="30" fill="rgba(68, 124, 76, 0.8)" />
+            <ellipse cx="678" cy="260" rx="46" ry="22" fill="rgba(104, 160, 96, 0.74)" />
+            {/* Garden stepping stones */}
+            <ellipse cx="578" cy="292" rx="20" ry="7" fill="rgba(136, 146, 132, 0.68)" />
+            <ellipse cx="628" cy="284" rx="16" ry="6" fill="rgba(116, 128, 114, 0.68)" />
 
-              <g opacity="0.55">
-                <path d="M 644,320 L 656,72" strokeWidth="4.5" strokeLinecap="round" />
-                <path d="M 650,192 Q 622,180 602,196 Q 628,198 650,192 Z" stroke="none" />
-                <path d="M 653,128 Q 680,116 700,128 Q 676,134 653,128 Z" stroke="none" />
-              </g>
+            {/* Sunlit vibrant green bamboo stalks framing left & right flanks */}
+            <g opacity="0.72" stroke="#3c7a52" fill="#4e9460">
+              <path d="M 78,296 L 92,12" strokeWidth="6" strokeLinecap="round" />
+              <line x1="73" y1="226" x2="89" y2="226" strokeWidth="2" stroke="#9ad098" />
+              <line x1="77" y1="158" x2="93" y2="158" strokeWidth="2" stroke="#9ad098" />
+              <line x1="82" y1="92" x2="98" y2="92" strokeWidth="2" stroke="#9ad098" />
+              <path d="M 86,158 Q 118,144 146,162 Q 114,166 86,158 Z" stroke="none" />
+              <path d="M 86,158 Q 114,132 138,138 Q 112,152 86,158 Z" stroke="none" />
+              <path d="M 90,92 Q 56,76 28,90 Q 60,98 90,92 Z" stroke="none" />
+              <path d="M 90,92 Q 62,64 40,68 Q 66,84 90,92 Z" stroke="none" />
+              <path d="M 92,42 Q 124,28 148,42 Q 120,48 92,42 Z" stroke="none" />
             </g>
+
+            {/* Right hanging warm Japanese maple / sunlit foliage accent */}
+            <g opacity="0.76">
+              <path d="M 800,32 Q 726,48 662,86" stroke="#5a4332" strokeWidth="4" fill="none" strokeLinecap="round" />
+              <path d="M 730,52 Q 694,38 668,46" stroke="#5a4332" strokeWidth="2.5" fill="none" strokeLinecap="round" />
+              {/* Warm sunlit maple-amber & fresh-green leaf clusters */}
+              <ellipse cx="748" cy="44" rx="34" ry="15" fill="rgba(218, 120, 74, 0.72)" />
+              <ellipse cx="702" cy="64" rx="30" ry="14" fill="rgba(232, 146, 86, 0.68)" />
+              <ellipse cx="662" cy="86" rx="24" ry="11" fill="rgba(214, 114, 70, 0.66)" />
+              <ellipse cx="776" cy="66" rx="28" ry="14" fill="rgba(110, 168, 96, 0.72)" />
+              <ellipse cx="678" cy="46" rx="22" ry="10" fill="rgba(238, 164, 96, 0.62)" />
+            </g>
+
+            {/* Right bamboo flank */}
+            <g opacity="0.68" stroke="#3c7a52" fill="#4e9460">
+              <path d="M 724,296 L 710,22" strokeWidth="5.5" strokeLinecap="round" />
+              <line x1="712" y1="216" x2="727" y2="216" strokeWidth="2" stroke="#9ad098" />
+              <line x1="708" y1="148" x2="723" y2="148" strokeWidth="2" stroke="#9ad098" />
+              <path d="M 716,148 Q 684,134 656,152 Q 688,156 716,148 Z" stroke="none" />
+              <path d="M 716,148 Q 688,122 666,128 Q 692,142 716,148 Z" stroke="none" />
+            </g>
+
+            {/* Wooden veranda deck edge (縁側) right above the bottom track */}
+            <rect x="0" y="308" width="800" height="12" fill="rgba(120, 88, 56, 0.65)" />
+            <line x1="0" y1="308" x2="800" y2="308" stroke="rgba(224, 198, 152, 0.45)" strokeWidth="1.5" />
           </svg>
           <div className="mj-courtyard-mist" />
         </div>
