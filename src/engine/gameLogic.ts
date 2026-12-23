@@ -506,6 +506,7 @@ export function buildOnePunchPlan(
   // Detect all passive Mascot actors on board, including Quantum Mirrors directly to the right of any Mascot!
   const luckyCatActors: { slotIndex: number; isMirror: boolean }[] = [];
   const fateDiceActors: { slotIndex: number; isMirror: boolean }[] = [];
+  const gangBloomActors: { slotIndex: number; isMirror: boolean; count: number; bonusTriggered: number }[] = [];
   const morphedMascotMirrors: { slotIndex: number; leftIdx: number; targetId: string }[] = [];
   const morphedMascotMirrorSlots = new Set<number>();
   for (let i = 0; i < 9; i++) {
@@ -514,6 +515,8 @@ export function buildOnePunchPlan(
       luckyCatActors.push({ slotIndex: i, isMirror: false });
     } else if (cid === 'fate_dice') {
       fateDiceActors.push({ slotIndex: i, isMirror: false });
+    } else if (cid === 'mj_gangshangkaihua') {
+      gangBloomActors.push({ slotIndex: i, isMirror: false, count: 0, bonusTriggered: 0 });
     } else if (cid === 'quantum_mirror' && i % 3 > 0) {
       const leftId = board[i - 1];
       if (leftId && CARD_MAP[leftId]?.role === 'mascot') {
@@ -521,6 +524,9 @@ export function buildOnePunchPlan(
         morphedMascotMirrorSlots.add(i);
         if (leftId === 'lucky_cat') luckyCatActors.push({ slotIndex: i, isMirror: true });
         if (leftId === 'fate_dice') fateDiceActors.push({ slotIndex: i, isMirror: true });
+        if (leftId === 'mj_gangshangkaihua') {
+          gangBloomActors.push({ slotIndex: i, isMirror: true, count: 0, bonusTriggered: 0 });
+        }
       }
     }
   }
@@ -737,6 +743,44 @@ export function buildOnePunchPlan(
         }
         activeBounceCount += 1;
         triggerLuckyCatsIfReady();
+        // Passive Mascot "杠上开花": reacts to every extra retrigger (depth > 0 or isEcho)!
+        if ((depth > 0 || isEcho) && gangBloomActors.length > 0 && steps.length < MAX_STEPS) {
+          for (const actor of gangBloomActors) {
+            if (steps.length >= MAX_STEPS) break;
+            actor.count += 1;
+            mult *= 1.32;
+            const shouldBonus = actor.count % 3 === 0 && actor.bonusTriggered < 3;
+            const bonusPool = shouldBonus
+              ? occupiedIndices.filter(
+                  (i) => i !== actor.slotIndex && !isNonTriggerableRole(board[i]) && board[i] !== 'quantum_mirror'
+                )
+              : [];
+            const bonusPick =
+              bonusPool.length > 0 ? bonusPool[Math.floor(Math.random() * bonusPool.length)] : null;
+            if (bonusPick !== null) {
+              actor.bonusTriggered += 1;
+            }
+            steps.push({
+              slotIndex: actor.slotIndex,
+              linkedSlots: bonusPick !== null ? [bonusPick] : undefined,
+              kind: bonusPick !== null ? 'mythic' : 'mult',
+              mythicFxCardId: 'mj_gangshangkaihua',
+              mythicTier: bonusPick !== null ? 'awakened' : 'normal',
+              mirrorCardId: actor.isMirror ? 'mj_gangshangkaihua' : undefined,
+              badge: bonusPick !== null ? '杠上开花 ×1.32 +再亮!' : `补杠 ×1.32 (${actor.count})`,
+              logText: `${actor.isMirror ? '化形·' : ''}杠上开花补杠（第 ${actor.count} 次）→ 总倍率 ×1.32${
+                bonusPick !== null ? `，并盛放随机点亮 1 张牌（${actor.bonusTriggered}/3）` : ''
+              }！`,
+              baseAfter: base,
+              multAfter: mult,
+              critChanceAfter: critChance,
+              critMultAfter: critMult,
+            });
+            if (bonusPick !== null && steps.length < MAX_STEPS) {
+              resolveSlot(bonusPick, depth + 1);
+            }
+          }
+        }
       }
     };
 

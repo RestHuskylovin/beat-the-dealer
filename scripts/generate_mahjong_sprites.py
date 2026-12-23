@@ -1787,6 +1787,202 @@ def generate_jiulian_fx_sprites() -> dict:
     }
 
 
+def draw_gangshangkaihua() -> Image.Image:
+    """
+    Stage 2 Mythic Card #6: 杠上开花 (Plan A Refined: Straight 3-Segment Bamboo + Scattered Blossoms)
+    - Perfectly straight vertical 3-segment waist-tapered emerald bamboo stalk with protruding node collars
+    - Slender pointed bamboo leaves sprouting naturally
+    - Three blossoms naturally scattered across different heights & sides of the bamboo stalk
+    """
+    im = Image.new("RGBA", (W, H), CLEAR)
+    px = im.load()
+
+    gold_spec = (255, 252, 214, 255)
+    gold_hi = (253, 224, 108, 255)
+    gold_mid = (228, 168, 44, 255)
+    red_hi = (248, 88, 104, 255)
+    red_mid = (212, 38, 56, 255)
+    red_dk = (138, 22, 44, 255)
+    pink_hi = (255, 186, 214, 255)
+    pink_mid = (244, 112, 162, 255)
+    b_pale = (196, 250, 152, 255)
+    b_hi = (94, 214, 114, 255)
+    b_mid = (32, 148, 78, 255)
+    b_dk = (16, 86, 52, 255)
+
+    for cx0, cy0, sx, sy in [(2, 3, 1, 1), (33, 3, -1, 1), (2, 43, 1, -1), (33, 43, -1, -1)]:
+        for i in range(5):
+            px[cx0 + sx * i, cy0] = gold_spec if i < 2 else gold_mid
+            px[cx0, cy0 + sy * i] = gold_spec if i < 2 else gold_mid
+        px[cx0 + sx * 2, cy0 + sy * 2] = gold_hi
+
+    # 1. Perfectly straight vertical 3-segment bamboo stalk centered at cx=18, y=8..40
+    cx = 18
+    bamboo = set()
+    for y in range(8, 41):
+        if y in (16, 27, 38):
+            for dx in range(-3, 4):
+                bamboo.add((cx + dx, y))
+        elif y in (15, 17, 26, 28, 37, 39, 8, 9, 40):
+            for dx in range(-2, 3):
+                bamboo.add((cx + dx, y))
+        else:
+            for dx in range(-2, 2):
+                bamboo.add((cx + dx, y))
+
+    # Slender pointed bamboo leaves naturally balancing the 3 scattered flowers
+    leaves = {
+        # Right mid-lower node leaves (y=27, pointing right & down-right)
+        (22, 27), (23, 26), (24, 25), (25, 25), (26, 24), (24, 26), (25, 26),
+        (22, 28), (23, 29), (24, 29), (25, 30), (26, 31), (24, 30),
+        # Left upper-mid slender leaf (y=17, pointing left-down)
+        (14, 17), (13, 17), (12, 18), (11, 18), (10, 19), (12, 19),
+        # Right top tiny bamboo leaf (y=10, pointing up-right)
+        (21, 10), (22, 9), (23, 9), (24, 8), (22, 10),
+    }
+
+    all_b = bamboo | leaves
+    for x, y in all_b:
+        for ox, oy in [(-1, 0), (1, 0), (0, -1), (0, 1)]:
+            if (x + ox, y + oy) not in all_b and 0 <= x + ox < W and 0 <= y + oy < H:
+                px[x + ox, y + oy] = INK
+
+    for x, y in bamboo:
+        dx = x - cx
+        if y in (16, 27, 38):
+            px[x, y] = b_pale if dx <= 0 else (b_hi if dx == 1 else b_dk)
+        elif y in (17, 28, 39):
+            px[x, y] = b_mid if dx <= -1 else b_dk
+        elif y == 8:
+            px[x, y] = b_pale
+        else:
+            if dx == -2:
+                px[x, y] = b_pale
+            elif dx == -1:
+                px[x, y] = b_hi
+            elif dx == 0:
+                px[x, y] = b_mid
+            else:
+                px[x, y] = b_dk
+
+    for x, y in leaves:
+        px[x, y] = b_pale if y in (9, 17, 25) else (b_hi if y <= 27 else b_mid)
+
+    def put_blossom(bcx, bcy, big=False, pink=False):
+        if big:
+            petals = [
+                (0, -3), (-1, -3), (1, -3), (0, -2), (-1, -2), (1, -2),
+                (-3, -1), (-2, -1), (-3, 0), (-2, 0), (-2, 1),
+                (3, -1), (2, -1), (3, 0), (2, 0), (2, 1),
+                (-2, 2), (-1, 2), (-2, 3), (-1, 3),
+                (2, 2), (1, 2), (2, 3), (1, 3),
+                (0, -1), (-1, 0), (1, 0), (0, 1), (0, 0),
+            ]
+        else:
+            petals = [
+                (0, -2), (-1, -2), (1, -2),
+                (-2, -1), (-2, 0), (-1, -1), (-1, 0),
+                (2, -1), (2, 0), (1, -1), (1, 0),
+                (-1, 1), (-1, 2), (0, 1),
+                (1, 1), (1, 2), (0, -1), (0, 0),
+            ]
+        pset = set(petals)
+        for dx, dy in pset:
+            for ox, oy in [(-1, 0), (1, 0), (0, -1), (0, 1)]:
+                if (dx + ox, dy + oy) not in pset:
+                    xx, yy = bcx + dx + ox, bcy + dy + oy
+                    if 0 <= xx < W and 0 <= yy < H:
+                        px[xx, yy] = INK
+        c_hi = pink_hi if pink else red_hi
+        c_mid = pink_mid if pink else red_mid
+        c_dk = red_mid if pink else red_dk
+        for dx, dy in pset:
+            xx, yy = bcx + dx, bcy + dy
+            if 0 <= xx < W and 0 <= yy < H:
+                if abs(dx) + abs(dy) <= 1 and (big or (dx == 0 and dy == 0)):
+                    px[xx, yy] = WHITE if (dx == 0 and dy == 0 and big) else (gold_spec if (dx == 0 and dy == 0) else gold_hi)
+                elif dy <= -2 or dx <= -2:
+                    px[xx, yy] = c_hi
+                elif dy >= 2:
+                    px[xx, yy] = c_dk
+                else:
+                    px[xx, yy] = c_mid
+
+    # 3 blossoms naturally scattered at distinct heights & sides of the straight bamboo!
+    put_blossom(14, 10, big=False, pink=True)   # top-left pink blossom
+    put_blossom(24, 16, big=True, pink=False)   # upper-right main crimson blossom
+    put_blossom(12, 27, big=False, pink=False)  # lower-left crimson blossom
+
+    px[9, 13] = pink_hi
+    px[27, 22] = red_hi
+    px[26, 11] = gold_spec
+
+    return im
+
+
+def generate_gang_fx_sprites() -> dict:
+    """
+    Generate 1:1 pixel trigger FX sprites for 杠上开花:
+    - fx_gang_petal.png (8x8): crisp crimson-pink plum petal for Tier 1 lightweight flutter
+    - fx_gang_blossom.png (18x18): radiant big crimson-gold plum blossom for Tier 2 (every 3rd bonus!)
+    """
+    fx_ink = (16, 12, 28, 255)
+    gold_spec = (255, 252, 214, 255)
+    gold_hi = (253, 224, 108, 255)
+    red_hi = (248, 88, 104, 255)
+    red_mid = (212, 38, 56, 255)
+    pink_hi = (255, 186, 214, 255)
+
+    # 1. Crisp petal (8x8)
+    p_im = Image.new("RGBA", (8, 8), CLEAR)
+    ppx = p_im.load()
+    p_pts = {(3, 2), (4, 2), (2, 3), (3, 3), (4, 3), (5, 3), (2, 4), (3, 4), (4, 4), (3, 5)}
+    for x, y in p_pts:
+        for ox, oy in [(-1, 0), (1, 0), (0, -1), (0, 1)]:
+            if (x + ox, y + oy) not in p_pts:
+                ppx[x + ox, y + oy] = fx_ink
+    for x, y in p_pts:
+        ppx[x, y] = pink_hi if y <= 2 else (red_hi if y <= 3 else red_mid)
+
+    # 2. Radiant big 5-petal plum blossom (18x18, uniform bold outline)
+    b_im = Image.new("RGBA", (18, 18), CLEAR)
+    bpx = b_im.load()
+    cx, cy = 9, 9
+    b_pts = set()
+    # 5 round petals arranged at 72° intervals around (9,9)
+    for i in range(5):
+        ang = -math.pi / 2 + i * (2 * math.pi / 5.0)
+        pcx = cx + math.cos(ang) * 4.0
+        pcy = cy + math.sin(ang) * 4.0
+        for y in range(1, 17):
+            for x in range(1, 17):
+                if math.hypot(x - pcx, y - pcy) <= 3.1:
+                    b_pts.add((x, y))
+    for y in range(6, 13):
+        for x in range(6, 13):
+            if math.hypot(x - cx, y - cy) <= 2.6:
+                b_pts.add((x, y))
+    for x, y in b_pts:
+        for ox, oy in [(-1, 0), (1, 0), (0, -1), (0, 1)]:
+            if (x + ox, y + oy) not in b_pts and 0 <= x + ox < 18 and 0 <= y + oy < 18:
+                bpx[x + ox, y + oy] = fx_ink
+    for x, y in b_pts:
+        d = math.hypot(x - cx, y - cy)
+        if d <= 1.5:
+            bpx[x, y] = WHITE if d <= 0.8 else gold_spec
+        elif d <= 2.7:
+            bpx[x, y] = gold_hi
+        elif y < cy - 2 or x < cx - 2:
+            bpx[x, y] = pink_hi if d >= 5.5 else red_hi
+        else:
+            bpx[x, y] = red_mid
+
+    return {
+        "fx_gang_petal.png": p_im,
+        "fx_gang_blossom.png": b_im,
+    }
+
+
 def build_all():
     frames = {}
     for rarity in ("common", "uncommon", "rare", "epic", "legendary", "mythic", "obsidian_reserve"):
@@ -1992,6 +2188,12 @@ def build_all():
     jiulian = draw_jiulian()
     jiulian.save(os.path.join(OUT_DIR, "mj_jiulian.png"))
     for fname, im_fx in generate_jiulian_fx_sprites().items():
+        im_fx.save(os.path.join(OUT_DIR, fname))
+
+    # 12. Stage 2 Mythic Card #6: 杠上开花 (Straight 3-Segment Bamboo + Naturally Scattered Blossoms!)
+    gang = draw_gangshangkaihua()
+    gang.save(os.path.join(OUT_DIR, "mj_gangshangkaihua.png"))
+    for fname, im_fx in generate_gang_fx_sprites().items():
         im_fx.save(os.path.join(OUT_DIR, fname))
 
     et_pad = 8

@@ -655,6 +655,34 @@ export const MythicTriggerFX: React.FC<MythicTriggerFXProps> = ({ event, fast = 
           </div>
         );
       })()}
+
+      {/* 14. 第二关彩卡 · 杠上开花: 1:1 像素梅花/花瓣雨双档特效 (一档补杠: 3片朱红花瓣快闪飘散; 二档满3次绽放: 大号朱红金蕊梅花盛开 + 5片花瓣雨!) */}
+      {effectiveCardId === 'mj_gangshangkaihua' && (() => {
+        const isAwakened = event.mythicTier === 'awakened';
+        return (
+          <div className={`mfx-gang-stage ${isAwakened ? 'is-awakened' : ''}`}>
+            {isAwakened && (
+              <div className="mfx-gang-blossom-wrap">
+                <img
+                  src="assets/mahjong/fx_gang_blossom.png?v=v0.31.11"
+                  alt=""
+                  className="mfx-gang-blossom-img"
+                  draggable={false}
+                />
+              </div>
+            )}
+            <img src="assets/mahjong/fx_gang_petal.png?v=v0.31.11" alt="" className="mfx-gang-petal p1" draggable={false} />
+            <img src="assets/mahjong/fx_gang_petal.png?v=v0.31.11" alt="" className="mfx-gang-petal p2" draggable={false} />
+            <img src="assets/mahjong/fx_gang_petal.png?v=v0.31.11" alt="" className="mfx-gang-petal p3" draggable={false} />
+            {isAwakened && (
+              <>
+                <img src="assets/mahjong/fx_gang_petal.png?v=v0.31.11" alt="" className="mfx-gang-petal p4" draggable={false} />
+                <img src="assets/mahjong/fx_gang_petal.png?v=v0.31.11" alt="" className="mfx-gang-petal p5" draggable={false} />
+              </>
+            )}
+          </div>
+        );
+      })()}
     </div>
   );
 };

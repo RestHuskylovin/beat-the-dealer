@@ -740,6 +740,22 @@ export const STAGE2_CARDS: CardDef[] = [
     description: '统计场上数量最多的那一门数牌（万/条/筒），该门每有 1 张，{b:+1,200} 蓄力、总倍率 {m:×1.38}；若达成清一色（该门 {k:≥ 6 张}），令该门所有牌额外再点亮 {k:1 次}',
     flavor: '九盏宝灯齐亮，同门清一色登峰造极！',
   },
+  {
+    id: 'mj_gangshangkaihua',
+    name: '杠上开花',
+    suit: 'club',
+    mjSuit: 'zi',
+    venue: 'mahjong',
+    rarity: 'mythic',
+    role: 'mascot',
+    symbol: '杠花',
+    baseDamage: 0,
+    baseCooldown: 0,
+    baseCritChance: 0,
+    baseCritMult: 2.5,
+    description: '{k:被动}：本拳场上每有 1 次{k:额外再触发}，补杠令总倍率 {m:×1.32}；每累计补杠 {k:3 次}，随机再点亮场上 1 张非引擎/吉祥物牌（每拳上限 3 次）',
+    flavor: '竹节逢春破势开，连杠不断花满堂！',
+  },
 ];
 
 export const STAGE2_STARTER_OWNED = {
