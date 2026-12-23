@@ -742,21 +742,13 @@ const Boss2_3KongMadam: React.FC<{ isHit: boolean }> = ({ isHit }) => (
     <rect x="32" y="4" width="4" height="3" fill="#e11d48" />
     <rect x="34" y="6" width="3" height="3" fill="#fef08a" />
 
-    {/* Framed side hair locks & gold drop earrings under hat brim */}
-    <rect x="13" y="12" width="3" height="9" fill="#2b1433" />
-    <rect x="14" y="12" width="1" height="8" fill="#4c2159" />
-    <rect x="32" y="12" width="3" height="9" fill="#2b1433" />
-    <rect x="33" y="12" width="1" height="8" fill="#4c2159" />
-    <rect x="13" y="19" width="2" height="3" fill="#f5c451" />
-    <rect x="13" y="19" width="1" height="1" fill="#fef08a" />
-    <rect x="33" y="19" width="2" height="3" fill="#f5c451" />
-    <rect x="34" y="19" width="1" height="1" fill="#fef08a" />
-
-    {/* Shadowed face lifted slightly off dark backdrop + warm lantern rim light */}
-    <rect x="16" y="12" width="16" height="12" fill="#241228" />
-    <rect x="16" y="15" width="1" height="7" fill="#fb7185" opacity="0.52" />
-    <rect x="31" y="15" width="1" height="7" fill="#fb7185" opacity="0.52" />
-    <rect x="17" y="23" width="14" height="1" fill="#f5c451" opacity="0.32" />
+    {/* Shadowed face under brim */}
+    <rect x="16" y="12" width="16" height="12" fill="#140b18" />
+    <rect x="15" y="14" width="1" height="6" fill="#140b18" />
+    <rect x="32" y="14" width="1" height="6" fill="#140b18" />
+    {/* Tiny crisp gold stud earrings */}
+    <rect x="15" y="17" width="1" height="1" fill="#f5c451" />
+    <rect x="32" y="17" width="1" height="1" fill="#f5c451" />
 
     <BossEyes isHit={isHit} lx={18} rx={26} ey={15} colorL="#fbbf24" eyeW={4} />
 
