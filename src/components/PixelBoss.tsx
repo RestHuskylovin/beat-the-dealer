@@ -724,6 +724,57 @@ const Boss2_2BlindSwordsman: React.FC<{ isHit: boolean }> = ({ isHit }) => (
   </g>
 );
 
+/* ============================================================================
+ * Stage 2-3. 杠精老板娘 (Kong Madam — Plan C: Vintage Crimson Velvet Hat & Pearls)
+ * Wide crimson-black vintage velvet hat with gold-crimson plume, shadowed face
+ * with glowing amber eyes & crimson smirk, wine velvet coat with gold lapels & pearls.
+ * ========================================================================== */
+const Boss2_3KongMadam: React.FC<{ isHit: boolean }> = ({ isHit }) => (
+  <g>
+    {/* Wide Vintage Crimson-Black Velvet Hat + Gold Plume */}
+    <rect x="16" y="4" width="16" height="5" fill="#3b0a18" />
+    <rect x="18" y="4" width="6" height="3" fill="#6b132b" />
+    <rect x="16" y="8" width="16" height="1" fill="#f5c451" />
+    <rect x="8" y="9" width="32" height="3" fill="#260610" />
+    <rect x="10" y="9" width="28" height="1" fill="#881337" />
+    {/* Crisp gold & crimson feather plume */}
+    <rect x="30" y="2" width="4" height="3" fill="#f5c451" />
+    <rect x="32" y="4" width="4" height="3" fill="#e11d48" />
+    <rect x="34" y="6" width="3" height="3" fill="#fef08a" />
+
+    {/* Shadowed face under brim */}
+    <rect x="16" y="12" width="16" height="12" fill="#140b18" />
+    <rect x="15" y="14" width="1" height="6" fill="#140b18" />
+    <rect x="32" y="14" width="1" height="6" fill="#140b18" />
+
+    <BossEyes isHit={isHit} lx={18} rx={26} ey={15} colorL="#fbbf24" eyeW={4} />
+
+    {/* Crimson smirk */}
+    <rect x="22" y="20" width="5" height="2" fill="#e11d48" />
+    <rect x="23" y="20" width="2" height="1" fill="#fda4af" />
+
+    {/* Wine-Crimson Velvet Coat + Gold Lapels & Pearls */}
+    <rect x="8" y="25" width="32" height="16" fill="#580c20" />
+    <rect x="5" y="28" width="4" height="13" fill="#3b0715" />
+    <rect x="39" y="28" width="4" height="13" fill="#3b0715" />
+    <rect x="16" y="24" width="16" height="4" fill="#3b0715" />
+    <rect x="16" y="24" width="4" height="10" fill="#9f1239" />
+    <rect x="28" y="24" width="4" height="10" fill="#9f1239" />
+    <rect x="19" y="24" width="1" height="10" fill="#f5c451" />
+    <rect x="28" y="24" width="1" height="10" fill="#f5c451" />
+    {/* Crisp white pearl necklace */}
+    <rect x="19" y="27" width="2" height="2" fill="#f8fafc" />
+    <rect x="21" y="28" width="2" height="2" fill="#f8fafc" />
+    <rect x="23" y="29" width="2" height="2" fill="#f8fafc" />
+    <rect x="25" y="28" width="2" height="2" fill="#f8fafc" />
+    <rect x="27" y="27" width="2" height="2" fill="#f8fafc" />
+    {/* Mini ivory mahjong tile resting on table edge */}
+    <rect x="32" y="36" width="5" height="5" fill="#f5f0dc" />
+    <rect x="32" y="39" width="5" height="2" fill="#22c55e" />
+    <rect x="34" y="37" width="2" height="1" fill="#e11d48" />
+  </g>
+);
+
 export const PixelBoss: React.FC<PixelBossProps> = ({
   stageIdx,
   isHit,
@@ -739,6 +790,8 @@ export const PixelBoss: React.FC<PixelBossProps> = ({
           return <Boss2_1TeaBoy isHit={isHit} />;
         case 1:
           return <Boss2_2BlindSwordsman isHit={isHit} />;
+        case 2:
+          return <Boss2_3KongMadam isHit={isHit} />;
         default:
           break;
       }
