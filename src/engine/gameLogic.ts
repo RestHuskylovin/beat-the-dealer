@@ -895,16 +895,14 @@ export function buildOnePunchPlan(
         return;
       }
       case 'diamond_6': {
-        const col = idx % 3;
-        const leftIdx = col > 0 ? idx - 1 : -1;
-        const hasTarget = leftIdx !== -1 && !isNonTriggerableRole(board[leftIdx]);
+        const neighbors = getOrthogonalNeighbors(idx).filter((n) => board[n] !== null);
+        const add = (260 + neighbors.length * 55) * lvScale;
+        base += add;
         pushStep(
-          'engine',
-          hasTarget ? '左卡再亮!' : '左侧空',
-          hasTarget ? `${prefix}${def.name} 令左侧卡牌再次点亮！` : `${prefix}${def.name} 左侧无可连携卡`,
-          hasTarget ? [leftIdx] : undefined
+          'base',
+          `+${formatNumber(add)}`,
+          `${prefix}${def.name}（${neighbors.length} 张相邻）蓄力 +${formatNumber(add)}`
         );
-        if (hasTarget) resolveSlot(leftIdx, depth + 1);
         return;
       }
 
@@ -1573,7 +1571,7 @@ export function buildOnePunchPlan(
       // Rare: 幺九牌
       case 'mj_wan_1': {
         const isTop = idx <= 2;
-        const add = 720 + (isTop ? 480 : 0);
+        const add = 800 + (isTop ? 850 : 0);
         base += add;
         pushStep('base', `+${formatNumber(add)}${isTop ? ' 前排' : ''}`, `${prefix}${def.name} 蓄力 +${formatNumber(add)}`);
         return;
@@ -1600,21 +1598,33 @@ export function buildOnePunchPlan(
         return;
       }
       case 'mj_tong_1': {
-        const targets = getLeftRightNeighbors(idx).filter((n) => {
-          const d = board[n] ? CARD_MAP[board[n]!] : null;
-          return d && d.role !== 'engine' && d.role !== 'mascot';
-        });
-        pushStep('engine', `左右连携 ×${targets.length}`, `${prefix}${def.name} 点亮左右 ${targets.length} 张牌！`, targets, targets.length > 0);
-        for (const t of targets) resolveSlot(t, depth + 1);
+        const col = idx % 3;
+        const rightIdx = col < 2 ? idx + 1 : -1;
+        const hasTarget = rightIdx !== -1 && !isNonTriggerableRole(board[rightIdx]);
+        base += 450;
+        pushStep(
+          'engine',
+          hasTarget ? '+450 右亮!' : '+450 右侧空',
+          hasTarget ? `${prefix}${def.name} +450 蓄力，令右侧卡牌再点亮 1 次！` : `${prefix}${def.name} +450 蓄力（右侧无可连携卡）`,
+          hasTarget ? [rightIdx] : undefined,
+          hasTarget
+        );
+        if (hasTarget) resolveSlot(rightIdx, depth + 1);
         return;
       }
       case 'mj_tong_9': {
-        const targets = getUpDownNeighbors(idx).filter((n) => {
-          const d = board[n] ? CARD_MAP[board[n]!] : null;
-          return d && d.role !== 'engine' && d.role !== 'mascot';
-        });
-        pushStep('engine', `上下连携 ×${targets.length}`, `${prefix}${def.name} 点亮上下 ${targets.length} 张牌！`, targets, targets.length > 0);
-        for (const t of targets) resolveSlot(t, depth + 1);
+        const col = idx % 3;
+        const leftIdx = col > 0 ? idx - 1 : -1;
+        const hasTarget = leftIdx !== -1 && !isNonTriggerableRole(board[leftIdx]);
+        mult *= 1.45;
+        pushStep(
+          'engine',
+          hasTarget ? '×1.45 左亮!' : '×1.45 左侧空',
+          hasTarget ? `${prefix}${def.name} 总倍率 ×1.45，令左侧卡牌再点亮 1 次！` : `${prefix}${def.name} 总倍率 ×1.45（左侧无可连携卡）`,
+          hasTarget ? [leftIdx] : undefined,
+          hasTarget
+        );
+        if (hasTarget) resolveSlot(leftIdx, depth + 1);
         return;
       }
       // Epic: 风牌与三元牌
@@ -1627,8 +1637,7 @@ export function buildOnePunchPlan(
             const d = CARD_MAP[board[p]!];
             return d && d.role !== 'engine' && d.role !== 'mascot';
           });
-        mult *= 1.35;
-        pushStep('engine', `东风横扫 ×${targets.length}`, `${prefix}${def.name} 总倍率 ×1.35，点亮同横行 ${targets.length} 张牌！`, targets);
+        pushStep('engine', `东风横扫 ×${targets.length}`, `${prefix}${def.name} 点亮同横行 ${targets.length} 张牌！`, targets);
         for (const t of targets) resolveSlot(t, depth + 1);
         return;
       }
@@ -1641,45 +1650,44 @@ export function buildOnePunchPlan(
             const d = CARD_MAP[board[p]!];
             return d && d.role !== 'engine' && d.role !== 'mascot';
           });
-        mult *= 1.35;
-        pushStep('engine', `南风纵贯 ×${targets.length}`, `${prefix}${def.name} 总倍率 ×1.35，点亮同竖列 ${targets.length} 张牌！`, targets);
+        pushStep('engine', `南风纵贯 ×${targets.length}`, `${prefix}${def.name} 点亮同竖列 ${targets.length} 张牌！`, targets);
         for (const t of targets) resolveSlot(t, depth + 1);
         return;
       }
       case 'mj_west': {
         const ziCnt = occupiedIndices.filter((i) => getSlotMahjongSuit(board[i]!) === 'zi').length;
-        const addM = ziCnt * 0.75;
-        critChance += 0.28;
-        critMult *= 1.35;
+        const addM = ziCnt * 0.4;
+        critChance += 0.25;
+        critMult += 0.8;
         mult += addM;
-        pushStep('mult', `西风 +${addM.toFixed(2)} 伤×1.35`, `${prefix}${def.name} 暴击 +28%、爆伤 ×1.35，总倍率 +${addM.toFixed(2)}×`);
+        pushStep('mult', `西风 +${addM.toFixed(2)} 伤+0.8`, `${prefix}${def.name} 暴击 +25%、爆伤 +0.8×，总倍率 +${addM.toFixed(2)}×`);
         return;
       }
       case 'mj_north': {
         const ziCnt = occupiedIndices.filter((i) => getSlotMahjongSuit(board[i]!) === 'zi').length;
-        const f = 1.6 * Math.pow(1.18, Math.max(1, ziCnt));
+        const f = 1.3 * Math.pow(1.1, Math.max(1, ziCnt));
         mult *= f;
         pushStep('mult', `北风 ×${f.toFixed(2)}`, `${prefix}${def.name}（${ziCnt} 张字牌）总倍率 ×${f.toFixed(2)}`);
         return;
       }
       case 'mj_zhong': {
-        const f = 2.5 * Math.pow(1.18, mjMelds.meldCount);
+        const f = 1.65 * Math.pow(1.1, mjMelds.meldCount);
         mult *= f;
-        critChance += 0.2;
-        pushStep('mult', `红中 ×${f.toFixed(2)}`, `${prefix}${def.name}（${mjMelds.meldCount} 组面子）总倍率 ×${f.toFixed(2)}，暴击 +20%`);
+        critChance += 0.15;
+        pushStep('mult', `红中 ×${f.toFixed(2)}`, `${prefix}${def.name}（${mjMelds.meldCount} 组面子）总倍率 ×${f.toFixed(2)}，暴击 +15%`);
         return;
       }
       case 'mj_fa': {
-        base += 1800;
-        const f = Math.pow(1.22, mjMelds.meldCount);
+        base += 1200;
+        const f = Math.pow(1.12, mjMelds.meldCount);
         base *= f;
-        pushStep('base', `+1.8K 蓄×${f.toFixed(2)}`, `${prefix}${def.name} 蓄力 +1,800，基础蓄力 ×${f.toFixed(2)}`);
+        pushStep('base', `+1.2K 蓄×${f.toFixed(2)}`, `${prefix}${def.name} 蓄力 +1,200，基础蓄力 ×${f.toFixed(2)}`);
         return;
       }
       case 'mj_bai': {
         const row = Math.floor(idx / 3);
         const rowCnt = [0, 1, 2].filter((c) => Boolean(board[row * 3 + c])).length;
-        const f = 2.2 * Math.pow(1.15, rowCnt);
+        const f = 1.55 * Math.pow(1.1, rowCnt);
         mult *= f;
         pushStep('mult', `白板 ×${f.toFixed(2)}`, `${prefix}${def.name}（同行 ${rowCnt} 张）总倍率 ×${f.toFixed(2)}`);
         return;
@@ -1721,12 +1729,12 @@ export function buildOnePunchPlan(
       }
       case 'mj_menqianqing': {
         const noMelds = mjMelds.meldCount === 0;
-        const factor = noMelds ? 4.8 : 2.8;
-        base = (base + 1200) * factor;
+        const factor = noMelds ? 4.8 : 2.4;
+        base = (base + 1000) * factor;
         pushStep(
           'base',
           `门清 蓄×${factor.toFixed(1)}${noMelds ? '!' : ''}`,
-          `${prefix}${def.name} +1,200 蓄力，当前总蓄力 ×${factor.toFixed(1)}${noMelds ? '（无面子觉醒！）' : ''}`
+          `${prefix}${def.name} +1,000 蓄力，当前总蓄力 ×${factor.toFixed(1)}${noMelds ? '（无面子觉醒！）' : ''}`
         );
         return;
       }
@@ -1749,14 +1757,14 @@ export function buildOnePunchPlan(
         );
         pushStep(
           'engine',
-          '自动洗牌 ×3!',
-          `${prefix}${def.name} 启动洗牌引擎 → 随机点亮场上卡牌 3 次，每次总倍率 ×1.25！`,
+          '自动洗牌 ×2!',
+          `${prefix}${def.name} 启动洗牌引擎 → 随机点亮场上 1 张牌，重复 2 次，每次总倍率 ×1.50！`,
           candidates
         );
         if (candidates.length > 0) {
-          for (let s = 0; s < 3; s++) {
+          for (let s = 0; s < 2; s++) {
             const pick = candidates[Math.floor(Math.random() * candidates.length)];
-            mult *= 1.25;
+            mult *= 1.5;
             resolveSlot(pick, depth + 1);
           }
         }
