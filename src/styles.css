@@ -8370,13 +8370,13 @@ body {
 
 .mfx-13star-orbit {
   position: absolute;
-  top: 40%;
+  top: 46%;
   left: 50%;
   animation: mfx13StarRiseSpin 0.56s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
 .mfx-13star-stage.is-awakened .mfx-13star-orbit {
-  top: 38%;
+  top: 45%;
   animation: mfx13StarRiseSpinAwakened 0.72s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
@@ -8390,52 +8390,52 @@ body {
 @keyframes mfx13StarRiseSpin {
   0% {
     opacity: 0;
-    transform: translate(-50%, -44%) scale(0.76) rotate(0deg);
+    transform: translate(-50%, -44%) scale(0.84) rotate(0deg);
   }
   22% {
     opacity: 1;
-    transform: translate(-50%, -56%) scale(1.04) rotate(120deg);
+    transform: translate(-50%, -49%) scale(1.0) rotate(120deg);
   }
   76% {
     opacity: 1;
-    transform: translate(-50%, -62%) scale(1.02) rotate(320deg);
+    transform: translate(-50%, -52%) scale(1.0) rotate(320deg);
   }
   100% {
     opacity: 0;
-    transform: translate(-50%, -68%) scale(1.12) rotate(360deg);
+    transform: translate(-50%, -55%) scale(1.04) rotate(360deg);
   }
 }
 
 @keyframes mfx13StarRiseSpinAwakened {
   0% {
     opacity: 0;
-    transform: translate(-50%, -42%) scale(0.72) rotate(0deg);
+    transform: translate(-50%, -44%) scale(0.82) rotate(0deg);
   }
   20% {
     opacity: 1;
-    transform: translate(-50%, -58%) scale(1.12) rotate(170deg);
+    transform: translate(-50%, -50%) scale(1.04) rotate(170deg);
   }
   74% {
     opacity: 1;
-    transform: translate(-50%, -66%) scale(1.08) rotate(470deg);
+    transform: translate(-50%, -54%) scale(1.04) rotate(470deg);
   }
   100% {
     opacity: 0;
-    transform: translate(-50%, -72%) scale(1.2) rotate(540deg);
+    transform: translate(-50%, -57%) scale(1.08) rotate(540deg);
   }
 }
 
 .mfx-13star-img {
-  width: 76px;
-  height: 76px;
+  width: 58px;
+  height: 58px;
   display: block;
   image-rendering: pixelated;
   filter: drop-shadow(0 0 4px rgba(255, 252, 214, 0.6));
 }
 
 .mfx-13star-stage.is-awakened .mfx-13star-img {
-  width: 88px;
-  height: 88px;
+  width: 66px;
+  height: 66px;
   filter:
     drop-shadow(0 0 5px rgba(255, 252, 214, 0.78))
     drop-shadow(0 0 9px rgba(76, 214, 252, 0.55));
@@ -10470,7 +10470,7 @@ body {
   );
 }
 
-/* Pixel-crisp sparse tea-house wooden pillars & airy bamboo stalks fading into the void */
+/* Pixel-crisp organic tilted bamboo groves fading into the dark void */
 .mj-corner-shoji {
   position: absolute;
   top: 0;
@@ -10478,11 +10478,16 @@ body {
   width: 32vw;
   min-width: 240px;
   max-width: 520px;
-  opacity: 0.94;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='144' height='128' viewBox='0 0 144 128' shape-rendering='crispEdges'%3E%3Crect width='144' height='128' fill='%230a1310'/%3E%3Crect x='10' y='0' width='14' height='128' fill='%23302016'/%3E%3Crect x='11' y='0' width='3' height='128' fill='%23503725'/%3E%3Crect x='14' y='0' width='2' height='128' fill='%23664730'/%3E%3Crect x='21' y='0' width='3' height='128' fill='%23180f0a'/%3E%3Crect x='58' y='0' width='7' height='128' fill='%23223c2c'/%3E%3Crect x='59' y='0' width='2' height='128' fill='%233a6249'/%3E%3Crect x='61' y='0' width='1' height='128' fill='%234d7d5e'/%3E%3Crect x='57' y='30' width='9' height='2' fill='%23122419'/%3E%3Crect x='58' y='32' width='7' height='1' fill='%235a8f6c'/%3E%3Crect x='57' y='92' width='9' height='2' fill='%23122419'/%3E%3Crect x='58' y='94' width='7' height='1' fill='%235a8f6c'/%3E%3Crect x='65' y='26' width='7' height='2' fill='%2331543e'/%3E%3Crect x='70' y='24' width='6' height='2' fill='%23274432'/%3E%3Crect x='51' y='88' width='7' height='2' fill='%2331543e'/%3E%3Crect x='46' y='86' width='6' height='2' fill='%23274432'/%3E%3Crect x='104' y='0' width='13' height='128' fill='%232a1c13'/%3E%3Crect x='105' y='0' width='3' height='128' fill='%23473020'/%3E%3Crect x='108' y='0' width='2' height='128' fill='%23593d29'/%3E%3Crect x='114' y='0' width='3' height='128' fill='%23140d09'/%3E%3C/svg%3E");
-  background-size: 216px 192px;
-  image-rendering: pixelated;
+  opacity: 0.95;
   pointer-events: none;
+  overflow: hidden;
+}
+
+.mj-bamboo-grove-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  image-rendering: pixelated;
 }
 
 .mj-corner-shoji.left {
