@@ -613,6 +613,54 @@ export const MythicTriggerFX: React.FC<MythicTriggerFXProps> = ({ event, fast = 
           </div>
         );
       })()}
+
+      {/* 13. 第二关彩卡 · 九莲宝灯: 1:1 像素莲花灯双档特效 (一档: 单盏宝灯轻浮; 二档清一色: 九盏迷你莲花灯沿牌顶弧形依次连闪点亮!) */}
+      {effectiveCardId === 'mj_jiulian' && (() => {
+        const isAwakened = event.mythicTier === 'awakened';
+        return (
+          <div className={`mfx-jiulian-stage ${isAwakened ? 'is-awakened' : ''}`}>
+            {isAwakened ? (
+              <div className="mfx-jiulian-arc">
+                {Array.from({ length: 9 }).map((_, idx) => {
+                  // 9 mini lotus lamps arranged in a graceful upper arch (-156° to -24°)
+                  const deg = -156 + (idx * 132) / 8;
+                  const rad = (deg * Math.PI) / 180;
+                  const lx = Math.round(Math.cos(rad) * 42);
+                  const ly = Math.round(Math.sin(rad) * 32);
+                  return (
+                    <img
+                      key={idx}
+                      src="assets/mahjong/fx_jiulian_lamp_mini.png?v=v0.31.9"
+                      alt=""
+                      className="mfx-jiulian-mini"
+                      draggable={false}
+                      style={
+                        {
+                          '--lx': `${lx}px`,
+                          '--ly': `${ly}px`,
+                          animationDelay: `${idx * (fast ? 0.018 : 0.034)}s`,
+                        } as React.CSSProperties
+                      }
+                    />
+                  );
+                })}
+              </div>
+            ) : (
+              <div className="mfx-jiulian-single-wrap">
+                <img
+                  src="assets/mahjong/fx_jiulian_lamp_1.png?v=v0.31.9"
+                  alt=""
+                  className="mfx-jiulian-single"
+                  draggable={false}
+                />
+              </div>
+            )}
+            <span className="mfx-jiulian-ember e1" />
+            <span className="mfx-jiulian-ember e2" />
+            <span className="mfx-jiulian-ember e3" />
+          </div>
+        );
+      })()}
     </div>
   );
 };

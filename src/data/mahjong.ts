@@ -724,6 +724,22 @@ export const STAGE2_CARDS: CardDef[] = [
     description: '场上每有 1 种不同{k:幺九/字牌}（一/九万、幺鸡/九条、一/九筒、东南西北、中发白），总倍率 {m:×1.55}；种类 {k:≥ 5 种} 触发国士无双：{c:暴击 +50%}，且首次触发时总倍率升至 {m:^1.15}',
     flavor: '十三绝张聚首，国士无双定乾坤！',
   },
+  {
+    id: 'mj_jiulian',
+    name: '九莲宝灯',
+    suit: 'heart',
+    mjSuit: 'zi',
+    venue: 'mahjong',
+    rarity: 'mythic',
+    role: 'engine',
+    symbol: '九莲',
+    baseDamage: 0,
+    baseCooldown: 1,
+    baseCritChance: 0,
+    baseCritMult: 2.5,
+    description: '统计场上数量最多的那一门数牌（万/条/筒），该门每有 1 张，{b:+1,200} 蓄力、总倍率 {m:×1.38}；若达成清一色（该门 {k:≥ 6 张}），令该门所有牌额外再点亮 {k:1 次}',
+    flavor: '九盏宝灯齐亮，同门清一色登峰造极！',
+  },
 ];
 
 export const STAGE2_STARTER_OWNED = {

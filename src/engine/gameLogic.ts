@@ -1870,6 +1870,67 @@ export function buildOnePunchPlan(
         }
         return;
       }
+      case 'mj_jiulian': {
+        const suitBuckets: Record<'wan' | 'tiao' | 'tong', number[]> = { wan: [], tiao: [], tong: [] };
+        const wildSlots: number[] = [];
+        for (const occIdx of occupiedIndices) {
+          const occId = board[occIdx];
+          if (!occId) continue;
+          if (boardStickers?.[occIdx] === 'mj_wild' || boardStickers?.[occIdx] === 'wild_suit') {
+            wildSlots.push(occIdx);
+            continue;
+          }
+          const ms = getSlotMahjongSuit(occId);
+          if (ms === 'wan' || ms === 'tiao' || ms === 'tong') {
+            suitBuckets[ms].push(occIdx);
+          }
+        }
+        const suitOrder: Array<'wan' | 'tiao' | 'tong'> = ['wan', 'tiao', 'tong'];
+        let bestSuit: 'wan' | 'tiao' | 'tong' = 'wan';
+        for (const s of suitOrder) {
+          if (suitBuckets[s].length > suitBuckets[bestSuit].length) {
+            bestSuit = s;
+          }
+        }
+        const suitLabel = bestSuit === 'wan' ? '万子' : bestSuit === 'tiao' ? '条子' : '筒子';
+        const matchedSlots = [...suitBuckets[bestSuit], ...wildSlots];
+        const bestCount = matchedSlots.length;
+        const addBase = 1200 * bestCount;
+        const factor = bestCount > 0 ? Math.pow(1.38, bestCount) : 1;
+        base += addBase;
+        mult *= factor;
+        const isPureFlush = bestCount >= 6;
+        if (isPureFlush) {
+          const targets = matchedSlots.filter(
+            (i) => i !== idx && !isNonTriggerableRole(board[i]) && board[i] !== 'quantum_mirror'
+          );
+          pushStep(
+            'mythic',
+            `九莲清一色 ×${formatNumber(factor)}!`,
+            `${prefix}${def.name} 燃亮【${suitLabel}】清一色（${bestCount} 张）→ +${formatNumber(addBase)} 蓄力，总倍率 ×${formatNumber(factor)}${
+              targets.length > 0 ? `，令该门 ${targets.length} 张牌额外再点亮 1 次` : ''
+            }！`,
+            targets.length > 0 ? targets : undefined,
+            true,
+            undefined,
+            'awakened'
+          );
+          for (const tIdx of targets) {
+            resolveSlot(tIdx, depth + 1);
+          }
+        } else {
+          pushStep(
+            'mythic',
+            bestCount > 0 ? `九莲宝灯 ×${formatNumber(factor)}` : '九莲宝灯 ×1.0',
+            `${prefix}${def.name}（最多【${suitLabel}】${bestCount} 张）→ +${formatNumber(addBase)} 蓄力，总倍率 ×${formatNumber(factor)}`,
+            undefined,
+            true,
+            undefined,
+            'normal'
+          );
+        }
+        return;
+      }
     }
   };
 

@@ -1570,6 +1570,223 @@ def generate_shisanyao_fx_sprites() -> dict:
     }
 
 
+def draw_jiulian() -> Image.Image:
+    """
+    Stage 2 Mythic Card #5: 九莲宝灯 (Plan A: Blooming Lotus Lamp)
+    - Golden filigree corner brackets
+    - Radiant teardrop warm flame core
+    - Layered crimson-pink lotus petals with gold/pink rim highlights
+    - Emerald jade lotus leaf + golden pedestal base
+    """
+    im = Image.new("RGBA", (W, H), CLEAR)
+    px = im.load()
+
+    gold_spec = (255, 252, 214, 255)
+    gold_hi = (253, 224, 108, 255)
+    gold_mid = (228, 168, 44, 255)
+    orange = (250, 148, 56, 255)
+    red_hi = (248, 86, 98, 255)
+    red_mid = (206, 36, 54, 255)
+    red_dk = (128, 22, 42, 255)
+    pink_hi = (255, 186, 214, 255)
+    pink_mid = (242, 102, 152, 255)
+    pink_dk = (168, 42, 92, 255)
+    jade_hi = (96, 232, 162, 255)
+    jade_mid = (32, 168, 104, 255)
+    jade_dk = (18, 98, 66, 255)
+
+    for cx0, cy0, sx, sy in [(2, 3, 1, 1), (33, 3, -1, 1), (2, 43, 1, -1), (33, 43, -1, -1)]:
+        for i in range(5):
+            px[cx0 + sx * i, cy0] = gold_spec if i < 2 else gold_mid
+            px[cx0, cy0 + sy * i] = gold_spec if i < 2 else gold_mid
+        px[cx0 + sx * 2, cy0 + sy * 2] = gold_hi
+
+    flame_art = [
+        "....XX....",
+        "...XXXX...",
+        "..XXXXXX..",
+        "..XXXXXX..",
+        ".XXXXXXXX.",
+        ".XXXXXXXX.",
+        ".XXXXXXXX.",
+        "..XXXXXX..",
+        "...XXXX...",
+    ]
+    flame_pts = set()
+    for r, row in enumerate(flame_art):
+        for c, ch in enumerate(row):
+            if ch == "X":
+                flame_pts.add((13 + c, 9 + r))
+
+    petal_art = [
+        "............XX............",
+        "....XX.....XXXX.....XX....",
+        "...XXXX...XXXXXX...XXXX...",
+        "..XXXXXX..XXXXXX..XXXXXX..",
+        ".XXXXXXXXXXXXXXXXXXXXXXXX.",
+        ".XXXXXXXXXXXXXXXXXXXXXXXX.",
+        "..XXXXXXXXXXXXXXXXXXXXXX..",
+        "..XXXXXXXXXXXXXXXXXXXXXX..",
+        "...XXXXXXXXXXXXXXXXXXXX...",
+        "....XXXXXXXXXXXXXXXXXX....",
+        "......XXXXXXXXXXXXXX......",
+        "........XXXXXXXXXX........",
+    ]
+    petal_pts = set()
+    for r, row in enumerate(petal_art):
+        for c, ch in enumerate(row):
+            if ch == "X":
+                petal_pts.add((5 + c, 18 + r))
+
+    leaf_art = [
+        "...XXXXXXXXXXXXXXXXXXXX...",
+        ".XXXXXXXXXXXXXXXXXXXXXXXX.",
+        "..XXXXXXXXXXXXXXXXXXXXXX..",
+        ".....XXXXXXXXXXXXXXXX.....",
+        ".........XXXXXXXX.........",
+        ".......XXXXXXXXXXXX.......",
+        "......XXXXXXXXXXXXXX......",
+    ]
+    leaf_pts = set()
+    for r, row in enumerate(leaf_art):
+        for c, ch in enumerate(row):
+            if ch == "X":
+                leaf_pts.add((5 + c, 30 + r))
+
+    all_pts = flame_pts | petal_pts | leaf_pts
+    for x, y in all_pts:
+        for ox, oy in [(-1, 0), (1, 0), (0, -1), (0, 1)]:
+            if (x + ox, y + oy) not in all_pts:
+                if 0 <= x + ox < W and 0 <= y + oy < H:
+                    px[x + ox, y + oy] = INK
+
+    for x, y in leaf_pts:
+        if y >= 34:
+            px[x, y] = gold_spec if y == 34 else (gold_hi if y == 35 else gold_mid)
+        else:
+            if y == 30 or (y == 31 and abs(x - 18) <= 8):
+                px[x, y] = jade_hi
+            elif y == 33:
+                px[x, y] = jade_dk
+            else:
+                px[x, y] = jade_mid
+
+    for x, y in petal_pts:
+        is_top = (x, y - 1) not in petal_pts
+        dx = abs(x - 18)
+        if is_top:
+            px[x, y] = gold_spec if dx <= 3 else pink_hi
+        elif dx in (4, 5) and 21 <= y <= 27:
+            px[x, y] = pink_dk
+        elif dx <= 3:
+            px[x, y] = pink_hi if y <= 22 else (red_hi if y <= 26 else red_mid)
+        elif y >= 27:
+            px[x, y] = red_dk
+        elif y <= 23:
+            px[x, y] = pink_mid
+        else:
+            px[x, y] = red_mid
+
+    for x, y in flame_pts:
+        d_core = math.hypot(x - 17.5, y - 14.0)
+        if d_core <= 2.3:
+            px[x, y] = WHITE
+        elif d_core <= 3.8:
+            px[x, y] = gold_spec
+        elif y <= 11:
+            px[x, y] = gold_hi
+        else:
+            px[x, y] = orange
+
+    for sx, sy in [(8, 12), (27, 12)]:
+        px[sx, sy] = WHITE
+        for ox, oy in [(1, 0), (-1, 0), (0, 1), (0, -1)]:
+            px[sx + ox, sy + oy] = gold_spec
+    px[18, 6] = gold_spec
+
+    return im
+
+
+def generate_jiulian_fx_sprites() -> dict:
+    """
+    Generate 1:1 pixel Lotus Lamp trigger FX sprites for 九莲宝灯:
+    - fx_jiulian_lamp_1.png (22x22): Tier 1 floating radiant lotus lamp
+    - fx_jiulian_lamp_mini.png (14x14): Tier 2 miniature glowing lotus lamp (9 arranged in an arc!)
+    """
+    fx_ink = (16, 12, 28, 255)
+    gold_spec = (255, 252, 214, 255)
+    gold_hi = (253, 224, 108, 255)
+    orange = (250, 148, 56, 255)
+    pink_hi = (255, 186, 214, 255)
+    pink_mid = (242, 102, 152, 255)
+    red_mid = (206, 36, 54, 255)
+    jade_hi = (96, 232, 162, 255)
+    jade_mid = (32, 168, 104, 255)
+
+    # Tier 1: crisp 22x22 lotus lamp
+    im1 = Image.new("RGBA", (22, 22), CLEAR)
+    p1 = im1.load()
+    flame1 = {(10, 3), (11, 3), (9, 4), (10, 4), (11, 4), (12, 4), (9, 5), (10, 5), (11, 5), (12, 5), (9, 6), (10, 6), (11, 6), (12, 6), (10, 7), (11, 7)}
+    petal1 = set()
+    p1_art = [
+        "..XX....XX....XX..",
+        ".XXXX..XXXX..XXXX.",
+        "XXXXXXXXXXXXXXXXXX",
+        ".XXXXXXXXXXXXXXXX.",
+        "..XXXXXXXXXXXXXX..",
+        "....XXXXXXXXXX....",
+    ]
+    for r, row in enumerate(p1_art):
+        for c, ch in enumerate(row):
+            if ch == "X":
+                petal1.add((2 + c, 8 + r))
+    leaf1 = set()
+    for x in range(3, 19):
+        leaf1.add((x, 14))
+    for x in range(5, 17):
+        leaf1.add((x, 15))
+    for x in range(7, 15):
+        leaf1.add((x, 16))
+        leaf1.add((x, 17))
+    all1 = flame1 | petal1 | leaf1
+    for x, y in all1:
+        for ox, oy in [(-1, 0), (1, 0), (0, -1), (0, 1)]:
+            if (x + ox, y + oy) not in all1 and 0 <= x + ox < 22 and 0 <= y + oy < 22:
+                p1[x + ox, y + oy] = fx_ink
+    for x, y in leaf1:
+        p1[x, y] = gold_hi if y >= 16 else (jade_hi if y == 14 else jade_mid)
+    for x, y in petal1:
+        p1[x, y] = pink_hi if (x, y - 1) not in petal1 else (pink_mid if y <= 10 else red_mid)
+    for x, y in flame1:
+        p1[x, y] = WHITE if (10 <= x <= 11 and 4 <= y <= 5) else (gold_spec if y <= 6 else orange)
+
+    # Tier 2: mini 14x14 glowing lotus lamp (used ×9 in an arc!)
+    im2 = Image.new("RGBA", (14, 14), CLEAR)
+    p2 = im2.load()
+    f2 = {(6, 2), (7, 2), (5, 3), (6, 3), (7, 3), (8, 3), (6, 4), (7, 4)}
+    pt2 = set()
+    for y, x0, x1 in [(5, 3, 10), (6, 2, 11), (7, 2, 11), (8, 3, 10), (9, 4, 9)]:
+        for x in range(x0, x1 + 1):
+            pt2.add((x, y))
+    lf2 = {(4, 10), (5, 10), (6, 10), (7, 10), (8, 10), (9, 10), (5, 11), (6, 11), (7, 11), (8, 11)}
+    all2 = f2 | pt2 | lf2
+    for x, y in all2:
+        for ox, oy in [(-1, 0), (1, 0), (0, -1), (0, 1)]:
+            if (x + ox, y + oy) not in all2 and 0 <= x + ox < 14 and 0 <= y + oy < 14:
+                p2[x + ox, y + oy] = fx_ink
+    for x, y in lf2:
+        p2[x, y] = gold_hi if y == 11 else jade_hi
+    for x, y in pt2:
+        p2[x, y] = pink_hi if y <= 6 else (pink_mid if y == 7 else red_mid)
+    for x, y in f2:
+        p2[x, y] = WHITE if (6 <= x <= 7 and y == 3) else gold_spec
+
+    return {
+        "fx_jiulian_lamp_1.png": im1,
+        "fx_jiulian_lamp_mini.png": im2,
+    }
+
+
 def build_all():
     frames = {}
     for rarity in ("common", "uncommon", "rare", "epic", "legendary", "mythic", "obsidian_reserve"):
@@ -1769,6 +1986,12 @@ def build_all():
     shisanyao = draw_shisanyao()
     shisanyao.save(os.path.join(OUT_DIR, "mj_shisanyao.png"))
     for fname, im_fx in generate_shisanyao_fx_sprites().items():
+        im_fx.save(os.path.join(OUT_DIR, fname))
+
+    # 11. Stage 2 Mythic Card #5: 九莲宝灯 (Plan A: Blooming Lotus Lamp + Jade Leaf Base + Radiant Flame)
+    jiulian = draw_jiulian()
+    jiulian.save(os.path.join(OUT_DIR, "mj_jiulian.png"))
+    for fname, im_fx in generate_jiulian_fx_sprites().items():
         im_fx.save(os.path.join(OUT_DIR, fname))
 
     et_pad = 8

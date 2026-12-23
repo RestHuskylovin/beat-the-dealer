@@ -8436,6 +8436,114 @@ body {
     drop-shadow(0 0 9px rgba(76, 214, 252, 0.55));
 }
 
+/* Stage 2 Mythic Trigger FX #5: 九莲宝灯 (1:1 Pixel Lotus Lamp — Tier 1 Single Lamp Float vs Tier 2 9-Lamp Sequential Arc!) */
+.mfx-jiulian-stage {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: visible;
+}
+
+.mfx-jiulian-single-wrap {
+  position: absolute;
+  top: -18%;
+  left: 50%;
+  transform: translateX(-50%);
+  animation: mfxJiulianSingleFloat 0.54s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.mfx-fast .mfx-jiulian-single-wrap {
+  animation-duration: 0.32s;
+}
+
+@keyframes mfxJiulianSingleFloat {
+  0% { opacity: 0; transform: translateX(-50%) translateY(16px) scale(0.74); }
+  28% { opacity: 1; transform: translateX(-50%) translateY(0px) scale(1.06); }
+  74% { opacity: 1; transform: translateX(-50%) translateY(-4px) scale(1); }
+  100% { opacity: 0; transform: translateX(-50%) translateY(-12px) scale(0.92); }
+}
+
+.mfx-jiulian-single {
+  width: 44px;
+  height: 44px;
+  display: block;
+  image-rendering: pixelated;
+  filter:
+    drop-shadow(0 0 5px rgba(253, 224, 108, 0.75))
+    drop-shadow(0 0 9px rgba(242, 102, 152, 0.45));
+}
+
+.mfx-jiulian-arc {
+  position: absolute;
+  top: 24%;
+  left: 50%;
+  width: 0;
+  height: 0;
+}
+
+.mfx-jiulian-mini {
+  position: absolute;
+  left: -13px;
+  top: -13px;
+  width: 26px;
+  height: 26px;
+  display: block;
+  image-rendering: pixelated;
+  opacity: 0;
+  filter:
+    drop-shadow(0 0 4px rgba(253, 224, 108, 0.85))
+    drop-shadow(0 0 7px rgba(242, 102, 152, 0.55));
+  animation: mfxJiulianMiniPop 0.48s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.mfx-fast .mfx-jiulian-mini {
+  animation-duration: 0.28s;
+}
+
+@keyframes mfxJiulianMiniPop {
+  0% {
+    opacity: 0;
+    transform: translate(calc(var(--lx) * 0.65), calc(var(--ly) * 0.65 + 8px)) scale(0.45);
+  }
+  26% {
+    opacity: 1;
+    transform: translate(var(--lx), var(--ly)) scale(1.16);
+  }
+  74% {
+    opacity: 1;
+    transform: translate(var(--lx), calc(var(--ly) - 3px)) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--lx), calc(var(--ly) - 10px)) scale(0.85);
+  }
+}
+
+.mfx-jiulian-ember {
+  position: absolute;
+  width: 6px;
+  height: 6px;
+  background: #fde068;
+  clip-path: polygon(
+    40% 0%, 60% 0%, 60% 40%, 100% 40%, 100% 60%,
+    60% 60%, 60% 100%, 40% 100%, 40% 60%, 0% 60%, 0% 40%, 40% 40%
+  );
+  animation: mfxJiulianEmber 0.52s ease-out forwards;
+}
+
+.mfx-jiulian-ember.e1 { left: 26%; top: -8%; --ex: -12px; --ey: -20px; background: #fffcd6; }
+.mfx-jiulian-ember.e2 { right: 26%; top: -10%; --ex: 12px; --ey: -18px; background: #ffbad6; animation-delay: 0.06s; }
+.mfx-jiulian-ember.e3 { left: 50%; top: -22%; --ex: 0px; --ey: -24px; background: #fde068; animation-delay: 0.1s; }
+
+@keyframes mfxJiulianEmber {
+  0% { opacity: 0; transform: translate(0, 0) scale(0.4); }
+  32% { opacity: 1; transform: translate(calc(var(--ex) * 0.5), calc(var(--ey) * 0.5)) scale(1.15); }
+  100% { opacity: 0; transform: translate(var(--ex), var(--ey)) scale(0.3); }
+}
+
 /* Standard Wan Tile: Crisp Pixel CJK (Top ink numeral + Bottom crimson 萬) */
 .mj-wan-stack {
   display: flex;
