@@ -841,11 +841,6 @@ const Boss2_4PureFlushMaster: React.FC<{ isHit: boolean }> = ({ isHit }) => (
  * ========================================================================== */
 const Boss2_5ThreeDragonsWarden: React.FC<{ isHit: boolean }> = ({ isHit }) => (
   <g>
-    {/* Slender dark-iron night-ferry lantern staff behind right shoulder (shifted 2px closer) */}
-    <rect x="42" y="5" width="2" height="36" fill="#1e293b" />
-    <rect x="42" y="5" width="1" height="36" fill="#334155" />
-    <rect x="39" y="5" width="5" height="2" fill="#475569" />
-
     {/* Tall crisp Feiyu / Night-Warden Hat (玄黑飞鱼高冠帽) */}
     <rect x="18" y="3" width="12" height="6" fill="#141923" />
     <rect x="19" y="3" width="4" height="4" fill="#242e40" />
@@ -864,20 +859,8 @@ const Boss2_5ThreeDragonsWarden: React.FC<{ isHit: boolean }> = ({ isHit }) => (
     <rect x="15" y="15" width="1" height="5" fill="#0f141e" />
     <rect x="32" y="15" width="1" height="5" fill="#0f141e" />
 
-    {/* Sharp narrowed amber-gold eyes (flash white on hit) */}
-    {isHit ? (
-      <>
-        <rect x="18" y="15" width="4" height="2" fill="#ffffff" />
-        <rect x="26" y="15" width="4" height="2" fill="#ffffff" />
-      </>
-    ) : (
-      <>
-        <rect x="18" y="16" width="4" height="1" fill="#f59e0b" />
-        <rect x="20" y="16" width="2" height="1" fill="#fef08a" />
-        <rect x="26" y="16" width="4" height="1" fill="#f59e0b" />
-        <rect x="26" y="16" width="2" height="1" fill="#fef08a" />
-      </>
-    )}
+    {/* Piercing 3x2 amber-gold eyes with crisp specular glint */}
+    <BossEyes isHit={isHit} lx={19} rx={26} ey={15} colorL="#f59e0b" />
 
     {/* High-collar charcoal & crimson-trimmed face scarf (蒙面高领围巾) */}
     <rect x="15" y="19" width="18" height="5" fill="#1e293b" />
@@ -913,14 +896,22 @@ const Boss2_5ThreeDragonsWarden: React.FC<{ isHit: boolean }> = ({ isHit }) => (
     <rect x="22" y="25" width="4" height="2" fill="#e8b448" />
     <rect x="23" y="25" width="2" height="1" fill="#fef08a" />
 
-    {/* Warm glowing pixel lantern (shifted 2px closer, crisp foreground) */}
-    <rect x="40" y="7" width="1" height="2" fill="#94a3b8" />
-    <rect x="38" y="9" width="5" height="1" fill="#b45309" />
-    <rect x="38" y="10" width="5" height="5" fill="#f59e0b" />
-    <rect x="39" y="11" width="3" height="3" fill="#fef08a" />
-    <rect x="40" y="12" width="1" height="1" fill="#ffffff" />
-    <rect x="38" y="15" width="5" height="1" fill="#b45309" />
-    <rect x="40" y="16" width="1" height="2" fill="#e11d48" />
+    {/* Foreground night-ferry lantern staff held in front of Boss */}
+    <rect x="41" y="5" width="2" height="36" fill="#1e293b" />
+    <rect x="41" y="5" width="1" height="36" fill="#475569" />
+    <rect x="38" y="5" width="5" height="2" fill="#64748b" />
+    {/* Gloved hand gripping staff in front of right coat edge */}
+    <rect x="39" y="34" width="5" height="4" fill="#1e293b" />
+    <rect x="40" y="34" width="3" height="1" fill="#475569" />
+    <rect x="39" y="37" width="5" height="1" fill="#0f172a" />
+    {/* Warm glowing pixel lantern in foreground */}
+    <rect x="39" y="7" width="1" height="2" fill="#cbd5e1" />
+    <rect x="37" y="9" width="5" height="1" fill="#b45309" />
+    <rect x="37" y="10" width="5" height="5" fill="#f59e0b" />
+    <rect x="38" y="11" width="3" height="3" fill="#fef08a" />
+    <rect x="39" y="12" width="1" height="1" fill="#ffffff" />
+    <rect x="37" y="15" width="5" height="1" fill="#b45309" />
+    <rect x="39" y="16" width="1" height="2" fill="#e11d48" />
   </g>
 );
 
