@@ -10470,7 +10470,7 @@ body {
   );
 }
 
-/* Pixel-crisp dark walnut shoji lattice doors with subtle backlit bamboo silhouettes fading into the void */
+/* Pixel-crisp vertical tea-house wooden pillars & dark ink bamboo stalks fading into the void */
 .mj-corner-shoji {
   position: absolute;
   top: 0;
@@ -10478,9 +10478,9 @@ body {
   width: 26vw;
   min-width: 210px;
   max-width: 420px;
-  opacity: 0.78;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64' shape-rendering='crispEdges'%3E%3Crect width='64' height='64' fill='%23232c22'/%3E%3Crect x='2' y='2' width='28' height='28' fill='%232f3b2c'/%3E%3Crect x='34' y='2' width='28' height='28' fill='%232a3528'/%3E%3Crect x='2' y='34' width='28' height='28' fill='%232b3629'/%3E%3Crect x='34' y='34' width='28' height='28' fill='%23323e2e'/%3E%3Crect x='14' y='0' width='3' height='64' fill='%231b241c'/%3E%3Crect x='13' y='18' width='5' height='2' fill='%23161e17'/%3E%3Crect x='13' y='48' width='5' height='2' fill='%23161e17'/%3E%3Crect x='17' y='14' width='6' height='2' fill='%231a231b'/%3E%3Crect x='21' y='12' width='5' height='2' fill='%231a231b'/%3E%3Crect x='7' y='44' width='6' height='2' fill='%231a231b'/%3E%3Crect x='4' y='42' width='5' height='2' fill='%231a231b'/%3E%3Crect x='46' y='0' width='2' height='64' fill='%231d271e'/%3E%3Crect x='48' y='26' width='6' height='2' fill='%231c261d'/%3E%3Crect x='52' y='24' width='4' height='2' fill='%231c261d'/%3E%3Crect x='0' y='0' width='64' height='4' fill='%23160f0a'/%3E%3Crect x='0' y='30' width='64' height='4' fill='%23160f0a'/%3E%3Crect x='0' y='0' width='4' height='64' fill='%23160f0a'/%3E%3Crect x='30' y='0' width='4' height='64' fill='%23160f0a'/%3E%3Crect x='4' y='4' width='26' height='1' fill='%233d4b37'/%3E%3Crect x='34' y='34' width='26' height='1' fill='%233f4e39'/%3E%3Crect x='0' y='0' width='64' height='1' fill='%232e2015'/%3E%3Crect x='0' y='30' width='64' height='1' fill='%232e2015'/%3E%3C/svg%3E");
-  background-size: 112px 112px;
+  opacity: 0.84;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='128' viewBox='0 0 96 128' shape-rendering='crispEdges'%3E%3Crect width='96' height='128' fill='%2309110e'/%3E%3Crect x='4' y='0' width='14' height='128' fill='%23231710'/%3E%3Crect x='5' y='0' width='3' height='128' fill='%233d291c'/%3E%3Crect x='8' y='0' width='2' height='128' fill='%234f3624'/%3E%3Crect x='15' y='0' width='3' height='128' fill='%23130c08'/%3E%3Crect x='26' y='0' width='7' height='128' fill='%23182b20'/%3E%3Crect x='27' y='0' width='2' height='128' fill='%232a4635'/%3E%3Crect x='25' y='28' width='9' height='2' fill='%230e1c14'/%3E%3Crect x='26' y='30' width='7' height='1' fill='%233b5c47'/%3E%3Crect x='25' y='88' width='9' height='2' fill='%230e1c14'/%3E%3Crect x='26' y='90' width='7' height='1' fill='%233b5c47'/%3E%3Crect x='33' y='24' width='6' height='2' fill='%23233b2c'/%3E%3Crect x='37' y='22' width='5' height='2' fill='%231c3124'/%3E%3Crect x='42' y='0' width='12' height='128' fill='%231d140e'/%3E%3Crect x='43' y='0' width='3' height='128' fill='%23342318'/%3E%3Crect x='51' y='0' width='3' height='128' fill='%23100a07'/%3E%3Crect x='62' y='0' width='6' height='128' fill='%2315261c'/%3E%3Crect x='63' y='0' width='2' height='128' fill='%23253e2f'/%3E%3Crect x='61' y='54' width='8' height='2' fill='%230c1811'/%3E%3Crect x='62' y='56' width='6' height='1' fill='%2334523f'/%3E%3Crect x='61' y='112' width='8' height='2' fill='%230c1811'/%3E%3Crect x='56' y='50' width='6' height='2' fill='%231e3326'/%3E%3Crect x='76' y='0' width='14' height='128' fill='%23211610'/%3E%3Crect x='77' y='0' width='3' height='128' fill='%233a271b'/%3E%3Crect x='80' y='0' width='2' height='128' fill='%234a3222'/%3E%3Crect x='87' y='0' width='3' height='128' fill='%23110b08'/%3E%3C/svg%3E");
+  background-size: 144px 192px;
   image-rendering: pixelated;
   pointer-events: none;
 }
