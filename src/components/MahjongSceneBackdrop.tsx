@@ -21,14 +21,16 @@ export const MahjongSceneBackdrop: React.FC<MahjongSceneBackdropProps> = ({
   shakeTier,
   overdriveTier = 0,
 }) => {
-  const theme: 'teahouse' | 'windpavilion' | 'crimsonvip' | 'jadehall' =
-    stageIdx >= 3
-      ? 'jadehall'
-      : stageIdx === 2
-        ? 'crimsonvip'
-        : stageIdx === 1
-          ? 'windpavilion'
-          : 'teahouse';
+  const theme: 'teahouse' | 'windpavilion' | 'crimsonvip' | 'jadehall' | 'sanyuan' =
+    stageIdx >= 4
+      ? 'sanyuan'
+      : stageIdx === 3
+        ? 'jadehall'
+        : stageIdx === 2
+          ? 'crimsonvip'
+          : stageIdx === 1
+            ? 'windpavilion'
+            : 'teahouse';
 
   const isSwingingLantern = theme === 'teahouse' || theme === 'windpavilion';
   const lanternPivotRef = useRef<HTMLDivElement | null>(null);
@@ -98,7 +100,14 @@ export const MahjongSceneBackdrop: React.FC<MahjongSceneBackdropProps> = ({
       aria-hidden="true"
     >
       {/* 1. Far Left & Right Pixel Flanks fading softly into the dark void */}
-      {theme === 'jadehall' ? (
+      {theme === 'sanyuan' ? (
+        <>
+          <div className="mj-corner-sanyuan left" />
+          <div className="mj-corner-sanyuan right" />
+          <div className="mj-flank-glow sanyuan left" />
+          <div className="mj-flank-glow sanyuan right" />
+        </>
+      ) : theme === 'jadehall' ? (
         <>
           <div className="mj-corner-jadearch left" />
           <div className="mj-corner-jadearch right" />
@@ -132,7 +141,71 @@ export const MahjongSceneBackdrop: React.FC<MahjongSceneBackdropProps> = ({
       <div className="mj-lantern-rig">
         <div className="mj-lantern-pivot" ref={lanternPivotRef}>
           <div className="mj-lantern-cone" />
-          {theme === 'jadehall' ? (
+          {theme === 'sanyuan' ? (
+            <svg
+              className="mj-lantern-svg sanyuan-lantern"
+              viewBox="0 0 180 112"
+              shapeRendering="crispEdges"
+            >
+              {/* Sleek black-gold overhead crossbar */}
+              <rect x="26" y="8" width="128" height="4" fill="#241910" />
+              <rect x="28" y="9" width="124" height="1" fill="#e8b448" />
+              <rect x="24" y="7" width="4" height="6" fill="#d4a23a" />
+              <rect x="152" y="7" width="4" height="6" fill="#d4a23a" />
+              <rect x="52" y="0" width="3" height="9" fill="#3a2816" />
+              <rect x="53" y="0" width="1" height="9" fill="#c9952c" />
+              <rect x="125" y="0" width="3" height="9" fill="#3a2816" />
+              <rect x="126" y="0" width="1" height="9" fill="#c9952c" />
+
+              {/* Left: Crimson Dragon Lantern (红中) */}
+              <rect x="43" y="12" width="2" height="10" fill="#2b1d12" />
+              <rect x="28" y="22" width="32" height="3" fill="#24170e" />
+              <rect x="29" y="23" width="30" height="1" fill="#e8b448" />
+              <rect x="30" y="25" width="28" height="34" fill="#1c120b" />
+              <rect x="32" y="27" width="24" height="30" fill="#be123c" />
+              <rect x="35" y="29" width="18" height="26" fill="#f43f5e" />
+              <rect x="39" y="32" width="10" height="20" fill="#ffe4e6" />
+              <rect x="43" y="26" width="2" height="32" fill="rgba(60, 36, 12, 0.55)" />
+              <rect x="32" y="42" width="24" height="1" fill="rgba(60, 36, 12, 0.45)" />
+              <rect x="29" y="59" width="30" height="3" fill="#24170e" />
+              <rect x="30" y="60" width="28" height="1" fill="#d4a23a" />
+              <rect x="42" y="62" width="4" height="3" fill="#f5c451" />
+              <rect x="43" y="65" width="2" height="14" fill="#e11d48" />
+              <rect x="42" y="73" width="4" height="6" fill="#9f1239" />
+
+              {/* Center: Emerald Dragon Lantern (发财) */}
+              <rect x="89" y="12" width="2" height="16" fill="#2b1d12" />
+              <rect x="71" y="28" width="38" height="3" fill="#24170e" />
+              <rect x="72" y="29" width="36" height="1" fill="#e8b448" />
+              <rect x="73" y="31" width="34" height="40" fill="#1c120b" />
+              <rect x="75" y="33" width="30" height="36" fill="#047857" />
+              <rect x="78" y="35" width="24" height="32" fill="#10b981" />
+              <rect x="82" y="38" width="16" height="26" fill="#d1fae5" />
+              <rect x="89" y="32" width="2" height="38" fill="rgba(60, 36, 12, 0.55)" />
+              <rect x="75" y="51" width="30" height="1" fill="rgba(60, 36, 12, 0.45)" />
+              <rect x="72" y="71" width="36" height="3" fill="#24170e" />
+              <rect x="73" y="72" width="34" height="1" fill="#d4a23a" />
+              <rect x="88" y="74" width="4" height="3" fill="#f5c451" />
+              <rect x="89" y="77" width="2" height="14" fill="#10b981" />
+              <rect x="88" y="85" width="4" height="6" fill="#065f46" />
+
+              {/* Right: Pearl-White Dragon Lantern (白板) */}
+              <rect x="135" y="12" width="2" height="10" fill="#2b1d12" />
+              <rect x="120" y="22" width="32" height="3" fill="#24170e" />
+              <rect x="121" y="23" width="30" height="1" fill="#e8b448" />
+              <rect x="122" y="25" width="28" height="34" fill="#1c120b" />
+              <rect x="124" y="27" width="24" height="30" fill="#64748b" />
+              <rect x="127" y="29" width="18" height="26" fill="#cbd5e1" />
+              <rect x="131" y="32" width="10" height="20" fill="#ffffff" />
+              <rect x="135" y="26" width="2" height="32" fill="rgba(60, 36, 12, 0.55)" />
+              <rect x="124" y="42" width="24" height="1" fill="rgba(60, 36, 12, 0.45)" />
+              <rect x="121" y="59" width="30" height="3" fill="#24170e" />
+              <rect x="122" y="60" width="28" height="1" fill="#d4a23a" />
+              <rect x="134" y="62" width="4" height="3" fill="#f5c451" />
+              <rect x="135" y="65" width="2" height="14" fill="#e2e8f0" />
+              <rect x="134" y="73" width="4" height="6" fill="#94a3b8" />
+            </svg>
+          ) : theme === 'jadehall' ? (
             <svg
               className="mj-lantern-svg jade-lantern"
               viewBox="0 0 96 106"
