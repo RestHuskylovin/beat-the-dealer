@@ -422,6 +422,7 @@ export interface CascadeStep {
   kind: 'base' | 'mult' | 'engine' | 'mythic' | 'synergy';
   mythicFxCardId?: string;
   mythicTier?: 'normal' | 'awakened';
+  mythicCount?: number;
   mimicGoldId?: string;
   mirrorCardId?: string;
   diceValues?: [number, number];
@@ -598,7 +599,8 @@ export function buildOnePunchPlan(
       linkedSlots?: number[],
       countAsBounce = true,
       slotSymbols?: [SlotSymbol, SlotSymbol, SlotSymbol],
-      mythicTier?: 'normal' | 'awakened'
+      mythicTier?: 'normal' | 'awakened',
+      mythicCount?: number
     ) => {
       const isMaskMimic = viaMaskMimic && Boolean(overrideCardId);
       const isMirrorSlot = board[idx] === 'quantum_mirror';
@@ -615,6 +617,7 @@ export function buildOnePunchPlan(
               ? def.id
               : undefined,
         mythicTier,
+        mythicCount,
         mimicGoldId: isMaskMimic ? overrideCardId : undefined,
         // If Quantum Mirror is deep-copying Thousand-Face Dancer, keep the morphed card face as 'thousand_mask'!
         mirrorCardId: isMirrorCopy ? (isMaskMimic ? 'thousand_mask' : overrideCardId) : undefined,
@@ -1913,7 +1916,8 @@ export function buildOnePunchPlan(
             targets.length > 0 ? targets : undefined,
             true,
             undefined,
-            'awakened'
+            'awakened',
+            bestCount
           );
           for (const tIdx of targets) {
             resolveSlot(tIdx, depth + 1);
@@ -1926,7 +1930,8 @@ export function buildOnePunchPlan(
             undefined,
             true,
             undefined,
-            'normal'
+            'normal',
+            bestCount
           );
         }
         return;

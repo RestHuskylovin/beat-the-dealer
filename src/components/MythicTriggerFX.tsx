@@ -8,6 +8,7 @@ export interface MythicTriggerEvent {
   slotIndex: number;
   cardId: string;
   mythicTier?: 'normal' | 'awakened';
+  mythicCount?: number;
   mimicGoldId?: string;
   mirrorCardId?: string;
   diceValues?: [number, number];
@@ -614,50 +615,43 @@ export const MythicTriggerFX: React.FC<MythicTriggerFXProps> = ({ event, fast = 
         );
       })()}
 
-      {/* 13. 第二关彩卡 · 九莲宝灯: 1:1 像素莲花灯双档特效 (一档: 单盏宝灯轻浮; 二档清一色: 九盏迷你莲花灯沿牌顶弧形依次连闪点亮!) */}
+      {/* 13. 第二关彩卡 · 九莲宝灯: 动态点灯双档特效 (一档: 按场上最多同门张数居中依次点亮 1~5 盏迷你莲花灯; 二档清一色: 9 盏满弧连闪!) */}
       {effectiveCardId === 'mj_jiulian' && (() => {
         const isAwakened = event.mythicTier === 'awakened';
+        const lampCount = isAwakened ? 9 : Math.max(1, Math.min(5, event.mythicCount ?? 1));
+        const stepDeg = isAwakened ? 132 / 8 : 18;
+        const startDeg = -90 - ((lampCount - 1) * stepDeg) / 2;
+        const rx = isAwakened ? 42 : 36;
+        const ry = isAwakened ? 32 : 28;
         return (
           <div className={`mfx-jiulian-stage ${isAwakened ? 'is-awakened' : ''}`}>
-            {isAwakened ? (
-              <div className="mfx-jiulian-arc">
-                {Array.from({ length: 9 }).map((_, idx) => {
-                  // 9 mini lotus lamps arranged in a graceful upper arch (-156° to -24°)
-                  const deg = -156 + (idx * 132) / 8;
-                  const rad = (deg * Math.PI) / 180;
-                  const lx = Math.round(Math.cos(rad) * 42);
-                  const ly = Math.round(Math.sin(rad) * 32);
-                  return (
-                    <img
-                      key={idx}
-                      src="assets/mahjong/fx_jiulian_lamp_mini.png?v=v0.31.9"
-                      alt=""
-                      className="mfx-jiulian-mini"
-                      draggable={false}
-                      style={
-                        {
-                          '--lx': `${lx}px`,
-                          '--ly': `${ly}px`,
-                          animationDelay: `${idx * (fast ? 0.018 : 0.034)}s`,
-                        } as React.CSSProperties
-                      }
-                    />
-                  );
-                })}
-              </div>
-            ) : (
-              <div className="mfx-jiulian-single-wrap">
-                <img
-                  src="assets/mahjong/fx_jiulian_lamp_1.png?v=v0.31.9"
-                  alt=""
-                  className="mfx-jiulian-single"
-                  draggable={false}
-                />
-              </div>
-            )}
+            <div className="mfx-jiulian-arc">
+              {Array.from({ length: lampCount }).map((_, idx) => {
+                const deg = startDeg + idx * stepDeg;
+                const rad = (deg * Math.PI) / 180;
+                const lx = Math.round(Math.cos(rad) * rx);
+                const ly = Math.round(Math.sin(rad) * ry);
+                return (
+                  <img
+                    key={idx}
+                    src="assets/mahjong/fx_jiulian_lamp_mini.png?v=v0.31.10"
+                    alt=""
+                    className="mfx-jiulian-mini"
+                    draggable={false}
+                    style={
+                      {
+                        '--lx': `${lx}px`,
+                        '--ly': `${ly}px`,
+                        animationDelay: `${idx * (fast ? 0.018 : 0.036)}s`,
+                      } as React.CSSProperties
+                    }
+                  />
+                );
+              })}
+            </div>
             <span className="mfx-jiulian-ember e1" />
             <span className="mfx-jiulian-ember e2" />
-            <span className="mfx-jiulian-ember e3" />
+            {isAwakened && <span className="mfx-jiulian-ember e3" />}
           </div>
         );
       })()}
