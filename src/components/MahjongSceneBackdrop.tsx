@@ -1,7 +1,7 @@
 import React, { useEffect, useRef } from 'react';
 
 interface MahjongSceneBackdropProps {
-  /** Sub-stage index within Stage 2 (0=TeaHouse, 1=WindPavilion, 2..7 to be expanded progressively) */
+  /** Sub-stage index within Stage 2 (0=TeaHouse, 1=WindPavilion, 2=CrimsonVIP, 3..7 to be expanded) */
   stageIdx?: number;
   /** 0 = idle gentle sway, 1..5 = punch impact impulse into damped pendulum physics */
   shakeTier: number;
@@ -11,19 +11,19 @@ interface MahjongSceneBackdropProps {
 
 /**
  * Stage 2: 东方雀神馆 — Dark-Void Pixel Atmospheric Backdrops (aligned with Stage 1 Buckshot-style framing)
- * - stageIdx === 0 (2-1 竹影茶座):
- *   Deep ink-tea dark void, crisp straight pixel bamboo stalks with uneven natural spacing
- *   and sparse leaves fading softly into darkness at the flanks, and a swinging pixel bamboo paper lantern.
- * - stageIdx === 1 (2-2 听风雅间):
- *   Moonlit indigo-slate dark void, tall folding ink-landscape pixel screens on both flanks
- *   (non-repeating full-height walnut frames + misty pixel mountain & moon), and a swinging
- *   slender hexagonal wind lantern with fluttering cyan-white tassels.
+ * - stageIdx === 0 (2-1 竹影茶座): Crisp straight pixel bamboo stalks + swinging bamboo paper lantern
+ * - stageIdx === 1 (2-2 听风雅间): Tall folding ink-landscape pixel screens + swinging hexagonal wind lantern
+ * - stageIdx === 2 (2-3 朱砂包厢): Deep crimson velvet drapes with gold tieback & cloud brocade + rigid twin-rod crimson-gold palace lantern
  */
 export const MahjongSceneBackdrop: React.FC<MahjongSceneBackdropProps> = ({
   stageIdx = 0,
   shakeTier,
   overdriveTier = 0,
 }) => {
+  const theme: 'teahouse' | 'windpavilion' | 'crimsonvip' =
+    stageIdx >= 2 ? 'crimsonvip' : stageIdx === 1 ? 'windpavilion' : 'teahouse';
+
+  const isSwingingLantern = theme === 'teahouse' || theme === 'windpavilion';
   const lanternPivotRef = useRef<HTMLDivElement | null>(null);
   const physRef = useRef({
     angle: -1.6,
@@ -32,19 +32,23 @@ export const MahjongSceneBackdrop: React.FC<MahjongSceneBackdropProps> = ({
     phase: 0,
   });
 
-  // Inject smooth physical momentum impulse whenever a punch lands
+  // Inject smooth physical momentum impulse whenever a punch lands (2-1 & 2-2 swinging lanterns)
   useEffect(() => {
     const p = physRef.current;
-    if (shakeTier > 0 && p.prevShakeTier === 0) {
+    if (isSwingingLantern && shakeTier > 0 && p.prevShakeTier === 0) {
       const dir = p.vel >= 0 ? 1 : -1;
       const impulse = (16 + shakeTier * 7) * dir;
       p.vel += impulse;
     }
     p.prevShakeTier = shakeTier;
-  }, [shakeTier]);
+  }, [shakeTier, isSwingingLantern]);
 
   // Real damped pendulum loop matching Stage 1-1 / 1-2
   useEffect(() => {
+    if (!isSwingingLantern) {
+      if (lanternPivotRef.current) lanternPivotRef.current.style.transform = '';
+      return;
+    }
     let rafId = 0;
     let lastTs = performance.now();
 
@@ -79,9 +83,7 @@ export const MahjongSceneBackdrop: React.FC<MahjongSceneBackdropProps> = ({
 
     rafId = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(rafId);
-  }, []);
-
-  const theme: 'teahouse' | 'windpavilion' = stageIdx >= 1 ? 'windpavilion' : 'teahouse';
+  }, [isSwingingLantern]);
 
   return (
     <div
@@ -89,7 +91,14 @@ export const MahjongSceneBackdrop: React.FC<MahjongSceneBackdropProps> = ({
       aria-hidden="true"
     >
       {/* 1. Far Left & Right Pixel Flanks fading softly into the dark void */}
-      {theme === 'windpavilion' ? (
+      {theme === 'crimsonvip' ? (
+        <>
+          <div className="mj-corner-drape left" />
+          <div className="mj-corner-drape right" />
+          <div className="mj-flank-glow crimson left" />
+          <div className="mj-flank-glow crimson right" />
+        </>
+      ) : theme === 'windpavilion' ? (
         <>
           <div className="mj-corner-screen left" />
           <div className="mj-corner-screen right" />
@@ -105,11 +114,59 @@ export const MahjongSceneBackdrop: React.FC<MahjongSceneBackdropProps> = ({
         </>
       )}
 
-      {/* 2. Overhead Swinging Pixel Lantern & Focused Cone */}
+      {/* 2. Overhead Pixel Lantern & Focused Cone */}
       <div className="mj-lantern-rig">
         <div className="mj-lantern-pivot" ref={lanternPivotRef}>
           <div className="mj-lantern-cone" />
-          {theme === 'windpavilion' ? (
+          {theme === 'crimsonvip' ? (
+            <svg
+              className="mj-lantern-svg crimson-lantern"
+              viewBox="0 0 96 104"
+              shapeRendering="crispEdges"
+            >
+              {/* Twin rigid brass mounting rods */}
+              <rect x="30" y="0" width="3" height="18" fill="#523214" />
+              <rect x="31" y="0" width="1" height="18" fill="#b8862b" />
+              <rect x="63" y="0" width="3" height="18" fill="#523214" />
+              <rect x="64" y="0" width="1" height="18" fill="#b8862b" />
+              {/* Ornate upturned gold-trimmed crimson canopy */}
+              <rect x="22" y="16" width="52" height="4" fill="#2b0c12" />
+              <rect x="14" y="20" width="68" height="5" fill="#4a0e1b" />
+              <rect x="10" y="23" width="76" height="3" fill="#b8862b" />
+              <rect x="12" y="23" width="72" height="1" fill="#f5d37a" />
+              {/* Glowing crimson-amber palace lantern body */}
+              <rect x="18" y="26" width="60" height="36" fill="#3a0912" />
+              <rect x="20" y="28" width="56" height="32" fill="#c82333" />
+              <rect x="24" y="30" width="48" height="28" fill="#ea5838" />
+              <rect x="30" y="33" width="36" height="22" fill="#fbbf4a" />
+              <rect x="38" y="37" width="20" height="14" fill="#fef08a" />
+              {/* Vertical gold palace ribs */}
+              <rect x="32" y="26" width="2" height="36" fill="#6e181d" />
+              <rect x="32" y="27" width="1" height="34" fill="#e8b448" />
+              <rect x="47" y="26" width="2" height="36" fill="#6e181d" />
+              <rect x="47" y="27" width="1" height="34" fill="#e8b448" />
+              <rect x="62" y="26" width="2" height="36" fill="#6e181d" />
+              <rect x="62" y="27" width="1" height="34" fill="#e8b448" />
+              {/* Bottom gold-trimmed base */}
+              <rect x="16" y="62" width="64" height="5" fill="#3a0912" />
+              <rect x="18" y="63" width="60" height="2" fill="#d49e3a" />
+              {/* Triple crimson-gold silk tassels */}
+              <rect x="21" y="67" width="4" height="4" fill="#f2c864" />
+              <rect x="22" y="71" width="2" height="16" fill="#dc2626" />
+              <rect x="21" y="79" width="4" height="8" fill="#991b1b" />
+              <rect x="22" y="72" width="1" height="12" fill="#f87171" />
+
+              <rect x="46" y="67" width="4" height="4" fill="#f2c864" />
+              <rect x="47" y="71" width="2" height="26" fill="#dc2626" />
+              <rect x="46" y="89" width="4" height="8" fill="#991b1b" />
+              <rect x="47" y="72" width="1" height="22" fill="#f87171" />
+
+              <rect x="71" y="67" width="4" height="4" fill="#f2c864" />
+              <rect x="72" y="71" width="2" height="16" fill="#dc2626" />
+              <rect x="71" y="79" width="4" height="8" fill="#991b1b" />
+              <rect x="72" y="72" width="1" height="12" fill="#f87171" />
+            </svg>
+          ) : theme === 'windpavilion' ? (
             <svg
               className="mj-lantern-svg wind-lantern"
               viewBox="0 0 64 108"
@@ -184,7 +241,7 @@ export const MahjongSceneBackdrop: React.FC<MahjongSceneBackdropProps> = ({
         </div>
       </div>
 
-      {/* 3. Subtle drifting dust / wind motes under the lantern */}
+      {/* 3. Subtle drifting dust / ember motes under the lantern */}
       <div className="mj-dust-layer">
         <span className="mj-mote m1" />
         <span className="mj-mote m2" />

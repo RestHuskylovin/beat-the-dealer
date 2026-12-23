@@ -10704,3 +10704,93 @@ body {
   background: rgba(186, 230, 253, 0.6);
   box-shadow: 0 0 5px rgba(125, 211, 252, 0.5);
 }
+
+/* ==================== v0.33.13 STAGE 2-3: 朱砂包厢 (Crimson Velvet Drapes & Palace Lantern) ==================== */
+.mj-scene-backdrop.mj-theme-crimsonvip {
+  background: radial-gradient(
+    ellipse 54% 56% at 50% 42%,
+    rgba(38, 12, 16, 0.52) 0%,
+    rgba(12, 4, 6, 0.98) 58%,
+    #060203 100%
+  );
+}
+
+.mj-corner-drape {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 32vw;
+  min-width: 240px;
+  max-width: 520px;
+  opacity: 0.92;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='128' height='220' viewBox='0 0 128 220' preserveAspectRatio='none' shape-rendering='crispEdges'%3E%3Crect width='128' height='220' fill='%2324080e'/%3E%3Crect x='84' y='24' width='4' height='2' fill='%234a1721'/%3E%3Crect x='82' y='26' width='8' height='2' fill='%233a1019'/%3E%3Crect x='84' y='28' width='4' height='2' fill='%234a1721'/%3E%3Crect x='108' y='64' width='4' height='2' fill='%234a1721'/%3E%3Crect x='106' y='66' width='8' height='2' fill='%233a1019'/%3E%3Crect x='108' y='68' width='4' height='2' fill='%234a1721'/%3E%3Crect x='84' y='118' width='4' height='2' fill='%234a1721'/%3E%3Crect x='82' y='120' width='8' height='2' fill='%233a1019'/%3E%3Crect x='84' y='122' width='4' height='2' fill='%234a1721'/%3E%3Crect x='108' y='168' width='4' height='2' fill='%234a1721'/%3E%3Crect x='106' y='170' width='8' height='2' fill='%233a1019'/%3E%3Crect x='108' y='172' width='4' height='2' fill='%234a1721'/%3E%3Crect x='0' y='0' width='18' height='220' fill='%234f0d1b'/%3E%3Crect x='3' y='0' width='5' height='220' fill='%236e1527'/%3E%3Crect x='14' y='0' width='4' height='220' fill='%232b060e'/%3E%3Crect x='18' y='0' width='18' height='220' fill='%23450b17'/%3E%3Crect x='21' y='0' width='5' height='220' fill='%23621222'/%3E%3Crect x='32' y='0' width='4' height='220' fill='%2326050c'/%3E%3Crect x='36' y='0' width='18' height='220' fill='%2356101f'/%3E%3Crect x='39' y='0' width='5' height='220' fill='%2378192c'/%3E%3Crect x='50' y='0' width='4' height='220' fill='%232e0710'/%3E%3Crect x='54' y='0' width='16' height='220' fill='%233f0915'/%3E%3Crect x='57' y='0' width='5' height='220' fill='%235a1120'/%3E%3Crect x='66' y='0' width='4' height='220' fill='%2322040a'/%3E%3Crect x='68' y='0' width='3' height='220' fill='%23b8862b'/%3E%3Crect x='69' y='0' width='1' height='220' fill='%23f2c864'/%3E%3Crect x='0' y='108' width='72' height='6' fill='%238c5c19'/%3E%3Crect x='0' y='109' width='72' height='2' fill='%23e8b448'/%3E%3Crect x='0' y='113' width='72' height='1' fill='%2352320b'/%3E%3Crect x='66' y='114' width='6' height='4' fill='%23f2c864'/%3E%3Crect x='67' y='118' width='4' height='16' fill='%23c98f2a'/%3E%3Crect x='66' y='128' width='6' height='10' fill='%23996518'/%3E%3Crect x='68' y='119' width='2' height='14' fill='%23f5d37a'/%3E%3C/svg%3E");
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+  image-rendering: pixelated;
+  pointer-events: none;
+}
+
+.mj-corner-drape.left {
+  left: 0;
+  mask-image: radial-gradient(ellipse 100% 88% at 0% 42%, black 0%, rgba(0, 0, 0, 0.68) 46%, transparent 90%);
+  -webkit-mask-image: radial-gradient(ellipse 100% 88% at 0% 42%, black 0%, rgba(0, 0, 0, 0.68) 46%, transparent 90%);
+}
+
+.mj-corner-drape.right {
+  right: 0;
+  transform: scaleX(-1);
+  mask-image: radial-gradient(ellipse 100% 88% at 0% 42%, black 0%, rgba(0, 0, 0, 0.68) 46%, transparent 90%);
+  -webkit-mask-image: radial-gradient(ellipse 100% 88% at 0% 42%, black 0%, rgba(0, 0, 0, 0.68) 46%, transparent 90%);
+}
+
+.mj-flank-glow.crimson.left {
+  background: radial-gradient(
+    ellipse 70% 60% at 12% 45%,
+    rgba(244, 63, 94, 0.12) 0%,
+    rgba(251, 191, 36, 0.04) 52%,
+    transparent 82%
+  );
+}
+
+.mj-flank-glow.crimson.right {
+  background: radial-gradient(
+    ellipse 70% 60% at 88% 45%,
+    rgba(244, 63, 94, 0.12) 0%,
+    rgba(251, 191, 36, 0.04) 52%,
+    transparent 82%
+  );
+}
+
+.mj-lantern-svg.crimson-lantern {
+  left: -50px;
+  width: 100px;
+  height: 108px;
+  filter: drop-shadow(0 0 20px rgba(248, 132, 76, 0.48));
+}
+
+.mj-theme-crimsonvip .mj-lantern-cone {
+  background: radial-gradient(
+    ellipse 48% 52% at 50% 6%,
+    rgba(255, 194, 118, 0.2) 0%,
+    rgba(234, 88, 56, 0.09) 38%,
+    rgba(190, 42, 48, 0.02) 68%,
+    transparent 92%
+  );
+}
+
+.mj-theme-crimsonvip .mj-mote {
+  background: rgba(253, 210, 120, 0.68);
+  box-shadow: 0 0 6px rgba(245, 158, 11, 0.55);
+}
+
+@media (max-width: 820px) {
+  .mj-corner-drape {
+    width: 24vw;
+    min-width: 96px;
+  }
+  .mj-lantern-svg.crimson-lantern {
+    left: -34px;
+    width: 68px;
+    height: 74px;
+  }
+}
