@@ -84,20 +84,26 @@ class SoundFX {
   }
 
   /**
-   * Punchy "DONG!" that climbs unmistakably from low to high across the cascade,
-   * building unstoppable hype toward the final climax punch!
+   * Punchy "DONG!" that climbs along an exponential (e^x-like) curve based on
+   * actual combo step count: restrained & weighty during short early-game 2~4 hit
+   * cascades, then accelerating smoothly into high-pitch hype on long combos!
    */
   private computeStepSemitones(
     stepIdx: number,
-    totalSteps: number,
+    _totalSteps: number,
     overdriveTier: 0 | 1 | 2 | 3 | 4
   ): number {
-    // Distribute the climb smoothly across ALL steps so long cascades (15~30+ hits)
-    // climb gradually and keep rising all the way to the very last trigger instead of flatlining early!
-    const progress = totalSteps <= 1 ? 0.5 : Math.min(1, stepIdx / Math.max(1, totalSteps - 1));
-    const stepRange = Math.min(18, 6 + Math.log2(Math.max(1, totalSteps)) * 3.2);
-    const maxClimb = Math.min(24, stepRange + overdriveTier * 1.5);
-    return Number((progress * maxClimb).toFixed(2));
+    // Exponential curve (e^(k*t) - 1) / (e^k - 1) with k=1.35 over 16 core steps:
+    // Step 0..3 -> 0 / +0.52 / +1.09 / +1.71 st (never spikes abruptly on 3-card boards)
+    // Step 8 -> +5.7 st, Step 12 -> +10.4 st, Step 16 -> +17.0 st, then continues climbing to cap.
+    const k = 1.35;
+    const coreSteps = 16;
+    const t = Math.min(1, Math.max(0, stepIdx) / coreSteps);
+    const expNorm = (Math.exp(k * t) - 1) / (Math.exp(k) - 1);
+    const coreClimb = expNorm * 17;
+    const overflowClimb = stepIdx > coreSteps ? (stepIdx - coreSteps) * 0.45 : 0;
+    const tierBoost = overdriveTier * 1.2 * Math.min(1, stepIdx / 6);
+    return Number(Math.min(24, coreClimb + overflowClimb + tierBoost).toFixed(2));
   }
 
   playStep(
@@ -111,9 +117,9 @@ class SoundFX {
     const { ctx, out } = audio;
     const now = ctx.currentTime;
 
-    // Climbs continuously with step count + overdrive tier; stored so playPunch resolves seamlessly!
-    const progress = totalSteps <= 1 ? 0.5 : Math.min(1, stepIdx / Math.max(1, totalSteps - 1));
+    // Climbs continuously along the e^x curve; stored so playPunch resolves seamlessly!
     const semitones = this.computeStepSemitones(stepIdx, totalSteps, overdriveTier);
+    const intensity = Math.min(1, semitones / 18);
     this.lastStepSemitones = semitones;
     const pitchRatio = Math.pow(2, semitones / 12);
 
@@ -151,8 +157,8 @@ class SoundFX {
       hOsc.frequency.setValueAtTime(toneRoot * h, now);
 
       lp.type = 'lowpass';
-      lp.frequency.setValueAtTime(600 + progress * 2400 + overdriveTier * 350, now);
-      lp.frequency.exponentialRampToValueAtTime(240 + progress * 650, now + 0.18);
+      lp.frequency.setValueAtTime(600 + intensity * 2400 + overdriveTier * 350, now);
+      lp.frequency.exponentialRampToValueAtTime(240 + intensity * 650, now + 0.18);
 
       hg.gain.setValueAtTime((kind === 'mythic' ? 0.14 : 0.1) / (hi + 1), now);
       hg.gain.exponentialRampToValueAtTime(0.001, now + 0.19);
@@ -186,7 +192,7 @@ class SoundFX {
     snap.buffer = this.makeNoiseBuffer(ctx, 0.04);
     const bp = ctx.createBiquadFilter();
     bp.type = 'bandpass';
-    bp.frequency.setValueAtTime(1200 + progress * 2200, now);
+    bp.frequency.setValueAtTime(1200 + intensity * 2200, now);
     bp.Q.setValueAtTime(1.4, now);
     const snapGain = ctx.createGain();
     snapGain.gain.setValueAtTime(kind === 'engine' ? 0.24 : 0.15, now);
