@@ -113,9 +113,19 @@ export function evaluateMahjongMelds(
     }
   }
 
-  const boardSet = new Set(effectiveBoard.filter((c): c is string => Boolean(c)));
-  const hasBigThreeDragons =
-    boardSet.has('mj_zhong') && boardSet.has('mj_fa') && boardSet.has('mj_bai');
+  const dragonSet = new Set<string>();
+  let totalWildSlots = 0;
+  for (let i = 0; i < effectiveBoard.length; i++) {
+    const cid = effectiveBoard[i];
+    if (!cid) continue;
+    const st = activeStickers?.[i];
+    if (st === 'mj_wild' || st === 'wild_suit') {
+      totalWildSlots += 1;
+    } else if (cid === 'mj_zhong' || cid === 'mj_fa' || cid === 'mj_bai') {
+      dragonSet.add(cid);
+    }
+  }
+  const hasBigThreeDragons = dragonSet.size + totalWildSlots >= 3;
 
   return { meldCount, meldSlots, slotMeldCounts, wanOrTriColorMelds, hasBigThreeDragons };
 }
@@ -172,14 +182,24 @@ export function evaluateMahjongSynergy(
     return { name: '空麻将桌', desc: '请从右侧牌库放牌到九宫格中组排', multiplier: 1.0 };
   }
   const melds = evaluateMahjongMelds(board, boardStickers, wagerRule);
-  const boardSet = new Set(occupiedIndices.map((i) => effectiveBoard[i]!));
 
-  if (
-    boardSet.has('mj_east') &&
-    boardSet.has('mj_south') &&
-    boardSet.has('mj_west') &&
-    boardSet.has('mj_north')
-  ) {
+  const suitCounts: Record<MahjongSuit, number> = { wan: 0, tiao: 0, tong: 0, zi: 0 };
+  const windSet = new Set<string>();
+  let wildCount = 0;
+  for (const idx of occupiedIndices) {
+    const st = activeStickers?.[idx];
+    const cid = effectiveBoard[idx]!;
+    if (st === 'mj_wild' || st === 'wild_suit') {
+      wildCount += 1;
+    } else {
+      suitCounts[getSlotMahjongSuit(cid)] += 1;
+      if (cid === 'mj_east' || cid === 'mj_south' || cid === 'mj_west' || cid === 'mj_north') {
+        windSet.add(cid);
+      }
+    }
+  }
+
+  if (windSet.size + wildCount >= 4) {
     return {
       name: '大四喜役满',
       desc: `东/南/西/北四风齐聚（已成 ${melds.meldCount} 组面子），出拳倍率 ×8.0`,
@@ -199,17 +219,6 @@ export function evaluateMahjongSynergy(
       desc: `中/發/白齐聚（已成 ${melds.meldCount} 组面子），出拳倍率 ×6.8`,
       multiplier: 6.8,
     };
-  }
-
-  const suitCounts: Record<MahjongSuit, number> = { wan: 0, tiao: 0, tong: 0, zi: 0 };
-  let wildCount = 0;
-  for (const idx of occupiedIndices) {
-    const st = activeStickers?.[idx];
-    if (st === 'mj_wild' || st === 'wild_suit') {
-      wildCount += 1;
-    } else {
-      suitCounts[getSlotMahjongSuit(effectiveBoard[idx]!)] += 1;
-    }
   }
 
   const maxNumericSuit = Math.max(suitCounts.wan, suitCounts.tiao, suitCounts.tong) + wildCount;
