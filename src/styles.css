@@ -10470,31 +10470,31 @@ body {
   );
 }
 
-/* Pixel-crisp vertical tea-house wooden pillars & dark ink bamboo stalks fading into the void */
+/* Pixel-crisp sparse tea-house wooden pillars & airy bamboo stalks fading into the void */
 .mj-corner-shoji {
   position: absolute;
   top: 0;
   bottom: 0;
-  width: 26vw;
-  min-width: 210px;
-  max-width: 420px;
-  opacity: 0.84;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='128' viewBox='0 0 96 128' shape-rendering='crispEdges'%3E%3Crect width='96' height='128' fill='%2309110e'/%3E%3Crect x='4' y='0' width='14' height='128' fill='%23231710'/%3E%3Crect x='5' y='0' width='3' height='128' fill='%233d291c'/%3E%3Crect x='8' y='0' width='2' height='128' fill='%234f3624'/%3E%3Crect x='15' y='0' width='3' height='128' fill='%23130c08'/%3E%3Crect x='26' y='0' width='7' height='128' fill='%23182b20'/%3E%3Crect x='27' y='0' width='2' height='128' fill='%232a4635'/%3E%3Crect x='25' y='28' width='9' height='2' fill='%230e1c14'/%3E%3Crect x='26' y='30' width='7' height='1' fill='%233b5c47'/%3E%3Crect x='25' y='88' width='9' height='2' fill='%230e1c14'/%3E%3Crect x='26' y='90' width='7' height='1' fill='%233b5c47'/%3E%3Crect x='33' y='24' width='6' height='2' fill='%23233b2c'/%3E%3Crect x='37' y='22' width='5' height='2' fill='%231c3124'/%3E%3Crect x='42' y='0' width='12' height='128' fill='%231d140e'/%3E%3Crect x='43' y='0' width='3' height='128' fill='%23342318'/%3E%3Crect x='51' y='0' width='3' height='128' fill='%23100a07'/%3E%3Crect x='62' y='0' width='6' height='128' fill='%2315261c'/%3E%3Crect x='63' y='0' width='2' height='128' fill='%23253e2f'/%3E%3Crect x='61' y='54' width='8' height='2' fill='%230c1811'/%3E%3Crect x='62' y='56' width='6' height='1' fill='%2334523f'/%3E%3Crect x='61' y='112' width='8' height='2' fill='%230c1811'/%3E%3Crect x='56' y='50' width='6' height='2' fill='%231e3326'/%3E%3Crect x='76' y='0' width='14' height='128' fill='%23211610'/%3E%3Crect x='77' y='0' width='3' height='128' fill='%233a271b'/%3E%3Crect x='80' y='0' width='2' height='128' fill='%234a3222'/%3E%3Crect x='87' y='0' width='3' height='128' fill='%23110b08'/%3E%3C/svg%3E");
-  background-size: 144px 192px;
+  width: 32vw;
+  min-width: 240px;
+  max-width: 520px;
+  opacity: 0.94;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='144' height='128' viewBox='0 0 144 128' shape-rendering='crispEdges'%3E%3Crect width='144' height='128' fill='%230a1310'/%3E%3Crect x='10' y='0' width='14' height='128' fill='%23302016'/%3E%3Crect x='11' y='0' width='3' height='128' fill='%23503725'/%3E%3Crect x='14' y='0' width='2' height='128' fill='%23664730'/%3E%3Crect x='21' y='0' width='3' height='128' fill='%23180f0a'/%3E%3Crect x='58' y='0' width='7' height='128' fill='%23223c2c'/%3E%3Crect x='59' y='0' width='2' height='128' fill='%233a6249'/%3E%3Crect x='61' y='0' width='1' height='128' fill='%234d7d5e'/%3E%3Crect x='57' y='30' width='9' height='2' fill='%23122419'/%3E%3Crect x='58' y='32' width='7' height='1' fill='%235a8f6c'/%3E%3Crect x='57' y='92' width='9' height='2' fill='%23122419'/%3E%3Crect x='58' y='94' width='7' height='1' fill='%235a8f6c'/%3E%3Crect x='65' y='26' width='7' height='2' fill='%2331543e'/%3E%3Crect x='70' y='24' width='6' height='2' fill='%23274432'/%3E%3Crect x='51' y='88' width='7' height='2' fill='%2331543e'/%3E%3Crect x='46' y='86' width='6' height='2' fill='%23274432'/%3E%3Crect x='104' y='0' width='13' height='128' fill='%232a1c13'/%3E%3Crect x='105' y='0' width='3' height='128' fill='%23473020'/%3E%3Crect x='108' y='0' width='2' height='128' fill='%23593d29'/%3E%3Crect x='114' y='0' width='3' height='128' fill='%23140d09'/%3E%3C/svg%3E");
+  background-size: 216px 192px;
   image-rendering: pixelated;
   pointer-events: none;
 }
 
 .mj-corner-shoji.left {
   left: 0;
-  mask-image: radial-gradient(ellipse 96% 84% at 0% 38%, black 0%, rgba(0, 0, 0, 0.58) 42%, transparent 84%);
-  -webkit-mask-image: radial-gradient(ellipse 96% 84% at 0% 38%, black 0%, rgba(0, 0, 0, 0.58) 42%, transparent 84%);
+  mask-image: radial-gradient(ellipse 100% 88% at 0% 40%, black 0%, rgba(0, 0, 0, 0.68) 48%, transparent 92%);
+  -webkit-mask-image: radial-gradient(ellipse 100% 88% at 0% 40%, black 0%, rgba(0, 0, 0, 0.68) 48%, transparent 92%);
 }
 
 .mj-corner-shoji.right {
   right: 0;
-  mask-image: radial-gradient(ellipse 96% 84% at 100% 38%, black 0%, rgba(0, 0, 0, 0.58) 42%, transparent 84%);
-  -webkit-mask-image: radial-gradient(ellipse 96% 84% at 100% 38%, black 0%, rgba(0, 0, 0, 0.58) 42%, transparent 84%);
+  mask-image: radial-gradient(ellipse 100% 88% at 100% 40%, black 0%, rgba(0, 0, 0, 0.68) 48%, transparent 92%);
+  -webkit-mask-image: radial-gradient(ellipse 100% 88% at 100% 40%, black 0%, rgba(0, 0, 0, 0.68) 48%, transparent 92%);
 }
 
 /* Soft warm corridor glow peeking gently from behind the far-flank shoji doors */
