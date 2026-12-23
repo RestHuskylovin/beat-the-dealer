@@ -684,32 +684,18 @@ export const MythicTriggerFX: React.FC<MythicTriggerFXProps> = ({ event, fast = 
         );
       })()}
 
-      {/* 15. 第二关彩卡 · 绿一色: 1:1 像素翡翠玉晶/玉璧双档特效 (一档: 4颗帝王绿玉晶浮升; 二档满暴击: 发光翡翠玉璧+白绿十字玉芒+6颗玉晶迸射!) */}
+      {/* 15. 第二关彩卡 · 绿一色: 纯翡翠镜面反光双档特效 (零飘出物! 一档: 45° 玻璃种翠白扫光+高光星闪; 二档满暴击: 玉化透光+双重镜面反光+十字星辉闪!) */}
       {effectiveCardId === 'mj_lvyise' && (() => {
         const isAwakened = event.mythicTier === 'awakened';
         return (
-          <div className={`mfx-jade-stage ${isAwakened ? 'is-awakened' : ''}`}>
-            {isAwakened && (
-              <div className="mfx-jade-bi-wrap">
-                <span className="mfx-jade-cross" />
-                <img
-                  src="assets/mahjong/fx_lvyise_jade.png?v=v0.32.1"
-                  alt=""
-                  className="mfx-jade-bi-img"
-                  draggable={false}
-                />
-              </div>
-            )}
-            <img src="assets/mahjong/fx_lvyise_gem.png?v=v0.32.1" alt="" className="mfx-jade-gem g1" draggable={false} />
-            <img src="assets/mahjong/fx_lvyise_gem.png?v=v0.32.1" alt="" className="mfx-jade-gem g2" draggable={false} />
-            <img src="assets/mahjong/fx_lvyise_gem.png?v=v0.32.1" alt="" className="mfx-jade-gem g3" draggable={false} />
-            <img src="assets/mahjong/fx_lvyise_gem.png?v=v0.32.1" alt="" className="mfx-jade-gem g4" draggable={false} />
-            {isAwakened && (
-              <>
-                <img src="assets/mahjong/fx_lvyise_gem.png?v=v0.32.1" alt="" className="mfx-jade-gem g5" draggable={false} />
-                <img src="assets/mahjong/fx_lvyise_gem.png?v=v0.32.1" alt="" className="mfx-jade-gem g6" draggable={false} />
-              </>
-            )}
+          <div className={`mfx-jade-reflect-stage ${isAwakened ? 'is-awakened' : ''}`}>
+            <div className="mfx-jade-clip">
+              {isAwakened && <div className="mfx-jade-transmute" />}
+              <div className="mfx-jade-sweep s1" />
+              {isAwakened && <div className="mfx-jade-sweep s2" />}
+            </div>
+            <div className="mfx-jade-glint g-main" />
+            {isAwakened && <div className="mfx-jade-glint g-sub" />}
           </div>
         );
       })()}
