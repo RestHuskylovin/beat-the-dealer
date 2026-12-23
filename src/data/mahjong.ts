@@ -23,7 +23,7 @@ export const STAGE2_CARDS: CardDef[] = [
     baseCooldown: 1,
     baseCritChance: 0.1,
     baseCritMult: 2,
-    description: '{b:+170} 基础蓄力；若位于{k:已成排面子}中，额外 {b:+110}',
+    description: '{b:+170} 基础蓄力；若位于{k:面子}中，额外 {b:+110}',
     flavor: '两万起手，稳扎稳打。',
   },
   {
@@ -103,7 +103,7 @@ export const STAGE2_CARDS: CardDef[] = [
     baseCooldown: 1,
     baseCritChance: 0.12,
     baseCritMult: 2,
-    description: '{b:+155} 蓄力，{c:暴击 +12%}；若位于{k:已成排面子}中，改为 {c:暴击 +22%}',
+    description: '{b:+155} 蓄力，{c:暴击 +12%}；若位于{k:面子}中，改为 {c:暴击 +22%}',
     flavor: '三竹成林，顺风起势。',
   },
   {
@@ -217,7 +217,7 @@ export const STAGE2_CARDS: CardDef[] = [
     baseCooldown: 1,
     baseCritChance: 0.12,
     baseCritMult: 2,
-    description: '{b:+240} 蓄力；场上每有 1 组{k:已成排面子}，额外 {b:+110}',
+    description: '{b:+240} 蓄力；场上每有 1 组{k:面子}，额外 {b:+110}',
     flavor: '中坚万子，越成排越凶猛。',
   },
   {
@@ -265,7 +265,7 @@ export const STAGE2_CARDS: CardDef[] = [
     baseCooldown: 1,
     baseCritChance: 0,
     baseCritMult: 2,
-    description: '总倍率 {m:×1.50}；若位于{k:已成排面子}中，改为 {m:×1.85}',
+    description: '总倍率 {m:×1.50}；若位于{k:面子}中，改为 {m:×1.85}',
     flavor: '五竹成林，借势翻番。',
   },
   {
@@ -345,7 +345,7 @@ export const STAGE2_CARDS: CardDef[] = [
     baseCooldown: 1,
     baseCritChance: 0,
     baseCritMult: 2,
-    description: '场上每有 1 组{k:已成排面子}，总倍率 {m:+0.55×}',
+    description: '场上每有 1 组{k:面子}，总倍率 {m:+0.55×}',
     flavor: '七星连珠，每成一排便翻番。',
   },
 
@@ -395,7 +395,7 @@ export const STAGE2_CARDS: CardDef[] = [
     baseCooldown: 1,
     baseCritChance: 0.25,
     baseCritMult: 2.4,
-    description: '{c:暴击 +25%}，{c:爆伤 +0.85×}；若已成排面子 ≥2 组，改为 {c:爆伤 +1.60×}',
+    description: '{c:暴击 +25%}，{c:爆伤 +0.85×}；若场上{k:面子} ≥2 组，改为 {c:爆伤 +1.60×}',
     flavor: '别小看这只小鸟，关键时刻专胡绝张。',
   },
   {
@@ -411,7 +411,7 @@ export const STAGE2_CARDS: CardDef[] = [
     baseCooldown: 1,
     baseCritChance: 0,
     baseCritMult: 2,
-    description: '场上每有 1 组{k:已成排面子}，总倍率 {m:+0.85×}；若 ≥2 组面子，再额外 {m:×1.35}',
+    description: '场上每有 1 组{k:面子}，总倍率 {m:+0.85×}；若 ≥2 组面子，再额外 {m:×1.35}',
     flavor: '九竹凌云，满排暴涨。',
   },
   {
@@ -525,7 +525,7 @@ export const STAGE2_CARDS: CardDef[] = [
     baseCooldown: 1,
     baseCritChance: 0.15,
     baseCritMult: 2.5,
-    description: '总倍率 {m:×1.65}，{c:暴击 +15%}；场上每有 1 组{k:已成排面子}，总倍率额外 {m:×1.10}',
+    description: '总倍率 {m:×1.65}，{c:暴击 +15%}；场上每有 1 组{k:面子}，总倍率额外 {m:×1.10}',
     flavor: '红中一出，满堂喝彩。',
   },
   {
@@ -541,7 +541,7 @@ export const STAGE2_CARDS: CardDef[] = [
     baseCooldown: 1,
     baseCritChance: 0.18,
     baseCritMult: 2.4,
-    description: '{b:+1,200} 蓄力；场上每有 1 组{k:已成排面子}，基础蓄力 {b:×1.12}',
+    description: '{b:+1,200} 蓄力；场上每有 1 组{k:面子}，基础蓄力 {b:×1.12}',
     flavor: '恭喜发财，今天发牌员买单！',
   },
   {
@@ -575,7 +575,7 @@ export const STAGE2_CARDS: CardDef[] = [
     baseCooldown: 1,
     baseCritChance: 0,
     baseCritMult: 2,
-    description: '总倍率 {m:×3.60}；场上每有 1 组{k:已成排面子}，总倍率额外 {m:×1.25}',
+    description: '总倍率 {m:×3.60}；场上每有 1 组{k:面子}，总倍率额外 {m:×1.25}',
     flavor: '一抹赤红闪金光，不凑面子只加番！',
   },
   {
@@ -904,7 +904,7 @@ export const MAHJONG_STICKERS: StickerDef[] = [
     badge: '杠',
     shortTag: '杠牌',
     color: '#34d399',
-    desc: '当此格位于{k:已成排面子}中且第一次触发时，立即点亮{k:同一竖列}其他非引擎/非吉祥物牌',
+    desc: '当此格位于{k:面子}中且第一次触发时，立即点亮{k:同一竖列}其他非引擎/非吉祥物牌',
     flavor: '竖列埋了暗杠机关，凑成面子即整列齐响。',
   },
   {
@@ -931,7 +931,7 @@ export const MAHJONG_STICKERS: StickerDef[] = [
     badge: '风',
     shortTag: '清风',
     color: '#38bdf8',
-    desc: '此格每位于 1 组{k:已成排面子}中，卡牌触发后基础蓄力 {b:×1.8}',
+    desc: '此格每位于 1 组{k:面子}中，卡牌触发后基础蓄力 {b:×1.8}',
     flavor: '顺风顺水，成排即起飞。',
   },
 ];

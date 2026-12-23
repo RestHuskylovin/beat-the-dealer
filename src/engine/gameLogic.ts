@@ -2105,7 +2105,7 @@ export function buildOnePunchPlan(
           linkedSlots: colTargets,
           kind: 'engine',
           badge: `杠牌 ×${colTargets.length}`,
-          logText: `贴纸【杠牌格】触发（已成排面子）→ 点亮同竖列 ${colTargets.length} 张牌！`,
+          logText: `贴纸【杠牌格】触发（已成面子）→ 点亮同竖列 ${colTargets.length} 张牌！`,
           baseAfter: base,
           multAfter: mult,
           critChanceAfter: critChance,
