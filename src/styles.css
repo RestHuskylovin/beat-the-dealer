@@ -4482,6 +4482,11 @@ body {
   --mfx-dur: 0.2s;
 }
 
+/* Flush-on-card-surface FX (e.g. 绿一色 glass-jade reflection) — eliminates 3D Z parallax drift across slots! */
+.mythic-trigger-fx.mfx-flat-surface {
+  transform: translateZ(3px);
+}
+
 /* --- 1. 皇冠: Sparkling Radiance & Twinkling Pixel Starbursts right on the floating crown --- */
 .mfx-crown-shine-stage {
   position: absolute;
@@ -8625,11 +8630,11 @@ body {
 
 .mfx-jade-clip {
   position: absolute;
-  left: 4%;
+  left: 4.5%;
   top: 3%;
-  width: 92%;
-  height: 78%;
-  border-radius: 6px;
+  width: 91%;
+  height: 75%;
+  border-radius: 5px;
   overflow: hidden;
   pointer-events: none;
 }
