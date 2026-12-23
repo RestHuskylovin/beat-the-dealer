@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Volume2, VolumeX, RotateCcw, Layers, Zap, Gift, Lock, ChevronRight } from 'lucide-react';
 import { AlleySceneBackdrop } from './components/AlleySceneBackdrop';
+import { MahjongSceneBackdrop } from './components/MahjongSceneBackdrop';
 import { CardBack, CARD_BACK_OPTIONS, CardBackId } from './components/CardBack';
 import { ImpactEvent, ImpactFX } from './components/ImpactFX';
 import { MythicTriggerEvent, MythicTriggerFX } from './components/MythicTriggerFX';
@@ -42,7 +43,7 @@ import { soundFX } from './utils/sound';
 import { useRollingNumber } from './utils/useRollingNumber';
 
 const SAVE_KEY = 'beat_the_dealer_onepunch_v2';
-const APP_VERSION = 'v0.32.15';
+const APP_VERSION = 'v0.33.0';
 const MAHJONG_KIND_LABEL: Record<string, string> = {
   wan: '万子',
   tiao: '条子',
@@ -2256,10 +2257,14 @@ export default function App() {
           )}
         />
       ) : (
-        <>
-          <div className={`room-spotlight ${arenaShakeTier > 0 ? 'lamp-sway' : ''}`} />
-          <div className="room-vignette" />
-        </>
+        <MahjongSceneBackdrop
+          stageIdx={save.bossStageIdx}
+          shakeTier={arenaShakeTier}
+          overdriveTier={computeOverdriveTier(
+            isPunching ? (lastPunchDamage > 0 ? lastPunchDamage : dispBase * dispMult) : lastPunchDamage,
+            bossGoal
+          )}
+        />
       )}
 
       {/* Top Bar */}
