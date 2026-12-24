@@ -1084,97 +1084,93 @@ const Boss2_7CelestialStargazer: React.FC<{ isHit: boolean }> = ({ isHit }) => (
 );
 
 /* ============================================================================
- * Stage 2-8. 东方雀神 (Oriental Mahjong God — Akagi-Inspired V1: Ice-Silver Eyes)
- * Natural right-swept silver-white jagged hair, sharp V-tapered face with
- * piercing ice-silver eyes & confident smile, and a sleek open-collar black
- * dress shirt with crisp silver collar rim highlights.
+ * Stage 2-8. 东方雀神 (Oriental Mahjong God — Akagi-Inspired V1, Proportion-Matched)
+ * Proportion-matched to 2-1..2-7 (14px face, 3x2 ice-silver eyes, y=25 shoulders):
+ * natural right-swept silver hair, sharp V-tapered chin, 5px confident smirk
+ * shifted cleanly right (x=22..26), and sleek open-collar black dress shirt.
  * ========================================================================== */
 const Boss2_8MahjongGod: React.FC<{ isHit: boolean }> = ({ isHit }) => (
   <g>
-    {/* Open-Collar BLACK Dress Shirt (敞领黑衬衫) */}
-    <rect x="8" y="27" width="32" height="14" fill="#11131c" />
-    <rect x="5" y="30" width="4" height="11" fill="#090a10" />
-    <rect x="39" y="30" width="4" height="11" fill="#090a10" />
-    <rect x="9" y="27" width="30" height="1" fill="#2a3042" />
+    {/* Open-Collar BLACK Dress Shirt starting at standard y=25 */}
+    <rect x="8" y="25" width="32" height="16" fill="#11131c" />
+    <rect x="5" y="28" width="4" height="13" fill="#090a10" />
+    <rect x="39" y="28" width="4" height="13" fill="#090a10" />
+    <rect x="9" y="25" width="30" height="1" fill="#2a3042" />
     {/* Crisp upturned open collar flaps with silver rim */}
-    <rect x="15" y="25" width="4" height="7" fill="#181b26" />
-    <rect x="14" y="26" width="1" height="6" fill="#cbd5e1" />
-    <rect x="15" y="25" width="3" height="1" fill="#cbd5e1" />
-    <rect x="17" y="29" width="3" height="4" fill="#252938" />
-    <rect x="29" y="25" width="4" height="7" fill="#181b26" />
-    <rect x="33" y="26" width="1" height="6" fill="#cbd5e1" />
-    <rect x="30" y="25" width="3" height="1" fill="#cbd5e1" />
-    <rect x="28" y="29" width="3" height="4" fill="#252938" />
+    <rect x="15" y="24" width="4" height="7" fill="#181b26" />
+    <rect x="14" y="25" width="1" height="6" fill="#cbd5e1" />
+    <rect x="15" y="24" width="3" height="1" fill="#cbd5e1" />
+    <rect x="17" y="28" width="3" height="4" fill="#252938" />
+    <rect x="29" y="24" width="4" height="7" fill="#181b26" />
+    <rect x="33" y="25" width="1" height="6" fill="#cbd5e1" />
+    <rect x="30" y="24" width="3" height="1" fill="#cbd5e1" />
+    <rect x="28" y="28" width="3" height="4" fill="#252938" />
     {/* Open V-neck showing shadowed neck */}
-    <rect x="19" y="24" width="10" height="6" fill="#090b12" />
-    <rect x="20" y="30" width="8" height="3" fill="#090b12" />
-    <rect x="22" y="33" width="4" height="2" fill="#141824" />
+    <rect x="19" y="23" width="10" height="5" fill="#090b12" />
+    <rect x="20" y="28" width="8" height="3" fill="#090b12" />
+    <rect x="22" y="31" width="4" height="2" fill="#141824" />
     {/* Subtle shirt front placket & buttons */}
-    <rect x="23" y="35" width="2" height="6" fill="#1d2230" />
-    <rect x="23" y="37" width="2" height="1" fill="#475569" />
-    <rect x="23" y="40" width="2" height="1" fill="#475569" />
+    <rect x="23" y="33" width="2" height="8" fill="#1d2230" />
+    <rect x="23" y="35" width="2" height="1" fill="#475569" />
+    <rect x="23" y="39" width="2" height="1" fill="#475569" />
 
-    {/* Sharp V-Tapered Akagi Face */}
-    <rect x="16" y="12" width="16" height="7" fill="#10131e" />
-    <rect x="17" y="19" width="14" height="2" fill="#10131e" />
-    <rect x="18" y="21" width="12" height="2" fill="#10131e" />
-    <rect x="20" y="23" width="8" height="2" fill="#10131e" />
-    <rect x="22" y="25" width="4" height="1" fill="#10131e" />
-    <rect x="15" y="15" width="1" height="4" fill="#1a1f30" />
-    <rect x="32" y="15" width="1" height="4" fill="#1a1f30" />
+    {/* Proportion-Matched Sharp V-Tapered Akagi Face (width=14, chin at y=23) */}
+    <rect x="17" y="12" width="14" height="7" fill="#10131e" />
+    <rect x="18" y="19" width="12" height="2" fill="#10131e" />
+    <rect x="20" y="21" width="8" height="2" fill="#10131e" />
+    <rect x="22" y="23" width="4" height="1" fill="#10131e" />
+    <rect x="16" y="15" width="1" height="3" fill="#1a1f30" />
+    <rect x="31" y="15" width="1" height="3" fill="#1a1f30" />
 
-    {/* Piercing Ice-Silver Eyes (crisp white flash on hit) */}
+    {/* Standard 3x2 Piercing Ice-Silver Eyes (crisp white flash on hit) */}
     {isHit ? (
       <>
-        <rect x="18" y="15" width="4" height="1" fill="#ffffff" />
-        <rect x="26" y="15" width="4" height="1" fill="#ffffff" />
+        <rect x="19" y="15" width="3" height="1" fill="#ffffff" />
+        <rect x="26" y="15" width="3" height="1" fill="#ffffff" />
       </>
     ) : (
       <>
-        <rect x="18" y="15" width="4" height="2" fill="#7dd3fc" />
-        <rect x="19" y="15" width="2" height="2" fill="#e2e8f0" />
+        <rect x="19" y="15" width="3" height="2" fill="#7dd3fc" />
+        <rect x="20" y="15" width="1" height="2" fill="#e2e8f0" />
         <rect x="20" y="15" width="1" height="1" fill="#ffffff" />
-        <rect x="26" y="15" width="4" height="2" fill="#7dd3fc" />
-        <rect x="27" y="15" width="2" height="2" fill="#e2e8f0" />
+        <rect x="26" y="15" width="3" height="2" fill="#7dd3fc" />
+        <rect x="27" y="15" width="1" height="2" fill="#e2e8f0" />
         <rect x="27" y="15" width="1" height="1" fill="#ffffff" />
       </>
     )}
 
-    {/* Confident Akagi Smile (从容微笑) */}
-    <rect x="21" y="21" width="5" height="1" fill="#e2e8f0" />
-    <rect x="26" y="20" width="2" height="1" fill="#ffffff" />
-    <rect x="20" y="20" width="1" height="1" fill="#94a3b8" />
+    {/* 5px Confident Akagi Smile shifted right by 1px (x=22..26) */}
+    <rect x="22" y="20" width="4" height="1" fill="#e2e8f0" />
+    <rect x="26" y="19" width="1" height="1" fill="#ffffff" />
 
-    {/* Natural Sleek Right-Swept Silver Hair (左侧服帖、向右斜垂的利落银碎发) */}
-    <rect x="17" y="4" width="14" height="3" fill="#f1f5f9" />
-    <rect x="19" y="3" width="10" height="2" fill="#ffffff" />
-    <rect x="22" y="2" width="3" height="1" fill="#ffffff" />
-    <rect x="15" y="6" width="18" height="5" fill="#f1f5f9" />
-    <rect x="17" y="5" width="11" height="3" fill="#ffffff" />
-    {/* Neat left side hugging head */}
-    <rect x="14" y="8" width="3" height="6" fill="#cbd5e1" />
-    <rect x="15" y="9" width="2" height="4" fill="#f1f5f9" />
-    <rect x="14" y="13" width="2" height="2" fill="#94a3b8" />
+    {/* Compact Proportion-Matched Right-Swept Silver Hair */}
+    <rect x="18" y="5" width="12" height="3" fill="#f1f5f9" />
+    <rect x="20" y="4" width="8" height="2" fill="#ffffff" />
+    <rect x="22" y="3" width="3" height="1" fill="#ffffff" />
+    <rect x="16" y="7" width="16" height="4" fill="#f1f5f9" />
+    <rect x="18" y="6" width="9" height="3" fill="#ffffff" />
+    {/* Neat left side hugging 14px face */}
+    <rect x="15" y="9" width="3" height="5" fill="#cbd5e1" />
+    <rect x="16" y="9" width="2" height="4" fill="#f1f5f9" />
+    <rect x="15" y="13" width="2" height="2" fill="#94a3b8" />
     {/* Crisp jagged bangs across forehead */}
-    <rect x="16" y="10" width="3" height="3" fill="#f1f5f9" />
-    <rect x="17" y="13" width="1" height="1" fill="#94a3b8" />
-    <rect x="20" y="10" width="2" height="3" fill="#ffffff" />
-    <rect x="21" y="13" width="1" height="1" fill="#cbd5e1" />
-    <rect x="24" y="10" width="3" height="3" fill="#f1f5f9" />
-    <rect x="25" y="13" width="1" height="1" fill="#94a3b8" />
+    <rect x="17" y="10" width="2" height="3" fill="#f1f5f9" />
+    <rect x="18" y="13" width="1" height="1" fill="#94a3b8" />
+    <rect x="21" y="10" width="2" height="3" fill="#ffffff" />
+    <rect x="25" y="10" width="2" height="3" fill="#f1f5f9" />
     <rect x="28" y="10" width="3" height="3" fill="#ffffff" />
     {/* Compact natural right-swept downward locks */}
-    <rect x="32" y="7" width="3" height="4" fill="#f1f5f9" />
-    <rect x="34" y="9" width="2" height="4" fill="#cbd5e1" />
-    <rect x="35" y="12" width="1" height="3" fill="#94a3b8" />
-    <rect x="31" y="11" width="3" height="6" fill="#f1f5f9" />
-    <rect x="32" y="12" width="2" height="4" fill="#ffffff" />
-    <rect x="32" y="17" width="2" height="2" fill="#cbd5e1" />
-    <rect x="33" y="19" width="1" height="1" fill="#94a3b8" />
+    <rect x="31" y="8" width="3" height="4" fill="#f1f5f9" />
+    <rect x="33" y="10" width="2" height="3" fill="#cbd5e1" />
+    <rect x="34" y="13" width="1" height="2" fill="#94a3b8" />
+    <rect x="30" y="11" width="3" height="5" fill="#f1f5f9" />
+    <rect x="31" y="12" width="2" height="3" fill="#ffffff" />
+    <rect x="31" y="16" width="2" height="2" fill="#cbd5e1" />
+    <rect x="32" y="18" width="1" height="1" fill="#94a3b8" />
     {/* Subtle hair strand shading */}
-    <rect x="19" y="7" width="1" height="2" fill="#94a3b8" />
-    <rect x="26" y="6" width="1" height="2" fill="#94a3b8" />
-    <rect x="30" y="8" width="1" height="2" fill="#94a3b8" />
+    <rect x="20" y="7" width="1" height="2" fill="#94a3b8" />
+    <rect x="26" y="7" width="1" height="2" fill="#94a3b8" />
+    <rect x="29" y="8" width="1" height="2" fill="#94a3b8" />
   </g>
 );
 
