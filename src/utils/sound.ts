@@ -112,21 +112,18 @@ class SoundFX {
     this.lastStepSemitones = semitones;
     const pitchRatio = Math.pow(2, semitones / 12);
 
-    // 1. Tight, clean percussive thump (supports the crystalline tone without muddying it)
+    // 1. Steady punchy "DONG!" drum body (tight low-end pulse on every step)
     const osc = ctx.createOscillator();
     const shaper = ctx.createWaveShaper();
-    shaper.curve = this.getDistortionCurve(kind === 'mythic' ? 24 : 16);
+    shaper.curve = this.getDistortionCurve(kind === 'mythic' ? 28 : 20);
     const gain = ctx.createGain();
 
     osc.type = 'sine';
-    const baseStart = 125 * Math.pow(pitchRatio, 0.5);
-    const baseEnd = 52;
-    const dur = kind === 'mythic' || kind === 'synergy' ? 0.12 : 0.085;
+    const dur = kind === 'mythic' || kind === 'synergy' ? 0.14 : 0.11;
+    osc.frequency.setValueAtTime(128 + climbNorm * 34, now);
+    osc.frequency.exponentialRampToValueAtTime(48, now + dur * 0.78);
 
-    osc.frequency.setValueAtTime(baseStart * 1.35, now);
-    osc.frequency.exponentialRampToValueAtTime(baseEnd, now + dur * 0.78);
-
-    gain.gain.setValueAtTime(kind === 'mythic' ? 0.3 : 0.24, now);
+    gain.gain.setValueAtTime(kind === 'mythic' ? 0.38 : 0.32, now);
     gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
 
     osc.connect(shaper);
@@ -135,32 +132,19 @@ class SoundFX {
     osc.start(now);
     osc.stop(now + dur + 0.02);
 
-    // 2. Unified crystalline electric-piano / bell harmonic group (C4 root + pure octave 2x, zero sawtooth!)
-    const toneRoot = 261.63 * pitchRatio; // C4 -> C6 bright, crisp, musical climb
-    const lp = ctx.createBiquadFilter();
-    lp.type = 'lowpass';
-    lp.frequency.setValueAtTime(2400 + climbNorm * 4600, now);
-    lp.frequency.exponentialRampToValueAtTime(900 + climbNorm * 1800, now + 0.16);
-    lp.connect(out);
-
-    const harmonics: Array<[number, OscillatorType, number, number]> = [
-      [1, 'triangle', kind === 'mythic' || kind === 'synergy' ? 0.2 : 0.17, 0.17],
-      [2, 'sine', (kind === 'mythic' || kind === 'synergy' ? 0.11 : 0.085) + climbNorm * 0.04, 0.13],
-    ];
-    harmonics.forEach(([h, wave, baseVol, hDur]) => {
-      const hOsc = ctx.createOscillator();
-      const hg = ctx.createGain();
-      hOsc.type = wave;
-      hOsc.frequency.setValueAtTime(toneRoot * h, now);
-
-      hg.gain.setValueAtTime(baseVol, now);
-      hg.gain.exponentialRampToValueAtTime(0.001, now + hDur);
-
-      hOsc.connect(hg);
-      hg.connect(lp);
-      hOsc.start(now);
-      hOsc.stop(now + hDur + 0.02);
-    });
+    // 2. Single crisp high "DING!" bell (no middle synth layer — ultra-snappy rhythmic climb!)
+    const ding = ctx.createOscillator();
+    const dg = ctx.createGain();
+    ding.type = 'sine';
+    const dingFreq = 523.25 * pitchRatio; // C5 -> C7 clean semitone climb
+    ding.frequency.setValueAtTime(dingFreq, now);
+    const dingVol = (kind === 'mythic' || kind === 'synergy' ? 0.2 : 0.17) * (0.9 + climbNorm * 0.2);
+    dg.gain.setValueAtTime(dingVol, now);
+    dg.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+    ding.connect(dg);
+    dg.connect(out);
+    ding.start(now);
+    ding.stop(now + 0.14);
 
     // 3. Crisp card-snap transient
     const snap = ctx.createBufferSource();
