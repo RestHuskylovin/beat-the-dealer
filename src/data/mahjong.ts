@@ -849,13 +849,13 @@ export const STAGE2_BOSSES: BossStage[] = [
   },
   {
     stage: 6,
-    name: '暗杠夜叉',
+    name: '琉璃阁主',
     title: '雀馆第六局 · 琉璃秘室',
     hpGoal: 9_000_000_000,
-    avatar: '👹',
-    tauntIdle: '“九十亿暗杠结界，跨过我才配摸彩光神包！”',
-    tauntHit: '“这番数怎么叠上天了？！”',
-    tauntBroken: '“我的神包暗库全被掀了……”',
+    avatar: '💎',
+    tauntIdle: '“九十亿琉璃结界，破得开我这秘室，才配摸彩光神包。”',
+    tauntHit: '“这番数……竟震裂了秘室的琉璃玄晶？！”',
+    tauntBroken: '“好手段……秘室里的彩光神包归你了。”',
   },
   {
     stage: 7,

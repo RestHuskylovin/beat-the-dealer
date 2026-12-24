@@ -915,6 +915,56 @@ const Boss2_5ThreeDragonsWarden: React.FC<{ isHit: boolean }> = ({ isHit }) => (
   </g>
 );
 
+/* ============================================================================
+ * Stage 2-6. 琉璃阁主 (Glazed Pavilion Mistress — Option 1: Silver Hair & Violet Coat)
+ * Hatless flowing silver-white long hair with a single minimalist gold-cyan
+ * horizontal hairpin, crisp contrast against her deep obsidian-violet coat,
+ * shadowed face with luminous ice-cyan eyes & minimal crimson lip accent.
+ * ========================================================================== */
+const Boss2_6GlazedMistress: React.FC<{ isHit: boolean }> = ({ isHit }) => (
+  <g>
+    {/* Deep obsidian-violet coat (drawn first so silver hair drapes cleanly over shoulders) */}
+    <rect x="8" y="25" width="32" height="16" fill="#241540" />
+    <rect x="5" y="28" width="4" height="13" fill="#150c26" />
+    <rect x="39" y="28" width="4" height="13" fill="#150c26" />
+    <rect x="9" y="25" width="30" height="1" fill="#3b2266" />
+    {/* Clean dark inner collar + minimal cyan glazed brooch */}
+    <rect x="18" y="24" width="12" height="3" fill="#120a21" />
+    <rect x="20" y="25" width="8" height="1" fill="#d9a441" />
+    <rect x="23" y="28" width="2" height="3" fill="#2dd4bf" />
+    <rect x="23" y="28" width="2" height="1" fill="#ccfbf1" />
+
+    {/* Minimalist single horizontal gold-cyan hairpin */}
+    <rect x="15" y="6" width="18" height="1" fill="#e8b448" />
+    <rect x="14" y="6" width="1" height="1" fill="#fef08a" />
+    <rect x="33" y="6" width="1" height="1" fill="#5eead4" />
+
+    {/* Flowing silver-white long hair & top bun (月白银发) */}
+    <rect x="20" y="3" width="8" height="5" fill="#e2e8f0" />
+    <rect x="21" y="3" width="5" height="2" fill="#ffffff" />
+    <rect x="15" y="7" width="18" height="5" fill="#f1f5f9" />
+    <rect x="17" y="7" width="10" height="2" fill="#ffffff" />
+    <rect x="14" y="10" width="20" height="4" fill="#e2e8f0" />
+    {/* Long silver hair draping over both dark-violet shoulders */}
+    <rect x="12" y="12" width="5" height="24" fill="#cbd5e1" />
+    <rect x="13" y="12" width="3" height="22" fill="#f1f5f9" />
+    <rect x="12" y="34" width="4" height="5" fill="#94a3b8" />
+    <rect x="31" y="12" width="5" height="24" fill="#cbd5e1" />
+    <rect x="32" y="12" width="3" height="22" fill="#f1f5f9" />
+    <rect x="32" y="34" width="4" height="5" fill="#94a3b8" />
+
+    {/* Clean shadowed face framed by silver hair */}
+    <rect x="17" y="12" width="14" height="12" fill="#131024" />
+    <rect x="17" y="11" width="4" height="2" fill="#e2e8f0" />
+    <rect x="27" y="11" width="4" height="2" fill="#e2e8f0" />
+
+    <BossEyes isHit={isHit} lx={19} rx={26} ey={15} colorL="#14b8a6" />
+
+    {/* Minimal crimson lip accent */}
+    <rect x="22" y="20" width="4" height="1" fill="#e11d48" />
+  </g>
+);
+
 export const PixelBoss: React.FC<PixelBossProps> = ({
   stageIdx,
   isHit,
@@ -936,6 +986,8 @@ export const PixelBoss: React.FC<PixelBossProps> = ({
           return <Boss2_4PureFlushMaster isHit={isHit} />;
         case 4:
           return <Boss2_5ThreeDragonsWarden isHit={isHit} />;
+        case 5:
+          return <Boss2_6GlazedMistress isHit={isHit} />;
         default:
           break;
       }
