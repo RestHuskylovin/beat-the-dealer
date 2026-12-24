@@ -112,16 +112,14 @@ class SoundFX {
     this.lastStepSemitones = semitones;
     const pitchRatio = Math.pow(2, semitones / 12);
 
-    // 1. Consistent punchy "DONG!" drum body on every step
+    // 1. Clean punchy "DONG!" drum body (pure sine — no WaveShaper buzz as pitch climbs!)
     const osc = ctx.createOscillator();
-    const shaper = ctx.createWaveShaper();
-    shaper.curve = this.getDistortionCurve(kind === 'mythic' ? 36 : 24);
     const gain = ctx.createGain();
 
     osc.type = 'sine';
     const baseStart = 110 * pitchRatio;
     const baseEnd = 46 * pitchRatio;
-    const dur = kind === 'mythic' || kind === 'synergy' ? 0.2 : 0.14;
+    const dur = kind === 'mythic' || kind === 'synergy' ? 0.135 : 0.105;
 
     osc.frequency.setValueAtTime(baseStart * 1.45, now);
     osc.frequency.exponentialRampToValueAtTime(baseEnd, now + dur * 0.75);
@@ -129,13 +127,12 @@ class SoundFX {
     gain.gain.setValueAtTime(kind === 'mythic' ? 0.44 : 0.36, now);
     gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
 
-    osc.connect(shaper);
-    shaper.connect(gain);
+    osc.connect(gain);
     gain.connect(out);
     osc.start(now);
-    osc.stop(now + dur + 0.02);
+    osc.stop(now + dur + 0.015);
 
-    // 2. Smoothly rising power-tone (consistent harmonics so base/mult/engine never feel disjointed)
+    // 2. Smoothly rising power-tone (capped lowpass & tighter tail so adjacent semitones never clash)
     const toneRoot = 130.81 * pitchRatio;
     const harmonics = kind === 'mythic' || kind === 'synergy' ? [1, 1.5, 2] : [1, 1.5];
     harmonics.forEach((h, hi) => {
@@ -146,33 +143,33 @@ class SoundFX {
       hOsc.frequency.setValueAtTime(toneRoot * h, now);
 
       lp.type = 'lowpass';
-      lp.frequency.setValueAtTime(950 + climbNorm * 2200, now);
-      lp.frequency.exponentialRampToValueAtTime(320 + climbNorm * 650, now + 0.18);
+      lp.frequency.setValueAtTime(950 + climbNorm * 750, now);
+      lp.frequency.exponentialRampToValueAtTime(340 + climbNorm * 320, now + 0.12);
 
       hg.gain.setValueAtTime((kind === 'mythic' ? 0.13 : 0.1) / (hi + 1), now);
-      hg.gain.exponentialRampToValueAtTime(0.001, now + 0.19);
+      hg.gain.exponentialRampToValueAtTime(0.001, now + 0.125);
 
       hOsc.connect(lp);
       lp.connect(hg);
       hg.connect(out);
       hOsc.start(now);
-      hOsc.stop(now + 0.21);
+      hOsc.stop(now + 0.14);
     });
 
-    // 2b. Consistent rising crystalline chime right from step 0 (never popping in mid-combo)
+    // 2b. Consistent rising crystalline chime right from step 0 (tight clean decay)
     const chime = ctx.createOscillator();
     const cg = ctx.createGain();
     chime.type = stepIdx >= 12 ? 'triangle' : 'sine';
     const chimeFreq = 523.25 * Math.pow(2, (semitones + 5) / 12);
     chime.frequency.setValueAtTime(chimeFreq, now);
-    chime.frequency.exponentialRampToValueAtTime(chimeFreq * 1.02, now + 0.09);
+    chime.frequency.exponentialRampToValueAtTime(chimeFreq * 1.02, now + 0.075);
     const chimeVol = Math.min(0.14, 0.05 + climbNorm * 0.09);
     cg.gain.setValueAtTime(chimeVol, now);
-    cg.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+    cg.gain.exponentialRampToValueAtTime(0.001, now + 0.105);
     chime.connect(cg);
     cg.connect(out);
     chime.start(now);
-    chime.stop(now + 0.16);
+    chime.stop(now + 0.12);
 
     // 3. Crisp card-snap transient
     const snap = ctx.createBufferSource();
