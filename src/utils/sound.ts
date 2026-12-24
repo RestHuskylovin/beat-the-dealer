@@ -112,21 +112,21 @@ class SoundFX {
     this.lastStepSemitones = semitones;
     const pitchRatio = Math.pow(2, semitones / 12);
 
-    // 1. Consistent punchy "DONG!" drum body on every step
+    // 1. Tight, clean percussive thump (supports the crystalline tone without muddying it)
     const osc = ctx.createOscillator();
     const shaper = ctx.createWaveShaper();
-    shaper.curve = this.getDistortionCurve(kind === 'mythic' ? 36 : 24);
+    shaper.curve = this.getDistortionCurve(kind === 'mythic' ? 24 : 16);
     const gain = ctx.createGain();
 
     osc.type = 'sine';
-    const baseStart = 110 * pitchRatio;
-    const baseEnd = Math.max(42, 46 * Math.pow(pitchRatio, 0.72));
-    const dur = kind === 'mythic' || kind === 'synergy' ? 0.2 : 0.14;
+    const baseStart = 125 * Math.pow(pitchRatio, 0.5);
+    const baseEnd = 52;
+    const dur = kind === 'mythic' || kind === 'synergy' ? 0.12 : 0.085;
 
-    osc.frequency.setValueAtTime(baseStart * 1.45, now);
-    osc.frequency.exponentialRampToValueAtTime(baseEnd, now + dur * 0.75);
+    osc.frequency.setValueAtTime(baseStart * 1.35, now);
+    osc.frequency.exponentialRampToValueAtTime(baseEnd, now + dur * 0.78);
 
-    gain.gain.setValueAtTime(kind === 'mythic' ? 0.44 : 0.36, now);
+    gain.gain.setValueAtTime(kind === 'mythic' ? 0.3 : 0.24, now);
     gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
 
     osc.connect(shaper);
@@ -135,39 +135,31 @@ class SoundFX {
     osc.start(now);
     osc.stop(now + dur + 0.02);
 
-    // 2. Single cohesive rising tone (unified triangle instrument — no split sawtooth/chime clash!)
-    // Brightness and subtle presence open smoothly as climbNorm rises.
-    const toneRoot = 196.0 * pitchRatio; // G3 base: punchy, clear, never muddy
+    // 2. Unified crystalline electric-piano / bell harmonic group (C4 root + pure octave 2x, zero sawtooth!)
+    const toneRoot = 261.63 * pitchRatio; // C4 -> C6 bright, crisp, musical climb
     const lp = ctx.createBiquadFilter();
     lp.type = 'lowpass';
-    lp.frequency.setValueAtTime(1100 + climbNorm * 3200, now);
-    lp.frequency.exponentialRampToValueAtTime(420 + climbNorm * 900, now + 0.16);
+    lp.frequency.setValueAtTime(2400 + climbNorm * 4600, now);
+    lp.frequency.exponentialRampToValueAtTime(900 + climbNorm * 1800, now + 0.16);
     lp.connect(out);
 
-    const harmonics: Array<[number, number]> =
-      kind === 'mythic' || kind === 'synergy'
-        ? [
-            [1, 0.17],
-            [2, 0.06],
-          ]
-        : [
-            [1, 0.15],
-            [2, 0.04],
-          ];
-    harmonics.forEach(([h, baseVol]) => {
+    const harmonics: Array<[number, OscillatorType, number, number]> = [
+      [1, 'triangle', kind === 'mythic' || kind === 'synergy' ? 0.2 : 0.17, 0.17],
+      [2, 'sine', (kind === 'mythic' || kind === 'synergy' ? 0.11 : 0.085) + climbNorm * 0.04, 0.13],
+    ];
+    harmonics.forEach(([h, wave, baseVol, hDur]) => {
       const hOsc = ctx.createOscillator();
       const hg = ctx.createGain();
-      hOsc.type = 'triangle';
+      hOsc.type = wave;
       hOsc.frequency.setValueAtTime(toneRoot * h, now);
 
-      const vol = baseVol * (0.85 + climbNorm * 0.3);
-      hg.gain.setValueAtTime(vol, now);
-      hg.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+      hg.gain.setValueAtTime(baseVol, now);
+      hg.gain.exponentialRampToValueAtTime(0.001, now + hDur);
 
       hOsc.connect(hg);
       hg.connect(lp);
       hOsc.start(now);
-      hOsc.stop(now + 0.18);
+      hOsc.stop(now + hDur + 0.02);
     });
 
     // 3. Crisp card-snap transient
