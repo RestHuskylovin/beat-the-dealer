@@ -10786,12 +10786,14 @@ body {
 
 @media (max-width: 820px) {
   .mj-corner-drape,
-  .mj-corner-jadearch {
+  .mj-corner-jadearch,
+  .mj-corner-crystal {
     width: 24vw;
     min-width: 96px;
   }
   .mj-lantern-svg.crimson-lantern,
-  .mj-lantern-svg.jade-lantern {
+  .mj-lantern-svg.jade-lantern,
+  .mj-lantern-svg.crystal-lantern {
     left: -34px;
     width: 68px;
     height: 74px;
@@ -10937,4 +10939,95 @@ body {
 .mj-theme-riverlanterns .mj-mote {
   background: rgba(254, 240, 138, 0.65);
   box-shadow: 0 0 6px rgba(245, 158, 11, 0.55);
+}
+
+/* ==================== v0.33.26 STAGE 2-6: 琉璃秘室 (Glazed Crystal Vault — Direction B) ==================== */
+.mj-scene-backdrop.mj-theme-glazedvault {
+  background: radial-gradient(
+    ellipse 52% 56% at 50% 42%,
+    rgba(24, 14, 48, 0.45) 0%,
+    rgba(6, 4, 16, 0.98) 58%,
+    #04030c 100%
+  );
+}
+
+.mj-corner-crystal {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 27vw;
+  min-width: 200px;
+  max-width: 430px;
+  opacity: 0.96;
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+  image-rendering: pixelated;
+  pointer-events: none;
+}
+
+.mj-corner-crystal.left {
+  left: 0;
+  mask-image: radial-gradient(ellipse 96% 84% at 0% 44%, black 0%, rgba(0, 0, 0, 0.72) 48%, transparent 90%);
+  -webkit-mask-image: radial-gradient(ellipse 96% 84% at 0% 44%, black 0%, rgba(0, 0, 0, 0.72) 48%, transparent 90%);
+}
+
+.mj-corner-crystal.right {
+  right: 0;
+  transform: scaleX(-1);
+  mask-image: radial-gradient(ellipse 96% 84% at 0% 44%, black 0%, rgba(0, 0, 0, 0.72) 48%, transparent 90%);
+  -webkit-mask-image: radial-gradient(ellipse 96% 84% at 0% 44%, black 0%, rgba(0, 0, 0, 0.72) 48%, transparent 90%);
+}
+
+.mj-flank-glow.glazed.left {
+  background: radial-gradient(
+    ellipse 64% 58% at 10% 48%,
+    rgba(139, 92, 246, 0.14) 0%,
+    rgba(45, 212, 191, 0.06) 48%,
+    transparent 82%
+  );
+}
+
+.mj-flank-glow.glazed.right {
+  background: radial-gradient(
+    ellipse 64% 58% at 90% 48%,
+    rgba(139, 92, 246, 0.14) 0%,
+    rgba(45, 212, 191, 0.06) 48%,
+    transparent 82%
+  );
+}
+
+.mj-glazed-bottom-ground {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    rgba(4, 3, 12, 0.28) 0%,
+    transparent 12%,
+    transparent 58%,
+    rgba(4, 3, 12, 0.78) 79%,
+    #04030c 94%
+  );
+  pointer-events: none;
+}
+
+.mj-lantern-svg.crystal-lantern {
+  left: -38px;
+  width: 76px;
+  height: 110px;
+  filter: drop-shadow(0 0 18px rgba(168, 85, 247, 0.55));
+}
+
+.mj-theme-glazedvault .mj-lantern-cone {
+  background: radial-gradient(
+    ellipse 46% 52% at 50% 6%,
+    rgba(192, 132, 252, 0.2) 0%,
+    rgba(94, 234, 212, 0.08) 38%,
+    rgba(109, 40, 217, 0.02) 68%,
+    transparent 92%
+  );
+}
+
+.mj-theme-glazedvault .mj-mote {
+  background: rgba(196, 181, 253, 0.72);
+  box-shadow: 0 0 6px rgba(94, 234, 212, 0.6);
 }

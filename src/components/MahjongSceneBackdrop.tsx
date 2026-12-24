@@ -21,16 +21,18 @@ export const MahjongSceneBackdrop: React.FC<MahjongSceneBackdropProps> = ({
   shakeTier,
   overdriveTier = 0,
 }) => {
-  const theme: 'teahouse' | 'windpavilion' | 'crimsonvip' | 'jadehall' | 'riverlanterns' =
-    stageIdx >= 4
-      ? 'riverlanterns'
-      : stageIdx === 3
-        ? 'jadehall'
-        : stageIdx === 2
-          ? 'crimsonvip'
-          : stageIdx === 1
-            ? 'windpavilion'
-            : 'teahouse';
+  const theme: 'teahouse' | 'windpavilion' | 'crimsonvip' | 'jadehall' | 'riverlanterns' | 'glazedvault' =
+    stageIdx >= 5
+      ? 'glazedvault'
+      : stageIdx === 4
+        ? 'riverlanterns'
+        : stageIdx === 3
+          ? 'jadehall'
+          : stageIdx === 2
+            ? 'crimsonvip'
+            : stageIdx === 1
+              ? 'windpavilion'
+              : 'teahouse';
 
   const isSwingingLantern = theme === 'teahouse' || theme === 'windpavilion';
   const lanternPivotRef = useRef<HTMLDivElement | null>(null);
@@ -100,7 +102,21 @@ export const MahjongSceneBackdrop: React.FC<MahjongSceneBackdropProps> = ({
       aria-hidden="true"
     >
       {/* 1. Far Left & Right Pixel Flanks fading softly into the dark void */}
-      {theme === 'riverlanterns' ? (
+      {theme === 'glazedvault' ? (
+        <>
+          <div
+            className="mj-corner-crystal left"
+            style={{ backgroundImage: 'url(assets/mahjong/bg_stage2_6_crystal_flank.png?v=v0.33.26)' }}
+          />
+          <div
+            className="mj-corner-crystal right"
+            style={{ backgroundImage: 'url(assets/mahjong/bg_stage2_6_crystal_flank.png?v=v0.33.26)' }}
+          />
+          <div className="mj-flank-glow glazed left" />
+          <div className="mj-flank-glow glazed right" />
+          <div className="mj-glazed-bottom-ground" />
+        </>
+      ) : theme === 'riverlanterns' ? (
         <>
           <div
             className="mj-river-scene-layer"
@@ -144,7 +160,40 @@ export const MahjongSceneBackdrop: React.FC<MahjongSceneBackdropProps> = ({
         <div className="mj-lantern-rig">
           <div className="mj-lantern-pivot" ref={lanternPivotRef}>
             <div className="mj-lantern-cone" />
-            {theme === 'jadehall' ? (
+            {theme === 'glazedvault' ? (
+            <svg
+              className="mj-lantern-svg crystal-lantern"
+              viewBox="0 0 72 106"
+              shapeRendering="crispEdges"
+            >
+              {/* Dark steel hanging rod */}
+              <rect x="35" y="0" width="2" height="20" fill="#334155" />
+              <rect x="35" y="0" width="1" height="20" fill="#64748b" />
+              {/* Gold top finial */}
+              <rect x="26" y="20" width="20" height="3" fill="#b4832c" />
+              <rect x="28" y="20" width="16" height="1" fill="#fef08a" />
+              {/* Faceted diamond glazed crystal lantern body */}
+              <rect x="20" y="23" width="32" height="8" fill="#4c1d95" />
+              <rect x="14" y="31" width="44" height="18" fill="#6d28d9" />
+              <rect x="20" y="49" width="32" height="8" fill="#4c1d95" />
+              {/* Glowing violet & peacock-cyan crystal core */}
+              <rect x="22" y="29" width="28" height="22" fill="#a855f7" />
+              <rect x="27" y="33" width="18" height="14" fill="#5eead4" />
+              <rect x="32" y="36" width="8" height="8" fill="#ffffff" />
+              {/* Crisp gold frame ribs */}
+              <rect x="20" y="23" width="2" height="34" fill="#d9a441" />
+              <rect x="50" y="23" width="2" height="34" fill="#d9a441" />
+              <rect x="14" y="31" width="2" height="18" fill="#f5d37a" />
+              <rect x="56" y="31" width="2" height="18" fill="#f5d37a" />
+              {/* Bottom gold cap & cyan silk tassel */}
+              <rect x="26" y="57" width="20" height="4" fill="#b4832c" />
+              <rect x="28" y="58" width="16" height="1" fill="#fef08a" />
+              <rect x="34" y="61" width="4" height="4" fill="#5eead4" />
+              <rect x="35" y="65" width="2" height="24" fill="#2dd4bf" />
+              <rect x="34" y="79" width="4" height="10" fill="#0d9488" />
+              <rect x="35" y="66" width="1" height="18" fill="#99f6e4" />
+            </svg>
+          ) : theme === 'jadehall' ? (
             <svg
               className="mj-lantern-svg jade-lantern"
               viewBox="0 0 96 106"
