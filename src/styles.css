@@ -10788,7 +10788,8 @@ body {
   .mj-corner-drape,
   .mj-corner-jadearch,
   .mj-corner-crystal,
-  .mj-corner-celestial {
+  .mj-corner-celestial,
+  .mj-corner-maple {
     width: 24vw;
     min-width: 96px;
   }
@@ -11133,4 +11134,78 @@ body {
   50% {
     transform: translateY(1.4px);
   }
+}
+
+/* ==================== v0.33.42 STAGE 2-8: 红枫古台 (Crimson Maple Ancient Terrace — Direction B) ==================== */
+.mj-scene-backdrop.mj-theme-mapleterrace {
+  background: radial-gradient(
+    ellipse 52% 56% at 50% 42%,
+    rgba(42, 12, 22, 0.36) 0%,
+    rgba(9, 4, 9, 0.98) 58%,
+    #070408 100%
+  );
+}
+
+.mj-corner-maple {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 29vw;
+  min-width: 210px;
+  max-width: 460px;
+  opacity: 0.96;
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+  image-rendering: pixelated;
+  pointer-events: none;
+}
+
+.mj-corner-maple.left {
+  left: 0;
+  mask-image: radial-gradient(ellipse 98% 84% at 0% 40%, black 0%, rgba(0, 0, 0, 0.74) 48%, transparent 92%);
+  -webkit-mask-image: radial-gradient(ellipse 98% 84% at 0% 40%, black 0%, rgba(0, 0, 0, 0.74) 48%, transparent 92%);
+}
+
+.mj-corner-maple.right {
+  right: 0;
+  transform: scaleX(-1);
+  mask-image: radial-gradient(ellipse 98% 84% at 0% 40%, black 0%, rgba(0, 0, 0, 0.74) 48%, transparent 92%);
+  -webkit-mask-image: radial-gradient(ellipse 98% 84% at 0% 40%, black 0%, rgba(0, 0, 0, 0.74) 48%, transparent 92%);
+}
+
+.mj-flank-glow.maple.left {
+  background: radial-gradient(
+    ellipse 64% 58% at 10% 40%,
+    rgba(220, 38, 38, 0.13) 0%,
+    rgba(245, 158, 11, 0.05) 52%,
+    transparent 82%
+  );
+}
+
+.mj-flank-glow.maple.right {
+  background: radial-gradient(
+    ellipse 64% 58% at 90% 40%,
+    rgba(220, 38, 38, 0.13) 0%,
+    rgba(245, 158, 11, 0.05) 52%,
+    transparent 82%
+  );
+}
+
+.mj-maple-bottom-ground {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    rgba(7, 4, 8, 0.24) 0%,
+    transparent 10%,
+    transparent 56%,
+    rgba(7, 4, 8, 0.8) 78%,
+    #070408 94%
+  );
+  pointer-events: none;
+}
+
+.mj-theme-mapleterrace .mj-mote {
+  background: rgba(248, 113, 113, 0.72);
+  box-shadow: 0 0 6px rgba(234, 88, 12, 0.55);
 }
