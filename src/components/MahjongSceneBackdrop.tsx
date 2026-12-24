@@ -21,18 +21,27 @@ export const MahjongSceneBackdrop: React.FC<MahjongSceneBackdropProps> = ({
   shakeTier,
   overdriveTier = 0,
 }) => {
-  const theme: 'teahouse' | 'windpavilion' | 'crimsonvip' | 'jadehall' | 'riverlanterns' | 'glazedvault' =
-    stageIdx >= 5
-      ? 'glazedvault'
-      : stageIdx === 4
-        ? 'riverlanterns'
-        : stageIdx === 3
-          ? 'jadehall'
-          : stageIdx === 2
-            ? 'crimsonvip'
-            : stageIdx === 1
-              ? 'windpavilion'
-              : 'teahouse';
+  const theme:
+    | 'teahouse'
+    | 'windpavilion'
+    | 'crimsonvip'
+    | 'jadehall'
+    | 'riverlanterns'
+    | 'glazedvault'
+    | 'celestialterrace' =
+    stageIdx >= 6
+      ? 'celestialterrace'
+      : stageIdx === 5
+        ? 'glazedvault'
+        : stageIdx === 4
+          ? 'riverlanterns'
+          : stageIdx === 3
+            ? 'jadehall'
+            : stageIdx === 2
+              ? 'crimsonvip'
+              : stageIdx === 1
+                ? 'windpavilion'
+                : 'teahouse';
 
   const isSwingingLantern = theme === 'teahouse' || theme === 'windpavilion';
   const lanternPivotRef = useRef<HTMLDivElement | null>(null);
@@ -102,7 +111,21 @@ export const MahjongSceneBackdrop: React.FC<MahjongSceneBackdropProps> = ({
       aria-hidden="true"
     >
       {/* 1. Far Left & Right Pixel Flanks fading softly into the dark void */}
-      {theme === 'glazedvault' ? (
+      {theme === 'celestialterrace' ? (
+        <>
+          <div
+            className="mj-corner-celestial left"
+            style={{ backgroundImage: 'url(assets/mahjong/bg_stage2_7_celestial_flank.png?v=v0.33.36)' }}
+          />
+          <div
+            className="mj-corner-celestial right"
+            style={{ backgroundImage: 'url(assets/mahjong/bg_stage2_7_celestial_flank.png?v=v0.33.36)' }}
+          />
+          <div className="mj-flank-glow celestial left" />
+          <div className="mj-flank-glow celestial right" />
+          <div className="mj-celestial-bottom-ground" />
+        </>
+      ) : theme === 'glazedvault' ? (
         <>
           <div
             className="mj-corner-crystal left"
@@ -155,8 +178,8 @@ export const MahjongSceneBackdrop: React.FC<MahjongSceneBackdropProps> = ({
         </>
       )}
 
-      {/* 2. Overhead Pixel Lantern & Focused Cone (omitted on outdoor river night scene!) */}
-      {theme !== 'riverlanterns' && (
+      {/* 2. Overhead Pixel Lantern & Focused Cone (omitted on outdoor river & celestial terrace scenes!) */}
+      {theme !== 'riverlanterns' && theme !== 'celestialterrace' && (
         <div className="mj-lantern-rig">
           <div className="mj-lantern-pivot" ref={lanternPivotRef}>
             <div className="mj-lantern-cone" />

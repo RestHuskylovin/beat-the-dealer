@@ -10787,7 +10787,8 @@ body {
 @media (max-width: 820px) {
   .mj-corner-drape,
   .mj-corner-jadearch,
-  .mj-corner-crystal {
+  .mj-corner-crystal,
+  .mj-corner-celestial {
     width: 24vw;
     min-width: 96px;
   }
@@ -11030,4 +11031,78 @@ body {
 .mj-theme-glazedvault .mj-mote {
   background: rgba(196, 181, 253, 0.72);
   box-shadow: 0 0 6px rgba(94, 234, 212, 0.6);
+}
+
+/* ==================== v0.33.36 STAGE 2-7: 凌霄雀台 (Celestial Terrace — Direction B Refined) ==================== */
+.mj-scene-backdrop.mj-theme-celestialterrace {
+  background: radial-gradient(
+    ellipse 52% 56% at 50% 42%,
+    rgba(18, 26, 54, 0.44) 0%,
+    rgba(5, 8, 20, 0.98) 58%,
+    #040712 100%
+  );
+}
+
+.mj-corner-celestial {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 28vw;
+  min-width: 205px;
+  max-width: 440px;
+  opacity: 0.94;
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+  image-rendering: pixelated;
+  pointer-events: none;
+}
+
+.mj-corner-celestial.left {
+  left: 0;
+  mask-image: radial-gradient(ellipse 96% 84% at 0% 44%, black 0%, rgba(0, 0, 0, 0.7) 48%, transparent 90%);
+  -webkit-mask-image: radial-gradient(ellipse 96% 84% at 0% 44%, black 0%, rgba(0, 0, 0, 0.7) 48%, transparent 90%);
+}
+
+.mj-corner-celestial.right {
+  right: 0;
+  transform: scaleX(-1);
+  mask-image: radial-gradient(ellipse 96% 84% at 0% 44%, black 0%, rgba(0, 0, 0, 0.7) 48%, transparent 90%);
+  -webkit-mask-image: radial-gradient(ellipse 96% 84% at 0% 44%, black 0%, rgba(0, 0, 0, 0.7) 48%, transparent 90%);
+}
+
+.mj-flank-glow.celestial.left {
+  background: radial-gradient(
+    ellipse 64% 58% at 10% 46%,
+    rgba(217, 164, 65, 0.1) 0%,
+    rgba(59, 130, 246, 0.06) 50%,
+    transparent 82%
+  );
+}
+
+.mj-flank-glow.celestial.right {
+  background: radial-gradient(
+    ellipse 64% 58% at 90% 46%,
+    rgba(217, 164, 65, 0.1) 0%,
+    rgba(59, 130, 246, 0.06) 50%,
+    transparent 82%
+  );
+}
+
+.mj-celestial-bottom-ground {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    rgba(4, 7, 18, 0.28) 0%,
+    transparent 12%,
+    transparent 56%,
+    rgba(4, 7, 18, 0.8) 78%,
+    #040712 94%
+  );
+  pointer-events: none;
+}
+
+.mj-theme-celestialterrace .mj-mote {
+  background: rgba(253, 230, 138, 0.65);
+  box-shadow: 0 0 6px rgba(217, 164, 65, 0.55);
 }
