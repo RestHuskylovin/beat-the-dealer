@@ -1083,6 +1083,65 @@ const Boss2_7CelestialStargazer: React.FC<{ isHit: boolean }> = ({ isHit }) => (
   </g>
 );
 
+/* ============================================================================
+ * Stage 2-8. 东方雀神 (Oriental Mahjong God — Plan A: Imperial Mian Crown Emperor)
+ * Iconic flat-topped obsidian-and-gold imperial Mian crown with 4 hanging jade
+ * & gold bead strings (珠玉冕旒), sovereign golden eyes, blazing imperial gold
+ * shoulder mantle over obsidian dragon robe, and glowing emerald-jade chest seal.
+ * ========================================================================== */
+const Boss2_8MahjongGod: React.FC<{ isHit: boolean }> = ({ isHit }) => (
+  <g>
+    {/* Imperial Gold & Obsidian Dragon Robe (玄黑鎏金帝王龙袍) */}
+    <rect x="7" y="25" width="34" height="16" fill="#141018" />
+    <rect x="4" y="28" width="4" height="13" fill="#0b080e" />
+    <rect x="40" y="28" width="4" height="13" fill="#0b080e" />
+    {/* Grand Imperial Gold Shoulder Mantle (明金帝王云肩) */}
+    <rect x="7" y="25" width="34" height="6" fill="#d99b26" />
+    <rect x="8" y="25" width="32" height="2" fill="#f5d37a" />
+    <rect x="9" y="27" width="30" height="2" fill="#b47418" />
+    <rect x="7" y="31" width="34" height="1" fill="#7f1d1d" />
+    {/* Deep crimson-black inner V-placket with gold borders */}
+    <rect x="18" y="24" width="12" height="17" fill="#1c0d14" />
+    <rect x="17" y="25" width="1" height="16" fill="#f5d37a" />
+    <rect x="30" y="25" width="1" height="16" fill="#f5d37a" />
+    {/* Glowing Emerald-Jade Imperial Seal on chest */}
+    <rect x="21" y="32" width="6" height="6" fill="#d9a441" />
+    <rect x="22" y="33" width="4" height="4" fill="#059669" />
+    <rect x="23" y="34" width="2" height="2" fill="#a7f3d0" />
+
+    {/* Shadowed Emperor Face */}
+    <rect x="16" y="12" width="16" height="12" fill="#0f0c14" />
+    <rect x="15" y="14" width="1" height="6" fill="#0f0c14" />
+    <rect x="32" y="14" width="1" height="6" fill="#0f0c14" />
+
+    {/* Piercing Sovereign Gold Eyes */}
+    <BossEyes isHit={isHit} lx={18} rx={26} ey={15} eyeW={4} colorL="#fbbf24" />
+
+    {/* Stoic sovereign mouth */}
+    <rect x="21" y="21" width="6" height="1" fill="#94a3b8" />
+
+    {/* Iconic Imperial Mian Crown (十二旒平顶帝王冕冠) */}
+    <rect x="8" y="5" width="32" height="3" fill="#14101a" />
+    <rect x="9" y="5" width="30" height="1" fill="#f5d37a" />
+    <rect x="10" y="7" width="28" height="1" fill="#991b1b" />
+    {/* Inner crown cap with central jade bead */}
+    <rect x="16" y="8" width="16" height="4" fill="#1e1626" />
+    <rect x="16" y="10" width="16" height="1" fill="#d9a441" />
+    <rect x="23" y="8" width="2" height="3" fill="#34d399" />
+
+    {/* 4 Crisp Hanging Jade-and-Gold Bead Strings (珠玉冕旒, symmetric around cx=23.5) */}
+    {[12, 17, 30, 35].map((bx) => (
+      <g key={bx}>
+        <rect x={bx} y="8" width="1" height="7" fill="#94a3b8" />
+        <rect x={bx} y="9" width="1" height="1" fill="#fef08a" />
+        <rect x={bx} y="11" width="1" height="1" fill="#34d399" />
+        <rect x={bx} y="13" width="1" height="1" fill="#fef08a" />
+        <rect x={bx} y="15" width="1" height="1" fill="#e11d48" />
+      </g>
+    ))}
+  </g>
+);
+
 export const PixelBoss: React.FC<PixelBossProps> = ({
   stageIdx,
   isHit,
@@ -1109,7 +1168,7 @@ export const PixelBoss: React.FC<PixelBossProps> = ({
         case 6:
           return <Boss2_7CelestialStargazer isHit={isHit} />;
         default:
-          break;
+          return <Boss2_8MahjongGod isHit={isHit} />;
       }
     }
     switch (clampedIdx) {
