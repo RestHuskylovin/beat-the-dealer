@@ -1007,40 +1007,42 @@ const Boss2_6GlazedMistress: React.FC<{ isHit: boolean }> = ({ isHit }) => (
  * ========================================================================== */
 const Boss2_7CelestialStargazer: React.FC<{ isHit: boolean }> = ({ isHit }) => (
   <g>
-    {/* Gently levitating true-circular golden star-ring halo (r=17 centered at 24,19) */}
+    {/* Gently levitating true-circular golden star-ring halo (r=17 centered at eyes: 24,15) */}
     <g className="boss-stargazer-halo">
       {/* Bright top arc */}
-      <rect x="21" y="2" width="7" height="1" fill="#f5d37a" />
-      <rect x="18" y="3" width="3" height="1" fill="#f5d37a" />
-      <rect x="28" y="3" width="3" height="1" fill="#f5d37a" />
-      <rect x="16" y="4" width="2" height="1" fill="#f5d37a" />
-      <rect x="31" y="4" width="2" height="1" fill="#f5d37a" />
-      <rect x="14" y="5" width="2" height="1" fill="#e8b448" />
-      <rect x="33" y="5" width="2" height="1" fill="#e8b448" />
+      <rect x="21" y="-2" width="7" height="1" fill="#f5d37a" />
+      <rect x="18" y="-1" width="3" height="1" fill="#f5d37a" />
+      <rect x="28" y="-1" width="3" height="1" fill="#f5d37a" />
+      <rect x="16" y="0" width="2" height="1" fill="#f5d37a" />
+      <rect x="31" y="0" width="2" height="1" fill="#f5d37a" />
+      <rect x="14" y="1" width="2" height="1" fill="#e8b448" />
+      <rect x="33" y="1" width="2" height="1" fill="#e8b448" />
       {/* Upper-mid golden arc */}
-      <rect x="13" y="6" width="1" height="1" fill="#d9a441" />
-      <rect x="35" y="6" width="1" height="1" fill="#d9a441" />
-      <rect x="12" y="7" width="1" height="1" fill="#d9a441" />
-      <rect x="36" y="7" width="1" height="1" fill="#d9a441" />
-      <rect x="11" y="8" width="1" height="1" fill="#d9a441" />
-      <rect x="37" y="8" width="1" height="1" fill="#d9a441" />
-      <rect x="10" y="9" width="1" height="2" fill="#c9952c" />
-      <rect x="38" y="9" width="1" height="2" fill="#c9952c" />
-      <rect x="9" y="11" width="1" height="2" fill="#c9952c" />
-      <rect x="39" y="11" width="1" height="2" fill="#c9952c" />
+      <rect x="13" y="2" width="1" height="1" fill="#d9a441" />
+      <rect x="35" y="2" width="1" height="1" fill="#d9a441" />
+      <rect x="12" y="3" width="1" height="1" fill="#d9a441" />
+      <rect x="36" y="3" width="1" height="1" fill="#d9a441" />
+      <rect x="11" y="4" width="1" height="1" fill="#d9a441" />
+      <rect x="37" y="4" width="1" height="1" fill="#d9a441" />
+      <rect x="10" y="5" width="1" height="2" fill="#c9952c" />
+      <rect x="38" y="5" width="1" height="2" fill="#c9952c" />
+      <rect x="9" y="7" width="1" height="2" fill="#c9952c" />
+      <rect x="39" y="7" width="1" height="2" fill="#c9952c" />
       {/* Side & lower bronze-gold arc tucking cleanly behind shoulders */}
-      <rect x="8" y="13" width="1" height="3" fill="#a67c2e" />
-      <rect x="40" y="13" width="1" height="3" fill="#a67c2e" />
-      <rect x="7" y="16" width="1" height="7" fill="#a67c2e" />
-      <rect x="41" y="16" width="1" height="7" fill="#a67c2e" />
-      <rect x="8" y="23" width="1" height="3" fill="#8f6824" />
-      <rect x="40" y="23" width="1" height="3" fill="#8f6824" />
-      <rect x="9" y="26" width="1" height="2" fill="#8f6824" />
-      <rect x="39" y="26" width="1" height="2" fill="#8f6824" />
+      <rect x="8" y="9" width="1" height="3" fill="#a67c2e" />
+      <rect x="40" y="9" width="1" height="3" fill="#a67c2e" />
+      <rect x="7" y="12" width="1" height="7" fill="#a67c2e" />
+      <rect x="41" y="12" width="1" height="7" fill="#a67c2e" />
+      <rect x="8" y="19" width="1" height="3" fill="#8f6824" />
+      <rect x="40" y="19" width="1" height="3" fill="#8f6824" />
+      <rect x="9" y="22" width="1" height="2" fill="#8f6824" />
+      <rect x="39" y="22" width="1" height="2" fill="#8f6824" />
+      <rect x="10" y="24" width="1" height="2" fill="#8f6824" />
+      <rect x="38" y="24" width="1" height="2" fill="#8f6824" />
       {/* Cardinal starlight glints on the circular ring */}
-      <rect x="24" y="2" width="1" height="1" fill="#bae6fd" />
-      <rect x="7" y="19" width="1" height="1" fill="#bae6fd" />
-      <rect x="41" y="19" width="1" height="1" fill="#bae6fd" />
+      <rect x="24" y="-2" width="1" height="1" fill="#bae6fd" />
+      <rect x="7" y="15" width="1" height="1" fill="#bae6fd" />
+      <rect x="41" y="15" width="1" height="1" fill="#bae6fd" />
     </g>
 
     {/* Moon-White & Royal-Blue Celestial Star Cloak (月白大氅配深蓝星河内衬) */}

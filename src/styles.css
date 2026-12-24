@@ -11115,7 +11115,11 @@ body {
   box-shadow: 0 0 6px rgba(217, 164, 65, 0.55);
 }
 
-/* Stage 2-7 Boss (观星雀圣): gently levitating circular golden star-ring halo */
+/* Stage 2-7 Boss (观星雀圣): gently levitating circular golden star-ring halo (allow overflow above viewBox) */
+.pixel-boss-svg {
+  overflow: visible;
+}
+
 .boss-stargazer-halo {
   animation: bossHaloFloat 3.4s ease-in-out infinite;
   transform-box: fill-box;
