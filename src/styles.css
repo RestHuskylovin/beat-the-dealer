@@ -11059,15 +11059,23 @@ body {
 
 .mj-corner-celestial.left {
   left: 0;
-  mask-image: radial-gradient(ellipse 104% 88% at 0% 38%, black 0%, rgba(0, 0, 0, 0.78) 54%, transparent 94%);
-  -webkit-mask-image: radial-gradient(ellipse 104% 88% at 0% 38%, black 0%, rgba(0, 0, 0, 0.78) 54%, transparent 94%);
+  mask-image:
+    radial-gradient(ellipse 106% 48% at 0% 14%, black 0%, rgba(0, 0, 0, 0.82) 56%, transparent 96%),
+    radial-gradient(ellipse 78% 74% at 0% 52%, black 0%, rgba(0, 0, 0, 0.68) 46%, transparent 88%);
+  -webkit-mask-image:
+    radial-gradient(ellipse 106% 48% at 0% 14%, black 0%, rgba(0, 0, 0, 0.82) 56%, transparent 96%),
+    radial-gradient(ellipse 78% 74% at 0% 52%, black 0%, rgba(0, 0, 0, 0.68) 46%, transparent 88%);
 }
 
 .mj-corner-celestial.right {
   right: 0;
   transform: scaleX(-1);
-  mask-image: radial-gradient(ellipse 104% 88% at 0% 38%, black 0%, rgba(0, 0, 0, 0.78) 54%, transparent 94%);
-  -webkit-mask-image: radial-gradient(ellipse 104% 88% at 0% 38%, black 0%, rgba(0, 0, 0, 0.78) 54%, transparent 94%);
+  mask-image:
+    radial-gradient(ellipse 106% 48% at 0% 14%, black 0%, rgba(0, 0, 0, 0.82) 56%, transparent 96%),
+    radial-gradient(ellipse 78% 74% at 0% 52%, black 0%, rgba(0, 0, 0, 0.68) 46%, transparent 88%);
+  -webkit-mask-image:
+    radial-gradient(ellipse 106% 48% at 0% 14%, black 0%, rgba(0, 0, 0, 0.82) 56%, transparent 96%),
+    radial-gradient(ellipse 78% 74% at 0% 52%, black 0%, rgba(0, 0, 0, 0.68) 46%, transparent 88%);
 }
 
 .mj-flank-glow.celestial.left {
