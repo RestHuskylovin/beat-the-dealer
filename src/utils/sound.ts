@@ -135,46 +135,40 @@ class SoundFX {
     osc.start(now);
     osc.stop(now + dur + 0.02);
 
-    // 2. Smoothly rising power-tone (consistent harmonics so base/mult/engine never feel disjointed)
-    const toneRoot = 130.81 * pitchRatio;
-    const harmonics = kind === 'mythic' || kind === 'synergy' ? [1, 1.5, 2] : [1, 1.5];
-    harmonics.forEach((h, hi) => {
+    // 2. Single cohesive rising tone (unified triangle instrument — no split sawtooth/chime clash!)
+    // Brightness and subtle presence open smoothly as climbNorm rises.
+    const toneRoot = 196.0 * pitchRatio; // G3 base: punchy, clear, never muddy
+    const lp = ctx.createBiquadFilter();
+    lp.type = 'lowpass';
+    lp.frequency.setValueAtTime(1100 + climbNorm * 3200, now);
+    lp.frequency.exponentialRampToValueAtTime(420 + climbNorm * 900, now + 0.16);
+    lp.connect(out);
+
+    const harmonics: Array<[number, number]> =
+      kind === 'mythic' || kind === 'synergy'
+        ? [
+            [1, 0.17],
+            [2, 0.06],
+          ]
+        : [
+            [1, 0.15],
+            [2, 0.04],
+          ];
+    harmonics.forEach(([h, baseVol]) => {
       const hOsc = ctx.createOscillator();
-      const lp = ctx.createBiquadFilter();
       const hg = ctx.createGain();
-      hOsc.type = hi === 0 ? 'sawtooth' : 'triangle';
+      hOsc.type = 'triangle';
       hOsc.frequency.setValueAtTime(toneRoot * h, now);
 
-      lp.type = 'lowpass';
-      lp.frequency.setValueAtTime(950 + climbNorm * 2200, now);
-      lp.frequency.exponentialRampToValueAtTime(320 + climbNorm * 650, now + 0.18);
+      const vol = baseVol * (0.85 + climbNorm * 0.3);
+      hg.gain.setValueAtTime(vol, now);
+      hg.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
 
-      hg.gain.setValueAtTime((kind === 'mythic' ? 0.13 : 0.1) / (hi + 1), now);
-      hg.gain.exponentialRampToValueAtTime(0.001, now + 0.19);
-
-      hOsc.connect(lp);
-      lp.connect(hg);
-      hg.connect(out);
+      hOsc.connect(hg);
+      hg.connect(lp);
       hOsc.start(now);
-      hOsc.stop(now + 0.21);
+      hOsc.stop(now + 0.18);
     });
-
-    // 2b. Consistent rising crystalline chime once combo builds (stepIdx >= 4), never toggling on/off by card kind
-    if (stepIdx >= 4) {
-      const chime = ctx.createOscillator();
-      const cg = ctx.createGain();
-      chime.type = stepIdx >= 12 ? 'triangle' : 'sine';
-      const chimeFreq = 523.25 * Math.pow(2, (semitones + 5) / 12);
-      chime.frequency.setValueAtTime(chimeFreq, now);
-      chime.frequency.exponentialRampToValueAtTime(chimeFreq * 1.02, now + 0.09);
-      const chimeVol = Math.min(0.14, 0.05 + climbNorm * 0.09);
-      cg.gain.setValueAtTime(chimeVol, now);
-      cg.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
-      chime.connect(cg);
-      cg.connect(out);
-      chime.start(now);
-      chime.stop(now + 0.16);
-    }
 
     // 3. Crisp card-snap transient
     const snap = ctx.createBufferSource();
