@@ -120,7 +120,7 @@ class SoundFX {
 
     osc.type = 'sine';
     const baseStart = 110 * pitchRatio;
-    const baseEnd = Math.max(42, 46 * Math.pow(pitchRatio, 0.72));
+    const baseEnd = 46 * pitchRatio;
     const dur = kind === 'mythic' || kind === 'synergy' ? 0.2 : 0.14;
 
     osc.frequency.setValueAtTime(baseStart * 1.45, now);
