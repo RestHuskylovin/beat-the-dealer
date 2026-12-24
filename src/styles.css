@@ -11114,3 +11114,19 @@ body {
   background: rgba(253, 230, 138, 0.65);
   box-shadow: 0 0 6px rgba(217, 164, 65, 0.55);
 }
+
+/* Stage 2-7 Boss (观星雀圣): gently levitating circular golden star-ring halo */
+.boss-stargazer-halo {
+  animation: bossHaloFloat 3.4s ease-in-out infinite;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+@keyframes bossHaloFloat {
+  0%, 100% {
+    transform: translateY(-1.4px);
+  }
+  50% {
+    transform: translateY(1.4px);
+  }
+}

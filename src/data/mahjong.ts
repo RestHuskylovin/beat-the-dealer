@@ -859,13 +859,13 @@ export const STAGE2_BOSSES: BossStage[] = [
   },
   {
     stage: 7,
-    name: '九莲宝灯宗师',
+    name: '观星雀圣',
     title: '雀馆第七局 · 凌霄雀台',
     hpGoal: 45_000_000_000_000,
     avatar: '🌟',
-    tauntIdle: '“45T 宝灯重盾，没凑出终极面子阵别想过关！”',
-    tauntHit: '“整座雀神馆的牌桌都在震颤！！”',
-    tauntBroken: '“九莲已碎，雀神大人在顶层等你……”',
+    tauntIdle: '“星轨已定，45T 凌霄星盾前，岂容凡阵越雷池半步。”',
+    tauntHit: '“连天台星环都在震颤？！你这番数逆天改命了！”',
+    tauntBroken: '“星象已倾……雀神大人在顶层翠玉神殿等你。”',
   },
   {
     stage: 8,

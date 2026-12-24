@@ -999,6 +999,88 @@ const Boss2_6GlazedMistress: React.FC<{ isHit: boolean }> = ({ isHit }) => (
   </g>
 );
 
+/* ============================================================================
+ * Stage 2-7. 观星雀圣 (Celestial Stargazer — Option 1: Moon-White Cloak & Levitating Circular Star Ring)
+ * Larger true-circular golden armillary halo gently floating vertically behind
+ * his head, jet-black topknot with minimal gold band, piercing starlight-blue
+ * eyes, and a moon-white cloak over a starry royal-blue chest panel.
+ * ========================================================================== */
+const Boss2_7CelestialStargazer: React.FC<{ isHit: boolean }> = ({ isHit }) => (
+  <g>
+    {/* Gently levitating true-circular golden star-ring halo (r=17 centered at 24,19) */}
+    <g className="boss-stargazer-halo">
+      {/* Bright top arc */}
+      <rect x="21" y="2" width="7" height="1" fill="#f5d37a" />
+      <rect x="18" y="3" width="3" height="1" fill="#f5d37a" />
+      <rect x="28" y="3" width="3" height="1" fill="#f5d37a" />
+      <rect x="16" y="4" width="2" height="1" fill="#f5d37a" />
+      <rect x="31" y="4" width="2" height="1" fill="#f5d37a" />
+      <rect x="14" y="5" width="2" height="1" fill="#e8b448" />
+      <rect x="33" y="5" width="2" height="1" fill="#e8b448" />
+      {/* Upper-mid golden arc */}
+      <rect x="13" y="6" width="1" height="1" fill="#d9a441" />
+      <rect x="35" y="6" width="1" height="1" fill="#d9a441" />
+      <rect x="12" y="7" width="1" height="1" fill="#d9a441" />
+      <rect x="36" y="7" width="1" height="1" fill="#d9a441" />
+      <rect x="11" y="8" width="1" height="1" fill="#d9a441" />
+      <rect x="37" y="8" width="1" height="1" fill="#d9a441" />
+      <rect x="10" y="9" width="1" height="2" fill="#c9952c" />
+      <rect x="38" y="9" width="1" height="2" fill="#c9952c" />
+      <rect x="9" y="11" width="1" height="2" fill="#c9952c" />
+      <rect x="39" y="11" width="1" height="2" fill="#c9952c" />
+      {/* Side & lower bronze-gold arc tucking cleanly behind shoulders */}
+      <rect x="8" y="13" width="1" height="3" fill="#a67c2e" />
+      <rect x="40" y="13" width="1" height="3" fill="#a67c2e" />
+      <rect x="7" y="16" width="1" height="7" fill="#a67c2e" />
+      <rect x="41" y="16" width="1" height="7" fill="#a67c2e" />
+      <rect x="8" y="23" width="1" height="3" fill="#8f6824" />
+      <rect x="40" y="23" width="1" height="3" fill="#8f6824" />
+      <rect x="9" y="26" width="1" height="2" fill="#8f6824" />
+      <rect x="39" y="26" width="1" height="2" fill="#8f6824" />
+      {/* Cardinal starlight glints on the circular ring */}
+      <rect x="24" y="2" width="1" height="1" fill="#bae6fd" />
+      <rect x="7" y="19" width="1" height="1" fill="#bae6fd" />
+      <rect x="41" y="19" width="1" height="1" fill="#bae6fd" />
+    </g>
+
+    {/* Moon-White & Royal-Blue Celestial Star Cloak (月白大氅配深蓝星河内衬) */}
+    <rect x="8" y="25" width="32" height="16" fill="#dbeafe" />
+    <rect x="5" y="28" width="4" height="13" fill="#93c5fd" />
+    <rect x="39" y="28" width="4" height="13" fill="#93c5fd" />
+    <rect x="9" y="25" width="30" height="2" fill="#f8fafc" />
+    {/* Thin gold shoulder border */}
+    <rect x="8" y="25" width="9" height="1" fill="#d9a441" />
+    <rect x="31" y="25" width="9" height="1" fill="#d9a441" />
+    {/* Deep starry royal-blue inner chest panel */}
+    <rect x="18" y="24" width="12" height="17" fill="#172554" />
+    <rect x="17" y="25" width="1" height="16" fill="#d9a441" />
+    <rect x="30" y="25" width="1" height="16" fill="#d9a441" />
+    {/* Constellation dots on starry panel */}
+    <rect x="20" y="29" width="1" height="1" fill="#fef08a" />
+    <rect x="23" y="32" width="2" height="2" fill="#fbbf24" />
+    <rect x="23" y="32" width="1" height="1" fill="#ffffff" />
+    <rect x="27" y="35" width="1" height="1" fill="#7dd3fc" />
+    <rect x="21" y="38" width="1" height="1" fill="#fef08a" />
+
+    {/* Sleek Jet-Black Hair with clean topknot & minimal gold hairband */}
+    <rect x="20" y="4" width="8" height="4" fill="#0f172a" />
+    <rect x="21" y="4" width="4" height="2" fill="#24304a" />
+    <rect x="19" y="7" width="10" height="1" fill="#e8b448" />
+    <rect x="15" y="8" width="18" height="5" fill="#0d1322" />
+    {/* Soft side locks framing shadowed face */}
+    <rect x="14" y="11" width="3" height="10" fill="#0f172a" />
+    <rect x="15" y="21" width="2" height="3" fill="#1e293b" />
+    <rect x="31" y="11" width="3" height="10" fill="#0f172a" />
+    <rect x="31" y="21" width="2" height="3" fill="#1e293b" />
+
+    {/* Clean shadowed face */}
+    <rect x="17" y="12" width="14" height="12" fill="#101626" />
+    <BossEyes isHit={isHit} lx={19} rx={26} ey={15} colorL="#38bdf8" />
+    {/* Calm serene mouth */}
+    <rect x="21" y="20" width="6" height="1" fill="#64748b" />
+  </g>
+);
+
 export const PixelBoss: React.FC<PixelBossProps> = ({
   stageIdx,
   isHit,
@@ -1022,6 +1104,8 @@ export const PixelBoss: React.FC<PixelBossProps> = ({
           return <Boss2_5ThreeDragonsWarden isHit={isHit} />;
         case 5:
           return <Boss2_6GlazedMistress isHit={isHit} />;
+        case 6:
+          return <Boss2_7CelestialStargazer isHit={isHit} />;
         default:
           break;
       }
