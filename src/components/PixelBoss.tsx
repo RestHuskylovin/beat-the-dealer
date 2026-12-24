@@ -923,7 +923,12 @@ const Boss2_5ThreeDragonsWarden: React.FC<{ isHit: boolean }> = ({ isHit }) => (
  * ========================================================================== */
 const Boss2_6GlazedMistress: React.FC<{ isHit: boolean }> = ({ isHit }) => (
   <g>
-    {/* Deep obsidian-violet coat (drawn first so silver hair drapes cleanly over shoulders) */}
+    {/* Back flowing silver hair shadow behind neck/shoulders for depth */}
+    <rect x="13" y="12" width="22" height="16" fill="#94a3b8" />
+    <rect x="11" y="21" width="26" height="13" fill="#64748b" />
+    <rect x="10" y="27" width="28" height="9" fill="#475569" />
+
+    {/* Deep obsidian-violet coat */}
     <rect x="8" y="25" width="32" height="16" fill="#241540" />
     <rect x="5" y="28" width="4" height="13" fill="#150c26" />
     <rect x="39" y="28" width="4" height="13" fill="#150c26" />
@@ -934,34 +939,63 @@ const Boss2_6GlazedMistress: React.FC<{ isHit: boolean }> = ({ isHit }) => (
     <rect x="23" y="28" width="2" height="3" fill="#2dd4bf" />
     <rect x="23" y="28" width="2" height="1" fill="#ccfbf1" />
 
+    {/* Clean shadowed face */}
+    <rect x="17" y="12" width="14" height="12" fill="#131024" />
+    <BossEyes isHit={isHit} lx={19} rx={26} ey={15} colorL="#14b8a6" />
+    {/* Minimal crimson lip accent */}
+    <rect x="22" y="20" width="4" height="1" fill="#e11d48" />
+
     {/* Minimalist single horizontal gold-cyan hairpin */}
     <rect x="15" y="6" width="18" height="1" fill="#e8b448" />
     <rect x="14" y="6" width="1" height="1" fill="#fef08a" />
     <rect x="33" y="6" width="1" height="1" fill="#5eead4" />
 
-    {/* Flowing silver-white long hair & top bun (月白银发) */}
-    <rect x="20" y="3" width="8" height="5" fill="#e2e8f0" />
+    {/* Softly rounded top bun & crown with multi-tone silky sheen */}
+    <rect x="20" y="3" width="8" height="4" fill="#e2e8f0" />
     <rect x="21" y="3" width="5" height="2" fill="#ffffff" />
-    <rect x="15" y="7" width="18" height="5" fill="#f1f5f9" />
-    <rect x="17" y="7" width="10" height="2" fill="#ffffff" />
-    <rect x="14" y="10" width="20" height="4" fill="#e2e8f0" />
-    {/* Long silver hair draping over both dark-violet shoulders */}
-    <rect x="12" y="12" width="5" height="24" fill="#cbd5e1" />
-    <rect x="13" y="12" width="3" height="22" fill="#f1f5f9" />
-    <rect x="12" y="34" width="4" height="5" fill="#94a3b8" />
-    <rect x="31" y="12" width="5" height="24" fill="#cbd5e1" />
-    <rect x="32" y="12" width="3" height="22" fill="#f1f5f9" />
-    <rect x="32" y="34" width="4" height="5" fill="#94a3b8" />
+    <rect x="22" y="2" width="4" height="1" fill="#f8fafc" />
+    <rect x="16" y="7" width="16" height="4" fill="#f1f5f9" />
+    <rect x="18" y="7" width="9" height="2" fill="#ffffff" />
+    <rect x="14" y="9" width="20" height="3" fill="#e2e8f0" />
+    {/* Soft curved parted bangs framing forehead */}
+    <rect x="16" y="11" width="6" height="2" fill="#f8fafc" />
+    <rect x="16" y="13" width="3" height="1" fill="#cbd5e1" />
+    <rect x="26" y="11" width="6" height="2" fill="#f8fafc" />
+    <rect x="29" y="13" width="3" height="1" fill="#cbd5e1" />
 
-    {/* Clean shadowed face framed by silver hair */}
-    <rect x="17" y="12" width="14" height="12" fill="#131024" />
-    <rect x="17" y="11" width="4" height="2" fill="#e2e8f0" />
-    <rect x="27" y="11" width="4" height="2" fill="#e2e8f0" />
+    {/* Left silky wavy flowing lock over shoulder with tapered wispy tips */}
+    <rect x="13" y="11" width="4" height="6" fill="#f1f5f9" />
+    <rect x="14" y="12" width="2" height="5" fill="#ffffff" />
+    <rect x="13" y="17" width="4" height="5" fill="#e2e8f0" />
+    <rect x="14" y="17" width="2" height="5" fill="#f8fafc" />
+    <rect x="12" y="22" width="5" height="5" fill="#e2e8f0" />
+    <rect x="13" y="22" width="2" height="5" fill="#ffffff" />
+    <rect x="11" y="27" width="5" height="5" fill="#cbd5e1" />
+    <rect x="12" y="27" width="2" height="4" fill="#f1f5f9" />
+    <rect x="14" y="28" width="1" height="5" fill="#94a3b8" />
+    <rect x="10" y="32" width="4" height="4" fill="#cbd5e1" />
+    <rect x="11" y="32" width="2" height="3" fill="#e2e8f0" />
+    <rect x="10" y="36" width="3" height="2" fill="#94a3b8" />
+    <rect x="11" y="38" width="1" height="2" fill="#64748b" />
+    <rect x="16" y="25" width="2" height="4" fill="#cbd5e1" />
+    <rect x="17" y="29" width="1" height="3" fill="#94a3b8" />
 
-    <BossEyes isHit={isHit} lx={19} rx={26} ey={15} colorL="#14b8a6" />
-
-    {/* Minimal crimson lip accent */}
-    <rect x="22" y="20" width="4" height="1" fill="#e11d48" />
+    {/* Right silky wavy flowing lock over shoulder with tapered wispy tips */}
+    <rect x="31" y="11" width="4" height="6" fill="#f1f5f9" />
+    <rect x="32" y="12" width="2" height="5" fill="#ffffff" />
+    <rect x="31" y="17" width="4" height="5" fill="#e2e8f0" />
+    <rect x="32" y="17" width="2" height="5" fill="#f8fafc" />
+    <rect x="31" y="22" width="5" height="5" fill="#e2e8f0" />
+    <rect x="33" y="22" width="2" height="5" fill="#ffffff" />
+    <rect x="32" y="27" width="5" height="5" fill="#cbd5e1" />
+    <rect x="34" y="27" width="2" height="4" fill="#f1f5f9" />
+    <rect x="33" y="28" width="1" height="5" fill="#94a3b8" />
+    <rect x="34" y="32" width="4" height="4" fill="#cbd5e1" />
+    <rect x="35" y="32" width="2" height="3" fill="#e2e8f0" />
+    <rect x="35" y="36" width="3" height="2" fill="#94a3b8" />
+    <rect x="36" y="38" width="1" height="2" fill="#64748b" />
+    <rect x="30" y="25" width="2" height="4" fill="#cbd5e1" />
+    <rect x="30" y="29" width="1" height="3" fill="#94a3b8" />
   </g>
 );
 
