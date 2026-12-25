@@ -8,12 +8,13 @@ interface DiceTileFaceProps {
   rollTick?: number;
 }
 
+const DICE_ASSET_VER = 'v0.35.4';
 const preloadedColors = new Set<string>();
 
 /**
  * Pure Frameless 3D Rounded Pixel Die (Style 1, 48x64 transparent PNG) —
- * Preloads all 6 faces once per color and tumbles instantly at 0ms (total ~60ms)
- * so face changes snap crisply with zero lag even at 4x speed!
+ * Preloads all 6 faces once per color and rolls smoothly over ~160ms
+ * with a clean single-arc toss before snapping onto the exact rolled pip value.
  */
 export const DiceTileFace: React.FC<DiceTileFaceProps> = ({
   def,
@@ -29,13 +30,12 @@ export const DiceTileFace: React.FC<DiceTileFaceProps> = ({
   const [animFace, setAnimFace] = useState<number>(targetFace);
   const [tumbling, setTumbling] = useState(false);
 
-  // Preload 1..6 faces once per die color so rolling never stalls on image decode
   useEffect(() => {
     if (preloadedColors.has(color)) return;
     preloadedColors.add(color);
     for (let v = 1; v <= 6; v++) {
       const img = new Image();
-      img.src = `assets/dice/die_${color}_${v}.png`;
+      img.src = `assets/dice/die_${color}_${v}.png?v=${DICE_ASSET_VER}`;
     }
   }, [color]);
 
@@ -45,26 +45,30 @@ export const DiceTileFace: React.FC<DiceTileFaceProps> = ({
       setTumbling(false);
       return;
     }
-    // Instant frame 1 at 0ms -> frame 2 at 28ms -> snap cleanly to exact rolledFace at 56ms!
+    // Smooth, readable 3-step roll: 0ms -> 55ms -> 110ms -> settle at 160ms
     setTumbling(true);
-    setAnimFace(((targetFace + 2) % 6) + 1);
+    setAnimFace(((targetFace + 1) % 6) + 1);
     const t1 = window.setTimeout(() => {
-      setAnimFace(((targetFace + 4) % 6) + 1);
-    }, 28);
+      setAnimFace(((targetFace + 3) % 6) + 1);
+    }, 55);
     const t2 = window.setTimeout(() => {
+      setAnimFace(((targetFace + 4) % 6) + 1);
+    }, 110);
+    const t3 = window.setTimeout(() => {
       setAnimFace(targetFace);
       setTumbling(false);
-    }, 58);
+    }, 160);
     return () => {
       window.clearTimeout(t1);
       window.clearTimeout(t2);
+      window.clearTimeout(t3);
     };
   }, [rollTick, targetFace]);
 
   const imgSrc =
     color === 'mythic' && !tumbling && !rolledFace
-      ? 'assets/dice/die_mythic_star.png'
-      : `assets/dice/die_${color}_${animFace}.png`;
+      ? `assets/dice/die_mythic_star.png?v=${DICE_ASSET_VER}`
+      : `assets/dice/die_${color}_${animFace}.png?v=${DICE_ASSET_VER}`;
 
   return (
     <div

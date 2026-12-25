@@ -11819,14 +11819,15 @@ body {
   76.8% { opacity: 0.74; }
 }
 
-/* Snappy Pixel Dice Tumble/Hop Animation (zero lag, matches 58ms instant settle) */
+/* Smooth Single-Arc Dice Toss Animation (160ms, no twitching!) */
 .dice-tile-face.dice-tumbling .dice-tile-sprite {
-  animation: diceTumbleHop 0.06s steps(2, end) infinite;
+  animation: diceTumbleHop 0.16s ease-out forwards;
 }
 
 @keyframes diceTumbleHop {
-  0% { transform: translateY(-4px) rotate(-8deg) scale(1.06); }
-  50% { transform: translateY(-2px) rotate(8deg) scale(1.08); }
+  0% { transform: translateY(0px) rotate(0deg) scale(1); }
+  35% { transform: translateY(-6px) rotate(-6deg) scale(1.07); }
+  70% { transform: translateY(-2px) rotate(4deg) scale(1.04); }
   100% { transform: translateY(0px) rotate(0deg) scale(1); }
 }
 
