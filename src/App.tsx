@@ -51,7 +51,7 @@ import { soundFX } from './utils/sound';
 import { useRollingNumber } from './utils/useRollingNumber';
 
 const SAVE_KEY = 'beat_the_dealer_onepunch_v2';
-const APP_VERSION = 'v0.34.16';
+const APP_VERSION = 'v0.34.17';
 const MAHJONG_KIND_LABEL: Record<string, string> = {
   wan: '万子',
   tiao: '条子',
@@ -487,7 +487,12 @@ export default function App() {
   const [runCleared, setRunCleared] = useState(false);
   const [floatingTexts, setFloatingTexts] = useState<FloatingText[]>([]);
   const [lastBattleBanner, setLastBattleBanner] = useState<string | null>(null);
-  const [lootPillText, setLootPillText] = useState<string | null>(null);
+  const [packLootFloat, setPackLootFloat] = useState<{
+    id: number;
+    basic: number;
+    gold: number;
+    mythic: number;
+  } | null>(null);
   const [packTabPulse, setPackTabPulse] = useState(0);
   const [stageUpEvent, setStageUpEvent] = useState<StageUpEvent | null>(null);
   const [defeatEvent, setDefeatEvent] = useState<DefeatEvent | null>(null);
@@ -1317,25 +1322,27 @@ export default function App() {
       if (totalMythicDrop > 0) parts.push(`彩光神包 ×${totalMythicDrop}`);
 
       // Trigger 60fps Canvas Pack Fountain Explosion from Boss!
-      const lootIcons: string[] = [];
-      if (totalBasicDrop > 0) lootIcons.push(`+${totalBasicDrop} 📦`);
-      if (totalGoldDrop > 0) lootIcons.push(`+${totalGoldDrop} ✨`);
-      if (totalMythicDrop > 0) lootIcons.push(`+${totalMythicDrop} 🌈`);
-
       const burstTid = window.setTimeout(() => {
         soundFX.playPackBurst(
           Math.min(10, totalBasicDrop + totalGoldDrop + totalMythicDrop),
           totalGoldDrop > 0 || totalMythicDrop > 0
         );
         launchPackFountain(totalBasicDrop, totalGoldDrop, totalMythicDrop);
-        setLootPillText(`爆出 ${lootIcons.join('  ')}`);
+        if (totalBasicDrop + totalGoldDrop + totalMythicDrop > 0) {
+          setPackLootFloat({
+            id: Date.now(),
+            basic: totalBasicDrop,
+            gold: totalGoldDrop,
+            mythic: totalMythicDrop,
+          });
+        }
         setPackTabPulse((p) => p + 1);
       }, 100);
       timersRef.current.push(burstTid);
 
       const clearBurstTid = window.setTimeout(() => {
-        setLootPillText(null);
-      }, 1500);
+        setPackLootFloat(null);
+      }, 1450);
       timersRef.current.push(clearBurstTid);
 
       // Trigger Stage Clear / Final Stage All-Clear Overlay (no endless mode in Stages 1~4!)
@@ -2647,7 +2654,6 @@ export default function App() {
           {/* 5-Tier Escalating Pixel Impact FX Layer (ZERO goofy emoji!) */}
           <ImpactFX event={impactEvent} />
           <canvas ref={packCanvasRef} className="pack-burst-canvas" />
-          {lootPillText && <div className="pack-loot-pill">{lootPillText}</div>}
 
           <div className="floating-layer">
             {floatingTexts.map((f) => (
@@ -3230,6 +3236,25 @@ export default function App() {
       <aside className={`side-drawer ${drawerOpen ? 'open' : ''}`}>
         {/* Floating Vertical Handle Tabs pinned to right edge */}
         <div className="right-edge-dock">
+          {packLootFloat && (
+            <div key={packLootFloat.id} className="dock-pack-float" aria-hidden="true">
+              {packLootFloat.basic > 0 && (
+                <span className="dock-pack-float-item basic">
+                  <PixelIcon name="pack_basic" size={16} />+{packLootFloat.basic}
+                </span>
+              )}
+              {packLootFloat.gold > 0 && (
+                <span className="dock-pack-float-item gold">
+                  <PixelIcon name="pack_gold" size={16} />+{packLootFloat.gold}
+                </span>
+              )}
+              {packLootFloat.mythic > 0 && (
+                <span className="dock-pack-float-item mythic">
+                  <PixelIcon name="pack_mythic" size={16} />+{packLootFloat.mythic}
+                </span>
+              )}
+            </div>
+          )}
           <button
             key={`dock-packs-${packTabPulse}`}
             className={`edge-tab ${drawerOpen && activeTab === 'packs' ? 'active' : ''} ${packTabPulse > 0 ? 'pack-pulse' : ''} ${onboardingStep === 1 ? 'guide-pulse' : ''}`}
