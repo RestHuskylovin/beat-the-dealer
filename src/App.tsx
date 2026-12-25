@@ -63,7 +63,7 @@ import { soundFX } from './utils/sound';
 import { useRollingNumber } from './utils/useRollingNumber';
 
 const SAVE_KEY = 'beat_the_dealer_onepunch_v2';
-const APP_VERSION = 'v0.36.1';
+const APP_VERSION = 'v0.36.2';
 const MAHJONG_KIND_LABEL: Record<string, string> = {
   wan: '万子',
   tiao: '条子',
@@ -3144,37 +3144,52 @@ export default function App() {
                   const { smallMax, bigMin } = getDiceBigSmallThreshold(activeDiceCount);
                   const guessMult = getDiceGuessMultiplier(save.bossStageIdx);
                   const currentGuess: DiceGuess = save.diceGuess ?? 'big';
+                  const toggleGuess = (next: DiceGuess) => {
+                    if (isPunching || next === currentGuess) return;
+                    soundFX.playStamp();
+                    setSave((prev) => ({ ...prev, diceGuess: next }));
+                  };
                   return (
                     <div
                       className={`dice-guess-plaque guess-${currentGuess}`}
                       title={`本拳全桌 ${Math.max(1, activeDiceCount)} 颗骰子点数总和命中押注时，最终伤害倍率 ×${guessMult}（1~4关 ×2.5，5~6关 ×3，7~8关 ×4）`}
                     >
                       <div className="dice-guess-top">
-                        <span className="dice-guess-tag">押大小</span>
+                        <span className="dice-guess-tag">骰宝押大小</span>
                         <span className="dice-guess-mult">×{guessMult}</span>
                       </div>
-                      <div className="dice-guess-btns">
+                      <div className="dice-rocker-row">
                         <button
                           type="button"
-                          className={`dice-guess-btn small ${currentGuess === 'small' ? 'active' : ''}`}
+                          className={`dice-rocker-side small ${currentGuess === 'small' ? 'active' : ''}`}
                           disabled={isPunching}
-                          onClick={() => {
-                            soundFX.playStamp();
-                            setSave((prev) => ({ ...prev, diceGuess: 'small' }));
-                          }}
+                          onClick={() => toggleGuess('small')}
                         >
-                          押小 ≤{smallMax}
+                          <span className="dice-rocker-main">押小</span>
+                          <span className="dice-rocker-num">≤{smallMax}</span>
                         </button>
                         <button
                           type="button"
-                          className={`dice-guess-btn big ${currentGuess === 'big' ? 'active' : ''}`}
+                          className={`dice-rocker-switch-btn guess-${currentGuess}`}
                           disabled={isPunching}
-                          onClick={() => {
-                            soundFX.playStamp();
-                            setSave((prev) => ({ ...prev, diceGuess: 'big' }));
-                          }}
+                          aria-label={currentGuess === 'big' ? '切换为押小' : '切换为押大'}
+                          onClick={() => toggleGuess(currentGuess === 'big' ? 'small' : 'big')}
                         >
-                          押大 ≥{bigMin}
+                          <img
+                            src={`assets/dice/rocker_${currentGuess}.png?v=${APP_VERSION}`}
+                            alt={currentGuess === 'big' ? '押大' : '押小'}
+                            className="dice-rocker-sprite"
+                            draggable={false}
+                          />
+                        </button>
+                        <button
+                          type="button"
+                          className={`dice-rocker-side big ${currentGuess === 'big' ? 'active' : ''}`}
+                          disabled={isPunching}
+                          onClick={() => toggleGuess('big')}
+                        >
+                          <span className="dice-rocker-main">押大</span>
+                          <span className="dice-rocker-num">≥{bigMin}</span>
                         </button>
                       </div>
                     </div>
