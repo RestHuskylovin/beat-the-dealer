@@ -11583,6 +11583,14 @@ body {
   pointer-events: none;
 }
 
+.mini-slot .dora-tile-stamp {
+  top: -4px;
+  left: -4px;
+  width: 16px;
+  height: 16px;
+  font-size: 9px;
+}
+
 @media (max-width: 820px) {
   .dealer-hud-row {
     gap: 6px;
