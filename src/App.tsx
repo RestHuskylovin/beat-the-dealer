@@ -50,7 +50,7 @@ import { soundFX } from './utils/sound';
 import { useRollingNumber } from './utils/useRollingNumber';
 
 const SAVE_KEY = 'beat_the_dealer_onepunch_v2';
-const APP_VERSION = 'v0.34.11';
+const APP_VERSION = 'v0.34.12';
 const MAHJONG_KIND_LABEL: Record<string, string> = {
   wan: '万子',
   tiao: '条子',
@@ -764,8 +764,14 @@ export default function App() {
     timersRef.current.push(tid);
   };
 
-  const dexBonus = useMemo(() => computeDexBonuses(venueUnlockedDex), [venueUnlockedDex]);
-  const suitDexProgress = useMemo(() => getSuitDexProgress(venueUnlockedDex), [venueUnlockedDex]);
+  const dexBonus = useMemo(
+    () => computeDexBonuses(venueUnlockedDex, activeVenue),
+    [venueUnlockedDex, activeVenue]
+  );
+  const suitDexProgress = useMemo(
+    () => getSuitDexProgress(venueUnlockedDex, activeVenue),
+    [venueUnlockedDex, activeVenue]
+  );
 
   const makeFreshRunForVenue = (
     targetVenue: VenueKey,
@@ -862,7 +868,7 @@ export default function App() {
         targetVenue === 'mahjong'
           ? (prev.unlockedDex2 ?? ['mj_wan_2', 'mj_tiao_3', 'mj_tong_4']).filter((id) => Boolean(CARD_MAP[id]))
           : prev.unlockedDex;
-      const targetDexBonus = computeDexBonuses(targetDex);
+      const targetDexBonus = computeDexBonuses(targetDex, targetVenue);
 
       const savedTarget = !forceFresh ? nextRuns[targetVenue] : undefined;
       let loadedTarget =
@@ -1720,11 +1726,11 @@ export default function App() {
       }
     }
 
-    const prevDexBonus = computeDexBonuses(venueUnlockedDex);
+    const prevDexBonus = computeDexBonuses(venueUnlockedDex, activeVenue);
     const nextDexSet = new Set(venueUnlockedDex);
     Object.keys(nextOwned).forEach((id) => nextDexSet.add(id));
     const nextDexArr = Array.from(nextDexSet);
-    const nextDexBonus = computeDexBonuses(nextDexArr);
+    const nextDexBonus = computeDexBonuses(nextDexArr, activeVenue);
     const newlyAchieved = nextDexBonus.milestones.filter(
       (m, i) => m.achieved && !prevDexBonus.milestones[i]?.achieved
     );
@@ -4119,16 +4125,15 @@ export default function App() {
                 </div>
               ) : (
                 <>
-                  {/* Four Suits Completion Strip */}
+                  {/* Four Suits / Mahjong Families Completion Strip */}
                   <div className="dex-suits-row">
                     {suitDexProgress.map((sp) => {
                       const done = sp.unlocked >= sp.total;
-                      const sm = SUIT_META[sp.suit];
                       return (
-                        <div key={sp.suit} className={`dex-suit-pill ${done ? 'done' : 'locked'}`}>
-                          <span style={{ color: done ? sm.color : '#64748b', fontSize: 15 }}>{sm.icon}</span>
+                        <div key={sp.key} className={`dex-suit-pill ${done ? 'done' : 'locked'}`}>
+                          <span style={{ color: done ? sp.color : '#64748b', fontSize: 15 }}>{sp.icon}</span>
                           <span>
-                            {sm.name} {sp.unlocked}/{sp.total}
+                            {sp.label} {sp.unlocked}/{sp.total}
                           </span>
                           {done && <span className="dex-suit-check">×1.25</span>}
                         </div>
