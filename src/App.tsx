@@ -29,6 +29,8 @@ import {
   STAGE2_STARTER_OWNED,
 } from './data/mahjong';
 import {
+  getDiceBigSmallThreshold,
+  getDiceGuessMultiplier,
   STAGE3_BOSSES,
   STAGE3_CARDS,
   STAGE3_STARTER_BOARD,
@@ -55,13 +57,13 @@ import {
   rollCardFromPack,
   rollDoraCardForStage,
 } from './engine/gameLogic';
-import { FloatingText, OwnedCard, PackTier, PulledResult, Rarity, StickerId, VenueKey, WagerId } from './types';
+import { DiceGuess, FloatingText, OwnedCard, PackTier, PulledResult, Rarity, StickerId, VenueKey, WagerId } from './types';
 import { computeOverdriveTier, formatNumber, RARITY_META, SUIT_META } from './utils/format';
 import { soundFX } from './utils/sound';
 import { useRollingNumber } from './utils/useRollingNumber';
 
 const SAVE_KEY = 'beat_the_dealer_onepunch_v2';
-const APP_VERSION = 'v0.35.14';
+const APP_VERSION = 'v0.36.0';
 const MAHJONG_KIND_LABEL: Record<string, string> = {
   wan: '万子',
   tiao: '条子',
@@ -101,6 +103,7 @@ interface VenueRunSnapshot {
   boardStickers: (StickerId | null)[];
   activeWagerId: WagerId | null;
   doraCardId?: string | null;
+  diceGuess?: DiceGuess;
   packs: { basic: number; gold: number; mythic: number };
   bossStageIdx: number;
   maxStageIdxReached: number;
@@ -121,6 +124,7 @@ interface SaveState {
   boardStickers: (StickerId | null)[];
   activeWagerId: WagerId | null;
   doraCardId?: string | null;
+  diceGuess?: DiceGuess;
   packs: { basic: number; gold: number; mythic: number };
   dust: number;
   talents: Record<string, number>;
@@ -173,6 +177,7 @@ const INITIAL_SAVE: SaveState = {
   boardStickers: [...EMPTY_STICKERS],
   activeWagerId: null,
   doraCardId: null,
+  diceGuess: 'big',
   packs: { basic: 2, gold: 0, mythic: 0 },
   dust: 10,
   talents: {},
@@ -251,6 +256,7 @@ function loadSave(): SaveState {
       boardStickers: cleanStickers,
       activeWagerId: cleanWager,
       doraCardId: cleanDora,
+      diceGuess: parsed.diceGuess === 'small' ? 'small' : 'big',
     };
   } catch {
     return INITIAL_SAVE;
@@ -1073,7 +1079,9 @@ export default function App() {
       activeVenue,
       save.punchesLeft === 1,
       save.punchesLeft === maxPunches,
-      activeVenue === 'mahjong' ? save.doraCardId : null
+      activeVenue === 'mahjong' ? save.doraCardId : null,
+      save.diceGuess ?? 'big',
+      save.bossStageIdx
     );
     const stepDelay = speedMult === 4 ? 62 : speedMult === 2 ? 135 : 290;
     if (!onboardingDone) completeOnboarding();
@@ -3125,6 +3133,49 @@ export default function App() {
                         <div className="dora-plaque-status">
                           {isDoraActive ? '已上阵生效' : isDoraOwned ? '牌库持有' : '本关悬赏'}
                         </div>
+                      </div>
+                    </div>
+                  );
+                })()}
+
+              {activeVenue === 'dice' &&
+                (() => {
+                  const activeDiceCount = wagerBoardInfo.effectiveBoard.filter(Boolean).length;
+                  const { smallMax, bigMin } = getDiceBigSmallThreshold(activeDiceCount);
+                  const guessMult = getDiceGuessMultiplier(save.bossStageIdx);
+                  const currentGuess: DiceGuess = save.diceGuess ?? 'big';
+                  return (
+                    <div
+                      className={`dice-guess-plaque guess-${currentGuess}`}
+                      title={`本拳全桌 ${Math.max(1, activeDiceCount)} 颗骰子点数总和命中押注时，最终伤害倍率 ×${guessMult}（1~4关 ×2.5，5~6关 ×3，7~8关 ×4）`}
+                    >
+                      <div className="dice-guess-top">
+                        <span className="dice-guess-tag">押大小</span>
+                        <span className="dice-guess-mult">×{guessMult}</span>
+                      </div>
+                      <div className="dice-guess-btns">
+                        <button
+                          type="button"
+                          className={`dice-guess-btn small ${currentGuess === 'small' ? 'active' : ''}`}
+                          disabled={isPunching}
+                          onClick={() => {
+                            soundFX.playStamp();
+                            setSave((prev) => ({ ...prev, diceGuess: 'small' }));
+                          }}
+                        >
+                          押小 ≤{smallMax}
+                        </button>
+                        <button
+                          type="button"
+                          className={`dice-guess-btn big ${currentGuess === 'big' ? 'active' : ''}`}
+                          disabled={isPunching}
+                          onClick={() => {
+                            soundFX.playStamp();
+                            setSave((prev) => ({ ...prev, diceGuess: 'big' }));
+                          }}
+                        >
+                          押大 ≥{bigMin}
+                        </button>
                       </div>
                     </div>
                   );

@@ -1,8 +1,8 @@
 import { CARD_MAP, STAGE1_CARDS } from '../data/cards';
 import { DexBonusSummary } from '../data/dexMilestones';
 import { STAGE2_CARDS } from '../data/mahjong';
-import { STAGE3_CARDS } from '../data/dice';
-import { MahjongSuit, OwnedCard, PackTier, PokerSynergy, Rarity, StickerId, Suit, VenueKey, WagerRule } from '../types';
+import { STAGE3_CARDS, getDiceBigSmallThreshold, getDiceGuessMultiplier } from '../data/dice';
+import { DiceGuess, MahjongSuit, OwnedCard, PackTier, PokerSynergy, Rarity, StickerId, Suit, VenueKey, WagerRule } from '../types';
 import { formatNumber } from '../utils/format';
 
 const MAHJONG_LINES: number[][] = [
@@ -511,7 +511,9 @@ export function buildOnePunchPlan(
   venue: VenueKey = 'poker',
   isLastPunch = false,
   isFirstPunch = false,
-  doraCardId?: string | null
+  doraCardId?: string | null,
+  diceGuess: DiceGuess = 'big',
+  stageIdx = 0
 ): PunchPlan {
   const { effectiveBoard: board } = getEffectiveBoardForWager(rawBoard, wagerRule);
   const boardStickers = wagerRule === 'disable_stickers' ? undefined : rawBoardStickers;
@@ -527,6 +529,7 @@ export function buildOnePunchPlan(
   let hasOvercritNova = false;
 
   const triggerCounts = Array(9).fill(0);
+  const rolledFacesBySlot: Record<number, number> = {};
   const occupiedIndices = board.map((c, i) => (c ? i : -1)).filter((i) => i !== -1);
   // Only count UNLOCKED empty slots (locked slots don't count as free empty multipliers!)
   const emptyCount = Math.max(0, unlockedSlotCount - occupiedIndices.length);
@@ -838,43 +841,301 @@ export function buildOnePunchPlan(
 
     if (def.venue === 'dice') {
       const faces = def.diceFaces && def.diceFaces.length > 0 ? def.diceFaces : [1, 2, 3, 4, 5, 6];
-      const rolled = faces[Math.floor(Math.random() * faces.length)] ?? 6;
-      const addBase = Math.round((def.baseDamage + rolled * 65) * lvScale);
+      const slotSticker = boardStickers?.[idx] ?? null;
+      const rollOnce = () => faces[Math.floor(Math.random() * faces.length)] ?? 6;
+      const pickBestForGuess = (a: number, b: number) =>
+        diceGuess === 'small' ? Math.min(a, b) : Math.max(a, b);
+
+      let rolled = rollOnce();
+      // Sticker: 双摇贴 (roll twice, pick better for current Big/Small guess)
+      // Card: 四叶幸运骰 (also rolls twice, picking better for current guess)
+      if (slotSticker === 'dice_reroll' || def.id === 'dice_green_clover') {
+        rolled = pickBestForGuess(rolled, rollOnce());
+      }
+      // Card: 霜华借点骰 copies left neighbor's already-rolled face if present
+      const col = idx % 3;
+      const leftIdx = col > 0 ? idx - 1 : -1;
+      const rightIdx = col < 2 ? idx + 1 : -1;
+      if (def.id === 'dice_blue_left' && leftIdx >= 0 && rolledFacesBySlot[leftIdx] !== undefined) {
+        rolled = rolledFacesBySlot[leftIdx];
+      }
+      // Card: 老千翻面骰 flips face (7 - rolled) if unfavorable to current guess
+      if (def.id === 'dice_purple_flip') {
+        if ((diceGuess === 'big' && rolled <= 3) || (diceGuess === 'small' && rolled >= 4)) {
+          rolled = 7 - rolled;
+        }
+      }
+      // Sticker: 灌铅贴 (+1 pip, capped at 6)
+      if (slotSticker === 'dice_loaded') {
+        rolled = Math.min(6, rolled + 1);
+      }
+
+      rolledFacesBySlot[idx] = rolled;
+
+      // Helper counts from already-rolled dice on board (including self)
+      const rolledEntries = Object.entries(rolledFacesBySlot).map(([k, v]) => [Number(k), v] as [number, number]);
+      const rolledVals = rolledEntries.map(([, v]) => v);
+      const evenCount = rolledVals.filter((v) => v % 2 === 0).length;
+      const oddCount = rolledVals.filter((v) => v % 2 === 1).length;
+      const smallCount = rolledVals.filter((v) => v <= 2).length;
+      const sixCount = rolledVals.filter((v) => v === 6).length;
+      const sameFaceOtherCount = rolledEntries.filter(([k, v]) => k !== idx && v === rolled).length;
+      const distinctFacesCount = new Set(rolledVals).size;
+      const sameSuitCount = occupiedIndices.filter((i) => {
+        const d2 = board[i] ? CARD_MAP[board[i]!] : null;
+        return d2?.diceSuit === def.diceSuit;
+      }).length;
+
+      // Per-pip base scaling
+      const perPipBase =
+        def.id === 'dice_red_4'
+          ? 110
+          : def.id === 'dice_red_5'
+            ? 105
+            : def.id === 'dice_red_heavy'
+              ? 90
+              : def.id === 'dice_red_6' || def.id === 'dice_blue_6' || def.id === 'dice_green_3'
+                ? 75
+                : def.id === 'dice_red_3' || def.id === 'dice_blue_2'
+                  ? 70
+                  : 65;
+
+      let addBase = Math.round((def.baseDamage + rolled * perPipBase) * lvScale);
+      if (def.id === 'dice_red_3' && idx <= 2) {
+        addBase += Math.round(240 * lvScale);
+      }
+      if (def.id === 'dice_red_sum') {
+        const runningSum = rolledVals.reduce((s, v) => s + v, 0);
+        addBase += Math.round(runningSum * 48 * lvScale);
+      }
+      // Sticker: 霓虹贴 (+45% base per same-suit die on board)
+      if (slotSticker === 'dice_neon_color' && sameSuitCount > 0) {
+        addBase = Math.round(addBase * (1 + sameSuitCount * 0.45));
+      }
+
       base += addBase;
       if (def.baseCritChance > 0) critChance += def.baseCritChance;
+
       let factor = 1;
-      if (def.id === 'dice_red_6' && rolled === 6) factor = 1.55;
-      else if (def.id === 'dice_green_3' && rolled === 5) factor = 1.45;
-      else if (def.id === 'dice_green_5') factor = 1 + rolled * 0.15;
-      else if (def.id === 'dice_blue_4') factor = 1.85;
-      else if (def.id === 'dice_purple_loaded') factor = 2.4;
-      else if (def.id === 'dice_gold_666') factor = 4.2;
-      if (def.id === 'dice_mythic_prism') {
-        mult *= 6.5;
-        mult = Math.pow(Math.max(1, mult), 1.18);
-        pushStep(
-          'mythic',
-          `摇出 ${rolled} · ×6.5 ^1.18`,
-          `${prefix}${def.name} 摇出 ${rolled} 点 → +${formatNumber(addBase)}，倍率 ×6.5 并升至 ^1.18！`
-        );
-        if (steps.length > 0) steps[steps.length - 1].rolledFace = rolled;
-        return;
+      let extraLog = '';
+      let retriggerTarget: number | null = null;
+      const levelMultScale = 1 + (lv - 1) * 0.08;
+
+      switch (def.id) {
+        // --- RED ---
+        case 'dice_red_6':
+          if (rolled === 6) factor = 1.55 * levelMultScale;
+          break;
+        case 'dice_red_4':
+          if (rolled >= 4) factor = 1.35 * levelMultScale;
+          break;
+        case 'dice_red_5':
+          if (diceGuess === 'big') factor = 1.45 * levelMultScale;
+          break;
+        case 'dice_red_heavy':
+          factor = Math.pow(1.16, Math.max(1, sameSuitCount)) * levelMultScale;
+          break;
+        case 'dice_red_burst':
+          if (rolled === 6) {
+            factor = 2.2 * levelMultScale;
+            critMult += 0.8;
+          } else {
+            factor = 1.4 * levelMultScale;
+          }
+          break;
+        case 'dice_red_sum':
+          factor = 1.65 * levelMultScale;
+          break;
+        case 'dice_red_crit':
+          critMult += 1.0;
+          if (rolled >= 5) factor = 1.85 * levelMultScale;
+          break;
+
+        // --- BLUE ---
+        case 'dice_blue_2':
+          factor = Math.pow(1.12, Math.max(1, evenCount));
+          break;
+        case 'dice_blue_6':
+          if (rolled === 6) critChance += 0.2;
+          break;
+        case 'dice_blue_small':
+          if (rolled <= 2) factor = 1.5 * levelMultScale;
+          break;
+        case 'dice_blue_twin':
+          factor = (sameFaceOtherCount > 0 ? 1.9 : 1.25) * levelMultScale;
+          break;
+        case 'dice_blue_even_mult':
+          factor = Math.pow(1.18, Math.max(1, sameSuitCount)) * levelMultScale;
+          break;
+        case 'dice_blue_left':
+          factor = 1.6 * levelMultScale;
+          if (leftIdx >= 0 && rolledFacesBySlot[leftIdx] !== undefined) {
+            extraLog = '（复制左侧点数）';
+          }
+          break;
+        case 'dice_blue_4': {
+          const matchesLeft = leftIdx >= 0 && rolledFacesBySlot[leftIdx] === rolled;
+          factor = (matchesLeft ? 2.8 : 1.85) * levelMultScale;
+          if (matchesLeft) extraLog = '（镜像命中！）';
+          break;
+        }
+        case 'dice_blue_echo':
+          factor = 1.55 * levelMultScale;
+          if (rightIdx >= 0 && board[rightIdx] && depth < 2 && Math.random() < 0.5) {
+            retriggerTarget = rightIdx;
+            extraLog = '（折射右侧再摇！）';
+          }
+          break;
+        case 'dice_blue_freeze':
+          if (diceGuess === 'small') {
+            factor = 2.4 * Math.pow(1.18, Math.max(0, smallCount - 1)) * levelMultScale;
+            extraLog = '（押小极寒爆发！）';
+          } else {
+            factor = 1.4 * levelMultScale;
+          }
+          break;
+
+        // --- GREEN ---
+        case 'dice_green_3':
+          if (rolled === 5) factor = 1.45 * levelMultScale;
+          break;
+        case 'dice_green_1':
+          if (rolled === 1) factor = 1.65 * levelMultScale;
+          break;
+        case 'dice_green_step':
+          if (leftIdx >= 0 && rolledFacesBySlot[leftIdx] !== undefined && Math.abs(rolledFacesBySlot[leftIdx] - rolled) === 1) {
+            factor = 1.65 * levelMultScale;
+            extraLog = '（连号顺阶！）';
+          }
+          break;
+        case 'dice_green_5':
+          factor = (1 + rolled * 0.16) * levelMultScale;
+          break;
+        case 'dice_green_odd_crit':
+          critChance += oddCount * 0.08;
+          factor = Math.pow(1.14, Math.max(1, oddCount)) * levelMultScale;
+          break;
+        case 'dice_green_row': {
+          const row = Math.floor(idx / 3);
+          const rowCount = [0, 1, 2].filter((c) => Boolean(board[row * 3 + c])).length;
+          factor = Math.pow(1.28, Math.max(1, rowCount)) * levelMultScale;
+          break;
+        }
+        case 'dice_green_straight':
+          factor = Math.pow(1.24, Math.max(1, distinctFacesCount)) * levelMultScale;
+          extraLog = `（${distinctFacesCount}种点数）`;
+          break;
+        case 'dice_green_small_king':
+          factor = (rolled <= 2 ? 2.15 : 1.3) * (sameFaceOtherCount > 0 ? 1.45 : 1) * levelMultScale;
+          break;
+        case 'dice_green_clover':
+          factor = 1.95 * levelMultScale;
+          break;
+
+        // --- PURPLE (EPIC) ---
+        case 'dice_purple_loaded':
+          factor = 2.4 * levelMultScale;
+          break;
+        case 'dice_purple_tiny':
+          factor = 2.4 * Math.pow(1.26, Math.max(0, smallCount - 1)) * levelMultScale;
+          break;
+        case 'dice_purple_sync': {
+          const row = Math.floor(idx / 3);
+          let synced = 0;
+          for (let c = 0; c < 3; c++) {
+            const sIdx = row * 3 + c;
+            if (sIdx !== idx && rolledFacesBySlot[sIdx] !== undefined && rolledFacesBySlot[sIdx] !== rolled) {
+              rolledFacesBySlot[sIdx] = rolled;
+              synced += 1;
+            }
+          }
+          factor = Math.pow(1.65, Math.max(1, synced)) * levelMultScale;
+          if (synced > 0) extraLog = `（同调同行 ${synced} 颗！）`;
+          break;
+        }
+        case 'dice_purple_flip':
+          factor = 2.65 * levelMultScale;
+          break;
+        case 'dice_purple_pair': {
+          const freq: Record<number, number> = {};
+          for (const v of Object.values(rolledFacesBySlot)) freq[v] = (freq[v] ?? 0) + 1;
+          const pairGroups = Object.values(freq).filter((n) => n >= 2).length;
+          factor = (pairGroups > 0 ? Math.pow(1.65, pairGroups) : 1.8) * levelMultScale;
+          break;
+        }
+        case 'dice_purple_double': {
+          factor = 2.1 * levelMultScale;
+          const target = rightIdx >= 0 && board[rightIdx] ? rightIdx : leftIdx >= 0 && board[leftIdx] ? leftIdx : null;
+          if (target !== null && depth < 2) {
+            retriggerTarget = target;
+            extraLog = '（连摇相邻骰！）';
+          }
+          break;
+        }
+        case 'dice_purple_gambler': {
+          const hitExtreme = (diceGuess === 'big' && rolled >= 5) || (diceGuess === 'small' && rolled <= 2);
+          factor = (hitExtreme ? 3.4 : 1.6) * levelMultScale;
+          if (hitExtreme) extraLog = '（豪赌命中极点！）';
+          break;
+        }
+
+        // --- LEGENDARY & MYTHIC PLACEHOLDERS ---
+        case 'dice_gold_666':
+          factor = 4.2 * Math.pow(1.4, Math.max(0, sixCount - 1)) * levelMultScale;
+          break;
+        case 'dice_mythic_prism': {
+          mult *= 6.5;
+          mult = Math.pow(Math.max(1, mult), 1.18);
+          pushStep(
+            'mythic',
+            `摇出 ${rolled} · ×6.5 ^1.18`,
+            `${prefix}${def.name} 摇出 ${rolled} 点 → +${formatNumber(addBase)}，倍率 ×6.5 并升至 ^1.18！`
+          );
+          if (steps.length > 0) steps[steps.length - 1].rolledFace = rolled;
+          return;
+        }
       }
-      if (factor > 1) {
+
+      // Sticker: 共鸣贴 (x1.6 if any orthogonal neighbor already rolled the same face)
+      if (slotSticker === 'dice_resonance') {
+        const hasSameAdj = getOrthogonalNeighbors(idx).some((n) => rolledFacesBySlot[n] === rolled);
+        if (hasSameAdj) {
+          factor *= 1.6;
+          extraLog += ' [共鸣×1.6]';
+        }
+      }
+      // Sticker: 至尊贴 (x1.8 on 6, or on 1 when guessing small)
+      if (slotSticker === 'dice_six_crown') {
+        if (rolled === 6 || (diceGuess === 'small' && rolled === 1)) {
+          factor *= 1.8;
+          extraLog += ' [至尊×1.8]';
+        }
+      }
+
+      if (factor > 1.001) {
         mult *= factor;
         pushStep(
           'mult',
           `摇出 ${rolled} · ×${factor.toFixed(2)}`,
-          `${prefix}${def.name} 摇出 ${rolled} 点 → +${formatNumber(addBase)}，总倍率 ×${factor.toFixed(2)}`
+          `${prefix}${def.name} 摇出 ${rolled} 点${extraLog} → +${formatNumber(addBase)}，总倍率 ×${factor.toFixed(2)}`
         );
       } else {
         pushStep(
           'base',
           `摇出 ${rolled} · +${formatNumber(addBase)}`,
-          `${prefix}${def.name} 摇出 ${rolled} 点 → 基础蓄力 +${formatNumber(addBase)}`
+          `${prefix}${def.name} 摇出 ${rolled} 点${extraLog} → 基础蓄力 +${formatNumber(addBase)}`
         );
       }
       if (steps.length > 0) steps[steps.length - 1].rolledFace = rolled;
+
+      // Sticker: 连发贴 (35% chance to retrigger self once on first trigger)
+      if (slotSticker === 'dice_echo' && depth === 0 && !isEcho && Math.random() < 0.35 && steps.length < MAX_STEPS) {
+        resolveSlot(idx, depth + 1, true);
+      }
+      // Card-driven neighbor retrigger (折射回响骰 / 暗影连摇骰)
+      if (retriggerTarget !== null && steps.length < MAX_STEPS) {
+        resolveSlot(retriggerTarget, depth + 1);
+      }
       return;
     }
 
@@ -2325,6 +2586,45 @@ export function buildOnePunchPlan(
         critChanceAfter: critChance,
         critMultAfter: critMult,
       });
+    }
+  }
+
+  // Pass 4.6: Stage 3 Exclusive Big/Small Guess Bonus (x2.5 / x3 / x4 by stage!)
+  if (venue === 'dice') {
+    const rolledList = Object.values(rolledFacesBySlot);
+    if (rolledList.length > 0) {
+      const totalPips = rolledList.reduce((acc, v) => acc + v, 0);
+      const { smallMax, bigMin } = getDiceBigSmallThreshold(rolledList.length);
+      const guessMult = getDiceGuessMultiplier(stageIdx);
+      const hit =
+        (diceGuess === 'big' && totalPips >= bigMin) ||
+        (diceGuess === 'small' && totalPips <= smallMax);
+      const label = diceGuess === 'big' ? '押大' : '押小';
+      const condText = diceGuess === 'big' ? `≥${bigMin}` : `≤${smallMax}`;
+      if (hit) {
+        mult *= guessMult;
+        steps.push({
+          slotIndex: null,
+          kind: 'synergy',
+          badge: `${label}命中！和${totalPips} · ×${guessMult}`,
+          logText: `骰宝${label}命中！全场总点数 ${totalPips}（${condText}）→ 总倍率额外 ×${guessMult}！`,
+          baseAfter: base,
+          multAfter: mult,
+          critChanceAfter: critChance,
+          critMultAfter: critMult,
+        });
+      } else {
+        steps.push({
+          slotIndex: null,
+          kind: 'base',
+          badge: `${label}未中 · 和${totalPips}`,
+          logText: `骰宝${label}未中：全场总点数 ${totalPips}（需 ${condText}）`,
+          baseAfter: base,
+          multAfter: mult,
+          critChanceAfter: critChance,
+          critMultAfter: critMult,
+        });
+      }
     }
   }
 

@@ -8,6 +8,8 @@ export type DiceSuit = 'red' | 'blue' | 'green' | 'gold';
 
 export type VenueKey = 'poker' | 'mahjong' | 'dice';
 
+export type DiceGuess = 'big' | 'small';
+
 export type CardRole = 'damage' | 'buff' | 'engine' | 'mascot' | 'mythic';
 
 export type PackTier = 'basic' | 'gold' | 'mythic';
@@ -24,7 +26,13 @@ export type StickerId =
   | 'mj_kong'
   | 'mj_wild'
   | 'mj_riichi'
-  | 'mj_wind';
+  | 'mj_wind'
+  | 'dice_loaded'
+  | 'dice_reroll'
+  | 'dice_resonance'
+  | 'dice_echo'
+  | 'dice_six_crown'
+  | 'dice_neon_color';
 
 export interface StickerDef {
   id: StickerId;

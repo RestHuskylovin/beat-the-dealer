@@ -1,5 +1,6 @@
 import { StickerDef, StickerId, VenueKey } from '../types';
 import { MAHJONG_STICKERS } from './mahjong';
+import { DICE_STICKERS } from './dice';
 
 export const BOARD_STICKERS: StickerDef[] = [
   {
@@ -58,7 +59,7 @@ export const BOARD_STICKERS: StickerDef[] = [
   },
 ];
 
-export const ALL_STICKERS: StickerDef[] = [...BOARD_STICKERS, ...MAHJONG_STICKERS];
+export const ALL_STICKERS: StickerDef[] = [...BOARD_STICKERS, ...MAHJONG_STICKERS, ...DICE_STICKERS];
 
 export const STICKER_MAP: Record<StickerId, StickerDef> = Object.fromEntries(
   ALL_STICKERS.map((s) => [s.id, s])
@@ -68,7 +69,8 @@ export const STICKER_MAP: Record<StickerId, StickerDef> = Object.fromEntries(
 export const STICKER_REWARD_STAGES = new Set<number>([0, 2, 4, 6]);
 
 export function rollStickerChoices(count = 3, venue: VenueKey = 'poker'): StickerId[] {
-  const source = venue === 'mahjong' ? MAHJONG_STICKERS : BOARD_STICKERS;
+  const source =
+    venue === 'mahjong' ? MAHJONG_STICKERS : venue === 'dice' ? DICE_STICKERS : BOARD_STICKERS;
   const pool = source.map((s) => s.id);
   for (let i = pool.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1));
