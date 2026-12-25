@@ -11321,7 +11321,7 @@ body {
   filter: drop-shadow(0 0 12px rgba(244, 114, 182, 0.78)) drop-shadow(0 0 7px rgba(56, 189, 248, 0.65));
 }
 
-.app-shell.venue-mahjong .settings-cardback-thumb {
+.settings-cardback-thumb.mj-thumb {
   width: 42px;
   height: 54px;
   border-radius: 0;

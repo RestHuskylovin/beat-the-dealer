@@ -51,7 +51,7 @@ import { soundFX } from './utils/sound';
 import { useRollingNumber } from './utils/useRollingNumber';
 
 const SAVE_KEY = 'beat_the_dealer_onepunch_v2';
-const APP_VERSION = 'v0.34.15';
+const APP_VERSION = 'v0.34.16';
 const MAHJONG_KIND_LABEL: Record<string, string> = {
   wan: '万子',
   tiao: '条子',
@@ -336,6 +336,7 @@ export default function App() {
   const [dexModalTab, setDexModalTab] = useState<'cards' | 'milestones'>('cards');
   const [dexUnlockToast, setDexUnlockToast] = useState<string | null>(null);
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [hubSettingsVenue, setHubSettingsVenue] = useState<VenueKey>('poker');
   const [fontScale, setFontScale] = useState<'normal' | 'large' | 'xlarge'>(() => {
     try {
       const saved = localStorage.getItem('beat_the_dealer_font_scale');
@@ -2328,7 +2329,10 @@ export default function App() {
               switchToVenue('mahjong', true);
             });
           }}
-          onOpenSettings={() => setSettingsOpen((o) => !o)}
+          onOpenSettings={(selectedVenueId) => {
+            setHubSettingsVenue(selectedVenueId === 'mahjong' ? 'mahjong' : 'poker');
+            setSettingsOpen((o) => !o);
+          }}
         />
       ) : (
         <>
@@ -4236,45 +4240,51 @@ export default function App() {
             </div>
           </div>
 
-          <div className="settings-row settings-row-col">
-            <div className="settings-row-info">
-              <div className="settings-row-label">
-                {activeVenue === 'mahjong' ? '东方雀神馆 · 麻将牌背样式' : '街头扑克局 · 扑克卡背样式'}
+          {(() => {
+            const settingsVenue: VenueKey = screen === 'hub' ? hubSettingsVenue : activeVenue;
+            const isMjSettings = settingsVenue === 'mahjong';
+            return (
+              <div className="settings-row settings-row-col">
+                <div className="settings-row-info">
+                  <div className="settings-row-label">
+                    {isMjSettings ? '东方雀神馆 · 麻将牌背样式' : '街头扑克局 · 扑克卡背样式'}
+                  </div>
+                  <div className="settings-row-desc">
+                    {isMjSettings
+                      ? '更换第二关撕卡包时的麻将背面图案'
+                      : '更换第一关撕卡包时的扑克背面图案'}
+                  </div>
+                </div>
+                <div className="settings-cardback-grid">
+                  {isMjSettings
+                    ? MAHJONG_CARD_BACK_OPTIONS.map((opt) => (
+                        <button
+                          key={opt.id}
+                          className={`settings-cardback-btn ${mjCardBack === opt.id ? 'active' : ''}`}
+                          onClick={() => setMjCardBack(opt.id)}
+                        >
+                          <div className="settings-cardback-thumb mj-thumb">
+                            <CardBack styleId={opt.id} version={APP_VERSION} />
+                          </div>
+                          <span>{opt.label}</span>
+                        </button>
+                      ))
+                    : CARD_BACK_OPTIONS.map((opt) => (
+                        <button
+                          key={opt.id}
+                          className={`settings-cardback-btn ${cardBack === opt.id ? 'active' : ''}`}
+                          onClick={() => setCardBack(opt.id)}
+                        >
+                          <div className="settings-cardback-thumb">
+                            <CardBack styleId={opt.id} version={APP_VERSION} />
+                          </div>
+                          <span>{opt.label}</span>
+                        </button>
+                      ))}
+                </div>
               </div>
-              <div className="settings-row-desc">
-                {activeVenue === 'mahjong'
-                  ? '更换第二关撕卡包时的麻将背面图案'
-                  : '更换第一关撕卡包时的扑克背面图案'}
-              </div>
-            </div>
-            <div className="settings-cardback-grid">
-              {activeVenue === 'mahjong'
-                ? MAHJONG_CARD_BACK_OPTIONS.map((opt) => (
-                    <button
-                      key={opt.id}
-                      className={`settings-cardback-btn ${mjCardBack === opt.id ? 'active' : ''}`}
-                      onClick={() => setMjCardBack(opt.id)}
-                    >
-                      <div className="settings-cardback-thumb">
-                        <CardBack styleId={opt.id} version={APP_VERSION} />
-                      </div>
-                      <span>{opt.label}</span>
-                    </button>
-                  ))
-                : CARD_BACK_OPTIONS.map((opt) => (
-                    <button
-                      key={opt.id}
-                      className={`settings-cardback-btn ${cardBack === opt.id ? 'active' : ''}`}
-                      onClick={() => setCardBack(opt.id)}
-                    >
-                      <div className="settings-cardback-thumb">
-                        <CardBack styleId={opt.id} version={APP_VERSION} />
-                      </div>
-                      <span>{opt.label}</span>
-                    </button>
-                  ))}
-            </div>
-          </div>
+            );
+          })()}
 
           <div className="settings-divider" />
 

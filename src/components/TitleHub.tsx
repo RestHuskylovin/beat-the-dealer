@@ -44,7 +44,7 @@ const VENUES: VenueConfig[] = [
     bgGradient: 'radial-gradient(ellipse at 50% 18%, #103b38 0%, #0a1f24 52%, #050a0f 100%)',
     spotlightColor: 'rgba(248, 113, 113, 0.16)',
     playable: true,
-    cardCountLabel: '25 张传统麻将',
+    cardCountLabel: '46 张传统麻将',
   },
   {
     id: 'dice',
@@ -379,7 +379,7 @@ interface TitleHubProps {
   onStartFreshStage1: () => void;
   onContinueStage2: () => void;
   onStartFreshStage2: () => void;
-  onOpenSettings: () => void;
+  onOpenSettings: (selectedVenueId: VenueId) => void;
 }
 
 export const TitleHub: React.FC<TitleHubProps> = ({
@@ -576,7 +576,11 @@ export const TitleHub: React.FC<TitleHubProps> = ({
             <PixelIcon name="dust" size={14} /> 永久卡尘：{formatNumber(stage1Progress.dust)}
           </span>
         </div>
-        <button className="icon-btn" onClick={onOpenSettings} title="打开游戏设置">
+        <button
+          className="icon-btn"
+          onClick={() => onOpenSettings(selectedVenue.id)}
+          title="打开游戏设置"
+        >
           <PixelIcon name="gear" size={14} /> 设置
         </button>
       </header>
