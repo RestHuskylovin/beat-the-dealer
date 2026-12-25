@@ -1,6 +1,8 @@
 import React from 'react';
 
 export type CardBackId = 'crimson' | 'royal' | 'emerald' | 'cyber';
+export type MahjongCardBackId = 'mj_classic' | 'mj_yuanbao' | 'mj_bamboo' | 'mj_cloud';
+export type AnyCardBackId = CardBackId | MahjongCardBackId;
 
 export const CARD_BACK_OPTIONS: { id: CardBackId; label: string }[] = [
   { id: 'crimson', label: '经典红菱' },
@@ -9,15 +11,38 @@ export const CARD_BACK_OPTIONS: { id: CardBackId; label: string }[] = [
   { id: 'cyber', label: '霓虹黑金' },
 ];
 
+export const MAHJONG_CARD_BACK_OPTIONS: { id: MahjongCardBackId; label: string; file: string }[] = [
+  { id: 'mj_classic', label: '经典素竹绿', file: 'mj_back_classic.png' },
+  { id: 'mj_yuanbao', label: '金玉元宝', file: 'mj_back_yuanbao.png' },
+  { id: 'mj_bamboo', label: '翠竹斜节', file: 'mj_back_bamboo.png' },
+  { id: 'mj_cloud', label: '青玉浮云', file: 'mj_back_cloud.png' },
+];
+
 interface CardBackProps {
-  styleId: CardBackId;
+  styleId: AnyCardBackId;
   className?: string;
+  version?: string;
 }
 
 /**
- * 4 bespoke 32x40 (exact 4:5 poker aspect) retro pixel playing-card backs — ZERO text/emoji!
+ * Retro pixel card backs:
+ * - Stage 1 Poker: 4 bespoke 32x40 (exact 4:5) SVG card backs
+ * - Stage 2 Mahjong: 4 bespoke 48x64 rounded emerald-jade 3D tile back PNGs
  */
-export const CardBack: React.FC<CardBackProps> = ({ styleId, className = '' }) => {
+export const CardBack: React.FC<CardBackProps> = ({ styleId, className = '', version = 'v0.34.3' }) => {
+  const mjOpt = MAHJONG_CARD_BACK_OPTIONS.find((o) => o.id === styleId);
+  if (mjOpt) {
+    return (
+      <div className={`px-card-back-root mj-tile-back ${className}`}>
+        <img
+          src={`assets/mahjong/${mjOpt.file}?v=${version}`}
+          alt=""
+          className="px-card-back-img"
+          draggable={false}
+        />
+      </div>
+    );
+  }
   const renderBackSvg = () => {
     switch (styleId) {
       // 1. 经典红菱：赌场经典猩红菱格 + 象牙白外框 + 鎏金四角与星徽

@@ -2,7 +2,13 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Volume2, VolumeX, RotateCcw, Layers, Zap, Gift, Lock, ChevronRight } from 'lucide-react';
 import { AlleySceneBackdrop } from './components/AlleySceneBackdrop';
 import { MahjongSceneBackdrop } from './components/MahjongSceneBackdrop';
-import { CardBack, CARD_BACK_OPTIONS, CardBackId } from './components/CardBack';
+import {
+  CardBack,
+  CARD_BACK_OPTIONS,
+  CardBackId,
+  MAHJONG_CARD_BACK_OPTIONS,
+  MahjongCardBackId,
+} from './components/CardBack';
 import { ImpactEvent, ImpactFX } from './components/ImpactFX';
 import { MythicTriggerEvent, MythicTriggerFX } from './components/MythicTriggerFX';
 import { PixelBoss } from './components/PixelBoss';
@@ -43,7 +49,7 @@ import { soundFX } from './utils/sound';
 import { useRollingNumber } from './utils/useRollingNumber';
 
 const SAVE_KEY = 'beat_the_dealer_onepunch_v2';
-const APP_VERSION = 'v0.34.2';
+const APP_VERSION = 'v0.34.3';
 const MAHJONG_KIND_LABEL: Record<string, string> = {
   wan: '万子',
   tiao: '条子',
@@ -334,6 +340,22 @@ export default function App() {
     }
     return 'crimson';
   });
+  const [mjCardBack, setMjCardBack] = useState<MahjongCardBackId>(() => {
+    try {
+      const saved = localStorage.getItem('beat_the_dealer_mj_card_back');
+      if (
+        saved === 'mj_classic' ||
+        saved === 'mj_yuanbao' ||
+        saved === 'mj_bamboo' ||
+        saved === 'mj_cloud'
+      ) {
+        return saved;
+      }
+    } catch {
+      // ignore
+    }
+    return 'mj_classic';
+  });
   const [selectedCardId, setSelectedCardId] = useState<string | null>(null);
   const [multiSellMode, setMultiSellMode] = useState(false);
   const [multiSellIds, setMultiSellIds] = useState<string[]>([]);
@@ -507,6 +529,14 @@ export default function App() {
       // ignore
     }
   }, [cardBack]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem('beat_the_dealer_mj_card_back', mjCardBack);
+    } catch {
+      // ignore
+    }
+  }, [mjCardBack]);
 
   useEffect(() => {
     const warm = () => soundFX.warmUp();
@@ -3274,7 +3304,10 @@ export default function App() {
                                     : undefined,
                               }}
                             >
-                              <CardBack styleId={cardBack} />
+                              <CardBack
+                                styleId={activeVenue === 'mahjong' ? mjCardBack : cardBack}
+                                version={APP_VERSION}
+                              />
                               {rc.phase === 'upgrading' && <div className="upgrade-ring" />}
                               {!isFlipped && rc.currentTierIdx > 0 && (
                                 <div className="upgrade-banner" style={{ color: curRar.color }}>
@@ -3741,7 +3774,10 @@ export default function App() {
                                 : undefined,
                         }}
                       >
-                        <CardBack styleId={cardBack} />
+                        <CardBack
+                                styleId={activeVenue === 'mahjong' ? mjCardBack : cardBack}
+                                version={APP_VERSION}
+                              />
                         {rc.phase === 'upgrading' && <div className="upgrade-ring" />}
                         {!isFlipped && rc.currentTierIdx > 0 && (
                           <div className="upgrade-banner" style={{ color: curRar.color }}>
@@ -4049,22 +4085,41 @@ export default function App() {
 
           <div className="settings-row settings-row-col">
             <div className="settings-row-info">
-              <div className="settings-row-label">🃏 像素卡背样式</div>
-              <div className="settings-row-desc">更换撕卡包时的扑克背面图案</div>
+              <div className="settings-row-label">
+                {activeVenue === 'mahjong' ? '东方雀神馆 · 麻将牌背样式' : '街头扑克局 · 扑克卡背样式'}
+              </div>
+              <div className="settings-row-desc">
+                {activeVenue === 'mahjong'
+                  ? '更换第二关撕卡包时的麻将背面图案'
+                  : '更换第一关撕卡包时的扑克背面图案'}
+              </div>
             </div>
             <div className="settings-cardback-grid">
-              {CARD_BACK_OPTIONS.map((opt) => (
-                <button
-                  key={opt.id}
-                  className={`settings-cardback-btn ${cardBack === opt.id ? 'active' : ''}`}
-                  onClick={() => setCardBack(opt.id)}
-                >
-                  <div className="settings-cardback-thumb">
-                    <CardBack styleId={opt.id} />
-                  </div>
-                  <span>{opt.label}</span>
-                </button>
-              ))}
+              {activeVenue === 'mahjong'
+                ? MAHJONG_CARD_BACK_OPTIONS.map((opt) => (
+                    <button
+                      key={opt.id}
+                      className={`settings-cardback-btn ${mjCardBack === opt.id ? 'active' : ''}`}
+                      onClick={() => setMjCardBack(opt.id)}
+                    >
+                      <div className="settings-cardback-thumb">
+                        <CardBack styleId={opt.id} version={APP_VERSION} />
+                      </div>
+                      <span>{opt.label}</span>
+                    </button>
+                  ))
+                : CARD_BACK_OPTIONS.map((opt) => (
+                    <button
+                      key={opt.id}
+                      className={`settings-cardback-btn ${cardBack === opt.id ? 'active' : ''}`}
+                      onClick={() => setCardBack(opt.id)}
+                    >
+                      <div className="settings-cardback-thumb">
+                        <CardBack styleId={opt.id} version={APP_VERSION} />
+                      </div>
+                      <span>{opt.label}</span>
+                    </button>
+                  ))}
             </div>
           </div>
 
