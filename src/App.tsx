@@ -49,7 +49,7 @@ import { soundFX } from './utils/sound';
 import { useRollingNumber } from './utils/useRollingNumber';
 
 const SAVE_KEY = 'beat_the_dealer_onepunch_v2';
-const APP_VERSION = 'v0.34.7';
+const APP_VERSION = 'v0.34.8';
 const MAHJONG_KIND_LABEL: Record<string, string> = {
   wan: '万子',
   tiao: '条子',
@@ -105,6 +105,8 @@ interface SaveState {
   stage1Cleared?: boolean;
   stage2Cleared?: boolean;
   venueRuns?: Partial<Record<VenueKey, VenueRunSnapshot>>;
+  venueTalents?: Partial<Record<VenueKey, Record<string, number>>>;
+  venueDust?: Partial<Record<VenueKey, number>>;
   punchesLeft: number;
   bestDamage: number;
   runBestDamage: number;
@@ -152,6 +154,8 @@ const INITIAL_SAVE: SaveState = {
   stage1Cleared: false,
   stage2Cleared: false,
   venueRuns: {},
+  venueTalents: {},
+  venueDust: {},
   punchesLeft: 3,
   bestDamage: 0,
   runBestDamage: 0,
@@ -822,6 +826,25 @@ export default function App() {
         ...(prev.venueRuns ?? {}),
         [curVenue]: currentSnapshot,
       };
+      const nextVenueTalents: Partial<Record<VenueKey, Record<string, number>>> = {
+        ...(prev.venueTalents ?? {}),
+        [curVenue]: { ...prev.talents },
+      };
+      const nextVenueDust: Partial<Record<VenueKey, number>> = {
+        ...(prev.venueDust ?? {}),
+        [curVenue]: prev.dust,
+      };
+      // Each venue has its own independent talent tree & dust (no cross-venue talent inheritance!)
+      const targetTalents: Record<string, number> = {
+        ...(nextVenueTalents[targetVenue] ?? {}),
+      };
+      const targetDust: number =
+        nextVenueDust[targetVenue] !== undefined
+          ? nextVenueDust[targetVenue]!
+          : targetVenue === 'poker'
+            ? 10
+            : 0;
+
       const targetDex =
         targetVenue === 'mahjong'
           ? (prev.unlockedDex2 ?? ['mj_wan_2', 'mj_tiao_3', 'mj_tong_4']).filter((id) => Boolean(CARD_MAP[id]))
@@ -840,24 +863,30 @@ export default function App() {
             }
           : makeFreshRunForVenue(
               targetVenue,
-              prev.talents,
+              targetTalents,
               targetDexBonus.startBasicPacks,
               targetDexBonus.startGoldPacks
             );
       if (Object.keys(loadedTarget.owned).length === 0) {
         loadedTarget = makeFreshRunForVenue(
           targetVenue,
-          prev.talents,
+          targetTalents,
           targetDexBonus.startBasicPacks,
           targetDexBonus.startGoldPacks
         );
       }
       nextRuns[targetVenue] = loadedTarget;
+      nextVenueTalents[targetVenue] = targetTalents;
+      nextVenueDust[targetVenue] = targetDust;
 
       return {
         ...prev,
         activeVenue: targetVenue,
         venueRuns: nextRuns,
+        venueTalents: nextVenueTalents,
+        venueDust: nextVenueDust,
+        talents: targetTalents,
+        dust: targetDust,
         owned: loadedTarget.owned,
         board: loadedTarget.board,
         boardStickers: loadedTarget.boardStickers,
