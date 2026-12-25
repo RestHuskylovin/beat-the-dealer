@@ -49,7 +49,7 @@ import { soundFX } from './utils/sound';
 import { useRollingNumber } from './utils/useRollingNumber';
 
 const SAVE_KEY = 'beat_the_dealer_onepunch_v2';
-const APP_VERSION = 'v0.34.5';
+const APP_VERSION = 'v0.34.6';
 const MAHJONG_KIND_LABEL: Record<string, string> = {
   wan: '万子',
   tiao: '条子',
@@ -3301,7 +3301,7 @@ export default function App() {
                                       color: curRar.color,
                                       '--mj-back-glow':
                                         rc.currentTierIdx > 0 && rc.currentTierIdx < 5
-                                          ? `drop-shadow(0 0 ${10 + rc.currentTierIdx * 4}px ${curRar.color})`
+                                          ? `drop-shadow(0 0 2px ${curRar.color}) drop-shadow(0 0 ${8 + rc.currentTierIdx * 3}px ${curRar.color})`
                                           : undefined,
                                     } as React.CSSProperties)
                                   : {
@@ -3779,7 +3779,7 @@ export default function App() {
                                 color: curRar.color,
                                 '--mj-back-glow':
                                   rc.currentTierIdx > 0 && rc.currentTierIdx < 5
-                                    ? `drop-shadow(0 0 ${12 + rc.currentTierIdx * 5}px ${curRar.color})`
+                                    ? `drop-shadow(0 0 2px ${curRar.color}) drop-shadow(0 0 ${9 + rc.currentTierIdx * 3}px ${curRar.color})`
                                     : undefined,
                               } as React.CSSProperties)
                             : {
@@ -3822,13 +3822,16 @@ export default function App() {
                                 '--mj-front-glow':
                                   rc.result.rarity === 'mythic'
                                     ? undefined
-                                    : `drop-shadow(0 0 18px ${finalRar.color})`,
+                                    : `drop-shadow(0 0 2px ${finalRar.color}) drop-shadow(0 0 11px ${finalRar.color})`,
                               } as React.CSSProperties)
-                            : {
+                            : ({
                                 backgroundImage: getCardFrameUrl(def),
                                 borderColor: 'transparent',
-                                boxShadow: `0 0 28px ${finalRar.color}`,
-                              }
+                                '--poker-front-glow':
+                                  rc.result.rarity === 'mythic'
+                                    ? '0 0 26px rgba(244, 114, 182, 0.9), 0 0 12px rgba(56, 189, 248, 0.8)'
+                                    : `0 0 24px ${finalRar.color}, 0 0 8px ${finalRar.color}`,
+                              } as React.CSSProperties)
                         }
                         onMouseEnter={(e) => {
                           if (isFlipped) {

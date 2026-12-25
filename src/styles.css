@@ -2911,8 +2911,16 @@ body {
   border: none !important;
   border-radius: 5px !important;
   background-color: transparent !important;
-  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.6) !important;
+  box-shadow: var(--poker-front-glow, 0 6px 14px rgba(0, 0, 0, 0.6)) !important;
   overflow: visible !important;
+}
+
+.flip-face.pure-poker-front.legendary-shimmer {
+  box-shadow: var(--poker-front-glow, 0 0 18px rgba(245, 158, 11, 0.75), 0 0 6px rgba(251, 191, 36, 0.65)) !important;
+}
+
+.flip-face.pure-poker-front.mythic-glow {
+  box-shadow: var(--poker-front-glow, 0 0 22px rgba(244, 114, 182, 0.85), 0 0 12px rgba(56, 189, 248, 0.72)) !important;
 }
 
 .reveal-cards-row .poker-face-lg .pf-tl { top: 12px; left: 13px; gap: 1px; }
@@ -11249,12 +11257,17 @@ body {
   border: none !important;
   background: transparent !important;
   box-shadow: none !important;
-  filter: drop-shadow(0 0 14px rgba(244, 114, 182, 0.85)) drop-shadow(0 0 8px rgba(56, 189, 248, 0.7));
+  filter: drop-shadow(0 0 2px #f472b6) drop-shadow(0 0 10px rgba(244, 114, 182, 0.85)) drop-shadow(0 0 14px rgba(56, 189, 248, 0.72));
+}
+
+.flip-face.flip-back.pure-pixel-back.mj-flip-back .upgrade-ring {
+  inset: 0;
+  border-radius: 12px;
 }
 
 .flip-card.clickable:hover .flip-back.mj-flip-back {
   border: none !important;
-  filter: drop-shadow(0 0 12px rgba(251, 191, 36, 0.65)) drop-shadow(0 8px 12px rgba(0, 0, 0, 0.6));
+  filter: drop-shadow(0 0 2px rgba(251, 191, 36, 0.8)) drop-shadow(0 0 10px rgba(251, 191, 36, 0.65));
 }
 
 /* Strip rectangular box-shadow glow on Stage 2 Mahjong flip-fronts & pull results; hug rounded 3D tile silhouette */
@@ -11268,20 +11281,29 @@ body {
 
 .flip-face.flip-front.pixel-card-frame.pure-poker-front.mj-flip-front.legendary-shimmer {
   box-shadow: none !important;
-  filter: var(--mj-front-glow, drop-shadow(0 0 14px rgba(245, 158, 11, 0.7)) drop-shadow(0 6px 10px rgba(0, 0, 0, 0.6)));
+  filter: var(--mj-front-glow, drop-shadow(0 0 2px #fbbf24) drop-shadow(0 0 11px rgba(245, 158, 11, 0.82)));
 }
 
 .flip-face.flip-front.pixel-card-frame.pure-poker-front.mj-flip-front.mythic-glow {
   box-shadow: none !important;
-  filter: drop-shadow(0 0 16px rgba(244, 114, 182, 0.85)) drop-shadow(0 0 10px rgba(56, 189, 248, 0.72));
+  filter: drop-shadow(0 0 2px #f472b6) drop-shadow(0 0 10px rgba(244, 114, 182, 0.88)) drop-shadow(0 0 14px rgba(56, 189, 248, 0.75));
+}
+
+/* Hide detached inset:-4px rectangular aura on Mahjong flip-fronts/pulls so drop-shadow hugs exact tile pixels */
+.mj-flip-front .mj-prism-aura,
+.app-shell.venue-mahjong .pull-item .mj-prism-aura {
+  display: none !important;
+}
+
+.pixel-card-frame.mj-flip-front.mythic-glow::after,
+.app-shell.venue-mahjong .pull-item.pure-poker-pull.pixel-card-frame.mythic-glow::after {
+  display: none !important;
 }
 
 .pixel-card-frame.mj-flip-front.legendary-shimmer::after,
-.pixel-card-frame.mj-flip-front.mythic-glow::after,
-.app-shell.venue-mahjong .pull-item.pure-poker-pull.pixel-card-frame.legendary-shimmer::after,
-.app-shell.venue-mahjong .pull-item.pure-poker-pull.pixel-card-frame.mythic-glow::after {
-  inset: 5px 5px 10px;
-  border-radius: 10px;
+.app-shell.venue-mahjong .pull-item.pure-poker-pull.pixel-card-frame.legendary-shimmer::after {
+  inset: 6px 5px 14px;
+  border-radius: 8px;
 }
 
 .app-shell.venue-mahjong .pull-item.pure-poker-pull.pixel-card-frame {
