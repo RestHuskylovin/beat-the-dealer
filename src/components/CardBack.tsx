@@ -2,7 +2,7 @@ import React from 'react';
 
 export type CardBackId = 'crimson' | 'royal' | 'emerald' | 'cyber';
 export type MahjongCardBackId = 'mj_classic' | 'mj_yuanbao' | 'mj_bamboo' | 'mj_cloud';
-export type DiceCardBackId = 'dice_classic';
+export type DiceCardBackId = 'dice_question' | 'dice_crimson' | 'dice_cyber' | 'dice_chip';
 export type AnyCardBackId = CardBackId | MahjongCardBackId | DiceCardBackId;
 
 export const CARD_BACK_OPTIONS: { id: CardBackId; label: string }[] = [
@@ -20,7 +20,10 @@ export const MAHJONG_CARD_BACK_OPTIONS: { id: MahjongCardBackId; label: string; 
 ];
 
 export const DICE_CARD_BACK_OPTIONS: { id: DiceCardBackId; label: string; file: string }[] = [
-  { id: 'dice_classic', label: '霓虹黑金骰盅', file: 'dice_cup_classic.png' },
+  { id: 'dice_question', label: '暗金霓虹问号', file: 'dice_back_question.png' },
+  { id: 'dice_crimson', label: '绯红金菱纹', file: 'dice_back_crimson.png' },
+  { id: 'dice_cyber', label: '赛博青粉霓虹', file: 'dice_back_cyber.png' },
+  { id: 'dice_chip', label: '黑金筹码徽章', file: 'dice_back_chip.png' },
 ];
 
 interface CardBackProps {

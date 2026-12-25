@@ -8,10 +8,12 @@ interface DiceTileFaceProps {
   rollTick?: number;
 }
 
+const preloadedColors = new Set<string>();
+
 /**
  * Pure Frameless 3D Rounded Pixel Die (Style 1, 48x64 transparent PNG) —
- * Zero card frame! Rapidly tumbles through 1..6 faces when triggered during a punch,
- * then snaps cleanly onto the exact rolled pip value.
+ * Preloads all 6 faces once per color and tumbles instantly at 0ms (total ~60ms)
+ * so face changes snap crisply with zero lag even at 4x speed!
  */
 export const DiceTileFace: React.FC<DiceTileFaceProps> = ({
   def,
@@ -27,26 +29,36 @@ export const DiceTileFace: React.FC<DiceTileFaceProps> = ({
   const [animFace, setAnimFace] = useState<number>(targetFace);
   const [tumbling, setTumbling] = useState(false);
 
+  // Preload 1..6 faces once per die color so rolling never stalls on image decode
+  useEffect(() => {
+    if (preloadedColors.has(color)) return;
+    preloadedColors.add(color);
+    for (let v = 1; v <= 6; v++) {
+      const img = new Image();
+      img.src = `assets/dice/die_${color}_${v}.png`;
+    }
+  }, [color]);
+
   useEffect(() => {
     if (!rollTick) {
       setAnimFace(targetFace);
       setTumbling(false);
       return;
     }
+    // Instant frame 1 at 0ms -> frame 2 at 28ms -> snap cleanly to exact rolledFace at 56ms!
     setTumbling(true);
-    let step = 0;
-    const totalFrames = 4;
-    const iv = window.setInterval(() => {
-      step += 1;
-      if (step >= totalFrames) {
-        window.clearInterval(iv);
-        setAnimFace(targetFace);
-        setTumbling(false);
-      } else {
-        setAnimFace(((targetFace + step * 2) % 6) + 1);
-      }
-    }, 42);
-    return () => window.clearInterval(iv);
+    setAnimFace(((targetFace + 2) % 6) + 1);
+    const t1 = window.setTimeout(() => {
+      setAnimFace(((targetFace + 4) % 6) + 1);
+    }, 28);
+    const t2 = window.setTimeout(() => {
+      setAnimFace(targetFace);
+      setTumbling(false);
+    }, 58);
+    return () => {
+      window.clearTimeout(t1);
+      window.clearTimeout(t2);
+    };
   }, [rollTick, targetFace]);
 
   const imgSrc =

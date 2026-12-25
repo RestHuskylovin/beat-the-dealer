@@ -7,6 +7,8 @@ import {
   CardBack,
   CARD_BACK_OPTIONS,
   CardBackId,
+  DICE_CARD_BACK_OPTIONS,
+  DiceCardBackId,
   MAHJONG_CARD_BACK_OPTIONS,
   MahjongCardBackId,
 } from './components/CardBack';
@@ -59,7 +61,7 @@ import { soundFX } from './utils/sound';
 import { useRollingNumber } from './utils/useRollingNumber';
 
 const SAVE_KEY = 'beat_the_dealer_onepunch_v2';
-const APP_VERSION = 'v0.35.2';
+const APP_VERSION = 'v0.35.3';
 const MAHJONG_KIND_LABEL: Record<string, string> = {
   wan: '万子',
   tiao: '条子',
@@ -394,6 +396,15 @@ export default function App() {
     }
     return 'mj_classic';
   });
+  const [diceCardBack, setDiceCardBack] = useState<DiceCardBackId>(() => {
+    try {
+      const saved = localStorage.getItem('beat_the_dealer_dice_card_back') as DiceCardBackId | null;
+      if (saved && DICE_CARD_BACK_OPTIONS.some((o) => o.id === saved)) return saved;
+    } catch {
+      // ignore
+    }
+    return 'dice_question';
+  });
   const [selectedCardId, setSelectedCardId] = useState<string | null>(null);
   const [multiSellMode, setMultiSellMode] = useState(false);
   const [multiSellIds, setMultiSellIds] = useState<string[]>([]);
@@ -581,6 +592,14 @@ export default function App() {
       // ignore
     }
   }, [mjCardBack]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem('beat_the_dealer_dice_card_back', diceCardBack);
+    } catch {
+      // ignore
+    }
+  }, [diceCardBack]);
 
   useEffect(() => {
     const warm = () => soundFX.warmUp();
@@ -2415,7 +2434,13 @@ export default function App() {
             });
           }}
           onOpenSettings={(selectedVenueId) => {
-            setHubSettingsVenue(selectedVenueId === 'mahjong' ? 'mahjong' : 'poker');
+            setHubSettingsVenue(
+              selectedVenueId === 'mahjong'
+                ? 'mahjong'
+                : selectedVenueId === 'dice'
+                  ? 'dice'
+                  : 'poker'
+            );
             setSettingsOpen((o) => !o);
           }}
         />
@@ -3545,16 +3570,16 @@ export default function App() {
                       return (
                         <div
                           key={idx}
-                          className={`flip-card ${activeVenue === 'dice' ? 'dice-cup-reveal' : ''} ${isFlipped ? 'flipped' : ''} ${isFacedown ? 'clickable' : ''}`}
+                          className={`flip-card ${isFlipped ? 'flipped' : ''} ${isFacedown ? 'clickable' : ''}`}
                           onClick={() => isFacedown && revealSingleCard(idx)}
                         >
                           <div className="flip-card-inner">
-                            {/* Back of card: Crisp Pixel CardBack / Mahjong Tile Back / Lift-Up Dice Cup! */}
+                            {/* Back of card: Crisp Pixel CardBack / Mahjong Tile Back / 3D Dice Back! */}
                             <div
                               key={rc.upgradeTick}
                               className={`flip-face flip-back pure-pixel-back ${
                                 activeVenue === 'mahjong' || activeVenue === 'dice' ? 'mj-flip-back' : ''
-                              } ${activeVenue === 'dice' ? 'dice-cup-back' : ''} ${rc.phase === 'upgrading' ? 'upgrading' : ''} ${rc.currentTierIdx >= 4 ? 'high-tier' : ''} ${rc.currentTierIdx >= 5 ? 'mythic-back' : ''} ${teaseClass}`}
+                              } ${rc.phase === 'upgrading' ? 'upgrading' : ''} ${rc.currentTierIdx >= 4 ? 'high-tier' : ''} ${rc.currentTierIdx >= 5 ? 'mythic-back' : ''} ${teaseClass}`}
                               style={
                                 activeVenue === 'mahjong' || activeVenue === 'dice'
                                   ? ({
@@ -3579,7 +3604,7 @@ export default function App() {
                                   activeVenue === 'mahjong'
                                     ? mjCardBack
                                     : activeVenue === 'dice'
-                                      ? 'dice_classic'
+                                      ? diceCardBack
                                       : cardBack
                                 }
                                 version={APP_VERSION}
@@ -3602,7 +3627,7 @@ export default function App() {
                                 activeVenue === 'mahjong' || activeVenue === 'dice'
                                   ? 'mj-flip-front'
                                   : 'poker-flip-front'
-                              } ${activeVenue === 'dice' ? 'dice-cup-front' : ''} ${
+                              } ${
                                 rc.result.rarity === 'mythic' ? 'mythic-glow' : rc.result.rarity === 'legendary' ? 'legendary-shimmer' : ''
                               }`}
                               style={{
@@ -4048,13 +4073,13 @@ export default function App() {
 
               return (
                 <div key={idx} className="floating-card-wrap">
-                  <div className={`flip-card ${activeVenue === 'dice' ? 'dice-cup-reveal' : ''} ${isFlipped ? 'flipped' : ''}`}>
+                  <div className={`flip-card ${isFlipped ? 'flipped' : ''}`}>
                     <div className="flip-card-inner">
                       <div
                         key={rc.upgradeTick}
                         className={`flip-face flip-back pure-pixel-back ${
                           activeVenue === 'mahjong' || activeVenue === 'dice' ? 'mj-flip-back' : ''
-                        } ${activeVenue === 'dice' ? 'dice-cup-back' : ''} ${rc.phase === 'upgrading' ? 'upgrading' : ''} ${rc.currentTierIdx >= 4 ? 'high-tier' : ''} ${rc.currentTierIdx >= 5 ? 'mythic-back' : ''}`}
+                        } ${rc.phase === 'upgrading' ? 'upgrading' : ''} ${rc.currentTierIdx >= 4 ? 'high-tier' : ''} ${rc.currentTierIdx >= 5 ? 'mythic-back' : ''}`}
                         style={
                           activeVenue === 'mahjong' || activeVenue === 'dice'
                             ? ({
@@ -4081,7 +4106,7 @@ export default function App() {
                                   activeVenue === 'mahjong'
                                     ? mjCardBack
                                     : activeVenue === 'dice'
-                                      ? 'dice_classic'
+                                      ? diceCardBack
                                       : cardBack
                                 }
                                 version={APP_VERSION}
@@ -4103,7 +4128,7 @@ export default function App() {
                           activeVenue === 'mahjong' || activeVenue === 'dice'
                             ? 'mj-flip-front'
                             : 'poker-flip-front'
-                        } ${activeVenue === 'dice' ? 'dice-cup-front' : ''} ${
+                        } ${
                           rc.result.rarity === 'mythic' ? 'mythic-glow' : rc.result.rarity === 'legendary' ? 'legendary-shimmer' : ''
                         }`}
                         style={
@@ -4413,16 +4438,23 @@ export default function App() {
           {(() => {
             const settingsVenue: VenueKey = screen === 'hub' ? hubSettingsVenue : activeVenue;
             const isMjSettings = settingsVenue === 'mahjong';
+            const isDiceSettings = settingsVenue === 'dice';
             return (
               <div className="settings-row settings-row-col">
                 <div className="settings-row-info">
                   <div className="settings-row-label">
-                    {isMjSettings ? '东方雀神馆 · 麻将牌背样式' : '街头扑克局 · 扑克卡背样式'}
+                    {isMjSettings
+                      ? '东方雀神馆 · 麻将牌背样式'
+                      : isDiceSettings
+                        ? '霓虹骰盅坊 · 立体骰背样式'
+                        : '街头扑克局 · 扑克卡背样式'}
                   </div>
                   <div className="settings-row-desc">
                     {isMjSettings
                       ? '更换第二关撕卡包时的麻将背面图案'
-                      : '更换第一关撕卡包时的扑克背面图案'}
+                      : isDiceSettings
+                        ? '更换第三关撕卡包时的立体骰背图案'
+                        : '更换第一关撕卡包时的扑克背面图案'}
                   </div>
                 </div>
                 <div className="settings-cardback-grid">
@@ -4439,18 +4471,31 @@ export default function App() {
                           <span>{opt.label}</span>
                         </button>
                       ))
-                    : CARD_BACK_OPTIONS.map((opt) => (
-                        <button
-                          key={opt.id}
-                          className={`settings-cardback-btn ${cardBack === opt.id ? 'active' : ''}`}
-                          onClick={() => setCardBack(opt.id)}
-                        >
-                          <div className="settings-cardback-thumb">
-                            <CardBack styleId={opt.id} version={APP_VERSION} />
-                          </div>
-                          <span>{opt.label}</span>
-                        </button>
-                      ))}
+                    : isDiceSettings
+                      ? DICE_CARD_BACK_OPTIONS.map((opt) => (
+                          <button
+                            key={opt.id}
+                            className={`settings-cardback-btn ${diceCardBack === opt.id ? 'active' : ''}`}
+                            onClick={() => setDiceCardBack(opt.id)}
+                          >
+                            <div className="settings-cardback-thumb mj-thumb">
+                              <CardBack styleId={opt.id} version={APP_VERSION} />
+                            </div>
+                            <span>{opt.label}</span>
+                          </button>
+                        ))
+                      : CARD_BACK_OPTIONS.map((opt) => (
+                          <button
+                            key={opt.id}
+                            className={`settings-cardback-btn ${cardBack === opt.id ? 'active' : ''}`}
+                            onClick={() => setCardBack(opt.id)}
+                          >
+                            <div className="settings-cardback-thumb">
+                              <CardBack styleId={opt.id} version={APP_VERSION} />
+                            </div>
+                            <span>{opt.label}</span>
+                          </button>
+                        ))}
                 </div>
               </div>
             );
