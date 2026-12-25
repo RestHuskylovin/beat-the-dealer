@@ -43,7 +43,7 @@ import { soundFX } from './utils/sound';
 import { useRollingNumber } from './utils/useRollingNumber';
 
 const SAVE_KEY = 'beat_the_dealer_onepunch_v2';
-const APP_VERSION = 'v0.34.0';
+const APP_VERSION = 'v0.34.1';
 const MAHJONG_KIND_LABEL: Record<string, string> = {
   wan: '万子',
   tiao: '条子',
@@ -76,9 +76,11 @@ function getCommunityPackTier(stageIdx: number): PackTier {
 
 function rollStage1CommunityCards(stageIdx: number, luckyLv = 0): string[] {
   const tier = getCommunityPackTier(stageIdx);
+  // Slightly more generous than normal pack odds (+2 lucky levels)
+  const boostedLucky = luckyLv + 2;
   return [
-    rollCardFromPack(tier, luckyLv, 'poker'),
-    rollCardFromPack(tier, luckyLv, 'poker'),
+    rollCardFromPack(tier, boostedLucky, 'poker'),
+    rollCardFromPack(tier, boostedLucky, 'poker'),
   ];
 }
 
@@ -102,6 +104,7 @@ interface VenueRunSnapshot {
   boardStickers: (StickerId | null)[];
   communityCards?: string[];
   communitySlots?: (number | null)[];
+  communityRevealed?: boolean[];
   activeWagerId: WagerId | null;
   packs: { basic: number; gold: number; mythic: number };
   bossStageIdx: number;
@@ -122,6 +125,7 @@ interface SaveState {
   boardStickers: (StickerId | null)[];
   communityCards?: string[];
   communitySlots?: (number | null)[];
+  communityRevealed?: boolean[];
   activeWagerId: WagerId | null;
   packs: { basic: number; gold: number; mythic: number };
   dust: number;
@@ -171,6 +175,7 @@ const INITIAL_SAVE: SaveState = {
   boardStickers: [...EMPTY_STICKERS],
   communityCards: rollStage1CommunityCards(0, 0),
   communitySlots: [null, null],
+  communityRevealed: [false, false],
   activeWagerId: null,
   packs: { basic: 2, gold: 0, mythic: 0 },
   dust: 10,
@@ -241,6 +246,9 @@ function loadSave(): SaveState {
             : null;
         })
       : [null, null];
+    const cleanCommunityRevealed: boolean[] = isPokerLoaded
+      ? [0, 1].map((i) => Boolean(parsed.communityRevealed?.[i]) || cleanCommunitySlots[i] !== null)
+      : [false, false];
     const effectiveMaxP = cleanWager ? (WAGER_MAP[cleanWager].maxPunchesOverride ?? maxP) : maxP;
     return {
       ...INITIAL_SAVE,
@@ -258,6 +266,7 @@ function loadSave(): SaveState {
       boardStickers: cleanStickers,
       communityCards: cleanCommunityCards,
       communitySlots: cleanCommunitySlots,
+      communityRevealed: cleanCommunityRevealed,
       activeWagerId: cleanWager,
     };
   } catch {
@@ -389,6 +398,10 @@ export default function App() {
   });
   const [selectedCardId, setSelectedCardId] = useState<string | null>(null);
   const [selectedCommunityIdx, setSelectedCommunityIdx] = useState<number | null>(null);
+  const [commFlipAnim, setCommFlipAnim] = useState<
+    Record<number, { phase: 'upgrading' | 'flipped'; tierIdx: number; tick: number }>
+  >({});
+  const commFlipTimersRef = useRef<number[]>([]);
   const [multiSellMode, setMultiSellMode] = useState(false);
   const [multiSellIds, setMultiSellIds] = useState<string[]>([]);
   const [muted, setMuted] = useState(false);
@@ -788,6 +801,7 @@ export default function App() {
     boardStickers: [...EMPTY_STICKERS],
     communityCards: targetVenue === 'poker' ? rollStage1CommunityCards(0, talents.lucky_pull ?? 0) : [],
     communitySlots: [null, null],
+    communityRevealed: [false, false],
     activeWagerId: null,
     packs: {
       basic: 2 + extraBasic,
@@ -827,6 +841,9 @@ export default function App() {
     setSelectedNextWagerId(null);
     setSelectedCardId(null);
     setSelectedCommunityIdx(null);
+    commFlipTimersRef.current.forEach((id) => window.clearTimeout(id));
+    commFlipTimersRef.current = [];
+    setCommFlipAnim({});
     setHoveredCard(null);
     setDrawerOpen(false);
 
@@ -838,6 +855,7 @@ export default function App() {
         boardStickers: prev.boardStickers,
         communityCards: prev.communityCards,
         communitySlots: prev.communitySlots,
+        communityRevealed: prev.communityRevealed,
         activeWagerId: prev.activeWagerId,
         packs: prev.packs,
         bossStageIdx: prev.bossStageIdx,
@@ -903,6 +921,12 @@ export default function App() {
               ? loadedTarget.communitySlots
               : [null, null]
             : [null, null],
+        communityRevealed:
+          targetVenue === 'poker'
+            ? loadedTarget.communityRevealed && loadedTarget.communityRevealed.length === 2
+              ? loadedTarget.communityRevealed
+              : [false, false]
+            : [false, false],
         activeWagerId: loadedTarget.activeWagerId,
         packs: loadedTarget.packs,
         bossStageIdx: loadedTarget.bossStageIdx,
@@ -939,6 +963,10 @@ export default function App() {
     setStickerPickChoices(null);
     setPendingSticker(null);
     setSelectedNextWagerId(null);
+    setSelectedCommunityIdx(null);
+    commFlipTimersRef.current.forEach((id) => window.clearTimeout(id));
+    commFlipTimersRef.current = [];
+    setCommFlipAnim({});
     const bonusPackMsg =
       dexBonus.startBasicPacks > 0 || dexBonus.startGoldPacks > 0
         ? `（图鉴开局福利：+${dexBonus.startBasicPacks}纸包${dexBonus.startGoldPacks > 0 ? ` +${dexBonus.startGoldPacks}金包` : ''}）`
@@ -1538,6 +1566,8 @@ export default function App() {
 
   const communityCards = activeVenue === 'poker' ? (save.communityCards ?? []) : [];
   const communitySlots = activeVenue === 'poker' ? (save.communitySlots ?? [null, null]) : [null, null];
+  const communityRevealed =
+    activeVenue === 'poker' ? (save.communityRevealed ?? [false, false]) : [false, false];
   const communitySlotSet = useMemo(() => {
     const s = new Set<number>();
     for (const slot of communitySlots) {
@@ -1545,6 +1575,63 @@ export default function App() {
     }
     return s;
   }, [communitySlots]);
+
+  const revealCommunityCard = (cIdx: number) => {
+    if (isPunching) return;
+    if (communityRevealed[cIdx] || commFlipAnim[cIdx]) return;
+    const cid = communityCards[cIdx];
+    const def = cid ? CARD_MAP[cid] : null;
+    if (!def) return;
+
+    const targetTier = RARITY_LIST.indexOf(def.rarity);
+    soundFX.warmUp();
+    soundFX.playPackTear();
+
+    setCommFlipAnim((prev) => ({
+      ...prev,
+      [cIdx]: { phase: 'upgrading', tierIdx: 0, tick: 0 },
+    }));
+
+    const packSpeedFactor = speedMult === 4 ? 0.36 : speedMult === 2 ? 0.62 : 1;
+    let cursorMs = Math.round(90 * packSpeedFactor);
+    for (let t = 1; t <= targetTier; t++) {
+      const stepTime = cursorMs;
+      const tierVal = t;
+      const tid = window.setTimeout(() => {
+        soundFX.playRarityUpgrade(tierVal);
+        setCommFlipAnim((prev) => ({
+          ...prev,
+          [cIdx]: {
+            phase: 'upgrading',
+            tierIdx: tierVal,
+            tick: (prev[cIdx]?.tick ?? 0) + 1,
+          },
+        }));
+      }, stepTime);
+      commFlipTimersRef.current.push(tid);
+      const rawStep =
+        tierVal >= 5 ? 920 : tierVal === 4 ? 760 : tierVal === 3 ? 600 : tierVal === 2 ? 480 : 420;
+      cursorMs += Math.round(rawStep * packSpeedFactor);
+    }
+
+    const flipTime = cursorMs + Math.round((targetTier > 0 ? 260 : 50) * packSpeedFactor);
+    const flipTid = window.setTimeout(() => {
+      soundFX.playCardFlip(def.rarity);
+      setCommFlipAnim((prev) => ({
+        ...prev,
+        [cIdx]: { phase: 'flipped', tierIdx: targetTier, tick: (prev[cIdx]?.tick ?? 0) + 1 },
+      }));
+      setSave((prev) => {
+        const nextRev = [
+          Boolean(prev.communityRevealed?.[0]),
+          Boolean(prev.communityRevealed?.[1]),
+        ];
+        nextRev[cIdx] = true;
+        return { ...prev, communityRevealed: nextRev };
+      });
+    }, flipTime);
+    commFlipTimersRef.current.push(flipTid);
+  };
 
   // Board management (supports temporary Stage 1 community cards & duplicate IDs with zero conflicts!)
   const removeCardFromSlot = (slotIdx: number) => {
@@ -2210,6 +2297,7 @@ export default function App() {
         board: cleanedBoard,
         communityCards: nextCommCards,
         communitySlots: [null, null],
+        communityRevealed: [false, false],
         bossStageIdx: clamped,
         punchesLeft: maxPunches,
         activeWagerId: null,
@@ -2217,6 +2305,9 @@ export default function App() {
       };
     });
     setSelectedCommunityIdx(null);
+    commFlipTimersRef.current.forEach((id) => window.clearTimeout(id));
+    commFlipTimersRef.current = [];
+    setCommFlipAnim({});
     setBossBrokenThisRun(false);
     setStageUpEvent(null);
     setRunCleared(false);
@@ -2959,6 +3050,7 @@ export default function App() {
                             board: cleanedBoard,
                             communityCards: nextCommCards,
                             communitySlots: [null, null],
+                            communityRevealed: [false, false],
                             bossStageIdx: nextIdx,
                             maxStageIdxReached: Math.max(prev.maxStageIdxReached ?? 0, nextIdx),
                             activeWagerId: chosenWager ? chosenWager.id : null,
@@ -2966,6 +3058,9 @@ export default function App() {
                           };
                         });
                         setSelectedCommunityIdx(null);
+                        commFlipTimersRef.current.forEach((id) => window.clearTimeout(id));
+                        commFlipTimersRef.current = [];
+                        setCommFlipAnim({});
                         setBossBrokenThisRun(false);
                         setLastPunchDamage(0);
                         setBossEnterTick((t) => t + 1);
@@ -3102,87 +3197,125 @@ export default function App() {
                   </div>
                 </div>
 
-                {activeVenue === 'poker' && communityCards.length > 0 ? (
-                  <div className="table-community-zone" title="本关免费临时底牌：可直接拖入或点选上阵，过关回收">
-                    <div className="table-community-head">
-                      <span>本关底牌</span>
-                      <span className={`comm-tier-tag tier-${getCommunityPackTier(save.bossStageIdx)}`}>
-                        {save.bossStageIdx >= 6 ? '彩包池' : save.bossStageIdx >= 4 ? '金包池' : '白包池'}
-                      </span>
-                    </div>
-                    <div className="table-community-cards">
-                      {communityCards.map((cid, cIdx) => {
-                        const cDef = CARD_MAP[cid];
-                        if (!cDef) return null;
-                        const placedSlot = communitySlots[cIdx];
-                        const isPlaced = typeof placedSlot === 'number';
-                        const isSel = selectedCommunityIdx === cIdx;
-                        const isDraggingThis = Boolean(
-                          cardDrag?.active && cardDrag.fromCommunityIdx === cIdx
-                        );
-                        return (
-                          <div
-                            key={`${cid}-${cIdx}`}
-                            className={`comm-card-slot ${!isPlaced && !isDraggingThis ? 'filled pixel-card-frame' : 'deployed'} ${
-                              isSel ? 'selected' : ''
-                            } ${
-                              !isPlaced && !isDraggingThis && cDef.rarity === 'mythic'
-                                ? 'mythic-glow'
-                                : !isPlaced && !isDraggingThis && cDef.rarity === 'legendary'
-                                  ? 'legendary-shimmer'
-                                  : ''
-                            }`}
-                            style={
-                              !isPlaced && !isDraggingThis
-                                ? {
-                                    backgroundImage: getCardFrameUrl(cDef),
-                                    borderColor: 'transparent',
-                                  }
-                                : undefined
-                            }
-                            onPointerDown={(e) => {
-                              if (!isPlaced) beginPhysicalCardDrag(e, cid, null, cIdx);
-                            }}
-                            onClick={() => {
-                              if (suppressDragClickRef.current || isPunching) return;
-                              if (isPlaced && placedSlot !== null) {
-                                removeCardFromSlot(placedSlot);
-                                return;
-                              }
-                              setSelectedCardId(null);
-                              setSelectedCommunityIdx((prev) => (prev === cIdx ? null : cIdx));
-                            }}
-                            onMouseEnter={(e) => {
-                              if (!cardDrag?.active) {
-                                const rect = e.currentTarget.getBoundingClientRect();
-                                setHoveredCard({
-                                  cardId: cid,
-                                  x: rect.left - 275,
-                                  y: rect.top,
-                                });
-                              }
-                            }}
-                            onMouseLeave={() => setHoveredCard(null)}
-                          >
-                            {!isPlaced && !isDraggingThis ? (
-                              <>
-                                <PokerCardFace def={cDef} size="sm" />
-                                <span className="comm-temp-pill">临</span>
-                              </>
-                            ) : (
-                              <span className="comm-deployed-label">#{placedSlot! + 1}</span>
-                            )}
-                          </div>
-                        );
-                      })}
-                    </div>
-                  </div>
-                ) : (
-                  <div className="table-prop-spacer" aria-hidden="true" />
-                )}
+                <div className="table-prop-spacer" aria-hidden="true" />
               </div>
 
               <div className="table-midline" />
+
+              {/* Stage 1 Exclusive: Vertical 2-Card Community Hole Cards Column on Right Felt (zero table distortion!) */}
+              {activeVenue === 'poker' && communityCards.length > 0 && (
+                <div className="table-community-rail">
+                  <div className="table-community-rail-label">本关底牌</div>
+                  {communityCards.map((cid, cIdx) => {
+                    const cDef = CARD_MAP[cid];
+                    if (!cDef) return null;
+                    const placedSlot = communitySlots[cIdx];
+                    const isPlaced = typeof placedSlot === 'number';
+                    const isRevealed = Boolean(communityRevealed[cIdx]) || isPlaced;
+                    const anim = commFlipAnim[cIdx];
+                    const isUpgrading = !isRevealed && anim?.phase === 'upgrading';
+                    const isFaceDown = !isRevealed;
+                    const tierRarity = RARITY_LIST[anim?.tierIdx ?? 0] ?? 'common';
+                    const tierColor = RARITY_META[tierRarity].color;
+                    const isSel = selectedCommunityIdx === cIdx;
+                    const isDraggingThis = Boolean(
+                      cardDrag?.active && cardDrag.fromCommunityIdx === cIdx
+                    );
+
+                    return (
+                      <div
+                        key={`rail-${cid}-${cIdx}`}
+                        className={`comm-rail-slot ${isFaceDown ? 'facedown' : ''} ${
+                          isUpgrading ? `upgrading tier-${tierRarity}` : ''
+                        } ${!isFaceDown && !isPlaced && !isDraggingThis ? 'revealed' : ''} ${
+                          isPlaced ? 'deployed' : ''
+                        } ${isSel ? 'selected' : ''}`}
+                        style={
+                          isUpgrading
+                            ? ({ '--tier-glow': tierColor } as React.CSSProperties)
+                            : undefined
+                        }
+                        onPointerDown={(e) => {
+                          if (isRevealed && !isPlaced) beginPhysicalCardDrag(e, cid, null, cIdx);
+                        }}
+                        onClick={() => {
+                          if (suppressDragClickRef.current || isPunching) return;
+                          if (!isRevealed) {
+                            revealCommunityCard(cIdx);
+                            return;
+                          }
+                          if (isPlaced && placedSlot !== null) {
+                            removeCardFromSlot(placedSlot);
+                            return;
+                          }
+                          setSelectedCardId(null);
+                          setSelectedCommunityIdx((prev) => (prev === cIdx ? null : cIdx));
+                        }}
+                        onMouseEnter={(e) => {
+                          if (isRevealed && !cardDrag?.active) {
+                            const rect = e.currentTarget.getBoundingClientRect();
+                            setHoveredCard({
+                              cardId: cid,
+                              x: rect.left - 275,
+                              y: rect.top,
+                            });
+                          }
+                        }}
+                        onMouseLeave={() => setHoveredCard(null)}
+                      >
+                        {isPlaced ? (
+                          <span className="comm-deployed-label">#{placedSlot! + 1}</span>
+                        ) : (
+                          <div
+                            className={`comm-flip-inner ${isRevealed ? 'is-flipped' : ''} ${
+                              isUpgrading ? 'is-upgrading' : ''
+                            }`}
+                          >
+                            <div
+                              className={`comm-flip-face comm-flip-back ${isUpgrading ? 'upgrading-pulse' : ''}`}
+                              style={
+                                isUpgrading
+                                  ? {
+                                      boxShadow: `0 0 18px ${tierColor}, inset 0 0 10px ${tierColor}`,
+                                      borderColor: tierColor,
+                                    }
+                                  : undefined
+                              }
+                            >
+                              <CardBack styleId={cardBack} />
+                              {!isUpgrading && <span className="comm-tap-hint">翻开</span>}
+                            </div>
+                            <div
+                              className={`comm-flip-face comm-flip-front pixel-card-frame ${
+                                cDef.rarity === 'mythic'
+                                  ? 'mythic-glow'
+                                  : cDef.rarity === 'legendary'
+                                    ? 'legendary-shimmer'
+                                    : ''
+                              }`}
+                              style={
+                                !isDraggingThis
+                                  ? {
+                                      backgroundImage: getCardFrameUrl(cDef),
+                                      borderColor: 'transparent',
+                                    }
+                                  : { opacity: 0.25 }
+                              }
+                            >
+                              {!isDraggingThis && (
+                                <>
+                                  <PokerCardFace def={cDef} size="md" />
+                                  <span className="comm-temp-pill">临</span>
+                                </>
+                              )}
+                            </div>
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
 
               {/* Near Side of Table: Player's Compact 3x3 Board right in front of you */}
               <div className="table-player-zone">
@@ -3783,10 +3916,7 @@ export default function App() {
                 {activeVenue === 'poker' && communityCards.length > 0 && (
                   <div className="drawer-community-strip">
                     <div className="drawer-community-head">
-                      <span>本关临时底牌（可直接换上阵）</span>
-                      <span className={`comm-tier-tag tier-${getCommunityPackTier(save.bossStageIdx)}`}>
-                        {save.bossStageIdx >= 6 ? '7-8关 · 彩包池' : save.bossStageIdx >= 4 ? '5-6关 · 金包池' : '1-4关 · 白包池'}
-                      </span>
+                      <span>本关临时底牌（点击翻开后可换上阵）</span>
                     </div>
                     <div className="drawer-community-row">
                       {communityCards.map((cid, cIdx) => {
@@ -3794,32 +3924,48 @@ export default function App() {
                         if (!cDef) return null;
                         const placedSlot = communitySlots[cIdx];
                         const isPlaced = typeof placedSlot === 'number';
+                        const isRevealed = Boolean(communityRevealed[cIdx]) || isPlaced;
+                        const anim = commFlipAnim[cIdx];
+                        const isUpgrading = !isRevealed && anim?.phase === 'upgrading';
+                        const tierRarity = RARITY_LIST[anim?.tierIdx ?? 0] ?? 'common';
+                        const tierColor = RARITY_META[tierRarity].color;
                         const isSel = selectedCommunityIdx === cIdx;
                         return (
                           <div
                             key={`drawer-comm-${cid}-${cIdx}`}
-                            className={`drawer-comm-card ${!isPlaced ? 'filled pixel-card-frame' : 'deployed'} ${
+                            className={`drawer-comm-card ${
+                              isRevealed && !isPlaced ? 'filled pixel-card-frame' : ''
+                            } ${isPlaced ? 'deployed' : ''} ${!isRevealed ? 'facedown' : ''} ${
                               isSel ? 'selected' : ''
                             } ${
-                              !isPlaced && cDef.rarity === 'mythic'
+                              isRevealed && !isPlaced && cDef.rarity === 'mythic'
                                 ? 'mythic-glow'
-                                : !isPlaced && cDef.rarity === 'legendary'
+                                : isRevealed && !isPlaced && cDef.rarity === 'legendary'
                                   ? 'legendary-shimmer'
                                   : ''
                             }`}
                             style={
-                              !isPlaced
+                              isRevealed && !isPlaced
                                 ? {
                                     backgroundImage: getCardFrameUrl(cDef),
                                     borderColor: 'transparent',
                                   }
-                                : undefined
+                                : isUpgrading
+                                  ? {
+                                      boxShadow: `0 0 14px ${tierColor}`,
+                                      borderColor: tierColor,
+                                    }
+                                  : undefined
                             }
                             onPointerDown={(e) => {
-                              if (!isPlaced) beginPhysicalCardDrag(e, cid, null, cIdx);
+                              if (isRevealed && !isPlaced) beginPhysicalCardDrag(e, cid, null, cIdx);
                             }}
                             onClick={() => {
                               if (suppressDragClickRef.current || isPunching) return;
+                              if (!isRevealed) {
+                                revealCommunityCard(cIdx);
+                                return;
+                              }
                               if (isPlaced && placedSlot !== null) {
                                 removeCardFromSlot(placedSlot);
                                 return;
@@ -3828,7 +3974,7 @@ export default function App() {
                               setSelectedCommunityIdx((prev) => (prev === cIdx ? null : cIdx));
                             }}
                             onMouseEnter={(e) => {
-                              if (!cardDrag?.active) {
+                              if (isRevealed && !cardDrag?.active) {
                                 const rect = e.currentTarget.getBoundingClientRect();
                                 setHoveredCard({
                                   cardId: cid,
@@ -3839,13 +3985,18 @@ export default function App() {
                             }}
                             onMouseLeave={() => setHoveredCard(null)}
                           >
-                            {!isPlaced ? (
+                            {isPlaced ? (
+                              <span className="comm-deployed-label">已在 #{placedSlot! + 1}</span>
+                            ) : !isRevealed ? (
+                              <>
+                                <CardBack styleId={cardBack} />
+                                {!isUpgrading && <span className="comm-tap-hint">翻开</span>}
+                              </>
+                            ) : (
                               <>
                                 <PokerCardFace def={cDef} size="sm" />
                                 <span className="comm-temp-pill">临</span>
                               </>
-                            ) : (
-                              <span className="comm-deployed-label">已在 #{placedSlot! + 1}</span>
                             )}
                           </div>
                         );
@@ -4010,10 +4161,7 @@ export default function App() {
                 {activeVenue === 'poker' && communityCards.length > 0 && (
                   <div className="drawer-community-strip">
                     <div className="drawer-community-head">
-                      <span>本关临时底牌（可直接换上阵）</span>
-                      <span className={`comm-tier-tag tier-${getCommunityPackTier(save.bossStageIdx)}`}>
-                        {save.bossStageIdx >= 6 ? '7-8关 · 彩包池' : save.bossStageIdx >= 4 ? '5-6关 · 金包池' : '1-4关 · 白包池'}
-                      </span>
+                      <span>本关临时底牌（点击翻开后可换上阵）</span>
                     </div>
                     <div className="drawer-community-row">
                       {communityCards.map((cid, cIdx) => {
@@ -4021,32 +4169,48 @@ export default function App() {
                         if (!cDef) return null;
                         const placedSlot = communitySlots[cIdx];
                         const isPlaced = typeof placedSlot === 'number';
+                        const isRevealed = Boolean(communityRevealed[cIdx]) || isPlaced;
+                        const anim = commFlipAnim[cIdx];
+                        const isUpgrading = !isRevealed && anim?.phase === 'upgrading';
+                        const tierRarity = RARITY_LIST[anim?.tierIdx ?? 0] ?? 'common';
+                        const tierColor = RARITY_META[tierRarity].color;
                         const isSel = selectedCommunityIdx === cIdx;
                         return (
                           <div
                             key={`drawer-comm-${cid}-${cIdx}`}
-                            className={`drawer-comm-card ${!isPlaced ? 'filled pixel-card-frame' : 'deployed'} ${
+                            className={`drawer-comm-card ${
+                              isRevealed && !isPlaced ? 'filled pixel-card-frame' : ''
+                            } ${isPlaced ? 'deployed' : ''} ${!isRevealed ? 'facedown' : ''} ${
                               isSel ? 'selected' : ''
                             } ${
-                              !isPlaced && cDef.rarity === 'mythic'
+                              isRevealed && !isPlaced && cDef.rarity === 'mythic'
                                 ? 'mythic-glow'
-                                : !isPlaced && cDef.rarity === 'legendary'
+                                : isRevealed && !isPlaced && cDef.rarity === 'legendary'
                                   ? 'legendary-shimmer'
                                   : ''
                             }`}
                             style={
-                              !isPlaced
+                              isRevealed && !isPlaced
                                 ? {
                                     backgroundImage: getCardFrameUrl(cDef),
                                     borderColor: 'transparent',
                                   }
-                                : undefined
+                                : isUpgrading
+                                  ? {
+                                      boxShadow: `0 0 14px ${tierColor}`,
+                                      borderColor: tierColor,
+                                    }
+                                  : undefined
                             }
                             onPointerDown={(e) => {
-                              if (!isPlaced) beginPhysicalCardDrag(e, cid, null, cIdx);
+                              if (isRevealed && !isPlaced) beginPhysicalCardDrag(e, cid, null, cIdx);
                             }}
                             onClick={() => {
                               if (suppressDragClickRef.current || isPunching) return;
+                              if (!isRevealed) {
+                                revealCommunityCard(cIdx);
+                                return;
+                              }
                               if (isPlaced && placedSlot !== null) {
                                 removeCardFromSlot(placedSlot);
                                 return;
@@ -4055,7 +4219,7 @@ export default function App() {
                               setSelectedCommunityIdx((prev) => (prev === cIdx ? null : cIdx));
                             }}
                             onMouseEnter={(e) => {
-                              if (!cardDrag?.active) {
+                              if (isRevealed && !cardDrag?.active) {
                                 const rect = e.currentTarget.getBoundingClientRect();
                                 setHoveredCard({
                                   cardId: cid,
@@ -4066,13 +4230,18 @@ export default function App() {
                             }}
                             onMouseLeave={() => setHoveredCard(null)}
                           >
-                            {!isPlaced ? (
+                            {isPlaced ? (
+                              <span className="comm-deployed-label">已在 #{placedSlot! + 1}</span>
+                            ) : !isRevealed ? (
+                              <>
+                                <CardBack styleId={cardBack} />
+                                {!isUpgrading && <span className="comm-tap-hint">翻开</span>}
+                              </>
+                            ) : (
                               <>
                                 <PokerCardFace def={cDef} size="sm" />
                                 <span className="comm-temp-pill">临</span>
                               </>
-                            ) : (
-                              <span className="comm-deployed-label">已在 #{placedSlot! + 1}</span>
                             )}
                           </div>
                         );
