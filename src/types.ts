@@ -4,7 +4,9 @@ export type Suit = 'spade' | 'heart' | 'diamond' | 'club' | 'joker';
 
 export type MahjongSuit = 'wan' | 'tiao' | 'tong' | 'zi';
 
-export type VenueKey = 'poker' | 'mahjong';
+export type DiceSuit = 'red' | 'blue' | 'green' | 'gold';
+
+export type VenueKey = 'poker' | 'mahjong' | 'dice';
 
 export type CardRole = 'damage' | 'buff' | 'engine' | 'mascot' | 'mythic';
 
@@ -75,6 +77,9 @@ export interface CardDef {
   name: string;
   suit: Suit;
   mjSuit?: MahjongSuit;
+  diceSuit?: DiceSuit;
+  diceFaces?: number[];
+  diceColor?: 'red' | 'green' | 'blue' | 'purple' | 'gold' | 'mythic';
   venue?: VenueKey;
   rarity: Rarity;
   role: CardRole;

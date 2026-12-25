@@ -1,6 +1,7 @@
 import { CARD_MAP, STAGE1_CARDS } from '../data/cards';
 import { DexBonusSummary } from '../data/dexMilestones';
 import { STAGE2_CARDS } from '../data/mahjong';
+import { STAGE3_CARDS } from '../data/dice';
 import { MahjongSuit, OwnedCard, PackTier, PokerSynergy, Rarity, StickerId, Suit, VenueKey, WagerRule } from '../types';
 import { formatNumber } from '../utils/format';
 
@@ -272,15 +273,55 @@ export function evaluateMahjongSynergy(
   return { name: '散牌未听', desc: '横竖 3 格凑成同门顺子或三色同刻即可成面子胡牌', multiplier: 1.0 };
 }
 
+export const DICE_SYNERGY_TIERS: { name: string; multiplier: number; condition: string }[] = [
+  { name: '至尊豹子', multiplier: 8.0, condition: '≥6 颗同系霓虹骰' },
+  { name: '满顺连骰', multiplier: 5.0, condition: '红/蓝/绿/金四系齐聚' },
+  { name: '三豹子', multiplier: 2.4, condition: '≥3 颗同系霓虹骰' },
+  { name: '对子起势', multiplier: 1.4, condition: '≥2 颗同系霓虹骰' },
+];
+
+function evaluateDiceSynergy(
+  board: (string | null)[],
+  _boardStickers?: (StickerId | null)[],
+  wagerRule?: WagerRule
+): PokerSynergy {
+  const { effectiveBoard } = getEffectiveBoardForWager(board, wagerRule);
+  const diceCards = effectiveBoard
+    .map((cid) => (cid ? CARD_MAP[cid] : null))
+    .filter((d): d is NonNullable<typeof d> => Boolean(d));
+  if (diceCards.length === 0) {
+    return { name: '空盅未摇', desc: '放上霓虹骰子即可自动摇点结算', multiplier: 1.0 };
+  }
+  const counts = { red: 0, blue: 0, green: 0, gold: 0 };
+  for (const d of diceCards) {
+    if (d.diceSuit && d.diceSuit in counts) counts[d.diceSuit] += 1;
+  }
+  const maxSame = Math.max(counts.red, counts.blue, counts.green, counts.gold);
+  const distinctSuits = Object.values(counts).filter((n) => n > 0).length;
+  if (maxSame >= 6) {
+    return { name: '至尊豹子', desc: '≥6 颗同系骰共鸣，出拳总倍率 ×8.0', multiplier: 8.0 };
+  }
+  if (distinctSuits >= 4) {
+    return { name: '满顺连骰', desc: '红/蓝/绿/金四系齐聚，出拳总倍率 ×5.0', multiplier: 5.0 };
+  }
+  if (maxSame >= 3) {
+    return { name: '三豹子', desc: '≥3 颗同系骰共鸣，出拳总倍率 ×2.4', multiplier: 2.4 };
+  }
+  if (maxSame >= 2) {
+    return { name: '对子起势', desc: '≥2 颗同系骰呼应，出拳总倍率 ×1.4', multiplier: 1.4 };
+  }
+  return { name: '散点摇骰', desc: '搭配同系骰或集齐四系可触发高倍骰型', multiplier: 1.0 };
+}
+
 export function evaluateVenueSynergy(
   venue: VenueKey,
   board: (string | null)[],
   boardStickers?: (StickerId | null)[],
   wagerRule?: WagerRule
 ): PokerSynergy {
-  return venue === 'mahjong'
-    ? evaluateMahjongSynergy(board, boardStickers, wagerRule)
-    : evaluatePokerSynergy(board, boardStickers, wagerRule);
+  if (venue === 'mahjong') return evaluateMahjongSynergy(board, boardStickers, wagerRule);
+  if (venue === 'dice') return evaluateDiceSynergy(board, boardStickers, wagerRule);
+  return evaluatePokerSynergy(board, boardStickers, wagerRule);
 }
 
 /** Computes which board slots are active vs disabled under the current Boss Wager rule. */
@@ -793,6 +834,46 @@ export function buildOnePunchPlan(
         }
       }
     };
+
+    if (def.venue === 'dice') {
+      const faces = def.diceFaces && def.diceFaces.length > 0 ? def.diceFaces : [1, 2, 3, 4, 5, 6];
+      const rolled = faces[Math.floor(Math.random() * faces.length)] ?? 6;
+      const addBase = Math.round((def.baseDamage + rolled * 65) * lvScale);
+      base += addBase;
+      if (def.baseCritChance > 0) critChance += def.baseCritChance;
+      let factor = 1;
+      if (def.id === 'dice_red_6' && rolled === 6) factor = 1.55;
+      else if (def.id === 'dice_green_3' && rolled === 5) factor = 1.45;
+      else if (def.id === 'dice_green_5') factor = 1 + rolled * 0.15;
+      else if (def.id === 'dice_blue_4') factor = 1.85;
+      else if (def.id === 'dice_purple_loaded') factor = 2.4;
+      else if (def.id === 'dice_gold_666') factor = 4.2;
+      else if (def.id === 'dice_mythic_prism') {
+        mult *= 6.5;
+        mult = Math.pow(Math.max(1, mult), 1.18);
+        pushStep(
+          'mythic',
+          `摇出 ${rolled} · ×6.5 ^1.18`,
+          `${prefix}${def.name} 摇出 ${rolled} 点 → +${formatNumber(addBase)}，倍率 ×6.5 并升至 ^1.18！`
+        );
+        return;
+      }
+      if (factor > 1) {
+        mult *= factor;
+        pushStep(
+          'mult',
+          `摇出 ${rolled} · ×${factor.toFixed(2)}`,
+          `${prefix}${def.name} 摇出 ${rolled} 点 → +${formatNumber(addBase)}，总倍率 ×${factor.toFixed(2)}`
+        );
+      } else {
+        pushStep(
+          'base',
+          `摇出 ${rolled} · +${formatNumber(addBase)}`,
+          `${prefix}${def.name} 摇出 ${rolled} 点 → 基础蓄力 +${formatNumber(addBase)}`
+        );
+      }
+      return;
+    }
 
     switch (def.id) {
       // ---------- COMMON (6) ----------
@@ -2372,7 +2453,8 @@ export function rollCardFromPack(
       break;
     }
   }
-  const cardSource = venue === 'mahjong' ? STAGE2_CARDS : STAGE1_CARDS;
+  const cardSource =
+    venue === 'mahjong' ? STAGE2_CARDS : venue === 'dice' ? STAGE3_CARDS : STAGE1_CARDS;
   const fallbackOrder: Rarity[] = [pickedRarity, 'epic', 'rare', 'uncommon', 'common'];
   let pool: typeof cardSource = [];
   for (const rKey of fallbackOrder) {

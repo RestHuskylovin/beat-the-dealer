@@ -1,5 +1,6 @@
 import React from 'react';
 import { CardDef } from '../types';
+import { DiceTileFace } from './DiceTileFace';
 import { GoldIcon } from './GoldIcon';
 import { MahjongTileFace } from './MahjongTileFace';
 import { MythicHologram } from './MythicHologram';
@@ -36,6 +37,9 @@ function getCardRank(symbol: string): string {
 export const PokerCardFace: React.FC<PokerCardProps> = ({ def, size = 'md' }) => {
   if (def.venue === 'mahjong') {
     return <MahjongTileFace def={def} size={size} />;
+  }
+  if (def.venue === 'dice') {
+    return <DiceTileFace def={def} size={size} />;
   }
 
   if (def.rarity === 'mythic') {

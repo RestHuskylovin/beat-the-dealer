@@ -1,5 +1,6 @@
 import { STAGE1_CARDS } from './cards';
 import { STAGE2_CARDS } from './mahjong';
+import { STAGE3_CARDS } from './dice';
 import { MahjongSuit, Suit, VenueKey } from '../types';
 
 export interface DexMilestoneItem {
@@ -57,7 +58,8 @@ export function computeDexBonuses(
 ): DexBonusSummary {
   const dexSet = new Set(unlockedDex);
   const isMahjong = venue === 'mahjong';
-  const cards = isMahjong ? STAGE2_CARDS : STAGE1_CARDS;
+  const isDice = venue === 'dice';
+  const cards = isMahjong ? STAGE2_CARDS : isDice ? STAGE3_CARDS : STAGE1_CARDS;
   const totalCards = cards.length;
   const unlockedCount = cards.filter((c) => dexSet.has(c.id)).length;
 

@@ -56,8 +56,8 @@ const VENUES: VenueConfig[] = [
     accent: '#fb7185',
     bgGradient: 'radial-gradient(ellipse at 50% 18%, #451026 0%, #1f0918 52%, #09040b 100%)',
     spotlightColor: 'rgba(244, 63, 94, 0.2)',
-    playable: false,
-    cardCountLabel: '筹备中 · 骰盅卡池',
+    playable: true,
+    cardCountLabel: '立体骰子 · 预览版',
   },
   {
     id: 'tarot',
@@ -375,10 +375,13 @@ interface TitleHubProps {
   appVersion: string;
   stage1Progress: VenueProgressInfo & { dust: number };
   stage2Progress: VenueProgressInfo;
+  stage3Progress: VenueProgressInfo;
   onContinueStage1: () => void;
   onStartFreshStage1: () => void;
   onContinueStage2: () => void;
   onStartFreshStage2: () => void;
+  onContinueStage3: () => void;
+  onStartFreshStage3: () => void;
   onOpenSettings: (selectedVenueId: VenueId) => void;
 }
 
@@ -386,10 +389,13 @@ export const TitleHub: React.FC<TitleHubProps> = ({
   appVersion,
   stage1Progress,
   stage2Progress,
+  stage3Progress,
   onContinueStage1,
   onStartFreshStage1,
   onContinueStage2,
   onStartFreshStage2,
+  onContinueStage3,
+  onStartFreshStage3,
   onOpenSettings,
 }) => {
   const [selectedIdx, setSelectedIdx] = useState<number>(0);
@@ -618,14 +624,26 @@ export const TitleHub: React.FC<TitleHubProps> = ({
               <span
                 className={`hub-venue-status-pill ${
                   selectedVenue.playable
-                    ? (selectedVenue.id === 'mahjong' ? stage2Progress.cleared : stage1Progress.cleared)
+                    ? (
+                        selectedVenue.id === 'mahjong'
+                          ? stage2Progress.cleared
+                          : selectedVenue.id === 'dice'
+                            ? stage3Progress.cleared
+                            : stage1Progress.cleared
+                      )
                       ? 'cleared'
                       : 'open'
                     : 'locked'
                 }`}
               >
                 {selectedVenue.playable
-                  ? (selectedVenue.id === 'mahjong' ? stage2Progress.cleared : stage1Progress.cleared)
+                  ? (
+                      selectedVenue.id === 'mahjong'
+                        ? stage2Progress.cleared
+                        : selectedVenue.id === 'dice'
+                          ? stage3Progress.cleared
+                          : stage1Progress.cleared
+                    )
                     ? '已制霸'
                     : '已开放'
                   : '即将开放'}
@@ -646,7 +664,9 @@ export const TitleHub: React.FC<TitleHubProps> = ({
                     ? `${stage1Progress.unlockedDexCount} / ${stage1Progress.totalDexCount}`
                     : selectedVenue.id === 'mahjong'
                       ? `${stage2Progress.unlockedDexCount} / ${stage2Progress.totalDexCount}`
-                      : '—'}
+                      : selectedVenue.id === 'dice'
+                        ? `${stage3Progress.unlockedDexCount} / ${stage3Progress.totalDexCount}`
+                        : '—'}
                 </strong>
               </div>
               <div className="hub-stat-cell">
@@ -689,6 +709,21 @@ export const TitleHub: React.FC<TitleHubProps> = ({
                 ) : (
                   <button className="fight-btn hub-play-btn" onClick={onContinueStage2}>
                     <PixelIcon name="fist" size={17} /> 进入东方雀神馆
+                  </button>
+                )
+              ) : selectedVenue.id === 'dice' ? (
+                stage3Progress.hasActiveRun && !stage3Progress.runFailed ? (
+                  <>
+                    <button className="fight-btn hub-play-btn" onClick={onContinueStage3}>
+                      <PixelIcon name="fist" size={17} /> 继续骰局（第 {stage3Progress.bossStageIdx + 1} / 8 关）
+                    </button>
+                    <button className="hub-secondary-btn" onClick={onStartFreshStage3}>
+                      重新开局
+                    </button>
+                  </>
+                ) : (
+                  <button className="fight-btn hub-play-btn" onClick={onContinueStage3}>
+                    <PixelIcon name="fist" size={17} /> 进入霓虹骰盅坊
                   </button>
                 )
               ) : (

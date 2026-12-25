@@ -1,5 +1,6 @@
 import { BossStage, CardDef } from '../types';
 import { STAGE2_CARDS } from './mahjong';
+import { STAGE3_CARDS } from './dice';
 
 /**
  * Rich-text markup tokens for instant 0.5s Balatro-style readability:
@@ -612,7 +613,7 @@ export const STAGE1_CARDS: CardDef[] = [
   },
 ];
 
-export const ALL_CARDS: CardDef[] = [...STAGE1_CARDS, ...STAGE2_CARDS];
+export const ALL_CARDS: CardDef[] = [...STAGE1_CARDS, ...STAGE2_CARDS, ...STAGE3_CARDS];
 
 export const CARD_MAP: Record<string, CardDef> = Object.fromEntries(
   ALL_CARDS.map((c) => [c.id, c])

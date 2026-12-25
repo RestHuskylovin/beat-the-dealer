@@ -2,7 +2,8 @@ import React from 'react';
 
 export type CardBackId = 'crimson' | 'royal' | 'emerald' | 'cyber';
 export type MahjongCardBackId = 'mj_classic' | 'mj_yuanbao' | 'mj_bamboo' | 'mj_cloud';
-export type AnyCardBackId = CardBackId | MahjongCardBackId;
+export type DiceCardBackId = 'dice_classic';
+export type AnyCardBackId = CardBackId | MahjongCardBackId | DiceCardBackId;
 
 export const CARD_BACK_OPTIONS: { id: CardBackId; label: string }[] = [
   { id: 'crimson', label: '经典红菱' },
@@ -16,6 +17,10 @@ export const MAHJONG_CARD_BACK_OPTIONS: { id: MahjongCardBackId; label: string; 
   { id: 'mj_yuanbao', label: '金玉元宝', file: 'mj_back_yuanbao.png' },
   { id: 'mj_bamboo', label: '翠竹斜节', file: 'mj_back_bamboo.png' },
   { id: 'mj_cloud', label: '青玉浮云', file: 'mj_back_cloud.png' },
+];
+
+export const DICE_CARD_BACK_OPTIONS: { id: DiceCardBackId; label: string; file: string }[] = [
+  { id: 'dice_classic', label: '霓虹黑金骰盒', file: 'dice_back_classic.png' },
 ];
 
 interface CardBackProps {
@@ -36,6 +41,19 @@ export const CardBack: React.FC<CardBackProps> = ({ styleId, className = '', ver
       <div className={`px-card-back-root mj-tile-back ${className}`}>
         <img
           src={`assets/mahjong/${mjOpt.file}?v=${version}`}
+          alt=""
+          className="px-card-back-img"
+          draggable={false}
+        />
+      </div>
+    );
+  }
+  const diceOpt = DICE_CARD_BACK_OPTIONS.find((o) => o.id === styleId);
+  if (diceOpt) {
+    return (
+      <div className={`px-card-back-root mj-tile-back dice-tile-back ${className}`}>
+        <img
+          src={`assets/dice/${diceOpt.file}?v=${version}`}
           alt=""
           className="px-card-back-img"
           draggable={false}
