@@ -8,13 +8,13 @@ interface DiceTileFaceProps {
   rollTick?: number;
 }
 
-const DICE_ASSET_VER = 'v0.35.13';
-const preloadedPips = new Set<string>();
+const DICE_ASSET_VER = 'v0.35.14';
+const preloadedColors = new Set<string>();
 
 /**
  * Pure Frameless Rounded Pixel Die (Direction A thin-lip, 48x64 transparent PNG) —
- * Composes die body (by diceColor) + rarity-colored jewel pips overlay (by def.rarity),
- * preloading all 6 pip faces once per rarity and rolling smoothly over ~160ms.
+ * Preloads all 6 faces once per color and rolls smoothly over ~160ms
+ * with a clean single-arc toss before snapping onto the exact rolled pip value.
  */
 export const DiceTileFace: React.FC<DiceTileFaceProps> = ({
   def,
@@ -23,7 +23,6 @@ export const DiceTileFace: React.FC<DiceTileFaceProps> = ({
   rollTick = 0,
 }) => {
   const color = def.diceColor ?? 'red';
-  const rarity = def.rarity ?? 'common';
   const faces = def.diceFaces ?? [6];
   const defaultFace = def.diceDisplayFace ?? faces[faces.length - 1] ?? 6;
   const targetFace = rolledFace ?? defaultFace;
@@ -32,13 +31,13 @@ export const DiceTileFace: React.FC<DiceTileFaceProps> = ({
   const [tumbling, setTumbling] = useState(false);
 
   useEffect(() => {
-    if (preloadedPips.has(rarity)) return;
-    preloadedPips.add(rarity);
+    if (preloadedColors.has(color)) return;
+    preloadedColors.add(color);
     for (let v = 1; v <= 6; v++) {
       const img = new Image();
-      img.src = `assets/dice/pips_${rarity}_${v}.png?v=${DICE_ASSET_VER}`;
+      img.src = `assets/dice/die_${color}_${v}.png?v=${DICE_ASSET_VER}`;
     }
-  }, [rarity]);
+  }, [color]);
 
   useEffect(() => {
     if (!rollTick) {
@@ -66,11 +65,10 @@ export const DiceTileFace: React.FC<DiceTileFaceProps> = ({
     };
   }, [rollTick, targetFace]);
 
-  const bodySrc = `assets/dice/die_body_${color}.png?v=${DICE_ASSET_VER}`;
-  const pipsSrc =
+  const imgSrc =
     color === 'mythic' && !tumbling && !rolledFace
-      ? `assets/dice/pips_mythic_star.png?v=${DICE_ASSET_VER}`
-      : `assets/dice/pips_${rarity}_${animFace}.png?v=${DICE_ASSET_VER}`;
+      ? `assets/dice/die_mythic_star.png?v=${DICE_ASSET_VER}`
+      : `assets/dice/die_${color}_${animFace}.png?v=${DICE_ASSET_VER}`;
 
   return (
     <div
@@ -79,16 +77,9 @@ export const DiceTileFace: React.FC<DiceTileFaceProps> = ({
       } ${tumbling ? 'dice-tumbling' : ''}`}
     >
       <img
-        src={bodySrc}
+        src={imgSrc}
         alt={def.name}
         className="dice-tile-sprite"
-        draggable={false}
-      />
-      <img
-        src={pipsSrc}
-        alt=""
-        aria-hidden="true"
-        className="dice-tile-sprite dice-tile-pips"
         draggable={false}
       />
     </div>

@@ -11758,11 +11758,6 @@ body {
   user-select: none;
 }
 
-.dice-tile-pips {
-  position: absolute;
-  inset: 0;
-}
-
 .app-shell.venue-dice .board-slot.filled,
 .app-shell.venue-dice .mini-slot.filled,
 .app-shell.venue-dice .binder-card.owned,

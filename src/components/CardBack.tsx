@@ -37,7 +37,7 @@ interface CardBackProps {
  * - Stage 1 Poker: 4 bespoke 32x40 (exact 4:5) SVG card backs
  * - Stage 2 Mahjong: 4 bespoke 48x64 rounded emerald-jade 3D tile back PNGs
  */
-export const CardBack: React.FC<CardBackProps> = ({ styleId, className = '', version = 'v0.35.13' }) => {
+export const CardBack: React.FC<CardBackProps> = ({ styleId, className = '', version = 'v0.35.14' }) => {
   const mjOpt = MAHJONG_CARD_BACK_OPTIONS.find((o) => o.id === styleId);
   if (mjOpt) {
     return (
