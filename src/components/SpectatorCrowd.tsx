@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { VenueKey } from '../types';
 import { ImpactEvent } from './ImpactFX';
 
@@ -800,15 +800,34 @@ export const SpectatorCrowd: React.FC<SpectatorCrowdProps> = ({
   const [reactTier, setReactTier] = useState<0 | 1 | 2 | 3 | 4 | 5>(0);
   const [reactId, setReactId] = useState(0);
   const [celebrateBurst, setCelebrateBurst] = useState(false);
+  const reactTimerRef = useRef<number | null>(null);
 
   useEffect(() => {
     if (!impactEvent) return;
     setReactTier(impactEvent.tier);
     setReactId(impactEvent.id);
+    if (reactTimerRef.current !== null) {
+      window.clearTimeout(reactTimerRef.current);
+    }
     const dur = impactEvent.tier >= 4 ? 1150 : 950;
-    const tid = window.setTimeout(() => setReactTier(0), dur);
-    return () => window.clearTimeout(tid);
+    reactTimerRef.current = window.setTimeout(() => {
+      setReactTier(0);
+      reactTimerRef.current = null;
+    }, dur);
   }, [impactEvent]);
+
+  useEffect(() => {
+    return () => {
+      if (reactTimerRef.current !== null) {
+        window.clearTimeout(reactTimerRef.current);
+      }
+    };
+  }, []);
+
+  useEffect(() => {
+    setReactTier(0);
+    setCelebrateBurst(false);
+  }, [stageIdx, venue]);
 
   // Shield-break cheer burst lasts 1.4s then fades out cleanly (no endless blinking!)
   useEffect(() => {
@@ -877,11 +896,11 @@ export const SpectatorCrowd: React.FC<SpectatorCrowdProps> = ({
             <div className="spectator-facing">
               <div className="spectator-actor">
                 {venue === 'mahjong' ? (
-                  <MahjongSpectatorFigure seat={seat} armsUp={isHyped} />
+                  <MahjongSpectatorFigure seat={seat} armsUp={celebrateBurst} />
                 ) : (
                   <SpectatorPixelFigure
                     seat={seat}
-                    armsUp={isHyped}
+                    armsUp={celebrateBurst}
                     flashActive={showFlash}
                   />
                 )}
