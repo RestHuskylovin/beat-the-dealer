@@ -468,7 +468,8 @@ export function buildOnePunchPlan(
   wagerRule?: WagerRule,
   venue: VenueKey = 'poker',
   isLastPunch = false,
-  isFirstPunch = false
+  isFirstPunch = false,
+  doraCardId?: string | null
 ): PunchPlan {
   const { effectiveBoard: board } = getEffectiveBoardForWager(rawBoard, wagerRule);
   const boardStickers = wagerRule === 'disable_stickers' ? undefined : rawBoardStickers;
@@ -2223,6 +2224,25 @@ export function buildOnePunchPlan(
     });
   }
 
+  // Pass 4.5: Stage 2 Exclusive Dora Indicator Bonus (×2.5 total mult if exact Dora tile is on board!)
+  if (venue === 'mahjong' && doraCardId) {
+    const doraSlotIdx = board.findIndex((c) => c === doraCardId);
+    if (doraSlotIdx !== -1) {
+      mult *= 2.5;
+      const doraName = CARD_MAP[doraCardId]?.name ?? doraCardId;
+      steps.push({
+        slotIndex: doraSlotIdx,
+        kind: 'synergy',
+        badge: '宝牌 ×2.5',
+        logText: `悬赏宝牌【${doraName}】命中上阵 → 总倍率额外 ×2.5！`,
+        baseAfter: base,
+        multAfter: mult,
+        critChanceAfter: critChance,
+        critMultAfter: critMult,
+      });
+    }
+  }
+
   // Pass 5: Talent Global ATK Multiplier
   const atkLv = talents.global_atk ?? 0;
   if (atkLv > 0) {
@@ -2282,6 +2302,14 @@ export function buildOnePunchPlan(
     finalCritMult,
     finalDamage,
   };
+}
+
+export function rollDoraCardForStage(stageIdx: number): string {
+  const allowed: Rarity[] =
+    stageIdx <= 1 ? ['common', 'uncommon', 'rare'] : ['common', 'uncommon', 'rare', 'epic'];
+  const pool = STAGE2_CARDS.filter((c) => allowed.includes(c.rarity));
+  const chosen = pool[Math.floor(Math.random() * pool.length)] ?? STAGE2_CARDS[0];
+  return chosen.id;
 }
 
 export function rollCardFromPack(

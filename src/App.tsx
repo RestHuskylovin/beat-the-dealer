@@ -42,6 +42,7 @@ import {
   MAHJONG_SYNERGY_TIERS,
   POKER_SYNERGY_TIERS,
   rollCardFromPack,
+  rollDoraCardForStage,
 } from './engine/gameLogic';
 import { FloatingText, OwnedCard, PackTier, PulledResult, Rarity, StickerId, VenueKey, WagerId } from './types';
 import { computeOverdriveTier, formatNumber, RARITY_META, SUIT_META } from './utils/format';
@@ -49,7 +50,7 @@ import { soundFX } from './utils/sound';
 import { useRollingNumber } from './utils/useRollingNumber';
 
 const SAVE_KEY = 'beat_the_dealer_onepunch_v2';
-const APP_VERSION = 'v0.34.9';
+const APP_VERSION = 'v0.34.10';
 const MAHJONG_KIND_LABEL: Record<string, string> = {
   wan: '万子',
   tiao: '条子',
@@ -79,6 +80,7 @@ interface VenueRunSnapshot {
   board: (string | null)[];
   boardStickers: (StickerId | null)[];
   activeWagerId: WagerId | null;
+  doraCardId?: string | null;
   packs: { basic: number; gold: number; mythic: number };
   bossStageIdx: number;
   maxStageIdxReached: number;
@@ -97,6 +99,7 @@ interface SaveState {
   board: (string | null)[];
   boardStickers: (StickerId | null)[];
   activeWagerId: WagerId | null;
+  doraCardId?: string | null;
   packs: { basic: number; gold: number; mythic: number };
   dust: number;
   talents: Record<string, number>;
@@ -146,6 +149,7 @@ const INITIAL_SAVE: SaveState = {
   board: [...STARTER_BOARD],
   boardStickers: [...EMPTY_STICKERS],
   activeWagerId: null,
+  doraCardId: null,
   packs: { basic: 2, gold: 0, mythic: 0 },
   dust: 10,
   talents: {},
@@ -200,6 +204,12 @@ function loadSave(): SaveState {
       parsed.activeWagerId && WAGER_MAP[parsed.activeWagerId as WagerId]
         ? (parsed.activeWagerId as WagerId)
         : null;
+    const cleanDora: string | null =
+      parsed.activeVenue === 'mahjong'
+        ? parsed.doraCardId && CARD_MAP[parsed.doraCardId]?.venue === 'mahjong'
+          ? parsed.doraCardId
+          : rollDoraCardForStage(loadedStageIdx)
+        : null;
     const effectiveMaxP = cleanWager ? (WAGER_MAP[cleanWager].maxPunchesOverride ?? maxP) : maxP;
     return {
       ...INITIAL_SAVE,
@@ -216,6 +226,7 @@ function loadSave(): SaveState {
       board: cleanBoard,
       boardStickers: cleanStickers,
       activeWagerId: cleanWager,
+      doraCardId: cleanDora,
     };
   } catch {
     return INITIAL_SAVE;
@@ -766,6 +777,7 @@ export default function App() {
     board: targetVenue === 'mahjong' ? [...STAGE2_STARTER_BOARD] : [...STARTER_BOARD],
     boardStickers: [...EMPTY_STICKERS],
     activeWagerId: null,
+    doraCardId: targetVenue === 'mahjong' ? rollDoraCardForStage(0) : null,
     packs: {
       basic: 2 + extraBasic,
       gold: extraGold,
@@ -813,6 +825,7 @@ export default function App() {
         board: prev.board,
         boardStickers: prev.boardStickers,
         activeWagerId: prev.activeWagerId,
+        doraCardId: prev.doraCardId ?? null,
         packs: prev.packs,
         bossStageIdx: prev.bossStageIdx,
         maxStageIdxReached: prev.maxStageIdxReached,
@@ -860,6 +873,12 @@ export default function App() {
                 Object.entries(savedTarget.owned).filter(([k]) => Boolean(CARD_MAP[k]))
               ),
               board: savedTarget.board.map((c) => (c && CARD_MAP[c] ? c : null)),
+              doraCardId:
+                targetVenue === 'mahjong'
+                  ? savedTarget.doraCardId && CARD_MAP[savedTarget.doraCardId]?.venue === 'mahjong'
+                    ? savedTarget.doraCardId
+                    : rollDoraCardForStage(savedTarget.bossStageIdx ?? 0)
+                  : null,
             }
           : makeFreshRunForVenue(
               targetVenue,
@@ -891,6 +910,7 @@ export default function App() {
         board: loadedTarget.board,
         boardStickers: loadedTarget.boardStickers,
         activeWagerId: loadedTarget.activeWagerId,
+        doraCardId: loadedTarget.doraCardId ?? null,
         packs: loadedTarget.packs,
         bossStageIdx: loadedTarget.bossStageIdx,
         maxStageIdxReached: loadedTarget.maxStageIdxReached,
@@ -976,7 +996,8 @@ export default function App() {
       activeWager?.rule,
       activeVenue,
       save.punchesLeft === 1,
-      save.punchesLeft === maxPunches
+      save.punchesLeft === maxPunches,
+      activeVenue === 'mahjong' ? save.doraCardId : null
     );
     const stepDelay = speedMult === 4 ? 62 : speedMult === 2 ? 135 : 290;
     if (!onboardingDone) completeOnboarding();
@@ -2826,6 +2847,8 @@ export default function App() {
                             bossStageIdx: nextIdx,
                             maxStageIdxReached: Math.max(prev.maxStageIdxReached ?? 0, nextIdx),
                             activeWagerId: chosenWager ? chosenWager.id : null,
+                            doraCardId:
+                              activeVenue === 'mahjong' ? rollDoraCardForStage(nextIdx) : null,
                             punchesLeft: chosenWager?.maxPunchesOverride ?? baseP,
                           };
                         });
@@ -2891,36 +2914,80 @@ export default function App() {
 
           {/* Opponent Standing Across the Table */}
           <section className="dealer-across">
-            <div className="dealer-hud-plate">
-              <div className="dealer-name-line">
-                <span className="boss-name">{currentBoss.name}</span>
-                <span className="boss-title">{currentBoss.title}</span>
+            <div className="dealer-hud-row">
+              <div className="dealer-hud-plate">
+                <div className="dealer-name-line">
+                  <span className="boss-name">{currentBoss.name}</span>
+                  <span className="boss-title">{currentBoss.title}</span>
+                </div>
+                <div className="dealer-hp-wrap">
+                  <div className="hp-bar-track dealer-hp-track">
+                    <div className="hp-bar-fill" style={{ width: `${hpPct}%` }} />
+                  </div>
+                  <div className="hp-bar-labels" style={{ marginTop: 3 }}>
+                    <span>上拳：{formatNumber(lastPunchDamage)}</span>
+                    <span>
+                      护盾：{formatNumber(bossGoal)} ({hpPct.toFixed(1)}%)
+                    </span>
+                  </div>
+                </div>
+                {activeWager && (
+                  <div
+                    className="active-wager-pill"
+                    style={{ borderColor: activeWager.accentColor }}
+                  >
+                    <strong style={{ color: activeWager.accentColor }}>
+                      对赌 · {activeWager.name}
+                    </strong>
+                    <span>{activeWager.conditionText}</span>
+                    <span className="active-wager-prize">
+                      胜奖 {formatWagerRewardText(activeWager, save.bossStageIdx)}
+                    </span>
+                  </div>
+                )}
               </div>
-              <div className="dealer-hp-wrap">
-                <div className="hp-bar-track dealer-hp-track">
-                  <div className="hp-bar-fill" style={{ width: `${hpPct}%` }} />
-                </div>
-                <div className="hp-bar-labels" style={{ marginTop: 3 }}>
-                  <span>上拳：{formatNumber(lastPunchDamage)}</span>
-                  <span>
-                    护盾：{formatNumber(bossGoal)} ({hpPct.toFixed(1)}%)
-                  </span>
-                </div>
-              </div>
-              {activeWager && (
-                <div
-                  className="active-wager-pill"
-                  style={{ borderColor: activeWager.accentColor }}
-                >
-                  <strong style={{ color: activeWager.accentColor }}>
-                    对赌 · {activeWager.name}
-                  </strong>
-                  <span>{activeWager.conditionText}</span>
-                  <span className="active-wager-prize">
-                    胜奖 {formatWagerRewardText(activeWager, save.bossStageIdx)}
-                  </span>
-                </div>
-              )}
+
+              {activeVenue === 'mahjong' &&
+                save.doraCardId &&
+                CARD_MAP[save.doraCardId] &&
+                (() => {
+                  const doraDef = CARD_MAP[save.doraCardId!];
+                  const isDoraActive = wagerBoardInfo.effectiveBoard.includes(doraDef.id);
+                  const isDoraOwned = Boolean(save.owned[doraDef.id]);
+                  return (
+                    <div
+                      className={`dora-plaque ${isDoraActive ? 'active' : isDoraOwned ? 'owned' : ''}`}
+                      onMouseEnter={(e) => {
+                        const rect = e.currentTarget.getBoundingClientRect();
+                        setHoveredCard({ cardId: doraDef.id, x: rect.left - 275, y: rect.top });
+                      }}
+                      onMouseLeave={() => setHoveredCard(null)}
+                      title={`本关宝牌【${doraDef.name}】：上阵该牌时最终倍率额外 ×2.5`}
+                    >
+                      <div
+                        className="dora-plaque-tile pixel-card-frame"
+                        style={{ backgroundImage: getCardFrameUrl(doraDef) }}
+                      >
+                        <img
+                          src={`assets/mahjong/${doraDef.id}.png?v=v0.32.1`}
+                          alt={doraDef.name}
+                          className="dora-plaque-sprite"
+                          draggable={false}
+                        />
+                      </div>
+                      <div className="dora-plaque-info">
+                        <div className="dora-plaque-top">
+                          <span className="dora-plaque-tag">宝牌</span>
+                          <span className="dora-plaque-mult">×2.5</span>
+                        </div>
+                        <div className="dora-plaque-name">{doraDef.name}</div>
+                        <div className="dora-plaque-status">
+                          {isDoraActive ? '已上阵生效' : isDoraOwned ? '牌库持有' : '本关悬赏'}
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })()}
             </div>
 
             <div className="dealer-center-stage">
@@ -3100,6 +3167,11 @@ export default function App() {
                     {displayDef && own && rar && !isPickedUp ? (
                       <>
                         <PokerCardFace def={displayDef} size="md" />
+                        {activeVenue === 'mahjong' && save.doraCardId === displayDef.id && (
+                          <span className="dora-tile-stamp" title="本关悬赏宝牌：总倍率 ×2.5">
+                            宝
+                          </span>
+                        )}
                         {isWagerDisabled && <span className="wager-ban-badge">禁</span>}
                         {slotStickerDef && (
                           <span
@@ -3700,6 +3772,11 @@ export default function App() {
                           {own && !isPickedUp ? (
                             <>
                               {isMultiPicked && <span className="multi-sell-check">✓</span>}
+                              {activeVenue === 'mahjong' && save.doraCardId === def.id && (
+                                <span className="dora-tile-stamp" title="本关悬赏宝牌：上阵总倍率 ×2.5">
+                                  宝
+                                </span>
+                              )}
                               <PokerCardFace def={def} size="md" />
                             </>
                           ) : isPickedUp ? null : (
