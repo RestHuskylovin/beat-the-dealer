@@ -59,7 +59,7 @@ import { soundFX } from './utils/sound';
 import { useRollingNumber } from './utils/useRollingNumber';
 
 const SAVE_KEY = 'beat_the_dealer_onepunch_v2';
-const APP_VERSION = 'v0.35.1';
+const APP_VERSION = 'v0.35.2';
 const MAHJONG_KIND_LABEL: Record<string, string> = {
   wan: '万子',
   tiao: '条子',
@@ -3125,13 +3125,20 @@ export default function App() {
           <section className="table-perspective-wrap">
             <div className={`poker-table-surface ${mythicFxList.length > 0 ? 'table-mythic-pulse' : ''}`}>
               <div className="table-felt-inlay" />
-              <div className="table-watermark">
-                {activeVenue === 'mahjong'
-                  ? '中 發 白'
-                  : activeVenue === 'dice'
-                    ? '⚀ ⚁ ⚂ ⚃ ⚄ ⚅'
-                    : '♠ ♥ ♦ ♣'}
-              </div>
+              {activeVenue === 'dice' ? (
+                <div className="dice-table-scatter" aria-hidden="true">
+                  <span className="dts dts-1">⚅</span>
+                  <span className="dts dts-2">⚂</span>
+                  <span className="dts dts-3">⚄</span>
+                  <span className="dts dts-4">⚁</span>
+                  <span className="dts dts-5">⚃</span>
+                  <span className="dts dts-6">⚀</span>
+                </div>
+              ) : (
+                <div className="table-watermark">
+                  {activeVenue === 'mahjong' ? '中 發 白' : '♠ ♥ ♦ ♣'}
+                </div>
+              )}
 
               {/* Far Side of Table: Dealer's Zone (Chips, Felt Emblem, Pack Stack) */}
               <div className="table-dealer-zone">
@@ -3143,12 +3150,18 @@ export default function App() {
 
                 <div className="table-felt-emblem">
                   <div className="table-emblem-main">
-                    {activeVenue === 'mahjong' ? 'ORIENTAL MAHJONG HALL' : 'STREET POKER TABLE'}
+                    {activeVenue === 'mahjong'
+                      ? 'ORIENTAL MAHJONG HALL'
+                      : activeVenue === 'dice'
+                        ? 'STREET GAMING TABLE'
+                        : 'STREET POKER TABLE'}
                   </div>
                   <div className="table-emblem-sub">
                     {activeVenue === 'mahjong'
                       ? '东方雀神馆 · 横竖成排胡牌赌局'
-                      : '♠ 街头扑克局 · 一拳破盾赌局 ♠'}
+                      : activeVenue === 'dice'
+                        ? '霓虹骰盅坊 · 摇骰破盾赌局'
+                        : '♠ 街头扑克局 · 一拳破盾赌局 ♠'}
                   </div>
                 </div>
 
