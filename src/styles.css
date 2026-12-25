@@ -11210,7 +11210,7 @@ body {
   box-shadow: 0 0 6px rgba(234, 88, 12, 0.55);
 }
 
-/* ==================== v0.34.3 STAGE 2 MAHJONG TILE BACKS (48x64 Pixel PNGs) ==================== */
+/* ==================== v0.34.4 STAGE 2 MAHJONG TILE BACKS (Silhouette-Fitted Pack Reveal) ==================== */
 .px-card-back-root.mj-tile-back {
   width: 100%;
   height: 100%;
@@ -11218,12 +11218,50 @@ body {
   align-items: center;
   justify-content: center;
   background: transparent;
+  border-radius: 0;
+  overflow: visible;
 }
 
 .px-card-back-img {
   width: 100%;
   height: 100%;
-  object-fit: contain;
+  object-fit: fill;
   image-rendering: pixelated;
   display: block;
+}
+
+/* Strip rectangular poker card box on Stage 2 Mahjong flip-backs; use silhouette-hugging drop-shadow instead! */
+.flip-face.flip-back.pure-pixel-back.mj-flip-back {
+  border: none !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  filter: var(--mj-back-glow, drop-shadow(0 6px 10px rgba(0, 0, 0, 0.65)));
+}
+
+.flip-face.flip-back.pure-pixel-back.mj-flip-back.mystery-tease {
+  border: none !important;
+  box-shadow: none !important;
+  filter: drop-shadow(0 0 12px rgba(251, 191, 36, 0.55));
+}
+
+.flip-face.flip-back.pure-pixel-back.mj-flip-back.mythic-back {
+  border: none !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  filter: drop-shadow(0 0 14px rgba(244, 114, 182, 0.85)) drop-shadow(0 0 8px rgba(56, 189, 248, 0.7));
+}
+
+.flip-card.clickable:hover .flip-back.mj-flip-back {
+  border: none !important;
+  filter: drop-shadow(0 0 12px rgba(251, 191, 36, 0.65)) drop-shadow(0 8px 12px rgba(0, 0, 0, 0.6));
+}
+
+.app-shell.venue-mahjong .settings-cardback-thumb {
+  width: 42px;
+  height: 54px;
+  border-radius: 0;
+  overflow: visible;
+  box-shadow: none;
+  background: transparent;
 }

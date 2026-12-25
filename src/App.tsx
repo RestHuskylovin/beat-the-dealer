@@ -49,7 +49,7 @@ import { soundFX } from './utils/sound';
 import { useRollingNumber } from './utils/useRollingNumber';
 
 const SAVE_KEY = 'beat_the_dealer_onepunch_v2';
-const APP_VERSION = 'v0.34.3';
+const APP_VERSION = 'v0.34.4';
 const MAHJONG_KIND_LABEL: Record<string, string> = {
   wan: '万子',
   tiao: '条子',
@@ -3294,15 +3294,25 @@ export default function App() {
                             {/* Back of card: Crisp Pixel CardBack + glowing rarity upgrade border! */}
                             <div
                               key={rc.upgradeTick}
-                              className={`flip-face flip-back pure-pixel-back ${rc.phase === 'upgrading' ? 'upgrading' : ''} ${rc.currentTierIdx >= 4 ? 'high-tier' : ''} ${rc.currentTierIdx >= 5 ? 'mythic-back' : ''} ${teaseClass}`}
-                              style={{
-                                borderColor: rc.currentTierIdx > 0 && rc.currentTierIdx < 5 ? curRar.color : undefined,
-                                color: curRar.color,
-                                boxShadow:
-                                  rc.currentTierIdx > 0 && rc.currentTierIdx < 5
-                                    ? `0 0 ${14 + rc.currentTierIdx * 6}px ${curRar.color}`
-                                    : undefined,
-                              }}
+                              className={`flip-face flip-back pure-pixel-back ${activeVenue === 'mahjong' ? 'mj-flip-back' : ''} ${rc.phase === 'upgrading' ? 'upgrading' : ''} ${rc.currentTierIdx >= 4 ? 'high-tier' : ''} ${rc.currentTierIdx >= 5 ? 'mythic-back' : ''} ${teaseClass}`}
+                              style={
+                                activeVenue === 'mahjong'
+                                  ? ({
+                                      color: curRar.color,
+                                      '--mj-back-glow':
+                                        rc.currentTierIdx > 0 && rc.currentTierIdx < 5
+                                          ? `drop-shadow(0 0 ${10 + rc.currentTierIdx * 4}px ${curRar.color})`
+                                          : undefined,
+                                    } as React.CSSProperties)
+                                  : {
+                                      borderColor: rc.currentTierIdx > 0 && rc.currentTierIdx < 5 ? curRar.color : undefined,
+                                      color: curRar.color,
+                                      boxShadow:
+                                        rc.currentTierIdx > 0 && rc.currentTierIdx < 5
+                                          ? `0 0 ${14 + rc.currentTierIdx * 6}px ${curRar.color}`
+                                          : undefined,
+                                    }
+                              }
                             >
                               <CardBack
                                 styleId={activeVenue === 'mahjong' ? mjCardBack : cardBack}
@@ -3762,17 +3772,27 @@ export default function App() {
                     <div className="flip-card-inner">
                       <div
                         key={rc.upgradeTick}
-                        className={`flip-face flip-back pure-pixel-back ${rc.phase === 'upgrading' ? 'upgrading' : ''} ${rc.currentTierIdx >= 4 ? 'high-tier' : ''} ${rc.currentTierIdx >= 5 ? 'mythic-back' : ''}`}
-                        style={{
-                          borderColor: rc.currentTierIdx < 5 ? curRar.color : undefined,
-                          color: curRar.color,
-                          boxShadow:
-                            rc.currentTierIdx > 0 && rc.currentTierIdx < 5
-                              ? `0 0 ${18 + rc.currentTierIdx * 8}px ${curRar.color}`
-                              : rc.currentTierIdx === 0
-                                ? '0 0 18px rgba(255,255,255,0.2)'
-                                : undefined,
-                        }}
+                        className={`flip-face flip-back pure-pixel-back ${activeVenue === 'mahjong' ? 'mj-flip-back' : ''} ${rc.phase === 'upgrading' ? 'upgrading' : ''} ${rc.currentTierIdx >= 4 ? 'high-tier' : ''} ${rc.currentTierIdx >= 5 ? 'mythic-back' : ''}`}
+                        style={
+                          activeVenue === 'mahjong'
+                            ? ({
+                                color: curRar.color,
+                                '--mj-back-glow':
+                                  rc.currentTierIdx > 0 && rc.currentTierIdx < 5
+                                    ? `drop-shadow(0 0 ${12 + rc.currentTierIdx * 5}px ${curRar.color})`
+                                    : undefined,
+                              } as React.CSSProperties)
+                            : {
+                                borderColor: rc.currentTierIdx < 5 ? curRar.color : undefined,
+                                color: curRar.color,
+                                boxShadow:
+                                  rc.currentTierIdx > 0 && rc.currentTierIdx < 5
+                                    ? `0 0 ${18 + rc.currentTierIdx * 8}px ${curRar.color}`
+                                    : rc.currentTierIdx === 0
+                                      ? '0 0 18px rgba(255,255,255,0.2)'
+                                      : undefined,
+                              }
+                        }
                       >
                         <CardBack
                                 styleId={activeVenue === 'mahjong' ? mjCardBack : cardBack}
