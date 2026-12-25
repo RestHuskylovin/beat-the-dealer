@@ -79,6 +79,7 @@ export interface CardDef {
   mjSuit?: MahjongSuit;
   diceSuit?: DiceSuit;
   diceFaces?: number[];
+  diceDisplayFace?: number;
   diceColor?: 'red' | 'green' | 'blue' | 'purple' | 'gold' | 'mythic';
   venue?: VenueKey;
   rarity: Rarity;

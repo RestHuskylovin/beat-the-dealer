@@ -8,7 +8,7 @@ interface DiceTileFaceProps {
   rollTick?: number;
 }
 
-const DICE_ASSET_VER = 'v0.35.5';
+const DICE_ASSET_VER = 'v0.35.6';
 const preloadedColors = new Set<string>();
 
 /**
@@ -24,7 +24,7 @@ export const DiceTileFace: React.FC<DiceTileFaceProps> = ({
 }) => {
   const color = def.diceColor ?? 'red';
   const faces = def.diceFaces ?? [6];
-  const defaultFace = faces[faces.length - 1] ?? 6;
+  const defaultFace = def.diceDisplayFace ?? faces[faces.length - 1] ?? 6;
   const targetFace = rolledFace ?? defaultFace;
 
   const [animFace, setAnimFace] = useState<number>(targetFace);

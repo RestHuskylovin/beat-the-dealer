@@ -11850,8 +11850,19 @@ body {
 }
 
 .app-shell.venue-dice .flip-face.mj-flip-back .upgrade-ring {
-  inset: 14% 8% 12% 8%;
-  border-radius: 12px;
+  inset: 11% 2% 11% 2%;
+  border-radius: 16px;
+}
+
+/* Snugly anchor +dust / NEW badges and upgrade banners directly onto the 3D pixel die rim */
+.app-shell.venue-dice .flip-face .card-corner-pill,
+.app-shell.venue-dice .pull-item .card-corner-pill {
+  top: 7px;
+  right: -2px;
+}
+
+.app-shell.venue-dice .flip-back .upgrade-banner {
+  top: 1px;
 }
 
 @media (max-width: 820px) {
