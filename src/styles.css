@@ -11329,3 +11329,104 @@ body {
   box-shadow: none;
   background: transparent;
 }
+
+/* ==================== STAGE 1 POKER FLIP-FRONT SILHOUETTE GLOW (bbox 2,1..46,63) ==================== */
+.flip-face.flip-front.pixel-card-frame.pure-poker-front.poker-flip-front {
+  border: none !important;
+  border-radius: 0 !important;
+  background-color: transparent !important;
+  box-shadow: none !important;
+  filter: var(--poker-front-glow, drop-shadow(0 5px 8px rgba(0, 0, 0, 0.65)));
+}
+
+.flip-face.flip-front.pixel-card-frame.pure-poker-front.poker-flip-front.legendary-shimmer {
+  box-shadow: none !important;
+  filter: var(--poker-front-glow, drop-shadow(0 0 2px #fbbf24) drop-shadow(0 0 10px rgba(245, 158, 11, 0.82)));
+}
+
+.flip-face.flip-front.pixel-card-frame.pure-poker-front.poker-flip-front.mythic-glow {
+  box-shadow: none !important;
+  filter: var(--poker-front-glow, drop-shadow(0 0 2px #f472b6) drop-shadow(0 0 10px rgba(244, 114, 182, 0.88)) drop-shadow(0 0 14px rgba(56, 189, 248, 0.75)));
+}
+
+.pixel-card-frame.poker-flip-front.legendary-shimmer::after,
+.pixel-card-frame.poker-flip-front.mythic-glow::after {
+  inset: 4px 7px 4px;
+  border-radius: 3px;
+}
+
+/* ==================== STAGE 1 STANDBY BINDER SILHOUETTE GLOW (Poker Cards) ==================== */
+.app-shell:not(.venue-mahjong) .binder-card.owned {
+  border-radius: 0;
+  box-shadow: none !important;
+  filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.65));
+  transition: transform 0.14s ease, filter 0.14s ease;
+}
+
+.app-shell:not(.venue-mahjong) .binder-card.owned.legendary-shimmer {
+  box-shadow: none !important;
+  filter: drop-shadow(0 0 1.5px #fbbf24) drop-shadow(0 0 8px rgba(245, 158, 11, 0.8));
+}
+
+.app-shell:not(.venue-mahjong) .binder-card.owned.mythic-glow {
+  box-shadow: none !important;
+  filter: drop-shadow(0 0 1.5px #f472b6) drop-shadow(0 0 8px rgba(244, 114, 182, 0.85)) drop-shadow(0 0 11px rgba(56, 189, 248, 0.72));
+}
+
+.app-shell:not(.venue-mahjong) .binder-card.owned.legendary-shimmer::after,
+.app-shell:not(.venue-mahjong) .binder-card.owned.mythic-glow::after {
+  inset: 3px 5px 3px;
+  border-radius: 2px;
+}
+
+.app-shell:not(.venue-mahjong) .binder-card.owned:hover,
+.app-shell:not(.venue-mahjong) .binder-card.owned.selected {
+  box-shadow: none !important;
+  filter: drop-shadow(0 0 1.5px #fde047) drop-shadow(0 0 3px #fde047) drop-shadow(0 0 10px rgba(251, 191, 36, 0.82));
+}
+
+.app-shell:not(.venue-mahjong) .binder-card.owned.multi-sell-picked {
+  outline: none !important;
+  box-shadow: none !important;
+  filter: drop-shadow(0 0 1.5px #fb7185) drop-shadow(0 0 8px rgba(251, 113, 133, 0.88)) brightness(1.06);
+}
+
+/* ==================== STAGE 2 STANDBY BINDER SILHOUETTE GLOW (Mahjong Tiles) ==================== */
+.app-shell.venue-mahjong .binder-card.owned {
+  border-radius: 0;
+  box-shadow: none !important;
+  filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.65));
+  transition: transform 0.14s ease, filter 0.14s ease;
+}
+
+.app-shell.venue-mahjong .binder-card.owned.legendary-shimmer {
+  box-shadow: none !important;
+  filter: drop-shadow(0 0 1.5px #fbbf24) drop-shadow(0 0 8px rgba(245, 158, 11, 0.82));
+}
+
+.app-shell.venue-mahjong .binder-card.owned.mythic-glow {
+  box-shadow: none !important;
+  filter: drop-shadow(0 0 1.5px #f472b6) drop-shadow(0 0 8px rgba(244, 114, 182, 0.88)) drop-shadow(0 0 11px rgba(56, 189, 248, 0.72));
+}
+
+.app-shell.venue-mahjong .binder-card.owned .mj-prism-aura,
+.app-shell.venue-mahjong .binder-card.owned.mythic-glow::after {
+  display: none !important;
+}
+
+.app-shell.venue-mahjong .binder-card.owned.legendary-shimmer::after {
+  inset: 4px 4px 10px;
+  border-radius: 6px;
+}
+
+.app-shell.venue-mahjong .binder-card.owned:hover,
+.app-shell.venue-mahjong .binder-card.owned.selected {
+  box-shadow: none !important;
+  filter: drop-shadow(0 0 1.5px #fde047) drop-shadow(0 0 3px #fde047) drop-shadow(0 0 10px rgba(251, 191, 36, 0.82));
+}
+
+.app-shell.venue-mahjong .binder-card.owned.multi-sell-picked {
+  outline: none !important;
+  box-shadow: none !important;
+  filter: drop-shadow(0 0 1.5px #fb7185) drop-shadow(0 0 8px rgba(251, 113, 133, 0.88)) brightness(1.06);
+}

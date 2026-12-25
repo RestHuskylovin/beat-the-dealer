@@ -49,7 +49,7 @@ import { soundFX } from './utils/sound';
 import { useRollingNumber } from './utils/useRollingNumber';
 
 const SAVE_KEY = 'beat_the_dealer_onepunch_v2';
-const APP_VERSION = 'v0.34.6';
+const APP_VERSION = 'v0.34.7';
 const MAHJONG_KIND_LABEL: Record<string, string> = {
   wan: '万子',
   tiao: '条子',
@@ -3332,7 +3332,7 @@ export default function App() {
 
                             {/* Front of card (pure playing-card face, NO Chinese text!) */}
                             <div
-                              className={`flip-face flip-front pixel-card-frame pure-poker-front ${activeVenue === 'mahjong' ? 'mj-flip-front' : ''} ${
+                              className={`flip-face flip-front pixel-card-frame pure-poker-front ${activeVenue === 'mahjong' ? 'mj-flip-front' : 'poker-flip-front'} ${
                                 rc.result.rarity === 'mythic' ? 'mythic-glow' : rc.result.rarity === 'legendary' ? 'legendary-shimmer' : ''
                               }`}
                               style={{
@@ -3811,7 +3811,7 @@ export default function App() {
                       </div>
 
                       <div
-                        className={`flip-face flip-front pixel-card-frame pure-poker-front ${activeVenue === 'mahjong' ? 'mj-flip-front' : ''} ${
+                        className={`flip-face flip-front pixel-card-frame pure-poker-front ${activeVenue === 'mahjong' ? 'mj-flip-front' : 'poker-flip-front'} ${
                           rc.result.rarity === 'mythic' ? 'mythic-glow' : rc.result.rarity === 'legendary' ? 'legendary-shimmer' : ''
                         }`}
                         style={
@@ -3829,8 +3829,8 @@ export default function App() {
                                 borderColor: 'transparent',
                                 '--poker-front-glow':
                                   rc.result.rarity === 'mythic'
-                                    ? '0 0 26px rgba(244, 114, 182, 0.9), 0 0 12px rgba(56, 189, 248, 0.8)'
-                                    : `0 0 24px ${finalRar.color}, 0 0 8px ${finalRar.color}`,
+                                    ? 'drop-shadow(0 0 2px #f472b6) drop-shadow(0 0 10px rgba(244, 114, 182, 0.9)) drop-shadow(0 0 15px rgba(56, 189, 248, 0.78))'
+                                    : `drop-shadow(0 0 2px ${finalRar.color}) drop-shadow(0 0 11px ${finalRar.color})`,
                               } as React.CSSProperties)
                         }
                         onMouseEnter={(e) => {
