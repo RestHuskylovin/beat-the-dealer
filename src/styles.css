@@ -12014,15 +12014,7 @@ body {
   width: 96px;
   height: 42px;
   flex-shrink: 0;
-  transition: transform 0.1s ease, filter 0.18s ease;
-}
-
-.dice-rocker-switch-btn:hover:not(:disabled) {
-  transform: scale(1.03);
-}
-
-.dice-rocker-switch-btn:active:not(:disabled) {
-  transform: scale(0.97);
+  transition: filter 0.16s ease;
 }
 
 .dice-rocker-switch-btn:disabled {

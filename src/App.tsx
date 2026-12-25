@@ -63,7 +63,7 @@ import { soundFX } from './utils/sound';
 import { useRollingNumber } from './utils/useRollingNumber';
 
 const SAVE_KEY = 'beat_the_dealer_onepunch_v2';
-const APP_VERSION = 'v0.36.2';
+const APP_VERSION = 'v0.36.3';
 const MAHJONG_KIND_LABEL: Record<string, string> = {
   wan: '万子',
   tiao: '条子',
@@ -3176,7 +3176,7 @@ export default function App() {
                           onClick={() => toggleGuess(currentGuess === 'big' ? 'small' : 'big')}
                         >
                           <img
-                            src={`assets/dice/rocker_${currentGuess}.png?v=${APP_VERSION}`}
+                            src={`assets/dice/lever_${currentGuess}.png?v=${APP_VERSION}`}
                             alt={currentGuess === 'big' ? '押大' : '押小'}
                             className="dice-rocker-sprite"
                             draggable={false}
