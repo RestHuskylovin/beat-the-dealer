@@ -59,12 +59,18 @@ import { soundFX } from './utils/sound';
 import { useRollingNumber } from './utils/useRollingNumber';
 
 const SAVE_KEY = 'beat_the_dealer_onepunch_v2';
-const APP_VERSION = 'v0.35.0';
+const APP_VERSION = 'v0.35.1';
 const MAHJONG_KIND_LABEL: Record<string, string> = {
   wan: '万子',
   tiao: '条子',
   tong: '筒子',
   zi: '字牌',
+};
+const DICE_SUIT_LABEL: Record<string, string> = {
+  red: '赤红火骰',
+  blue: '冰蓝电骰',
+  green: '翠绿玉骰',
+  gold: '暗金重骰',
 };
 const SPEED_STORAGE_KEY = 'btd_speed_mult';
 const ONBOARDING_STORAGE_KEY = 'btd_onboarding_done';
@@ -466,6 +472,7 @@ export default function App() {
   // One-Punch Cascade State
   const [isPunching, setIsPunching] = useState(false);
   const [activeSlot, setActiveSlot] = useState<number | null>(null);
+  const [diceRolls, setDiceRolls] = useState<Record<number, { face: number; tick: number }>>({});
   const [linkedSlots, setLinkedSlots] = useState<number[]>([]);
   const [activeBadge, setActiveBadge] = useState<{ slot: number; text: string } | null>(null);
   const [mythicFxList, setMythicFxList] = useState<MythicTriggerEvent[]>([]);
@@ -1099,6 +1106,14 @@ export default function App() {
         setSynergyLit(step.kind === 'synergy');
         if (step.slotIndex !== null) {
           setActiveBadge({ slot: step.slotIndex, text: step.badge });
+          if (typeof step.rolledFace === 'number') {
+            const sIdx = step.slotIndex;
+            const rFace = step.rolledFace;
+            setDiceRolls((prev) => ({
+              ...prev,
+              [sIdx]: { face: rFace, tick: (prev[sIdx]?.tick ?? 0) + 1 },
+            }));
+          }
         } else {
           setActiveBadge(null);
         }
@@ -3111,7 +3126,11 @@ export default function App() {
             <div className={`poker-table-surface ${mythicFxList.length > 0 ? 'table-mythic-pulse' : ''}`}>
               <div className="table-felt-inlay" />
               <div className="table-watermark">
-                {activeVenue === 'mahjong' ? '中 發 白' : '♠ ♥ ♦ ♣'}
+                {activeVenue === 'mahjong'
+                  ? '中 發 白'
+                  : activeVenue === 'dice'
+                    ? '⚀ ⚁ ⚂ ⚃ ⚄ ⚅'
+                    : '♠ ♥ ♦ ♣'}
               </div>
 
               {/* Far Side of Table: Dealer's Zone (Chips, Felt Emblem, Pack Stack) */}
@@ -3267,7 +3286,12 @@ export default function App() {
 
                     {displayDef && own && rar && !isPickedUp ? (
                       <>
-                        <PokerCardFace def={displayDef} size="md" />
+                        <PokerCardFace
+                          def={displayDef}
+                          size="md"
+                          rolledFace={activeVenue === 'dice' ? diceRolls[idx]?.face : undefined}
+                          rollTick={activeVenue === 'dice' ? diceRolls[idx]?.tick : undefined}
+                        />
                         {activeVenue === 'mahjong' && save.doraCardId === displayDef.id && (
                           <span className="dora-tile-stamp" title={`本关悬赏宝牌：总倍率 ×${getDoraMultiplier(displayDef.id)}`}>
                             宝
@@ -3508,16 +3532,18 @@ export default function App() {
                       return (
                         <div
                           key={idx}
-                          className={`flip-card ${isFlipped ? 'flipped' : ''} ${isFacedown ? 'clickable' : ''}`}
+                          className={`flip-card ${activeVenue === 'dice' ? 'dice-cup-reveal' : ''} ${isFlipped ? 'flipped' : ''} ${isFacedown ? 'clickable' : ''}`}
                           onClick={() => isFacedown && revealSingleCard(idx)}
                         >
                           <div className="flip-card-inner">
-                            {/* Back of card: Crisp Pixel CardBack + glowing rarity upgrade border! */}
+                            {/* Back of card: Crisp Pixel CardBack / Mahjong Tile Back / Lift-Up Dice Cup! */}
                             <div
                               key={rc.upgradeTick}
-                              className={`flip-face flip-back pure-pixel-back ${activeVenue === 'mahjong' ? 'mj-flip-back' : ''} ${rc.phase === 'upgrading' ? 'upgrading' : ''} ${rc.currentTierIdx >= 4 ? 'high-tier' : ''} ${rc.currentTierIdx >= 5 ? 'mythic-back' : ''} ${teaseClass}`}
+                              className={`flip-face flip-back pure-pixel-back ${
+                                activeVenue === 'mahjong' || activeVenue === 'dice' ? 'mj-flip-back' : ''
+                              } ${activeVenue === 'dice' ? 'dice-cup-back' : ''} ${rc.phase === 'upgrading' ? 'upgrading' : ''} ${rc.currentTierIdx >= 4 ? 'high-tier' : ''} ${rc.currentTierIdx >= 5 ? 'mythic-back' : ''} ${teaseClass}`}
                               style={
-                                activeVenue === 'mahjong'
+                                activeVenue === 'mahjong' || activeVenue === 'dice'
                                   ? ({
                                       color: curRar.color,
                                       '--mj-back-glow':
@@ -3557,9 +3583,13 @@ export default function App() {
                               )}
                             </div>
 
-                            {/* Front of card (pure playing-card face, NO Chinese text!) */}
+                            {/* Front of card (pure playing-card / mahjong / 3D pixel die face!) */}
                             <div
-                              className={`flip-face flip-front pixel-card-frame pure-poker-front ${activeVenue === 'mahjong' ? 'mj-flip-front' : 'poker-flip-front'} ${
+                              className={`flip-face flip-front pixel-card-frame pure-poker-front ${
+                                activeVenue === 'mahjong' || activeVenue === 'dice'
+                                  ? 'mj-flip-front'
+                                  : 'poker-flip-front'
+                              } ${activeVenue === 'dice' ? 'dice-cup-front' : ''} ${
                                 rc.result.rarity === 'mythic' ? 'mythic-glow' : rc.result.rarity === 'legendary' ? 'legendary-shimmer' : ''
                               }`}
                               style={{
@@ -4005,13 +4035,15 @@ export default function App() {
 
               return (
                 <div key={idx} className="floating-card-wrap">
-                  <div className={`flip-card ${isFlipped ? 'flipped' : ''}`}>
+                  <div className={`flip-card ${activeVenue === 'dice' ? 'dice-cup-reveal' : ''} ${isFlipped ? 'flipped' : ''}`}>
                     <div className="flip-card-inner">
                       <div
                         key={rc.upgradeTick}
-                        className={`flip-face flip-back pure-pixel-back ${activeVenue === 'mahjong' ? 'mj-flip-back' : ''} ${rc.phase === 'upgrading' ? 'upgrading' : ''} ${rc.currentTierIdx >= 4 ? 'high-tier' : ''} ${rc.currentTierIdx >= 5 ? 'mythic-back' : ''}`}
+                        className={`flip-face flip-back pure-pixel-back ${
+                          activeVenue === 'mahjong' || activeVenue === 'dice' ? 'mj-flip-back' : ''
+                        } ${activeVenue === 'dice' ? 'dice-cup-back' : ''} ${rc.phase === 'upgrading' ? 'upgrading' : ''} ${rc.currentTierIdx >= 4 ? 'high-tier' : ''} ${rc.currentTierIdx >= 5 ? 'mythic-back' : ''}`}
                         style={
-                          activeVenue === 'mahjong'
+                          activeVenue === 'mahjong' || activeVenue === 'dice'
                             ? ({
                                 color: curRar.color,
                                 '--mj-back-glow':
@@ -4032,7 +4064,13 @@ export default function App() {
                         }
                       >
                         <CardBack
-                                styleId={activeVenue === 'mahjong' ? mjCardBack : cardBack}
+                                styleId={
+                                  activeVenue === 'mahjong'
+                                    ? mjCardBack
+                                    : activeVenue === 'dice'
+                                      ? 'dice_classic'
+                                      : cardBack
+                                }
                                 version={APP_VERSION}
                               />
                         {rc.phase === 'upgrading' && <div className="upgrade-ring" />}
@@ -4048,11 +4086,15 @@ export default function App() {
                       </div>
 
                       <div
-                        className={`flip-face flip-front pixel-card-frame pure-poker-front ${activeVenue === 'mahjong' ? 'mj-flip-front' : 'poker-flip-front'} ${
+                        className={`flip-face flip-front pixel-card-frame pure-poker-front ${
+                          activeVenue === 'mahjong' || activeVenue === 'dice'
+                            ? 'mj-flip-front'
+                            : 'poker-flip-front'
+                        } ${activeVenue === 'dice' ? 'dice-cup-front' : ''} ${
                           rc.result.rarity === 'mythic' ? 'mythic-glow' : rc.result.rarity === 'legendary' ? 'legendary-shimmer' : ''
                         }`}
                         style={
-                          activeVenue === 'mahjong'
+                          activeVenue === 'mahjong' || activeVenue === 'dice'
                             ? ({
                                 backgroundImage: getCardFrameUrl(def),
                                 borderColor: 'transparent',
@@ -4225,7 +4267,9 @@ export default function App() {
                                         ? '未知神话'
                                         : def.venue === 'mahjong'
                                           ? `${MAHJONG_KIND_LABEL[def.mjSuit ?? 'zi']} 待收集`
-                                          : `${SUIT_META[def.suit].icon} 待收集`}
+                                          : def.venue === 'dice'
+                                            ? `${DICE_SUIT_LABEL[def.diceSuit ?? 'red']} 待收集`
+                                            : `${SUIT_META[def.suit].icon} 待收集`}
                                     </div>
                                   </div>
                                 )}
@@ -4665,7 +4709,9 @@ export default function App() {
                   <span>
                     {def.venue === 'mahjong'
                       ? `种类：${MAHJONG_KIND_LABEL[def.mjSuit ?? 'zi']}`
-                      : `花色：${SUIT_META[def.suit].icon} ${SUIT_META[def.suit].name}`}
+                      : def.venue === 'dice'
+                        ? `系别：${DICE_SUIT_LABEL[def.diceSuit ?? 'red']}${def.diceFaces ? ` · 骰面[${def.diceFaces.join(',')}]` : ''}`
+                        : `花色：${SUIT_META[def.suit].icon} ${SUIT_META[def.suit].name}`}
                   </span>
                   <span>
                     {typeof hoveredCard.slotIdx === 'number'

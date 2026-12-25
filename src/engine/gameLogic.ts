@@ -476,6 +476,7 @@ export interface CascadeStep {
   mimicGoldId?: string;
   mirrorCardId?: string;
   diceValues?: [number, number];
+  rolledFace?: number;
   slotSymbols?: [SlotSymbol, SlotSymbol, SlotSymbol];
   badge: string;
   logText: string;
@@ -848,7 +849,7 @@ export function buildOnePunchPlan(
       else if (def.id === 'dice_blue_4') factor = 1.85;
       else if (def.id === 'dice_purple_loaded') factor = 2.4;
       else if (def.id === 'dice_gold_666') factor = 4.2;
-      else if (def.id === 'dice_mythic_prism') {
+      if (def.id === 'dice_mythic_prism') {
         mult *= 6.5;
         mult = Math.pow(Math.max(1, mult), 1.18);
         pushStep(
@@ -856,6 +857,7 @@ export function buildOnePunchPlan(
           `摇出 ${rolled} · ×6.5 ^1.18`,
           `${prefix}${def.name} 摇出 ${rolled} 点 → +${formatNumber(addBase)}，倍率 ×6.5 并升至 ^1.18！`
         );
+        if (steps.length > 0) steps[steps.length - 1].rolledFace = rolled;
         return;
       }
       if (factor > 1) {
@@ -872,6 +874,7 @@ export function buildOnePunchPlan(
           `${prefix}${def.name} 摇出 ${rolled} 点 → 基础蓄力 +${formatNumber(addBase)}`
         );
       }
+      if (steps.length > 0) steps[steps.length - 1].rolledFace = rolled;
       return;
     }
 

@@ -8,6 +8,8 @@ import { MythicHologram } from './MythicHologram';
 interface PokerCardProps {
   def: CardDef;
   size?: 'sm' | 'md' | 'lg';
+  rolledFace?: number;
+  rollTick?: number;
 }
 
 function getSuitInkColor(suit: CardDef['suit']): string {
@@ -34,12 +36,17 @@ function getCardRank(symbol: string): string {
  * - Legendary (Gold): NO corners; upper-center bespoke Gold emblem + lower-center suit
  * - Mythic (Rainbow): NO corners; lower-center suit + floating 3D upright pixel hologram above!
  */
-export const PokerCardFace: React.FC<PokerCardProps> = ({ def, size = 'md' }) => {
+export const PokerCardFace: React.FC<PokerCardProps> = ({
+  def,
+  size = 'md',
+  rolledFace,
+  rollTick,
+}) => {
   if (def.venue === 'mahjong') {
     return <MahjongTileFace def={def} size={size} />;
   }
   if (def.venue === 'dice') {
-    return <DiceTileFace def={def} size={size} />;
+    return <DiceTileFace def={def} size={size} rolledFace={rolledFace} rollTick={rollTick} />;
   }
 
   if (def.rarity === 'mythic') {

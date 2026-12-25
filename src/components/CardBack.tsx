@@ -20,7 +20,7 @@ export const MAHJONG_CARD_BACK_OPTIONS: { id: MahjongCardBackId; label: string; 
 ];
 
 export const DICE_CARD_BACK_OPTIONS: { id: DiceCardBackId; label: string; file: string }[] = [
-  { id: 'dice_classic', label: '霓虹黑金骰盒', file: 'dice_back_classic.png' },
+  { id: 'dice_classic', label: '霓虹黑金骰盅', file: 'dice_cup_classic.png' },
 ];
 
 interface CardBackProps {

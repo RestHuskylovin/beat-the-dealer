@@ -11776,6 +11776,87 @@ body {
   filter: drop-shadow(0 0 2px #fde047) drop-shadow(0 0 9px rgba(251, 191, 36, 0.82));
 }
 
+/* Stage 3 Table Dice Watermark */
+.app-shell.venue-dice .table-watermark {
+  letter-spacing: 10px;
+  font-size: 38px;
+  color: rgba(253, 224, 71, 0.075);
+  text-shadow: 0 0 14px rgba(244, 63, 94, 0.16);
+}
+
+/* Authentic Irregular Vintage Neon Tube Flicker Overlay */
+.dice-neon-overlay {
+  position: absolute;
+  inset: 0;
+  animation: diceNeonFlicker 6.4s infinite;
+  filter: drop-shadow(0 0 6px rgba(244, 63, 94, 0.45)) drop-shadow(0 0 6px rgba(56, 189, 248, 0.35));
+}
+
+.dice-neon-overlay.dice-neon-delay {
+  animation-delay: -2.7s;
+}
+
+@keyframes diceNeonFlicker {
+  0%, 19%, 22%, 62%, 65%, 94%, 100% { opacity: 1; }
+  20% { opacity: 0.42; }
+  21% { opacity: 0.92; }
+  63% { opacity: 0.55; }
+  64% { opacity: 0.96; }
+  95% { opacity: 0.38; }
+  96.5% { opacity: 1; }
+  97.5% { opacity: 0.62; }
+}
+
+/* Crisp Pixel Dice Tumble/Hop Animation During Punch Roll */
+.dice-tile-face.dice-tumbling .dice-tile-sprite {
+  animation: diceTumbleHop 0.16s steps(4, end) infinite;
+}
+
+@keyframes diceTumbleHop {
+  0% { transform: translateY(0px) rotate(-9deg) scale(1.04); }
+  25% { transform: translateY(-6px) rotate(8deg) scale(1.1); }
+  50% { transform: translateY(-2px) rotate(-7deg) scale(1.08); }
+  75% { transform: translateY(-5px) rotate(6deg) scale(1.06); }
+  100% { transform: translateY(0px) rotate(0deg) scale(1); }
+}
+
+/* Stage 3 Lift-Up Pixel Dice Cup Pack Opening (Replaces Card Flip!) */
+.flip-card.dice-cup-reveal .flip-card-inner,
+.flip-card.dice-cup-reveal.flipped .flip-card-inner {
+  transform: none !important;
+  transform-style: flat !important;
+}
+
+.flip-card.dice-cup-reveal .dice-cup-front {
+  transform: scale(0.76) translateY(8px) !important;
+  opacity: 0;
+  z-index: 1;
+  transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.24s ease;
+}
+
+.flip-card.dice-cup-reveal.flipped .dice-cup-front {
+  transform: scale(1) translateY(0px) !important;
+  opacity: 1;
+  z-index: 3;
+}
+
+.flip-card.dice-cup-reveal .dice-cup-back {
+  transform: translateY(0px) rotate(0deg) !important;
+  opacity: 1;
+  z-index: 4;
+  transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.34s ease;
+}
+
+.flip-card.dice-cup-reveal.flipped .dice-cup-back {
+  transform: translateY(-62px) rotate(-15deg) scale(0.9) !important;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.flip-card.dice-cup-reveal.clickable:hover:not(.flipped) .dice-cup-back {
+  transform: translateY(-5px) rotate(-2deg) !important;
+}
+
 @media (max-width: 820px) {
   .dealer-hud-row {
     gap: 6px;
