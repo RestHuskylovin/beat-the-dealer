@@ -38,6 +38,7 @@ import {
   computePacksFromDamage,
   evaluateMahjongMelds,
   evaluateVenueSynergy,
+  getDoraMultiplier,
   getEffectiveBoardForWager,
   MAHJONG_SYNERGY_TIERS,
   POKER_SYNERGY_TIERS,
@@ -50,7 +51,7 @@ import { soundFX } from './utils/sound';
 import { useRollingNumber } from './utils/useRollingNumber';
 
 const SAVE_KEY = 'beat_the_dealer_onepunch_v2';
-const APP_VERSION = 'v0.34.14';
+const APP_VERSION = 'v0.34.15';
 const MAHJONG_KIND_LABEL: Record<string, string> = {
   wan: '万子',
   tiao: '条子',
@@ -2959,6 +2960,7 @@ export default function App() {
                 CARD_MAP[save.doraCardId] &&
                 (() => {
                   const doraDef = CARD_MAP[save.doraCardId!];
+                  const doraMult = getDoraMultiplier(doraDef.id);
                   const isDoraActive = wagerBoardInfo.effectiveBoard.includes(doraDef.id);
                   const isDoraOwned = Boolean(save.owned[doraDef.id]);
                   return (
@@ -2969,7 +2971,7 @@ export default function App() {
                         setHoveredCard({ cardId: doraDef.id, x: rect.left - 275, y: rect.top });
                       }}
                       onMouseLeave={() => setHoveredCard(null)}
-                      title={`本关宝牌【${doraDef.name}】：上阵该牌时最终倍率额外 ×2.5`}
+                      title={`本关宝牌【${doraDef.name}】：上阵该牌时最终倍率额外 ×${doraMult}`}
                     >
                       <div
                         className="dora-plaque-tile pixel-card-frame"
@@ -2985,7 +2987,7 @@ export default function App() {
                       <div className="dora-plaque-info">
                         <div className="dora-plaque-top">
                           <span className="dora-plaque-tag">宝牌</span>
-                          <span className="dora-plaque-mult">×2.5</span>
+                          <span className="dora-plaque-mult">×{doraMult}</span>
                         </div>
                         <div className="dora-plaque-name">{doraDef.name}</div>
                         <div className="dora-plaque-status">
@@ -3175,7 +3177,7 @@ export default function App() {
                       <>
                         <PokerCardFace def={displayDef} size="md" />
                         {activeVenue === 'mahjong' && save.doraCardId === displayDef.id && (
-                          <span className="dora-tile-stamp" title="本关悬赏宝牌：总倍率 ×2.5">
+                          <span className="dora-tile-stamp" title={`本关悬赏宝牌：总倍率 ×${getDoraMultiplier(displayDef.id)}`}>
                             宝
                           </span>
                         )}
@@ -3627,7 +3629,7 @@ export default function App() {
                           <>
                             <PokerCardFace def={def} size="md" />
                             {activeVenue === 'mahjong' && save.doraCardId === def.id && (
-                              <span className="dora-tile-stamp" title="本关悬赏宝牌：总倍率 ×2.5">
+                              <span className="dora-tile-stamp" title={`本关悬赏宝牌：总倍率 ×${getDoraMultiplier(def.id)}`}>
                                 宝
                               </span>
                             )}
@@ -3785,7 +3787,7 @@ export default function App() {
                             <>
                               {isMultiPicked && <span className="multi-sell-check">✓</span>}
                               {activeVenue === 'mahjong' && save.doraCardId === def.id && (
-                                <span className="dora-tile-stamp" title="本关悬赏宝牌：上阵总倍率 ×2.5">
+                                <span className="dora-tile-stamp" title={`本关悬赏宝牌：上阵总倍率 ×${getDoraMultiplier(def.id)}`}>
                                   宝
                                 </span>
                               )}

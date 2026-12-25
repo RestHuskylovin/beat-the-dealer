@@ -2224,17 +2224,18 @@ export function buildOnePunchPlan(
     });
   }
 
-  // Pass 4.5: Stage 2 Exclusive Dora Indicator Bonus (×2.5 total mult if exact Dora tile is on board!)
+  // Pass 4.5: Stage 2 Exclusive Dora Indicator Bonus (x2.5 / x3 / x4 by Dora rarity!)
   if (venue === 'mahjong' && doraCardId) {
     const doraSlotIdx = board.findIndex((c) => c === doraCardId);
     if (doraSlotIdx !== -1) {
-      mult *= 2.5;
+      const doraMult = getDoraMultiplier(doraCardId);
+      mult *= doraMult;
       const doraName = CARD_MAP[doraCardId]?.name ?? doraCardId;
       steps.push({
         slotIndex: doraSlotIdx,
         kind: 'synergy',
-        badge: '宝牌 ×2.5',
-        logText: `悬赏宝牌【${doraName}】命中上阵 → 总倍率额外 ×2.5！`,
+        badge: `宝牌 ×${doraMult}`,
+        logText: `悬赏宝牌【${doraName}】命中上阵 → 总倍率额外 ×${doraMult}！`,
         baseAfter: base,
         multAfter: mult,
         critChanceAfter: critChance,
@@ -2304,9 +2305,23 @@ export function buildOnePunchPlan(
   };
 }
 
+export function getDoraMultiplier(cardId?: string | null): number {
+  if (!cardId) return 2.5;
+  const rar = CARD_MAP[cardId]?.rarity;
+  if (rar === 'mythic') return 4;
+  if (rar === 'legendary') return 3;
+  return 2.5;
+}
+
 export function rollDoraCardForStage(stageIdx: number): string {
   const allowed: Rarity[] =
-    stageIdx <= 1 ? ['common', 'uncommon', 'rare'] : ['common', 'uncommon', 'rare', 'epic'];
+    stageIdx <= 1
+      ? ['common', 'uncommon', 'rare']
+      : stageIdx <= 3
+        ? ['uncommon', 'rare', 'epic']
+        : stageIdx <= 5
+          ? ['rare', 'epic', 'legendary']
+          : ['epic', 'legendary', 'mythic'];
   const pool = STAGE2_CARDS.filter((c) => allowed.includes(c.rarity));
   const chosen = pool[Math.floor(Math.random() * pool.length)] ?? STAGE2_CARDS[0];
   return chosen.id;
