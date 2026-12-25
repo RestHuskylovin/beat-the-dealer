@@ -49,7 +49,7 @@ import { soundFX } from './utils/sound';
 import { useRollingNumber } from './utils/useRollingNumber';
 
 const SAVE_KEY = 'beat_the_dealer_onepunch_v2';
-const APP_VERSION = 'v0.34.4';
+const APP_VERSION = 'v0.34.5';
 const MAHJONG_KIND_LABEL: Record<string, string> = {
   wan: '万子',
   tiao: '条子',
@@ -3332,7 +3332,7 @@ export default function App() {
 
                             {/* Front of card (pure playing-card face, NO Chinese text!) */}
                             <div
-                              className={`flip-face flip-front pixel-card-frame pure-poker-front ${
+                              className={`flip-face flip-front pixel-card-frame pure-poker-front ${activeVenue === 'mahjong' ? 'mj-flip-front' : ''} ${
                                 rc.result.rarity === 'mythic' ? 'mythic-glow' : rc.result.rarity === 'legendary' ? 'legendary-shimmer' : ''
                               }`}
                               style={{
@@ -3811,14 +3811,25 @@ export default function App() {
                       </div>
 
                       <div
-                        className={`flip-face flip-front pixel-card-frame pure-poker-front ${
+                        className={`flip-face flip-front pixel-card-frame pure-poker-front ${activeVenue === 'mahjong' ? 'mj-flip-front' : ''} ${
                           rc.result.rarity === 'mythic' ? 'mythic-glow' : rc.result.rarity === 'legendary' ? 'legendary-shimmer' : ''
                         }`}
-                        style={{
-                          backgroundImage: getCardFrameUrl(def),
-                          borderColor: 'transparent',
-                          boxShadow: `0 0 28px ${finalRar.color}`,
-                        }}
+                        style={
+                          activeVenue === 'mahjong'
+                            ? ({
+                                backgroundImage: getCardFrameUrl(def),
+                                borderColor: 'transparent',
+                                '--mj-front-glow':
+                                  rc.result.rarity === 'mythic'
+                                    ? undefined
+                                    : `drop-shadow(0 0 18px ${finalRar.color})`,
+                              } as React.CSSProperties)
+                            : {
+                                backgroundImage: getCardFrameUrl(def),
+                                borderColor: 'transparent',
+                                boxShadow: `0 0 28px ${finalRar.color}`,
+                              }
+                        }
                         onMouseEnter={(e) => {
                           if (isFlipped) {
                             const rect = e.currentTarget.getBoundingClientRect();
@@ -3845,7 +3856,7 @@ export default function App() {
               className={`showcase-action-btn ${bulkShowcase.done ? 'ready' : ''}`}
               onClick={() => (bulkShowcase.done ? setBulkShowcase(null) : skipBulkShowcase())}
             >
-              {bulkShowcase.done ? '收下极品，查看完整汇总' : '立刻全翻'}
+              {bulkShowcase.done ? '完成' : '立刻全翻'}
             </button>
           </div>
         </div>

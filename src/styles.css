@@ -11257,6 +11257,48 @@ body {
   filter: drop-shadow(0 0 12px rgba(251, 191, 36, 0.65)) drop-shadow(0 8px 12px rgba(0, 0, 0, 0.6));
 }
 
+/* Strip rectangular box-shadow glow on Stage 2 Mahjong flip-fronts & pull results; hug rounded 3D tile silhouette */
+.flip-face.flip-front.pixel-card-frame.pure-poker-front.mj-flip-front {
+  border: none !important;
+  border-radius: 0 !important;
+  background-color: transparent !important;
+  box-shadow: none !important;
+  filter: var(--mj-front-glow, drop-shadow(0 6px 10px rgba(0, 0, 0, 0.65)));
+}
+
+.flip-face.flip-front.pixel-card-frame.pure-poker-front.mj-flip-front.legendary-shimmer {
+  box-shadow: none !important;
+  filter: var(--mj-front-glow, drop-shadow(0 0 14px rgba(245, 158, 11, 0.7)) drop-shadow(0 6px 10px rgba(0, 0, 0, 0.6)));
+}
+
+.flip-face.flip-front.pixel-card-frame.pure-poker-front.mj-flip-front.mythic-glow {
+  box-shadow: none !important;
+  filter: drop-shadow(0 0 16px rgba(244, 114, 182, 0.85)) drop-shadow(0 0 10px rgba(56, 189, 248, 0.72));
+}
+
+.pixel-card-frame.mj-flip-front.legendary-shimmer::after,
+.pixel-card-frame.mj-flip-front.mythic-glow::after,
+.app-shell.venue-mahjong .pull-item.pure-poker-pull.pixel-card-frame.legendary-shimmer::after,
+.app-shell.venue-mahjong .pull-item.pure-poker-pull.pixel-card-frame.mythic-glow::after {
+  inset: 5px 5px 10px;
+  border-radius: 10px;
+}
+
+.app-shell.venue-mahjong .pull-item.pure-poker-pull.pixel-card-frame {
+  box-shadow: none !important;
+  filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.55));
+}
+
+.app-shell.venue-mahjong .pull-item.pure-poker-pull.pixel-card-frame.legendary-shimmer {
+  box-shadow: none !important;
+  filter: drop-shadow(0 0 10px rgba(245, 158, 11, 0.65)) drop-shadow(0 4px 8px rgba(0, 0, 0, 0.55));
+}
+
+.app-shell.venue-mahjong .pull-item.pure-poker-pull.pixel-card-frame.mythic-glow {
+  box-shadow: none !important;
+  filter: drop-shadow(0 0 12px rgba(244, 114, 182, 0.78)) drop-shadow(0 0 7px rgba(56, 189, 248, 0.65));
+}
+
 .app-shell.venue-mahjong .settings-cardback-thumb {
   width: 42px;
   height: 54px;
