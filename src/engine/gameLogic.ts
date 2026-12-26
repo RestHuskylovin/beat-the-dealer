@@ -477,6 +477,7 @@ export interface CascadeStep {
   mirrorCardId?: string;
   diceValues?: [number, number];
   rolledFace?: number;
+  syncedFaces?: Record<number, number>;
   slotSymbols?: [SlotSymbol, SlotSymbol, SlotSymbol];
   badge: string;
   logText: string;
@@ -513,7 +514,8 @@ export function buildOnePunchPlan(
   isFirstPunch = false,
   doraCardId?: string | null,
   diceGuess: DiceGuess = 'big',
-  stageIdx = 0
+  stageIdx = 0,
+  wishDiceFace = 6
 ): PunchPlan {
   const { effectiveBoard: board } = getEffectiveBoardForWager(rawBoard, wagerRule);
   const boardStickers = wagerRule === 'disable_stickers' ? undefined : rawBoardStickers;
@@ -530,6 +532,7 @@ export function buildOnePunchPlan(
 
   const triggerCounts = Array(9).fill(0);
   const rolledFacesBySlot: Record<number, number> = {};
+  const forcedFacesBySlot: Record<number, number> = {};
   const occupiedIndices = board.map((c, i) => (c ? i : -1)).filter((i) => i !== -1);
   // Only count UNLOCKED empty slots (locked slots don't count as free empty multipliers!)
   const emptyCount = Math.max(0, unlockedSlotCount - occupiedIndices.length);
@@ -847,27 +850,38 @@ export function buildOnePunchPlan(
         diceGuess === 'small' ? Math.min(a, b) : Math.max(a, b);
 
       let rolled = rollOnce();
-      // Sticker: 双摇贴 (roll twice, pick better for current Big/Small guess)
-      // Card: 四叶幸运骰 (also rolls twice, picking better for current guess)
-      if (slotSticker === 'dice_reroll' || def.id === 'dice_green_clover') {
-        rolled = pickBestForGuess(rolled, rollOnce());
-      }
-      // Card: 霜华借点骰 copies left neighbor's already-rolled face if present
       const col = idx % 3;
       const leftIdx = col > 0 ? idx - 1 : -1;
       const rightIdx = col < 2 ? idx + 1 : -1;
-      if (def.id === 'dice_blue_left' && leftIdx >= 0 && rolledFacesBySlot[leftIdx] !== undefined) {
-        rolled = rolledFacesBySlot[leftIdx];
-      }
-      // Card: 老千翻面骰 flips face (7 - rolled) if unfavorable to current guess
-      if (def.id === 'dice_purple_flip') {
-        if ((diceGuess === 'big' && rolled <= 3) || (diceGuess === 'small' && rolled >= 4)) {
-          rolled = 7 - rolled;
+      const syncedFaces: Record<number, number> = {};
+      const linked: number[] = [];
+
+      if (def.id === 'dice_gold_wish') {
+        // 心想事成骰: strictly locked to player-chosen 1..6 face!
+        rolled = Math.min(6, Math.max(1, Math.round(wishDiceFace)));
+      } else if (forcedFacesBySlot[idx] !== undefined) {
+        // Locked by 心想事成骰 to its left!
+        rolled = forcedFacesBySlot[idx];
+      } else {
+        // Sticker: 双摇贴 (roll twice, pick better for current Big/Small guess)
+        // Card: 四叶幸运骰 (also rolls twice, picking better for current guess)
+        if (slotSticker === 'dice_reroll' || def.id === 'dice_green_clover') {
+          rolled = pickBestForGuess(rolled, rollOnce());
         }
-      }
-      // Sticker: 灌铅贴 (+1 pip, capped at 6)
-      if (slotSticker === 'dice_loaded') {
-        rolled = Math.min(6, rolled + 1);
+        // Card: 霜华借点骰 copies left neighbor's already-rolled face if present
+        if (def.id === 'dice_blue_left' && leftIdx >= 0 && rolledFacesBySlot[leftIdx] !== undefined) {
+          rolled = rolledFacesBySlot[leftIdx];
+        }
+        // Card: 老千翻面骰 flips face (7 - rolled) if unfavorable to current guess
+        if (def.id === 'dice_purple_flip') {
+          if ((diceGuess === 'big' && rolled <= 3) || (diceGuess === 'small' && rolled >= 4)) {
+            rolled = 7 - rolled;
+          }
+        }
+        // Sticker: 灌铅贴 (+1 pip, capped at 6)
+        if (slotSticker === 'dice_loaded') {
+          rolled = Math.min(6, rolled + 1);
+        }
       }
 
       rolledFacesBySlot[idx] = rolled;
@@ -1079,10 +1093,27 @@ export function buildOnePunchPlan(
           break;
         }
 
-        // --- LEGENDARY & MYTHIC PLACEHOLDERS ---
+        // --- LEGENDARY & MYTHIC ---
         case 'dice_gold_666':
           factor = 4.2 * Math.pow(1.4, Math.max(0, sixCount - 1)) * levelMultScale;
           break;
+        case 'dice_gold_wish': {
+          factor = 2.5 * levelMultScale;
+          let syncedCount = 0;
+          if (leftIdx >= 0 && board[leftIdx]) {
+            rolledFacesBySlot[leftIdx] = rolled;
+            syncedFaces[leftIdx] = rolled;
+            linked.push(leftIdx);
+            syncedCount += 1;
+          }
+          if (rightIdx >= 0 && board[rightIdx]) {
+            forcedFacesBySlot[rightIdx] = rolled;
+            linked.push(rightIdx);
+            syncedCount += 1;
+          }
+          extraLog = syncedCount > 0 ? `（锁定左右 ${syncedCount} 颗同点！）` : '（心想事成锁定）';
+          break;
+        }
         case 'dice_mythic_prism': {
           mult *= 6.5;
           mult = Math.pow(Math.max(1, mult), 1.18);
@@ -1116,17 +1147,26 @@ export function buildOnePunchPlan(
         mult *= factor;
         pushStep(
           'mult',
-          `摇出 ${rolled} · ×${factor.toFixed(2)}`,
-          `${prefix}${def.name} 摇出 ${rolled} 点${extraLog} → +${formatNumber(addBase)}，总倍率 ×${factor.toFixed(2)}`
+          def.id === 'dice_gold_wish'
+            ? `定 ${rolled} 点 · ×${factor.toFixed(2)}`
+            : `摇出 ${rolled} · ×${factor.toFixed(2)}`,
+          `${prefix}${def.name} ${def.id === 'dice_gold_wish' ? '锁定' : '摇出'} ${rolled} 点${extraLog} → +${formatNumber(addBase)}，总倍率 ×${factor.toFixed(2)}`,
+          linked.length > 0 ? linked : undefined
         );
       } else {
         pushStep(
           'base',
           `摇出 ${rolled} · +${formatNumber(addBase)}`,
-          `${prefix}${def.name} 摇出 ${rolled} 点${extraLog} → 基础蓄力 +${formatNumber(addBase)}`
+          `${prefix}${def.name} 摇出 ${rolled} 点${extraLog} → 基础蓄力 +${formatNumber(addBase)}`,
+          linked.length > 0 ? linked : undefined
         );
       }
-      if (steps.length > 0) steps[steps.length - 1].rolledFace = rolled;
+      if (steps.length > 0) {
+        steps[steps.length - 1].rolledFace = rolled;
+        if (Object.keys(syncedFaces).length > 0) {
+          steps[steps.length - 1].syncedFaces = syncedFaces;
+        }
+      }
 
       // Sticker: 连发贴 (35% chance to retrigger self once on first trigger)
       if (slotSticker === 'dice_echo' && depth === 0 && !isEcho && Math.random() < 0.35 && steps.length < MAX_STEPS) {

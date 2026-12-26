@@ -89,6 +89,7 @@ export interface CardDef {
   diceFaces?: number[];
   diceDisplayFace?: number;
   dicePipVariant?: 'std' | 'alt';
+  diceCustomPrefix?: string;
   diceColor?: 'red' | 'green' | 'blue' | 'purple' | 'gold' | 'mythic';
   venue?: VenueKey;
   rarity: Rarity;

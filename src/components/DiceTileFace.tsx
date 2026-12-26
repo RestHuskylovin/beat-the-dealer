@@ -8,7 +8,7 @@ interface DiceTileFaceProps {
   rollTick?: number;
 }
 
-const DICE_ASSET_VER = 'v0.36.3';
+const DICE_ASSET_VER = 'v0.36.4';
 const preloadedColors = new Set<string>();
 
 /**
@@ -24,7 +24,7 @@ export const DiceTileFace: React.FC<DiceTileFaceProps> = ({
 }) => {
   const color = def.diceColor ?? 'red';
   const variantPrefix = def.dicePipVariant === 'alt' ? '_alt' : '';
-  const preloadKey = `${color}${variantPrefix}`;
+  const spritePrefix = def.diceCustomPrefix ?? `die_${color}${variantPrefix}`;
   const faces = def.diceFaces ?? [6];
   const defaultFace = def.diceDisplayFace ?? faces[faces.length - 1] ?? 6;
   const targetFace = rolledFace ?? defaultFace;
@@ -33,13 +33,13 @@ export const DiceTileFace: React.FC<DiceTileFaceProps> = ({
   const [tumbling, setTumbling] = useState(false);
 
   useEffect(() => {
-    if (preloadedColors.has(preloadKey)) return;
-    preloadedColors.add(preloadKey);
+    if (preloadedColors.has(spritePrefix)) return;
+    preloadedColors.add(spritePrefix);
     for (let v = 1; v <= 6; v++) {
       const img = new Image();
-      img.src = `assets/dice/die_${color}${variantPrefix}_${v}.png?v=${DICE_ASSET_VER}`;
+      img.src = `assets/dice/${spritePrefix}_${v}.png?v=${DICE_ASSET_VER}`;
     }
-  }, [color, variantPrefix, preloadKey]);
+  }, [spritePrefix]);
 
   useEffect(() => {
     if (!rollTick) {
@@ -68,9 +68,9 @@ export const DiceTileFace: React.FC<DiceTileFaceProps> = ({
   }, [rollTick, targetFace]);
 
   const imgSrc =
-    color === 'mythic' && !tumbling && !rolledFace
+    color === 'mythic' && !def.diceCustomPrefix && !tumbling && !rolledFace
       ? `assets/dice/die_mythic_star.png?v=${DICE_ASSET_VER}`
-      : `assets/dice/die_${color}${variantPrefix}_${animFace}.png?v=${DICE_ASSET_VER}`;
+      : `assets/dice/${spritePrefix}_${animFace}.png?v=${DICE_ASSET_VER}`;
 
   return (
     <div

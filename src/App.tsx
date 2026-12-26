@@ -63,7 +63,7 @@ import { soundFX } from './utils/sound';
 import { useRollingNumber } from './utils/useRollingNumber';
 
 const SAVE_KEY = 'beat_the_dealer_onepunch_v2';
-const APP_VERSION = 'v0.36.3';
+const APP_VERSION = 'v0.36.4';
 const MAHJONG_KIND_LABEL: Record<string, string> = {
   wan: '万子',
   tiao: '条子',
@@ -104,6 +104,7 @@ interface VenueRunSnapshot {
   activeWagerId: WagerId | null;
   doraCardId?: string | null;
   diceGuess?: DiceGuess;
+  wishDiceFace?: number;
   packs: { basic: number; gold: number; mythic: number };
   bossStageIdx: number;
   maxStageIdxReached: number;
@@ -125,6 +126,7 @@ interface SaveState {
   activeWagerId: WagerId | null;
   doraCardId?: string | null;
   diceGuess?: DiceGuess;
+  wishDiceFace?: number;
   packs: { basic: number; gold: number; mythic: number };
   dust: number;
   talents: Record<string, number>;
@@ -178,6 +180,7 @@ const INITIAL_SAVE: SaveState = {
   activeWagerId: null,
   doraCardId: null,
   diceGuess: 'big',
+  wishDiceFace: 6,
   packs: { basic: 2, gold: 0, mythic: 0 },
   dust: 10,
   talents: {},
@@ -257,6 +260,10 @@ function loadSave(): SaveState {
       activeWagerId: cleanWager,
       doraCardId: cleanDora,
       diceGuess: parsed.diceGuess === 'small' ? 'small' : 'big',
+      wishDiceFace:
+        typeof parsed.wishDiceFace === 'number' && parsed.wishDiceFace >= 1 && parsed.wishDiceFace <= 6
+          ? Math.round(parsed.wishDiceFace)
+          : 6,
     };
   } catch {
     return INITIAL_SAVE;
@@ -1081,7 +1088,8 @@ export default function App() {
       save.punchesLeft === maxPunches,
       activeVenue === 'mahjong' ? save.doraCardId : null,
       save.diceGuess ?? 'big',
-      save.bossStageIdx
+      save.bossStageIdx,
+      save.wishDiceFace ?? 6
     );
     const stepDelay = speedMult === 4 ? 62 : speedMult === 2 ? 135 : 290;
     if (!onboardingDone) completeOnboarding();
@@ -1133,13 +1141,23 @@ export default function App() {
         setSynergyLit(step.kind === 'synergy');
         if (step.slotIndex !== null) {
           setActiveBadge({ slot: step.slotIndex, text: step.badge });
-          if (typeof step.rolledFace === 'number') {
+          if (typeof step.rolledFace === 'number' || step.syncedFaces) {
             const sIdx = step.slotIndex;
             const rFace = step.rolledFace;
-            setDiceRolls((prev) => ({
-              ...prev,
-              [sIdx]: { face: rFace, tick: (prev[sIdx]?.tick ?? 0) + 1 },
-            }));
+            const syncMap = step.syncedFaces;
+            setDiceRolls((prev) => {
+              const next = { ...prev };
+              if (typeof rFace === 'number') {
+                next[sIdx] = { face: rFace, tick: (prev[sIdx]?.tick ?? 0) + 1 };
+              }
+              if (syncMap) {
+                for (const [k, v] of Object.entries(syncMap)) {
+                  const targetIdx = Number(k);
+                  next[targetIdx] = { face: v, tick: (prev[targetIdx]?.tick ?? 0) + 1 };
+                }
+              }
+              return next;
+            });
           }
         } else {
           setActiveBadge(null);
@@ -3393,9 +3411,40 @@ export default function App() {
                         <PokerCardFace
                           def={displayDef}
                           size="md"
-                          rolledFace={activeVenue === 'dice' ? diceRolls[idx]?.face : undefined}
-                          rollTick={activeVenue === 'dice' ? diceRolls[idx]?.tick : undefined}
+                          rolledFace={
+                            activeVenue === 'dice'
+                              ? displayDef.id === 'dice_gold_wish'
+                                ? (save.wishDiceFace ?? 6)
+                                : diceRolls[idx]?.face
+                              : undefined
+                          }
+                          rollTick={
+                            activeVenue === 'dice'
+                              ? displayDef.id === 'dice_gold_wish'
+                                ? 0
+                                : diceRolls[idx]?.tick
+                              : undefined
+                          }
                         />
+                        {activeVenue === 'dice' && displayDef.id === 'dice_gold_wish' && (
+                          <button
+                            type="button"
+                            className="wish-dice-cycle-btn"
+                            disabled={isPunching}
+                            title="点击切换心想事成点数（1~6），出拳时锁定并同化左右相邻骰子"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              if (isPunching) return;
+                              soundFX.playStamp();
+                              setSave((prev) => ({
+                                ...prev,
+                                wishDiceFace: ((prev.wishDiceFace ?? 6) % 6) + 1,
+                              }));
+                            }}
+                          >
+                            定:{save.wishDiceFace ?? 6}
+                          </button>
+                        )}
                         {activeVenue === 'mahjong' && save.doraCardId === displayDef.id && (
                           <span className="dora-tile-stamp" title={`本关悬赏宝牌：总倍率 ×${getDoraMultiplier(displayDef.id)}`}>
                             宝

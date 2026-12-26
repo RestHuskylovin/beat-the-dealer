@@ -755,7 +755,7 @@ export const STAGE3_CARDS: CardDef[] = [
   },
 
   // =========================================================================
-  // 传说 & 幻彩占位 (Gold / Mythic full wave coming next!)
+  // 传说金骰 & 幻彩 (Gold Legendary bespoke dice + Mythic placeholder)
   // =========================================================================
   {
     id: 'dice_gold_666',
@@ -775,6 +775,26 @@ export const STAGE3_CARDS: CardDef[] = [
     baseCritMult: 2.5,
     description: '必出 {k:6} 点！总倍率 {m:×4.2}；场上每多 1 颗 6 点骰额外 {m:×1.4}',
     flavor: '霓虹骰盅坊的镇店金骰。',
+  },
+  {
+    id: 'dice_gold_wish',
+    name: '心想事成骰',
+    suit: 'spade',
+    diceSuit: 'gold',
+    diceColor: 'gold',
+    diceCustomPrefix: 'die_gold_wish',
+    diceFaces: [1, 2, 3, 4, 5, 6],
+    diceDisplayFace: 6,
+    venue: 'dice',
+    rarity: 'legendary',
+    role: 'buff',
+    symbol: '✦',
+    baseDamage: 900,
+    baseCooldown: 1,
+    baseCritChance: 0.25,
+    baseCritMult: 2.4,
+    description: '上阵后点击可自选 {k:1~6} 点（出拳时点数固定不动），并令{k:左右相邻骰子}点数同步变为该点数；总倍率 {m:×2.5}',
+    flavor: '象牙白金嵌红玉，所愿点数即刻成真。',
   },
   {
     id: 'dice_mythic_prism',
