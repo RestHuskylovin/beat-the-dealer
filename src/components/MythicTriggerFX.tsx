@@ -708,12 +708,81 @@ export const MythicTriggerFX: React.FC<MythicTriggerFXProps> = ({ event, fast = 
           </div>
         );
       })()}
-      {/* 16. 第三关彩卡 · 天命六相骰: 骰心小巧十字星芒快闪 (复刻绿一色闪星手感，1白/2红/3绿/4蓝/5紫/6金) */}
+      {/* 16. 第三关彩卡 · 天命六相骰: 精确对齐 48x64 骰心的六色晶面扫光 + 像素八芒星芒 (1白/2红/3绿/4蓝/5紫/6金) */}
       {effectiveCardId === 'dice_mythic_sixfold' && (() => {
         const face = event.mythicCount ?? 6;
+        const palette: Record<number, { main: string; light: string; core: string; glow: string }> = {
+          1: { main: '#e2e8f0', light: '#ffffff', core: '#ffffff', glow: 'rgba(255,255,255,0.92)' },
+          2: { main: '#ff245a', light: '#ff7aa0', core: '#ffe4ec', glow: 'rgba(255,36,90,0.95)' },
+          3: { main: '#12e868', light: '#7effb0', core: '#e6ffef', glow: 'rgba(18,232,104,0.92)' },
+          4: { main: '#10bfff', light: '#7ce4ff', core: '#e0f7ff', glow: 'rgba(16,191,255,0.95)' },
+          5: { main: '#b448ff', light: '#de9eff', core: '#f5e6ff', glow: 'rgba(180,72,255,0.95)' },
+          6: { main: '#ffae0c', light: '#ffe066', core: '#fffbe0', glow: 'rgba(255,174,12,0.96)' },
+        };
+        const p = palette[face] ?? palette[6];
+        const clipId = `sf-clip-${event.id}`;
+        const gradId = `sf-grad-${event.id}`;
         return (
-          <div className={`mfx-sixfold-stage face-${face}`}>
-            <div className="mfx-sixfold-glint" />
+          <div
+            className={`mfx-sixfold-stage face-${face}`}
+            style={{ ['--sf-glow' as string]: p.glow }}
+          >
+            <svg
+              viewBox="0 0 48 64"
+              preserveAspectRatio="xMidYMid meet"
+              className="mfx-sixfold-svg"
+              shapeRendering="crispEdges"
+            >
+              <defs>
+                <clipPath id={clipId}>
+                  <rect x="6" y="13" width="35" height="35" rx="5" />
+                </clipPath>
+                <radialGradient id={gradId} cx="50%" cy="50%" r="50%">
+                  <stop offset="0%" stopColor={p.light} stopOpacity="0.92" />
+                  <stop offset="52%" stopColor={p.main} stopOpacity="0.58" />
+                  <stop offset="100%" stopColor={p.main} stopOpacity="0" />
+                </radialGradient>
+              </defs>
+
+              {/* Layer 1: Clipped rich colored crystal wash + diagonal sheen sweep inside the 35x35 face */}
+              <g clipPath={`url(#${clipId})`}>
+                <circle cx="23.5" cy="30.5" r="18" fill={`url(#${gradId})`} className="mfx-sf-aura" />
+                <polygon
+                  points="-10,13 6,13 -8,48 -24,48"
+                  fill={p.light}
+                  opacity="0.72"
+                  className="mfx-sf-sweep"
+                />
+                <polygon
+                  points="6,13 13,13 -1,48 -8,48"
+                  fill={p.main}
+                  opacity="0.82"
+                  className="mfx-sf-sweep"
+                />
+              </g>
+
+              {/* Layer 2: Exact dead-center (23.5, 30.5) vivid 8-ray pixel starburst */}
+              <g className="mfx-sf-star" style={{ transformOrigin: '23.5px 30.5px' }}>
+                {/* Vivid colored outer cardinal rays */}
+                <rect x="22.5" y="17.5" width="2" height="26" fill={p.main} />
+                <rect x="10.5" y="29.5" width="26" height="2" fill={p.main} />
+                {/* Vivid colored diagonal diamond rays */}
+                <rect x="16.5" y="23.5" width="2" height="2" fill={p.main} />
+                <rect x="28.5" y="23.5" width="2" height="2" fill={p.main} />
+                <rect x="16.5" y="35.5" width="2" height="2" fill={p.main} />
+                <rect x="28.5" y="35.5" width="2" height="2" fill={p.main} />
+                <rect x="18.5" y="25.5" width="2" height="2" fill={p.light} />
+                <rect x="26.5" y="25.5" width="2" height="2" fill={p.light} />
+                <rect x="18.5" y="33.5" width="2" height="2" fill={p.light} />
+                <rect x="26.5" y="33.5" width="2" height="2" fill={p.light} />
+                {/* Bright inner colored cross */}
+                <rect x="23" y="21.5" width="1" height="18" fill={p.light} />
+                <rect x="14.5" y="30" width="18" height="1" fill={p.light} />
+                {/* Crisp glowing inner diamond + core */}
+                <rect x="20.5" y="27.5" width="6" height="6" fill={p.light} />
+                <rect x="21.5" y="28.5" width="4" height="4" fill={p.core} />
+              </g>
+            </svg>
           </div>
         );
       })()}
