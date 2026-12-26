@@ -8,7 +8,7 @@ interface DiceTileFaceProps {
   rollTick?: number;
 }
 
-const DICE_ASSET_VER = 'v0.36.4';
+const DICE_ASSET_VER = 'v0.36.5';
 const preloadedColors = new Set<string>();
 
 /**
@@ -47,6 +47,15 @@ export const DiceTileFace: React.FC<DiceTileFaceProps> = ({
       setTumbling(false);
       return;
     }
+    // 「心想事成骰」: stubbornly hops/shakes once while refusing to change its chosen number!
+    if (def.id === 'dice_gold_wish') {
+      setAnimFace(targetFace);
+      setTumbling(true);
+      const t = window.setTimeout(() => {
+        setTumbling(false);
+      }, 160);
+      return () => window.clearTimeout(t);
+    }
     // Smooth, readable 3-step roll: 0ms -> 55ms -> 110ms -> settle at 160ms
     setTumbling(true);
     setAnimFace(((targetFace + 1) % 6) + 1);
@@ -65,7 +74,7 @@ export const DiceTileFace: React.FC<DiceTileFaceProps> = ({
       window.clearTimeout(t2);
       window.clearTimeout(t3);
     };
-  }, [rollTick, targetFace]);
+  }, [rollTick, targetFace, def.id]);
 
   const imgSrc =
     color === 'mythic' && !def.diceCustomPrefix && !tumbling && !rolledFace

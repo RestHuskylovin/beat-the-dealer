@@ -63,7 +63,7 @@ import { soundFX } from './utils/sound';
 import { useRollingNumber } from './utils/useRollingNumber';
 
 const SAVE_KEY = 'beat_the_dealer_onepunch_v2';
-const APP_VERSION = 'v0.36.4';
+const APP_VERSION = 'v0.36.5';
 const MAHJONG_KIND_LABEL: Record<string, string> = {
   wan: '万子',
   tiao: '条子',
@@ -3420,9 +3420,7 @@ export default function App() {
                           }
                           rollTick={
                             activeVenue === 'dice'
-                              ? displayDef.id === 'dice_gold_wish'
-                                ? 0
-                                : diceRolls[idx]?.tick
+                              ? diceRolls[idx]?.tick
                               : undefined
                           }
                         />
@@ -3442,7 +3440,7 @@ export default function App() {
                               }));
                             }}
                           >
-                            定:{save.wishDiceFace ?? 6}
+                            {save.wishDiceFace ?? 6}
                           </button>
                         )}
                         {activeVenue === 'mahjong' && save.doraCardId === displayDef.id && (
