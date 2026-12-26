@@ -8,7 +8,7 @@ interface DiceTileFaceProps {
   rollTick?: number;
 }
 
-const DICE_ASSET_VER = 'v0.36.6';
+const DICE_ASSET_VER = 'v0.36.7';
 const preloadedColors = new Set<string>();
 
 /**
