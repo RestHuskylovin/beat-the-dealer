@@ -63,7 +63,7 @@ import { soundFX } from './utils/sound';
 import { useRollingNumber } from './utils/useRollingNumber';
 
 const SAVE_KEY = 'beat_the_dealer_onepunch_v2';
-const APP_VERSION = 'v0.36.5';
+const APP_VERSION = 'v0.36.6';
 const MAHJONG_KIND_LABEL: Record<string, string> = {
   wan: '万子',
   tiao: '条子',
@@ -1199,9 +1199,9 @@ export default function App() {
                           item.mirrorCardId
                         )
                     )
-                  : step.mythicFxCardId === 'lucky_cat'
+                  : step.mythicFxCardId === 'lucky_cat' || step.mythicFxCardId === 'dice_mythic_sixfold'
                     ? prev.filter(
-                        (item) => !(item.slotIndex === step.slotIndex && item.cardId === 'lucky_cat')
+                        (item) => !(item.slotIndex === step.slotIndex && item.cardId === step.mythicFxCardId)
                       )
                     : prev;
             return [...filtered, newFx];
@@ -1210,6 +1210,8 @@ export default function App() {
           const ttl =
             step.mythicFxCardId === 'crazy_joker'
               ? Math.round(720 * ttlScale)
+              : step.mythicFxCardId === 'dice_mythic_sixfold'
+                ? Math.round(340 * ttlScale)
               : step.mythicFxCardId === 'lucky_cat'
                 ? Math.round(520 * ttlScale)
                 : step.mythicFxCardId === 'fate_dice' ||

@@ -708,6 +708,19 @@ export const MythicTriggerFX: React.FC<MythicTriggerFXProps> = ({ event, fast = 
           </div>
         );
       })()}
+      {/* 16. 第三关彩卡 · 天命六相骰: 紧凑轻盈六色对应微光脉冲 (1白/2红/3绿/4蓝/5紫/6金，频繁触发不遮挡视线) */}
+      {effectiveCardId === 'dice_mythic_sixfold' && (() => {
+        const face = event.mythicCount ?? 6;
+        return (
+          <div className={`mfx-sixfold-stage face-${face}`}>
+            <div className="mfx-sixfold-ring" />
+            <div className="mfx-sixfold-spark s1" />
+            <div className="mfx-sixfold-spark s2" />
+            <div className="mfx-sixfold-spark s3" />
+            <div className="mfx-sixfold-spark s4" />
+          </div>
+        );
+      })()}
     </div>
   );
 };

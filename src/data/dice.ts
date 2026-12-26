@@ -815,6 +815,27 @@ export const STAGE3_CARDS: CardDef[] = [
     description: '必出 {k:6} 点！总倍率 {m:×6.5}，且将当前总倍率升至 {m:^1.18}',
     flavor: '折射万千霓虹的幻彩神骰。',
   },
+  {
+    id: 'dice_mythic_sixfold',
+    name: '天命六相骰',
+    suit: 'joker',
+    diceSuit: 'gold',
+    diceColor: 'mythic',
+    diceCustomPrefix: 'die_mythic_sixfold',
+    diceFaces: [1, 2, 3, 4, 5, 6],
+    diceDisplayFace: 6,
+    venue: 'dice',
+    rarity: 'mythic',
+    role: 'mascot',
+    symbol: '✦',
+    baseDamage: 0,
+    baseCooldown: 0,
+    baseCritChance: 0,
+    baseCritMult: 2,
+    description:
+      '被动吉祥物：场上骰子触发时按其点数响应：{k:1点}随机再触发另1颗非引擎/非吉祥物骰(限20次)；{k:2点}依次吸收随机2颗相邻骰点数(上限6)并各重触发1次自身；{k:3点}{b:+3333}蓄力；{k:4点}{c:暴击率×2}(上限100%)；{k:5点}{m:×5.5}；{k:6点}场上每有1颗6点骰，总倍率升至{m:^1.006}',
+    flavor: '六色命运星珠环绕天命星核，掷出何点皆成神迹。',
+  },
 ];
 
 export const STAGE3_STARTER_OWNED = {

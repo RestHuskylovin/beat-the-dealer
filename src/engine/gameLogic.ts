@@ -565,6 +565,7 @@ export function buildOnePunchPlan(
   const luckyCatActors: { slotIndex: number; isMirror: boolean }[] = [];
   const fateDiceActors: { slotIndex: number; isMirror: boolean }[] = [];
   const gangBloomActors: { slotIndex: number; isMirror: boolean; count: number; bonusTriggered: number }[] = [];
+  const sixfoldActors: { slotIndex: number; face1Triggers: number }[] = [];
   const morphedMascotMirrors: { slotIndex: number; leftIdx: number; targetId: string }[] = [];
   const morphedMascotMirrorSlots = new Set<number>();
   for (let i = 0; i < 9; i++) {
@@ -575,6 +576,8 @@ export function buildOnePunchPlan(
       fateDiceActors.push({ slotIndex: i, isMirror: false });
     } else if (cid === 'mj_gangshangkaihua') {
       gangBloomActors.push({ slotIndex: i, isMirror: false, count: 0, bonusTriggered: 0 });
+    } else if (cid === 'dice_mythic_sixfold') {
+      sixfoldActors.push({ slotIndex: i, face1Triggers: 0 });
     } else if (cid === 'quantum_mirror' && i % 3 > 0) {
       const leftId = board[i - 1];
       if (leftId && CARD_MAP[leftId]?.role === 'mascot') {
@@ -641,7 +644,8 @@ export function buildOnePunchPlan(
     depth = 0,
     isEcho = false,
     overrideCardId?: string,
-    viaMaskMimic = false
+    viaMaskMimic = false,
+    forcedAbsorbFace?: number
   ) => {
     if (steps.length >= MAX_STEPS || depth > 5) return;
     const cid = overrideCardId ?? board[idx];
@@ -843,6 +847,7 @@ export function buildOnePunchPlan(
     };
 
     if (def.venue === 'dice') {
+      if (def.role === 'mascot') return;
       const faces = def.diceFaces && def.diceFaces.length > 0 ? def.diceFaces : [1, 2, 3, 4, 5, 6];
       const slotSticker = boardStickers?.[idx] ?? null;
       const rollOnce = () => faces[Math.floor(Math.random() * faces.length)] ?? 6;
@@ -856,7 +861,9 @@ export function buildOnePunchPlan(
       const syncedFaces: Record<number, number> = {};
       const linked: number[] = [];
 
-      if (def.id === 'dice_gold_wish') {
+      if (typeof forcedAbsorbFace === 'number') {
+        rolled = Math.min(6, Math.max(1, forcedAbsorbFace));
+      } else if (def.id === 'dice_gold_wish') {
         // 心想事成骰: strictly locked to player-chosen 1..6 face!
         rolled = Math.min(6, Math.max(1, Math.round(wishDiceFace)));
       } else if (forcedFacesBySlot[idx] !== undefined) {
@@ -1165,6 +1172,138 @@ export function buildOnePunchPlan(
         steps[steps.length - 1].rolledFace = rolled;
         if (Object.keys(syncedFaces).length > 0) {
           steps[steps.length - 1].syncedFaces = syncedFaces;
+        }
+      }
+
+      // Passive Mythic Mascot: 「天命六相骰」 responds to every dice roll by its face (1..6)!
+      if (sixfoldActors.length > 0 && steps.length < MAX_STEPS) {
+        const allowFace2Absorb = typeof forcedAbsorbFace !== 'number';
+        for (const actor of sixfoldActors) {
+          if (steps.length >= MAX_STEPS) break;
+          if (rolled === 1) {
+            if (actor.face1Triggers < 20) {
+              const pool = occupiedIndices.filter(
+                (i) => i !== idx && i !== actor.slotIndex && !isNonTriggerableRole(board[i])
+              );
+              if (pool.length > 0) {
+                const pick = pool[Math.floor(Math.random() * pool.length)];
+                actor.face1Triggers += 1;
+                steps.push({
+                  slotIndex: actor.slotIndex,
+                  linkedSlots: [pick],
+                  kind: 'mythic',
+                  mythicFxCardId: 'dice_mythic_sixfold',
+                  mythicCount: 1,
+                  badge: `一相·再摇 (${actor.face1Triggers}/20)`,
+                  logText: `天命六相骰【1点·白相】响应 → 随机再触发 1 颗骰子（${actor.face1Triggers}/20）！`,
+                  baseAfter: base,
+                  multAfter: mult,
+                  critChanceAfter: critChance,
+                  critMultAfter: critMult,
+                });
+                if (steps.length < MAX_STEPS) {
+                  resolveSlot(pick, depth + 1);
+                }
+              }
+            }
+          } else if (rolled === 2 && allowFace2Absorb) {
+            const adj = getOrthogonalNeighbors(idx).filter((n) => board[n] !== null);
+            for (let k = adj.length - 1; k > 0; k--) {
+              const j = Math.floor(Math.random() * (k + 1));
+              [adj[k], adj[j]] = [adj[j], adj[k]];
+            }
+            const picks = adj.slice(0, 2);
+            let absorbedFace = rolled;
+            for (const nIdx of picks) {
+              if (steps.length >= MAX_STEPS) break;
+              const nCid = board[nIdx]!;
+              const nDef = CARD_MAP[nCid];
+              const nFace =
+                rolledFacesBySlot[nIdx] !== undefined
+                  ? rolledFacesBySlot[nIdx]
+                  : nCid === 'dice_gold_wish'
+                    ? Math.min(6, Math.max(1, Math.round(wishDiceFace)))
+                    : (nDef?.diceDisplayFace ?? 6);
+              absorbedFace = Math.min(6, absorbedFace + nFace);
+              rolledFacesBySlot[idx] = absorbedFace;
+              steps.push({
+                slotIndex: actor.slotIndex,
+                linkedSlots: [idx, nIdx],
+                kind: 'mythic',
+                mythicFxCardId: 'dice_mythic_sixfold',
+                mythicCount: 2,
+                syncedFaces: { [idx]: absorbedFace },
+                badge: `二相·吸${nFace}→${absorbedFace}点`,
+                logText: `天命六相骰【2点·红相】吸收相邻点数 ${nFace} → 变为 ${absorbedFace} 点并重触发！`,
+                baseAfter: base,
+                multAfter: mult,
+                critChanceAfter: critChance,
+                critMultAfter: critMult,
+              });
+              if (steps.length < MAX_STEPS) {
+                resolveSlot(idx, depth + 1, true, undefined, false, absorbedFace);
+              }
+            }
+          } else if (rolled === 3) {
+            base += 3333;
+            steps.push({
+              slotIndex: actor.slotIndex,
+              kind: 'mythic',
+              mythicFxCardId: 'dice_mythic_sixfold',
+              mythicCount: 3,
+              badge: '三相 +3333',
+              logText: '天命六相骰【3点·绿相】响应 → 基础蓄力 +3,333！',
+              baseAfter: base,
+              multAfter: mult,
+              critChanceAfter: critChance,
+              critMultAfter: critMult,
+            });
+          } else if (rolled === 4) {
+            critChance = Math.min(1, critChance * 2);
+            steps.push({
+              slotIndex: actor.slotIndex,
+              kind: 'mythic',
+              mythicFxCardId: 'dice_mythic_sixfold',
+              mythicCount: 4,
+              badge: `四相 暴${Math.round(critChance * 100)}%`,
+              logText: `天命六相骰【4点·蓝相】响应 → 当前暴击率翻倍至 ${Math.round(critChance * 100)}%！`,
+              baseAfter: base,
+              multAfter: mult,
+              critChanceAfter: critChance,
+              critMultAfter: critMult,
+            });
+          } else if (rolled === 5) {
+            mult *= 5.5;
+            steps.push({
+              slotIndex: actor.slotIndex,
+              kind: 'mythic',
+              mythicFxCardId: 'dice_mythic_sixfold',
+              mythicCount: 5,
+              badge: '五相 ×5.5',
+              logText: '天命六相骰【5点·紫相】响应 → 总倍率额外 ×5.5！',
+              baseAfter: base,
+              multAfter: mult,
+              critChanceAfter: critChance,
+              critMultAfter: critMult,
+            });
+          } else if (rolled === 6) {
+            const sixNow = Math.max(1, Object.values(rolledFacesBySlot).filter((v) => v === 6).length);
+            for (let k = 0; k < sixNow; k++) {
+              mult = Math.pow(Math.max(1, mult), 1.006);
+            }
+            steps.push({
+              slotIndex: actor.slotIndex,
+              kind: 'mythic',
+              mythicFxCardId: 'dice_mythic_sixfold',
+              mythicCount: 6,
+              badge: `六相 ^1.006×${sixNow}`,
+              logText: `天命六相骰【6点·金相】响应（场上 ${sixNow} 颗 6 点）→ 总倍率连续升幂 ^1.006 × ${sixNow}！`,
+              baseAfter: base,
+              multAfter: mult,
+              critChanceAfter: critChance,
+              critMultAfter: critMult,
+            });
+          }
         }
       }
 

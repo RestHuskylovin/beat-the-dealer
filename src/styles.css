@@ -12071,3 +12071,53 @@ body {
   opacity: 0.7;
   cursor: not-allowed;
 }
+
+/* 「天命六相骰」 compact 6-color passive flash FX (1 white, 2 red, 3 green, 4 blue, 5 purple, 6 gold) */
+.mfx-sixfold-stage {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  --sf-color: #ffd84d;
+  --sf-glow: rgba(255, 216, 77, 0.75);
+}
+
+.mfx-sixfold-stage.face-1 { --sf-color: #ffffff; --sf-glow: rgba(255, 255, 255, 0.85); }
+.mfx-sixfold-stage.face-2 { --sf-color: #ff4d7d; --sf-glow: rgba(255, 77, 125, 0.82); }
+.mfx-sixfold-stage.face-3 { --sf-color: #4eff96; --sf-glow: rgba(78, 255, 150, 0.82); }
+.mfx-sixfold-stage.face-4 { --sf-color: #38d9ff; --sf-glow: rgba(56, 217, 255, 0.85); }
+.mfx-sixfold-stage.face-5 { --sf-color: #c875ff; --sf-glow: rgba(200, 117, 255, 0.85); }
+.mfx-sixfold-stage.face-6 { --sf-color: #ffd84d; --sf-glow: rgba(255, 216, 77, 0.90); }
+
+.mfx-sixfold-ring {
+  position: absolute;
+  inset: 4px;
+  border-radius: 10px;
+  border: 2px solid var(--sf-color);
+  box-shadow: 0 0 10px var(--sf-glow), inset 0 0 8px var(--sf-glow);
+  animation: sixfoldCompactFlash 0.32s ease-out forwards;
+}
+
+.mfx-sixfold-spark {
+  position: absolute;
+  width: 4px;
+  height: 4px;
+  background: var(--sf-color);
+  box-shadow: 0 0 6px var(--sf-glow);
+  animation: sixfoldSparkPop 0.30s ease-out forwards;
+}
+
+.mfx-sixfold-spark.s1 { top: 6px; left: 6px; --sx: -5px; --sy: -5px; }
+.mfx-sixfold-spark.s2 { top: 6px; right: 6px; --sx: 5px; --sy: -5px; }
+.mfx-sixfold-spark.s3 { bottom: 6px; left: 6px; --sx: -5px; --sy: 5px; }
+.mfx-sixfold-spark.s4 { bottom: 6px; right: 6px; --sx: 5px; --sy: 5px; }
+
+@keyframes sixfoldCompactFlash {
+  0% { opacity: 0.95; transform: scale(0.92); }
+  50% { opacity: 0.85; transform: scale(1.03); }
+  100% { opacity: 0; transform: scale(1.08); }
+}
+
+@keyframes sixfoldSparkPop {
+  0% { opacity: 1; transform: translate(0, 0) scale(1); }
+  100% { opacity: 0; transform: translate(var(--sx), var(--sy)) scale(0.4); }
+}
