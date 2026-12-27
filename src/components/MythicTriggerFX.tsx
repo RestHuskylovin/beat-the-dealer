@@ -168,7 +168,9 @@ export const MythicTriggerFX: React.FC<MythicTriggerFXProps> = ({ event, fast = 
   const effectiveCardId = cardId === 'quantum_mirror' && mirrorCardId ? mirrorCardId : cardId;
 
   const flatSurfaceClass =
-    effectiveCardId === 'mj_lvyise' || effectiveCardId === 'mj_shisanyao'
+    effectiveCardId === 'mj_lvyise' ||
+    effectiveCardId === 'mj_shisanyao' ||
+    effectiveCardId === 'dice_mythic_sixfold'
       ? 'mfx-flat-surface'
       : '';
 
