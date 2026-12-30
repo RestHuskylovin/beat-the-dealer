@@ -12128,7 +12128,7 @@ body {
   100% { opacity: 0; transform: scale(0.35); }
 }
 
-/* 「裂变双生骰」 Kintsugi diagonal slash + twin mini pixel sub-dice pop-out FX */
+/* 「裂变双生骰」 Kintsugi diagonal crack-apart + twin chunky pixel sub-dice burst FX */
 .mfx-split-stage {
   position: absolute;
   inset: 0;
@@ -12144,41 +12144,64 @@ body {
   overflow: visible;
 }
 
-.mfx-split-slash {
-  filter: drop-shadow(0 0 5px rgba(255, 200, 48, 0.95));
-  animation: mfxSplitSlashFlash 0.26s ease-out forwards;
+.mfx-split-veil {
+  animation: mfxSplitVeilFade 0.56s ease-out forwards;
 }
 
-.mfx-split-subdie {
-  transition: opacity 0.12s ease;
+.mfx-split-slash.slash-burst {
+  filter: drop-shadow(0 0 6px rgba(255, 200, 48, 0.98)) drop-shadow(0 0 12px rgba(255, 140, 20, 0.85));
+  animation: mfxSplitSlashFlash 0.42s ease-out forwards;
 }
 
-.mfx-split-subdie.is-lit {
-  filter: drop-shadow(0 0 5px rgba(254, 240, 138, 0.95));
-  animation: mfxSplitSubPop 0.36s ease-out forwards;
+.mfx-split-slash.slash-glow {
+  opacity: 0.55;
+  filter: drop-shadow(0 0 4px rgba(255, 200, 48, 0.75));
+}
+
+.mfx-split-subdie.sub-a.is-lit {
+  filter: drop-shadow(0 0 6px rgba(254, 240, 138, 0.98));
+  animation: mfxSplitSubPopA 0.48s ease-out forwards;
+}
+
+.mfx-split-subdie.sub-b.is-lit {
+  filter: drop-shadow(0 0 6px rgba(254, 240, 138, 0.98));
+  animation: mfxSplitSubPopB 0.48s ease-out forwards;
 }
 
 .mfx-split-subdie.is-dim {
-  opacity: 0.62;
+  opacity: 0.72;
 }
 
-.mfx-fast .mfx-split-slash {
-  animation-duration: 0.16s;
-}
-
+.mfx-fast .mfx-split-veil,
+.mfx-fast .mfx-split-slash.slash-burst,
 .mfx-fast .mfx-split-subdie.is-lit {
-  animation-duration: 0.22s;
+  animation-duration: 0.24s;
 }
 
-@keyframes mfxSplitSlashFlash {
+@keyframes mfxSplitVeilFade {
   0% { opacity: 0; }
-  25% { opacity: 1; }
+  15% { opacity: 1; }
+  80% { opacity: 0.9; }
   100% { opacity: 0; }
 }
 
-@keyframes mfxSplitSubPop {
-  0% { transform: scale(0.55); opacity: 0.3; }
-  35% { transform: scale(1.14); opacity: 1; }
-  75% { transform: scale(1.0); opacity: 1; }
-  100% { transform: scale(0.95); opacity: 0.85; }
+@keyframes mfxSplitSlashFlash {
+  0% { opacity: 0; transform: scale(0.75); }
+  22% { opacity: 1; transform: scale(1.06); }
+  75% { opacity: 0.85; transform: scale(1); }
+  100% { opacity: 0.2; transform: scale(1); }
+}
+
+@keyframes mfxSplitSubPopA {
+  0% { transform: translate(7px, 7px) scale(0.6); opacity: 0.4; }
+  30% { transform: translate(-3px, -3px) scale(1.16); opacity: 1; }
+  75% { transform: translate(-1px, -1px) scale(1.04); opacity: 1; }
+  100% { transform: translate(0, 0) scale(1); opacity: 0.95; }
+}
+
+@keyframes mfxSplitSubPopB {
+  0% { transform: translate(-7px, -7px) scale(0.6); opacity: 0.4; }
+  30% { transform: translate(3px, 3px) scale(1.16); opacity: 1; }
+  75% { transform: translate(1px, 1px) scale(1.04); opacity: 1; }
+  100% { transform: translate(0, 0) scale(1); opacity: 0.95; }
 }

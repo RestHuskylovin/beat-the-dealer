@@ -63,7 +63,7 @@ import { soundFX } from './utils/sound';
 import { useRollingNumber } from './utils/useRollingNumber';
 
 const SAVE_KEY = 'beat_the_dealer_onepunch_v2';
-const APP_VERSION = 'v0.36.11';
+const APP_VERSION = 'v0.36.12';
 const MAHJONG_KIND_LABEL: Record<string, string> = {
   wan: '万子',
   tiao: '条子',
@@ -1213,7 +1213,7 @@ export default function App() {
             step.mythicFxCardId === 'crazy_joker'
               ? Math.round(720 * ttlScale)
               : step.mythicFxCardId === 'dice_gold_split'
-                ? Math.round(460 * ttlScale)
+                ? Math.max(stepDelay + 180, Math.round(620 * ttlScale))
               : step.mythicFxCardId === 'dice_mythic_sixfold'
                 ? Math.round(340 * ttlScale)
               : step.mythicFxCardId === 'lucky_cat'
