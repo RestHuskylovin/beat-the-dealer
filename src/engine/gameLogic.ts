@@ -1025,9 +1025,11 @@ export function buildOnePunchPlan(
       };
 
       // Special Gold Legendary: 「裂变双生骰」 — rolls 2..6, splits into two sub-dice (a, b) with a+b=rolled!
-      if (def.id === 'dice_gold_split' && rolled >= 2 && typeof forcedAbsorbFace !== 'number') {
-        const a = 1 + Math.floor(Math.random() * (rolled - 1));
-        const b = rolled - a;
+      // If an external lock (e.g. 心想事成骰 set to 1) forces 1, floor splitTotal to 2 (1+1) so it NEVER skips splitting!
+      if (def.id === 'dice_gold_split' && typeof forcedAbsorbFace !== 'number') {
+        const splitTotal = Math.max(2, rolled);
+        const a = 1 + Math.floor(Math.random() * (splitTotal - 1));
+        const b = splitTotal - a;
         const levelMultScale = 1 + (lv - 1) * 0.08;
         const sameSuitCount = occupiedIndices.filter((i) => {
           const d2 = board[i] ? CARD_MAP[board[i]!] : null;
@@ -1065,14 +1067,14 @@ export function buildOnePunchPlan(
             mythicFxCardId: 'dice_gold_split',
             diceValues: [a, b],
             mythicCount: phase,
-            rolledFace: phase === 1 ? rolled : undefined,
+            rolledFace: phase === 1 ? splitTotal : undefined,
             badge:
               phase === 1
                 ? `裂 ${a}+${b} · 子骰${a} ×${subFactor.toFixed(1)}`
                 : `子骰${b} · +${formatNumber(subBase)} ×${subFactor.toFixed(1)}`,
             logText:
               phase === 1
-                ? `${prefix}${def.name} 摇出 ${rolled} 点并裂成【${a} + ${b}】！先结子骰 ${a}${sNote} → +${formatNumber(subBase)}，总倍率 ×${subFactor.toFixed(2)}`
+                ? `${prefix}${def.name} 摇出 ${splitTotal} 点并裂成【${a} + ${b}】！先结子骰 ${a}${sNote} → +${formatNumber(subBase)}，总倍率 ×${subFactor.toFixed(2)}`
                 : `${prefix}${def.name} 续结子骰 ${b}${sNote} → +${formatNumber(subBase)}，总倍率 ×${subFactor.toFixed(2)}`,
             baseAfter: base,
             multAfter: mult,
@@ -1085,7 +1087,7 @@ export function buildOnePunchPlan(
         runSubDie(a, 1);
         runSubDie(b, 2);
         // Restore total rolled value (a + b) for Pass 4.6 Big/Small total sum accuracy!
-        rolledFacesBySlot[idx] = rolled;
+        rolledFacesBySlot[idx] = splitTotal;
         if (slotSticker === 'dice_echo' && depth === 0 && !isEcho && Math.random() < 0.35 && steps.length < MAX_STEPS) {
           resolveSlot(idx, depth + 1, true);
         }
@@ -1325,6 +1327,9 @@ export function buildOnePunchPlan(
           if (typeof forcedAbsorbFace === 'number') {
             extraLog = `（顺势化为全场最多 ${rolled} 点再触发！）`;
           }
+          break;
+        case 'dice_gold_split':
+          factor = 2.0 * levelMultScale;
           break;
         case 'dice_mythic_prism': {
           mult *= 6.5;
