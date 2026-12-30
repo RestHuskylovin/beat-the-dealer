@@ -1121,6 +1121,12 @@ export function buildOnePunchPlan(
           extraLog = syncedCount > 0 ? `（锁定左右 ${syncedCount} 颗同点！）` : '（心想事成锁定）';
           break;
         }
+        case 'dice_gold_obsidian':
+          factor = 2.4 * levelMultScale;
+          if (typeof forcedAbsorbFace === 'number') {
+            extraLog = `（顺势化为全场最多 ${rolled} 点再触发！）`;
+          }
+          break;
         case 'dice_mythic_prism': {
           mult *= 6.5;
           mult = Math.pow(Math.max(1, mult), 1.18);
@@ -2765,6 +2771,28 @@ export function buildOnePunchPlan(
         critChanceAfter: critChance,
         critMultAfter: critMult,
       });
+    }
+  }
+
+  // Pass 4.55: 「黑玉鎏金骰」 finale — morph into the most frequent face on board & trigger 1 extra time!
+  if (venue === 'dice') {
+    for (let i = 0; i < 9; i++) {
+      if (board[i] === 'dice_gold_obsidian' && steps.length < MAX_STEPS) {
+        const freq: Record<number, number> = {};
+        for (const v of Object.values(rolledFacesBySlot)) {
+          freq[v] = (freq[v] ?? 0) + 1;
+        }
+        const entries = Object.entries(freq).map(([k, cnt]) => [Number(k), cnt] as [number, number]);
+        if (entries.length > 0) {
+          entries.sort((a, b) => {
+            if (b[1] !== a[1]) return b[1] - a[1];
+            return diceGuess === 'small' ? a[0] - b[0] : b[0] - a[0];
+          });
+          const bestFace = entries[0][0];
+          rolledFacesBySlot[i] = bestFace;
+          resolveSlot(i, 1, true, undefined, false, bestFace);
+        }
+      }
     }
   }
 
