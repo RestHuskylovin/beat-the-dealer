@@ -790,46 +790,10 @@ export const MythicTriggerFX: React.FC<MythicTriggerFXProps> = ({ event, fast = 
         );
       })()}
 
-      {/* 17. 第三关金卡 · 裂变双生骰: 醒目熔金劈裂闪光 + 两颗大号像素子骰沿对角裂开弹射依次亮起！ */}
+      {/* 17. 第三关金卡 · 裂变双生骰: 细亮熔金斜裂光刃 + 精绘 22x24 圆角金缮迷你子骰 PNG 沿裂纹弹射依次亮起！ */}
       {effectiveCardId === 'dice_gold_split' && diceValues && (() => {
         const [a, b] = diceValues;
         const activeHalf = event.mythicCount ?? 1;
-        // Crisp 20x20 chunky pixel sub-dice (3x3 pip grid at 4px, 9px, 14px)
-        const SUB_PIPS: Record<number, [number, number][]> = {
-          1: [[8.5, 8.5]],
-          2: [[4.5, 4.5], [12.5, 12.5]],
-          3: [[4.5, 4.5], [8.5, 8.5], [12.5, 12.5]],
-          4: [[4.5, 4.5], [12.5, 4.5], [4.5, 12.5], [12.5, 12.5]],
-          5: [[4.5, 4.5], [12.5, 4.5], [8.5, 8.5], [4.5, 12.5], [12.5, 12.5]],
-          6: [[4.5, 4.5], [12.5, 4.5], [4.5, 8.5], [12.5, 8.5], [4.5, 12.5], [12.5, 12.5]],
-        };
-        const renderChunkySubDie = (val: number, ox: number, oy: number, isLit: boolean, which: 'a' | 'b') => {
-          const pips = SUB_PIPS[val] ?? SUB_PIPS[1];
-          return (
-            <g
-              className={`mfx-split-subdie sub-${which} ${isLit ? 'is-lit' : 'is-dim'}`}
-              style={{ transformOrigin: `${ox + 10}px ${oy + 10}px` }}
-            >
-              {/* Crisp dark drop shadow + outer pixel border */}
-              <rect x={ox + 1} y={oy + 2} width="18" height="19" rx="2" fill="rgba(0,0,0,0.65)" />
-              <rect x={ox + 1} y={oy} width="18" height="20" fill="#181214" />
-              <rect x={ox} y={oy + 1} width="20" height="18" fill="#181214" />
-              {/* Thick radiant gold bevel frame */}
-              <rect x={ox + 1} y={oy + 1} width="18" height="18" fill={isLit ? '#fde047' : '#d99b26'} />
-              <rect x={ox + 1} y={oy + 17} width="18" height="2" fill="#9a560c" />
-              {/* Deep emerald-teal face */}
-              <rect x={ox + 3} y={oy + 3} width="14" height="14" fill={isLit ? '#167a68' : '#0f4d42'} />
-              <rect x={ox + 3} y={oy + 3} width="14" height="2" fill={isLit ? '#26a38d' : '#18695a'} />
-              {/* Crisp 3x3 ivory-gold pips */}
-              {pips.map(([px, py], i) => (
-                <g key={i}>
-                  <rect x={ox + px} y={oy + py} width="3" height="3" fill={isLit ? '#fffbeb' : '#e2e8f0'} />
-                  <rect x={ox + px} y={oy + py} width="1" height="1" fill="#ffffff" />
-                </g>
-              ))}
-            </g>
-          );
-        };
         return (
           <div className={`mfx-split-stage phase-${activeHalf}`}>
             <svg
@@ -838,20 +802,38 @@ export const MythicTriggerFX: React.FC<MythicTriggerFXProps> = ({ event, fast = 
               className="mfx-split-svg"
               shapeRendering="crispEdges"
             >
-              {/* Darkened crack backdrop so the split fissure & twin dice pop unmistakably! */}
-              <rect x="4" y="11" width="40" height="40" rx="6" fill="rgba(10, 6, 16, 0.58)" className="mfx-split-veil" />
-              {/* Bold jagged molten-gold Kintsugi lightning crack right across the die */}
+              {/* Crisp molten-gold diagonal Kintsugi fissure right along the crack */}
               <g className={`mfx-split-slash ${activeHalf === 1 ? 'slash-burst' : 'slash-glow'}`}>
-                <polygon points="41,9 44,12 10,49 6,46" fill="#ff9e0b" />
-                <polygon points="42,10 43,11 9,48 7,47" fill="#fffbeb" />
-                {/* Golden fissure sparks */}
-                <rect x="33" y="12" width="3" height="3" fill="#fef08a" />
-                <rect x="12" y="42" width="3" height="3" fill="#fef08a" />
-                <rect x="23" y="29" width="4" height="4" fill="#ffffff" />
+                <line x1="39" y1="13" x2="8" y2="46" stroke="#ffae0c" strokeWidth="2.4" />
+                <line x1="39" y1="13" x2="8" y2="46" stroke="#fffbeb" strokeWidth="1" />
               </g>
-              {/* Two chunky 20x20 pixel sub-dice bursting apart along the diagonal! */}
-              {renderChunkySubDie(a, 1, 9, activeHalf === 1, 'a')}
-              {renderChunkySubDie(b, 27, 33, activeHalf === 2, 'b')}
+              {/* Handcrafted 22x24 Kintsugi mini sub-dice sprites */}
+              <g
+                className={`mfx-split-subdie sub-a ${activeHalf === 1 ? 'is-lit' : 'is-dim'}`}
+                style={{ transformOrigin: '13px 22px' }}
+              >
+                <image
+                  href={`assets/dice/die_gold_split_mini_${a}.png?v=v0.36.14`}
+                  x="2"
+                  y="10"
+                  width="22"
+                  height="24"
+                  style={{ imageRendering: 'pixelated' }}
+                />
+              </g>
+              <g
+                className={`mfx-split-subdie sub-b ${activeHalf === 2 ? 'is-lit' : 'is-dim'}`}
+                style={{ transformOrigin: '35px 43px' }}
+              >
+                <image
+                  href={`assets/dice/die_gold_split_mini_${b}.png?v=v0.36.14`}
+                  x="24"
+                  y="31"
+                  width="22"
+                  height="24"
+                  style={{ imageRendering: 'pixelated' }}
+                />
+              </g>
             </svg>
           </div>
         );
