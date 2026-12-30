@@ -12127,3 +12127,58 @@ body {
   72% { opacity: 0.95; transform: scale(0.95); }
   100% { opacity: 0; transform: scale(0.35); }
 }
+
+/* 「裂变双生骰」 Kintsugi diagonal slash + twin mini pixel sub-dice pop-out FX */
+.mfx-split-stage {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.mfx-split-svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.mfx-split-slash {
+  filter: drop-shadow(0 0 5px rgba(255, 200, 48, 0.95));
+  animation: mfxSplitSlashFlash 0.26s ease-out forwards;
+}
+
+.mfx-split-subdie {
+  transition: opacity 0.12s ease;
+}
+
+.mfx-split-subdie.is-lit {
+  filter: drop-shadow(0 0 5px rgba(254, 240, 138, 0.95));
+  animation: mfxSplitSubPop 0.36s ease-out forwards;
+}
+
+.mfx-split-subdie.is-dim {
+  opacity: 0.62;
+}
+
+.mfx-fast .mfx-split-slash {
+  animation-duration: 0.16s;
+}
+
+.mfx-fast .mfx-split-subdie.is-lit {
+  animation-duration: 0.22s;
+}
+
+@keyframes mfxSplitSlashFlash {
+  0% { opacity: 0; }
+  25% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+@keyframes mfxSplitSubPop {
+  0% { transform: scale(0.55); opacity: 0.3; }
+  35% { transform: scale(1.14); opacity: 1; }
+  75% { transform: scale(1.0); opacity: 1; }
+  100% { transform: scale(0.95); opacity: 0.85; }
+}

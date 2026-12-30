@@ -170,7 +170,8 @@ export const MythicTriggerFX: React.FC<MythicTriggerFXProps> = ({ event, fast = 
   const flatSurfaceClass =
     effectiveCardId === 'mj_lvyise' ||
     effectiveCardId === 'mj_shisanyao' ||
-    effectiveCardId === 'dice_mythic_sixfold'
+    effectiveCardId === 'dice_mythic_sixfold' ||
+    effectiveCardId === 'dice_gold_split'
       ? 'mfx-flat-surface'
       : '';
 
@@ -784,6 +785,60 @@ export const MythicTriggerFX: React.FC<MythicTriggerFXProps> = ({ event, fast = 
                 <rect x="20.5" y="27.5" width="6" height="6" fill={p.light} />
                 <rect x="21.5" y="28.5" width="4" height="4" fill={p.core} />
               </g>
+            </svg>
+          </div>
+        );
+      })()}
+
+      {/* 17. 第三关金卡 · 裂变双生骰: 沿着金缮裂纹斜劈金光 + 左上/右下弹出一对像素子骰依次亮起结算 */}
+      {effectiveCardId === 'dice_gold_split' && diceValues && (() => {
+        const [a, b] = diceValues;
+        const activeHalf = event.mythicCount ?? 1;
+        const renderMiniDie = (val: number, ox: number, oy: number, isLit: boolean) => {
+          const pips = DIE_PIPS[val] ?? DIE_PIPS[1];
+          return (
+            <g
+              className={`mfx-split-subdie ${isLit ? 'is-lit' : 'is-dim'}`}
+              style={{ transformOrigin: `${ox + 7.5}px ${oy + 7.5}px` }}
+            >
+              {/* Dark outer pixel outline */}
+              <rect x={ox + 1} y={oy} width="13" height="15" fill="#181214" />
+              <rect x={ox} y={oy + 1} width="15" height="13" fill="#181214" />
+              {/* Gold border rim */}
+              <rect x={ox + 1} y={oy + 1} width="13" height="13" fill={isLit ? '#fde047' : '#b47818'} />
+              {/* Emerald-teal face */}
+              <rect x={ox + 2} y={oy + 2} width="11" height="11" fill={isLit ? '#166e5e' : '#0f453c'} />
+              {/* Crisp ivory-gold pips mapped cleanly into 11x11 */}
+              {pips.map(([px, py], i) => (
+                <rect
+                  key={i}
+                  x={ox + 1.5 + px}
+                  y={oy + 1.5 + py}
+                  width="2"
+                  height="2"
+                  fill={isLit ? '#fffbeb' : '#cbd5e1'}
+                />
+              ))}
+            </g>
+          );
+        };
+        return (
+          <div className={`mfx-split-stage phase-${activeHalf}`}>
+            <svg
+              viewBox="0 0 48 64"
+              preserveAspectRatio="xMidYMid meet"
+              className="mfx-split-svg"
+              shapeRendering="crispEdges"
+            >
+              {/* Diagonal molten-gold Kintsugi slash on Phase 1 */}
+              {activeHalf === 1 && (
+                <g className="mfx-split-slash">
+                  <line x1="39" y1="12" x2="7" y2="45" stroke="#ffae0c" strokeWidth="3" />
+                  <line x1="39" y1="12" x2="7" y2="45" stroke="#fffbeb" strokeWidth="1.2" />
+                </g>
+              )}
+              {renderMiniDie(a, 6, 14, activeHalf === 1)}
+              {renderMiniDie(b, 26, 32, activeHalf === 2)}
             </svg>
           </div>
         );

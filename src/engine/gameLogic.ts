@@ -893,6 +893,205 @@ export function buildOnePunchPlan(
 
       rolledFacesBySlot[idx] = rolled;
 
+      const triggerSixfoldForRoll = (faceVal: number, allowFace2: boolean) => {
+        if (sixfoldActors.length === 0 || steps.length >= MAX_STEPS) return;
+        for (const actor of sixfoldActors) {
+          if (steps.length >= MAX_STEPS) break;
+          if (faceVal === 1) {
+            if (actor.face1Triggers < 20) {
+              const pool = occupiedIndices.filter(
+                (i) => i !== idx && i !== actor.slotIndex && !isNonTriggerableRole(board[i])
+              );
+              if (pool.length > 0) {
+                const pick = pool[Math.floor(Math.random() * pool.length)];
+                actor.face1Triggers += 1;
+                steps.push({
+                  slotIndex: actor.slotIndex,
+                  linkedSlots: [pick],
+                  kind: 'mythic',
+                  mythicFxCardId: 'dice_mythic_sixfold',
+                  mythicCount: 1,
+                  badge: `一相·再摇 (${actor.face1Triggers}/20)`,
+                  logText: `天命六相骰【1点·白相】响应 → 随机再触发 1 颗骰子（${actor.face1Triggers}/20）！`,
+                  baseAfter: base,
+                  multAfter: mult,
+                  critChanceAfter: critChance,
+                  critMultAfter: critMult,
+                });
+                if (steps.length < MAX_STEPS) {
+                  resolveSlot(pick, depth + 1);
+                }
+              }
+            }
+          } else if (faceVal === 2 && allowFace2) {
+            const adj = getOrthogonalNeighbors(idx).filter((n) => board[n] !== null);
+            for (let k = adj.length - 1; k > 0; k--) {
+              const j = Math.floor(Math.random() * (k + 1));
+              [adj[k], adj[j]] = [adj[j], adj[k]];
+            }
+            const picks = adj.slice(0, 2);
+            let absorbedFace = faceVal;
+            for (const nIdx of picks) {
+              if (steps.length >= MAX_STEPS) break;
+              const nCid = board[nIdx]!;
+              const nDef = CARD_MAP[nCid];
+              const nFace =
+                rolledFacesBySlot[nIdx] !== undefined
+                  ? rolledFacesBySlot[nIdx]
+                  : nCid === 'dice_gold_wish'
+                    ? Math.min(6, Math.max(1, Math.round(wishDiceFace)))
+                    : (nDef?.diceDisplayFace ?? 6);
+              absorbedFace = Math.min(6, absorbedFace + nFace);
+              rolledFacesBySlot[idx] = absorbedFace;
+              steps.push({
+                slotIndex: actor.slotIndex,
+                linkedSlots: [idx, nIdx],
+                kind: 'mythic',
+                mythicFxCardId: 'dice_mythic_sixfold',
+                mythicCount: 2,
+                syncedFaces: { [idx]: absorbedFace },
+                badge: `二相·吸${nFace}→${absorbedFace}点`,
+                logText: `天命六相骰【2点·红相】吸收相邻点数 ${nFace} → 变为 ${absorbedFace} 点并重触发！`,
+                baseAfter: base,
+                multAfter: mult,
+                critChanceAfter: critChance,
+                critMultAfter: critMult,
+              });
+              if (steps.length < MAX_STEPS) {
+                resolveSlot(idx, depth + 1, true, undefined, false, absorbedFace);
+              }
+            }
+          } else if (faceVal === 3) {
+            base += 3333;
+            steps.push({
+              slotIndex: actor.slotIndex,
+              kind: 'mythic',
+              mythicFxCardId: 'dice_mythic_sixfold',
+              mythicCount: 3,
+              badge: '三相 +3333',
+              logText: '天命六相骰【3点·绿相】响应 → 基础蓄力 +3,333！',
+              baseAfter: base,
+              multAfter: mult,
+              critChanceAfter: critChance,
+              critMultAfter: critMult,
+            });
+          } else if (faceVal === 4) {
+            critChance = Math.min(1, critChance * 2);
+            steps.push({
+              slotIndex: actor.slotIndex,
+              kind: 'mythic',
+              mythicFxCardId: 'dice_mythic_sixfold',
+              mythicCount: 4,
+              badge: `四相 暴${Math.round(critChance * 100)}%`,
+              logText: `天命六相骰【4点·蓝相】响应 → 当前暴击率翻倍至 ${Math.round(critChance * 100)}%！`,
+              baseAfter: base,
+              multAfter: mult,
+              critChanceAfter: critChance,
+              critMultAfter: critMult,
+            });
+          } else if (faceVal === 5) {
+            mult *= 5.5;
+            steps.push({
+              slotIndex: actor.slotIndex,
+              kind: 'mythic',
+              mythicFxCardId: 'dice_mythic_sixfold',
+              mythicCount: 5,
+              badge: '五相 ×5.5',
+              logText: '天命六相骰【5点·紫相】响应 → 总倍率额外 ×5.5！',
+              baseAfter: base,
+              multAfter: mult,
+              critChanceAfter: critChance,
+              critMultAfter: critMult,
+            });
+          } else if (faceVal === 6) {
+            const sixNow = Math.max(1, Object.values(rolledFacesBySlot).filter((v) => v === 6).length);
+            for (let k = 0; k < sixNow; k++) {
+              mult = Math.pow(Math.max(1, mult), 1.006);
+            }
+            steps.push({
+              slotIndex: actor.slotIndex,
+              kind: 'mythic',
+              mythicFxCardId: 'dice_mythic_sixfold',
+              mythicCount: 6,
+              badge: `六相 ^1.006×${sixNow}`,
+              logText: `天命六相骰【6点·金相】响应（场上 ${sixNow} 颗 6 点）→ 总倍率连续升幂 ^1.006 × ${sixNow}！`,
+              baseAfter: base,
+              multAfter: mult,
+              critChanceAfter: critChance,
+              critMultAfter: critMult,
+            });
+          }
+        }
+      };
+
+      // Special Gold Legendary: 「裂变双生骰」 — rolls 2..6, splits into two sub-dice (a, b) with a+b=rolled!
+      if (def.id === 'dice_gold_split' && rolled >= 2 && typeof forcedAbsorbFace !== 'number') {
+        const a = 1 + Math.floor(Math.random() * (rolled - 1));
+        const b = rolled - a;
+        const levelMultScale = 1 + (lv - 1) * 0.08;
+        const sameSuitCount = occupiedIndices.filter((i) => {
+          const d2 = board[i] ? CARD_MAP[board[i]!] : null;
+          return d2?.diceSuit === def.diceSuit;
+        }).length;
+        if (def.baseCritChance > 0) critChance += def.baseCritChance;
+
+        const runSubDie = (subFace: number, phase: 1 | 2) => {
+          if (steps.length >= MAX_STEPS) return;
+          rolledFacesBySlot[idx] = subFace;
+          let subBase = Math.round(100 * subFace * lvScale);
+          if (slotSticker === 'dice_neon_color' && sameSuitCount > 0) {
+            subBase = Math.round(subBase * (1 + sameSuitCount * 0.45));
+          }
+          base += subBase;
+          let subFactor = 2.0 * levelMultScale;
+          let sNote = '';
+          if (slotSticker === 'dice_resonance') {
+            const hasSameAdj = getOrthogonalNeighbors(idx).some((n) => rolledFacesBySlot[n] === subFace);
+            if (hasSameAdj) {
+              subFactor *= 1.6;
+              sNote += ' [共鸣×1.6]';
+            }
+          }
+          if (slotSticker === 'dice_six_crown') {
+            if (subFace === 6 || (diceGuess === 'small' && subFace === 1)) {
+              subFactor *= 1.8;
+              sNote += ' [至尊×1.8]';
+            }
+          }
+          mult *= subFactor;
+          steps.push({
+            slotIndex: idx,
+            kind: 'mult',
+            mythicFxCardId: 'dice_gold_split',
+            diceValues: [a, b],
+            mythicCount: phase,
+            rolledFace: phase === 1 ? rolled : undefined,
+            badge:
+              phase === 1
+                ? `裂 ${a}+${b} · 子骰${a} ×${subFactor.toFixed(1)}`
+                : `子骰${b} · +${formatNumber(subBase)} ×${subFactor.toFixed(1)}`,
+            logText:
+              phase === 1
+                ? `${prefix}${def.name} 摇出 ${rolled} 点并裂成【${a} + ${b}】！先结子骰 ${a}${sNote} → +${formatNumber(subBase)}，总倍率 ×${subFactor.toFixed(2)}`
+                : `${prefix}${def.name} 续结子骰 ${b}${sNote} → +${formatNumber(subBase)}，总倍率 ×${subFactor.toFixed(2)}`,
+            baseAfter: base,
+            multAfter: mult,
+            critChanceAfter: critChance,
+            critMultAfter: critMult,
+          });
+          triggerSixfoldForRoll(subFace, true);
+        };
+
+        runSubDie(a, 1);
+        runSubDie(b, 2);
+        // Restore total rolled value (a + b) for Pass 4.6 Big/Small total sum accuracy!
+        rolledFacesBySlot[idx] = rolled;
+        if (slotSticker === 'dice_echo' && depth === 0 && !isEcho && Math.random() < 0.35 && steps.length < MAX_STEPS) {
+          resolveSlot(idx, depth + 1, true);
+        }
+        return;
+      }
+
       // Helper counts from already-rolled dice on board (including self)
       const rolledEntries = Object.entries(rolledFacesBySlot).map(([k, v]) => [Number(k), v] as [number, number]);
       const rolledVals = rolledEntries.map(([, v]) => v);
@@ -1182,136 +1381,7 @@ export function buildOnePunchPlan(
       }
 
       // Passive Mythic Mascot: 「天命六相骰」 responds to every dice roll by its face (1..6)!
-      if (sixfoldActors.length > 0 && steps.length < MAX_STEPS) {
-        const allowFace2Absorb = typeof forcedAbsorbFace !== 'number';
-        for (const actor of sixfoldActors) {
-          if (steps.length >= MAX_STEPS) break;
-          if (rolled === 1) {
-            if (actor.face1Triggers < 20) {
-              const pool = occupiedIndices.filter(
-                (i) => i !== idx && i !== actor.slotIndex && !isNonTriggerableRole(board[i])
-              );
-              if (pool.length > 0) {
-                const pick = pool[Math.floor(Math.random() * pool.length)];
-                actor.face1Triggers += 1;
-                steps.push({
-                  slotIndex: actor.slotIndex,
-                  linkedSlots: [pick],
-                  kind: 'mythic',
-                  mythicFxCardId: 'dice_mythic_sixfold',
-                  mythicCount: 1,
-                  badge: `一相·再摇 (${actor.face1Triggers}/20)`,
-                  logText: `天命六相骰【1点·白相】响应 → 随机再触发 1 颗骰子（${actor.face1Triggers}/20）！`,
-                  baseAfter: base,
-                  multAfter: mult,
-                  critChanceAfter: critChance,
-                  critMultAfter: critMult,
-                });
-                if (steps.length < MAX_STEPS) {
-                  resolveSlot(pick, depth + 1);
-                }
-              }
-            }
-          } else if (rolled === 2 && allowFace2Absorb) {
-            const adj = getOrthogonalNeighbors(idx).filter((n) => board[n] !== null);
-            for (let k = adj.length - 1; k > 0; k--) {
-              const j = Math.floor(Math.random() * (k + 1));
-              [adj[k], adj[j]] = [adj[j], adj[k]];
-            }
-            const picks = adj.slice(0, 2);
-            let absorbedFace = rolled;
-            for (const nIdx of picks) {
-              if (steps.length >= MAX_STEPS) break;
-              const nCid = board[nIdx]!;
-              const nDef = CARD_MAP[nCid];
-              const nFace =
-                rolledFacesBySlot[nIdx] !== undefined
-                  ? rolledFacesBySlot[nIdx]
-                  : nCid === 'dice_gold_wish'
-                    ? Math.min(6, Math.max(1, Math.round(wishDiceFace)))
-                    : (nDef?.diceDisplayFace ?? 6);
-              absorbedFace = Math.min(6, absorbedFace + nFace);
-              rolledFacesBySlot[idx] = absorbedFace;
-              steps.push({
-                slotIndex: actor.slotIndex,
-                linkedSlots: [idx, nIdx],
-                kind: 'mythic',
-                mythicFxCardId: 'dice_mythic_sixfold',
-                mythicCount: 2,
-                syncedFaces: { [idx]: absorbedFace },
-                badge: `二相·吸${nFace}→${absorbedFace}点`,
-                logText: `天命六相骰【2点·红相】吸收相邻点数 ${nFace} → 变为 ${absorbedFace} 点并重触发！`,
-                baseAfter: base,
-                multAfter: mult,
-                critChanceAfter: critChance,
-                critMultAfter: critMult,
-              });
-              if (steps.length < MAX_STEPS) {
-                resolveSlot(idx, depth + 1, true, undefined, false, absorbedFace);
-              }
-            }
-          } else if (rolled === 3) {
-            base += 3333;
-            steps.push({
-              slotIndex: actor.slotIndex,
-              kind: 'mythic',
-              mythicFxCardId: 'dice_mythic_sixfold',
-              mythicCount: 3,
-              badge: '三相 +3333',
-              logText: '天命六相骰【3点·绿相】响应 → 基础蓄力 +3,333！',
-              baseAfter: base,
-              multAfter: mult,
-              critChanceAfter: critChance,
-              critMultAfter: critMult,
-            });
-          } else if (rolled === 4) {
-            critChance = Math.min(1, critChance * 2);
-            steps.push({
-              slotIndex: actor.slotIndex,
-              kind: 'mythic',
-              mythicFxCardId: 'dice_mythic_sixfold',
-              mythicCount: 4,
-              badge: `四相 暴${Math.round(critChance * 100)}%`,
-              logText: `天命六相骰【4点·蓝相】响应 → 当前暴击率翻倍至 ${Math.round(critChance * 100)}%！`,
-              baseAfter: base,
-              multAfter: mult,
-              critChanceAfter: critChance,
-              critMultAfter: critMult,
-            });
-          } else if (rolled === 5) {
-            mult *= 5.5;
-            steps.push({
-              slotIndex: actor.slotIndex,
-              kind: 'mythic',
-              mythicFxCardId: 'dice_mythic_sixfold',
-              mythicCount: 5,
-              badge: '五相 ×5.5',
-              logText: '天命六相骰【5点·紫相】响应 → 总倍率额外 ×5.5！',
-              baseAfter: base,
-              multAfter: mult,
-              critChanceAfter: critChance,
-              critMultAfter: critMult,
-            });
-          } else if (rolled === 6) {
-            const sixNow = Math.max(1, Object.values(rolledFacesBySlot).filter((v) => v === 6).length);
-            for (let k = 0; k < sixNow; k++) {
-              mult = Math.pow(Math.max(1, mult), 1.006);
-            }
-            steps.push({
-              slotIndex: actor.slotIndex,
-              kind: 'mythic',
-              mythicFxCardId: 'dice_mythic_sixfold',
-              mythicCount: 6,
-              badge: `六相 ^1.006×${sixNow}`,
-              logText: `天命六相骰【6点·金相】响应（场上 ${sixNow} 颗 6 点）→ 总倍率连续升幂 ^1.006 × ${sixNow}！`,
-              baseAfter: base,
-              multAfter: mult,
-              critChanceAfter: critChance,
-              critMultAfter: critMult,
-            });
-          }
-        }
-      }
+      triggerSixfoldForRoll(rolled, typeof forcedAbsorbFace !== 'number');
 
       // Sticker: 连发贴 (35% chance to retrigger self once on first trigger)
       if (slotSticker === 'dice_echo' && depth === 0 && !isEcho && Math.random() < 0.35 && steps.length < MAX_STEPS) {
